@@ -64,6 +64,20 @@ nix build --impure --argstr source "git+file://$PWD?dir=hosts/arda" \
 The `minimal`, `dev`, and `workstation` profiles add shell tools, development tools,
 and desktop applications in that order.
 
+To trace a setting on Arrakis, Urth, or LV426, start with the host's entry in
+[`hosts/default.nix`](hosts/default.nix). The host supplies identity and feature
+choices. [`lib/builders.nix`](lib/builders.nix) selects the system builder, and the
+platform's Home Manager module passes the choices to the shared home profile.
+Vorgossos composes its server configuration in
+[`hosts/vorgossos/flake-module.nix`](hosts/vorgossos/flake-module.nix).
+
+Inspect the merged value or find the files that set it with `nix eval`.
+
+```sh
+nix eval --json .#nixosConfigurations.arrakis.config.services.tailscale.enable
+nix eval --json .#nixosConfigurations.arrakis.options.services.tailscale.enable.definitionsWithLocations
+```
+
 Reusable capabilities and their supporting files live under `features/`.
 `features/module-exports.nix` registers named module entry points. Hosts and
 profiles choose the variants they need. Larger features such as Neovim, Firefox,
@@ -95,6 +109,8 @@ nix flake check
 
 [AGENTS.md](AGENTS.md) describes repository conventions and known failure modes.
 Edit managed configuration in its Nix source.
+Keep related Nushell statements together and use blank lines between logical
+steps. Run `nix fmt -- path/to/script.nu` to format one script.
 
 ## Create a separate host repository
 

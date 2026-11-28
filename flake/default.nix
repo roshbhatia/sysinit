@@ -26,7 +26,7 @@ let
   personal = import ../hosts/personal.nix;
   hostConfigs = import ../hosts {
     inherit personal;
-    inherit (config.flake.modules.nixos) remoteBuild;
+    nixosFeatures = config.flake.modules.nixos;
   };
   inherit (sysinitLib) builders;
   inherit (sysinitLib) outputBuilders;
@@ -51,7 +51,7 @@ let
     inherit buildConfig;
   };
 
-  workstationConfigurations = outputBuilders.mkConfigurations {
+  nixosWorkstationConfigurations = outputBuilders.mkConfigurations {
     configs = nixosConfigs;
     inherit buildConfig;
   };
@@ -63,7 +63,7 @@ let
   ];
   outputs = {
     inherit darwinConfigurations;
-    nixosConfigurations = workstationConfigurations;
+    nixosConfigurations = nixosWorkstationConfigurations;
 
     lib = {
       inherit mkHostLib;

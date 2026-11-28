@@ -40,6 +40,7 @@ in
         isDesktop = hostConfig.desktop or false;
       };
 
+      platform = hostConfig.platform or null;
       profile = hostConfig.profile or "workstation";
 
       theme = hostConfig.theme or true;
@@ -56,7 +57,7 @@ in
           ;
       };
     in
-    if hostConfig.platform == "darwin" then
+    if platform == "darwin" then
       darwinBuilder.buildDarwinSystem {
         inherit
           darwin
@@ -65,12 +66,14 @@ in
           onepassword-shell-plugins
           ;
       } commonArgs
-    else
+    else if platform == "linux" then
       nixosBuilder.buildNixosSystem {
         inherit
           home-manager
           stylix
           nix-gaming
           ;
-      } commonArgs;
+      } commonArgs
+    else
+      throw "Unsupported platform for sysinit host ${hostname}: ${builtins.toJSON platform}";
 }

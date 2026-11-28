@@ -1,4 +1,4 @@
-{ personal, remoteBuild }:
+{ personal, nixosFeatures }:
 
 let
   roseprime = {
@@ -32,7 +32,7 @@ in
 })
 // {
   extraModules = [
-    remoteBuild
-    ../../features/screen-sharing/nixos.nix
+    nixosFeatures.remoteBuild
+    nixosFeatures.screenSharing
   ];
 }

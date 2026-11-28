@@ -1,6 +1,3 @@
 {
-  imports = import ./module-exports.nix ++ [
-    ./review
-    ./workspace
-  ];
+  imports = import ./module-exports.nix;
 }

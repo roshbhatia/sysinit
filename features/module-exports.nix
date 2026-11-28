@@ -21,6 +21,8 @@
   ./obsidian
   ./queue
   ./remote-build.nix
+  ./review
+  ./screen-sharing
   ./seshy
   ./shell
   ./ssh
@@ -31,5 +33,6 @@
   ./tether
   ./theme
   ./wezterm
+  ./workspace
   ./yazi
 ]
