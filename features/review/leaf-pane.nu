@@ -25,7 +25,12 @@ def --wrapped main [
 
     if $wait != null and $wait <= 0sec { error make {msg: "The wait duration must be positive"} }
 
-    if ($args | any {|arg| $arg in [--result --print --wait --reply-to --help -h] }) {
+    let leaf_args = if $args.0? == '--' {
+        $args | skip 1
+    } else {
+        $args
+    }
+    if ($leaf_args | any {|arg| $arg in [--result --print --wait --reply-to --help -h] }) {
         error make {msg: "Pass only the plan path or diff source and options. leaf-pane manages delivery."}
     }
 
@@ -44,7 +49,7 @@ def --wrapped main [
     let directory = ^mktemp -d | str trim
     let result = $directory | path join verdict.json
     let leaf = which leaf | first | get path
-    let command = ["--" $leaf $view --result $result] ++ $args
+    let command = ["--" $leaf $view --result $result] ++ $leaf_args
     let opened = (
         ^ty pane spawn $context.address --cwd $workspace ...$layout ...$command
         | from json --strict
