@@ -84,8 +84,12 @@ in
       skills = [ "code-search" ];
     }
     {
-      intent = "Drive WezTerm from the CLI or control a Neovim editor";
+      intent = "Run an existing ty shortcut, drive WezTerm from the CLI, or control a Neovim editor";
       skills = [ "terminal-wezterm" ];
+    }
+    {
+      intent = "Register or change a ty shortcut definition, or assess what its registration authorizes";
+      skills = [ "terminal-shortcut-authoring" ];
     }
     {
       intent = "Open or reuse a live Neovim working-tree diff in WezTerm (load `terminal-wezterm` as well when targeting a specific pane or preserving focus)";

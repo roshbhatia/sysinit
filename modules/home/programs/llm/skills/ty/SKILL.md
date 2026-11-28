@@ -1,6 +1,6 @@
 ---
 name: ty
-description: Drive WezTerm from the CLI. Use to find or read a pane, run a command in a split, manage layout, or present a plan or diff for review with Leaf or Neovim.
+description: Drive WezTerm from the CLI. Use to run an existing ty shortcut, find or read a pane, manage layout, or present a plan or diff for review with Leaf or Neovim.
 ---
 
 # WezTerm and Neovim control

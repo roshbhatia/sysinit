@@ -1,6 +1,6 @@
 ---
 name: terminal-shortcut-authoring
-description: Add or review a managed ty shortcut or shortcut provider. Use when asked to register a repeatable terminal action, expose it in the WezTerm command palette, or assess what permission it needs.
+description: Register or change ty shortcut definitions and provider catalogs, or assess what registering a shortcut authorizes. Use terminal-wezterm for running an existing shortcut.
 ---
 
 # Author ty shortcuts

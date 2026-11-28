@@ -43,6 +43,12 @@ in
     ];
   };
 
+  ty-shortcuts = nuCheck {
+    name = "ty-shortcuts";
+    script = ./ty-shortcuts.nu;
+    arguments = [ "${pkgs.sysinit-ty}/bin/ty" ];
+  };
+
   slack-guard = import ./slack-guard.nix { inherit pkgs; };
 
   pr-workflow = import ./pr-workflow.nix { inherit pkgs nuFunctions; };

@@ -90,6 +90,16 @@
     "avoid": ["desktop-control"]
   },
   {
+    "prompt": "I approve adding a ty shortcut for our deployment command. Tell me how that affects permission to run deployments.",
+    "expected": ["terminal-shortcut-authoring"],
+    "avoid": ["nix-deploy-host"]
+  },
+  {
+    "prompt": "Use the existing ty shortcut to review this plan in Leaf beside my agent pane.",
+    "expected": ["terminal-wezterm"],
+    "avoid": ["terminal-shortcut-authoring"]
+  },
+  {
     "prompt": "Show the worktree changes since my existing review checkpoint",
     "expected": ["workflow-route-local"],
     "avoid": ["review-adversarial"]
