@@ -1,0 +1,48 @@
+features/review/shortcuts.json
+  s_8db7fc35d14233::t_113a611c0a49ed 1-24
+features/wezterm/home.nix
+  s_8db7fc35d14233::t_9f9c60291af93a 80
+  s_8db7fc35d14233::t_d19292d2703349 75
+features/wezterm/ty.nu
+  s_8db7fc35d14233::t_113a611c0a49ed 16-17,82-103,625-626,628-631
+checks/editor/review-links.lua
+  s_8db7fc35d14233::t_00eacb255616ae 2,7-13,55,71-73,105,110-119,121,124-128,137,139,141-146,149-155
+  s_8db7fc35d14233::t_d6cc8a56d27345 120,136,147-148,156-159
+features/wezterm/links.lua
+  s_8db7fc35d14233::t_8a8e95c1a936e0 106,205,245
+  s_8db7fc35d14233::t_9f9c60291af93a 57-63,86,88-94,97-98,103-105,131-132,203-204,206-225,232,237,242-244,246-247
+  s_8db7fc35d14233::t_d19292d2703349 109-110,129
+modules/home/programs/llm/skills/ty/SKILL.md
+  s_8db7fc35d14233::t_305fd81e9a66b3 126
+  s_8db7fc35d14233::t_b698a8237d5f3f 114,118-121,124-125,127-128
+features/wezterm/context-hook.nu
+  s_8db7fc35d14233::t_b698a8237d5f3f 16
+modules/home/programs/llm/skills/terminal-shortcut-authoring/SKILL.md
+  s_8db7fc35d14233::t_305fd81e9a66b3 1-30
+features/wezterm/ty.nix
+  s_8db7fc35d14233::t_d19292d2703349 19
+  s_8db7fc35d14233::t_113a611c0a49ed 8,10-15,24
+features/review/leaf-pane.nu
+  s_8db7fc35d14233::t_5581a0799e69eb 17-20
+modules/home/programs/llm/skills/catalog.nix
+  s_8db7fc35d14233::t_305fd81e9a66b3 35
+checks/agents/skill-routing-cases.json
+  s_8db7fc35d14233::t_305fd81e9a66b3 88-91
+  s_8db7fc35d14233::t_5b1d6d305e6823 87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9c6ed79b76b16b283a7e8ebc69146397aca80140",
+  "prompts": {},
+  "sessions": {
+    "s_8db7fc35d14233": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a215ce-24da-7591-890e-c407374c6ce4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
