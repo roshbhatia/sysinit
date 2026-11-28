@@ -1,0 +1,65 @@
+features/wezterm/context-hook.nix
+  s_8db7fc35d14233::t_da9a6a7666c019 1-17
+modules/home/programs/llm/harnesses/claude/default.nix
+  s_8db7fc35d14233::t_4594dee3fc2192 259
+  s_8db7fc35d14233::t_da9a6a7666c019 257-258,260
+  s_8db7fc35d14233::t_573d415ea2d43f 261
+features/review/default.nix
+  s_8db7fc35d14233::t_e0675b47e01e70 6
+modules/home/programs/llm/skills/ty/SKILL.md
+  s_8db7fc35d14233::t_b5f7afc273718b 3,22,44-47,111-113,116-125
+  s_8db7fc35d14233::t_8c65853be605be 114-115
+  s_8db7fc35d14233::t_b680c07ee674d8 126-128
+  s_8db7fc35d14233::t_46356bb1c724bc 129
+checks/workflows/ty.nu
+  s_8db7fc35d14233::t_3def1db9227875 154-158
+  s_8db7fc35d14233::t_7a6904cdf517f6 153
+modules/home/programs/llm/lib/codex-hooks.nix
+  s_8db7fc35d14233::t_4594dee3fc2192 36
+  s_8db7fc35d14233::t_da9a6a7666c019 33-35,37-39
+checks/agents/harness-settings.nix
+  s_8db7fc35d14233::t_da9a6a7666c019 35-38
+features/review/home.nix
+  s_8db7fc35d14233::t_e0675b47e01e70 5
+  s_8db7fc35d14233::t_4594dee3fc2192 7
+features/wezterm/context-hook.nu
+  s_8db7fc35d14233::t_da9a6a7666c019 1-7,11-19
+  s_8db7fc35d14233::t_3def1db9227875 8-10
+overlays/sysinit-gotools.nix
+  s_8db7fc35d14233::t_e0675b47e01e70 201
+features/review/open.nu
+  s_8db7fc35d14233::t_e0675b47e01e70 328,330-333
+  s_8db7fc35d14233::t_7a6904cdf517f6 329
+  s_8db7fc35d14233::t_a74a49933f87af 4,311
+features/review/placement.nu
+  s_8db7fc35d14233::t_a74a49933f87af 1-43
+features/review/leaf-pane.nix
+  s_8db7fc35d14233::t_3240323a945814 9-17,26
+  s_8db7fc35d14233::t_e0675b47e01e70 1-8,18-25,27-28
+features/review/leaf-pane.nu
+  s_8db7fc35d14233::t_e0675b47e01e70 9,11-12,15-16,22-25,29-36,43-45,48,50-51,67,69
+  s_8db7fc35d14233::t_7a6904cdf517f6 28
+  s_8db7fc35d14233::t_edcc4b30a65c04 1-2,13,37-42,49
+  s_8db7fc35d14233::t_ebdf3e63db2293 5-8,10,17-21
+  s_8db7fc35d14233::t_b680c07ee674d8 3-4,14,26-27,52-66,68
+  s_8db7fc35d14233::t_8c65853be605be 46-47
+features/wezterm/ty.nu
+  s_8db7fc35d14233::t_3def1db9227875 535-541
+  s_8db7fc35d14233::t_e0675b47e01e70 20,519-521,529,531
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fc707d21cfe152697de3ec2e650a064beae77e68",
+  "prompts": {},
+  "sessions": {
+    "s_8db7fc35d14233": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a215ce-24da-7591-890e-c407374c6ce4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
