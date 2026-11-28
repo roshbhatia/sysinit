@@ -82,11 +82,8 @@ function M.setup(options)
 
   local function can_review(window, pane)
     local domain = pane:get_domain_name()
-    if local_domains[domain] then
-      return true
-    end
     local host = domain:match("^ssh:(.+)$")
-    if persistent_hosts[host] then
+    if domain == "unix" or persistent_hosts[host] then
       local address = pane:get_user_vars().SYSINIT_PANE_ADDRESS
       local mux = address and address:match("^pane:([0-9a-f]+):%d+$")
       if mux and #mux == 64 then
@@ -94,11 +91,14 @@ function M.setup(options)
       end
       window:toast_notification(
         "Review changes",
-        "Publish the remote pane with ty pane publish",
+        "Publish the pane with ty pane publish",
         nil,
         4000
       )
       return false
+    end
+    if local_domains[domain] then
+      return true
     end
     window:toast_notification("Review changes", "Run agent-diff in the remote shell", nil, 4000)
     return false
@@ -112,11 +112,21 @@ function M.setup(options)
     end
   end
 
-  local function open_remote(window, title, host, request)
+  local function dispatch_review(window, title, host, request)
     request.fullscreen = window:get_dimensions().is_full_screen
     local encoded = wezterm.json_encode(request):gsub(".", function(char)
       return ("%02x"):format(char:byte())
     end)
+    if not host then
+      launch(window, title, {
+        "/usr/bin/env",
+        "PATH=" .. options.path,
+        options.bin .. "/agent-review-link",
+        "--dispatch",
+        encoded,
+      })
+      return
+    end
     launch(window, title, {
       options.ssh,
       "-o",
@@ -166,8 +176,8 @@ function M.setup(options)
       if not allowed then
         return false
       end
-      if host then
-        open_remote(window, "Review changes", host, { address = address, uri = uri })
+      if address then
+        dispatch_review(window, "Review changes", host, { address = address, uri = uri })
         return false
       end
       local resolved = run(
@@ -270,8 +280,8 @@ function M.setup(options)
             return
           end
           local function open_shortcut(current_window, path)
-            if host then
-              open_remote(current_window, entry.title, host, {
+            if address then
+              dispatch_review(current_window, entry.title, host, {
                 address = address,
                 provider = entry.provider,
                 name = entry.name,

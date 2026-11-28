@@ -28,6 +28,18 @@ def panes [] {
     command-output [ty panes] | from json --strict | get panes
 }
 
+def review-key [parts: list<string>] {
+    $parts | str join '|' | hash sha256 | str substring 0..19
+}
+
+def saved-pane [state: path, key: string] {
+    try {
+        open --raw ($state | path join $'($key).json') | from json --strict
+    } catch {
+        {}
+    }
+}
+
 def restore-focus [previous: record, owner: record, review_pane: string] {
     let selected = (
         panes
@@ -393,6 +405,23 @@ def main [
 
     mkdir $state
 
+    let parent = if $review {
+        let live_panes = panes
+        let selected = $live_panes | where {|pane| ($pane.pane_id | into string) == $parent } | first 1 | get 0?
+        if $selected == null { error make {msg: 'The invoking pane is no longer live.'} }
+
+        # A review opened from inside Reviewr keeps the original feedback destination.
+        $live_panes | where tab_id == $selected.tab_id | each {|pane|
+            let id = $pane.pane_id | into string
+            let key = review-key [$root $id $connection reviewr]
+            let saved = saved-pane $state $key
+            if $saved.pane? == $selected.pane_id {
+                $id
+            }
+        } | first 1 | get 0? | default $parent
+    } else {
+        $parent
+    }
     let key_parts = [
         $root
         $parent
@@ -417,7 +446,7 @@ def main [
         ] | append (if $file != null { [$target] } else { [] })
     }
 
-    let key = $key_parts | str join '|' | hash sha256 | str substring 0..19
+    let key = review-key $key_parts
 
     let plan = {
         request: $request
@@ -494,12 +523,7 @@ def "main open-locked" [input: string] {
     }
 
     let socket = $socket_dir | path join $'($plan.key).sock'
-
-    let saved = try {
-        open --raw $record | from json --strict
-    } catch {
-        {}
-    }
+    let saved = saved-pane $plan.state $plan.key
 
     let prior = $panes | where pane_id == $saved.pane?
     let live = $prior | where tab_id == $owner.tab_id
@@ -527,6 +551,16 @@ def "main open-locked" [input: string] {
             }
 
             if $request.position != null { jump-to-source $socket $request.position $request.review }
+
+            if $request.review {
+                run-command [
+                    ty
+                    pane
+                    publish
+                    --tty
+                    ($live.0.pane_id | into string)
+                ] | ignore
+            }
 
             if not $plan.background {
                 let cols = $live.0.size?.cols? | default 104
@@ -634,6 +668,10 @@ def "main open-locked" [input: string] {
                 }
 
                 if $request.position != null { jump-to-source $socket $request.position $request.review }
+
+                if $request.review {
+                    run-command [ty pane publish --tty $pane] | ignore
+                }
 
                 if $plan.json {
                     {

@@ -1,6 +1,6 @@
 local router, review_uri, root, file_uri, turn = table.unpack(arg)
 local handler, routed, notice, default_path, prompt
-local domain = "unix"
+local domain = "local"
 local fullscreen = false
 local remote_address
 local request
@@ -190,6 +190,15 @@ palette[3].action(window, pane)
 prompt.action(window, pane, "~/remote plan.md")
 assert(request.provider == "leaf" and request.name == "plan" and request.path == "~/remote plan.md")
 domain = "unix"
+assert(handler(window, pane, review_uri) == false)
+local native = assert(routed)
+assert(
+  native[3] == "/profile/bin/agent-review-link"
+    and native[4] == "--dispatch"
+    and native[5] == "7b7d"
+)
+assert(request.address == remote_address and request.uri == review_uri)
+domain = "local"
 
 assert(handler(window, pane, file_uri .. "/file.nu#L10") == false)
 local source = assert(routed)

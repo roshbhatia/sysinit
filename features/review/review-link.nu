@@ -267,7 +267,9 @@ def main [
         }
         let origin = if $in_wezterm and ($plan != null or $event.phase? in [edit stop]) {
             try {
-                ^timeout 1s ty pane address $pane | from json --strict | get address
+                let address = ^timeout 1s ty pane address $pane | from json --strict | get address
+                ^timeout 1s ty pane publish --tty $address | complete | ignore
+                $address
             }
         }
         let plan_notice = if $origin != null and $plan != null and ($plan | str trim | is-not-empty) {
