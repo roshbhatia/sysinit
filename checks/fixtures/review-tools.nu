@@ -91,7 +91,9 @@ def main --wrapped [tool: string, ...arguments: string] {
             let action = $arguments.2
 
             match $action {
-                list-clients => { print '[{"client_id":1}]' }
+                list-clients => {
+                    print (if $env.REVIEW_NO_CLIENTS? == '1' { '[]' } else { '[{"client_id":1}]' })
+                }
                 list => {
                     open ($root | path join panes.json) | to json --raw | print
                 }

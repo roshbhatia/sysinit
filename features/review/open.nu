@@ -462,9 +462,10 @@ def "main open-locked" [input: string] {
     let request = $plan.request
     let root = $request.root
     let record = $plan.state | path join $'($plan.key).json'
-    let clients = command-output [ty clients] | from json --strict | get clients
-
-    if ($clients | is-empty) { error make {msg: 'No attached WezTerm client.'} }
+    if not $plan.background {
+        let clients = command-output [ty clients] | from json --strict | get clients
+        if ($clients | is-empty) { error make {msg: 'No attached WezTerm client.'} }
+    }
 
     let panes = panes
     let owner = $panes | where {|pane| ($pane.pane_id | into string) == $plan.parent} | get -o 0

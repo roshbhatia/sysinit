@@ -294,6 +294,12 @@ export-env {
                 sysinit-set-user-var "1337;SetUserVar=WEZTERM_USER" ($env.USER? | default "")
                 sysinit-set-user-var "1337;SetUserVar=WEZTERM_HOST" ($env.WEZTERM_HOSTNAME? | default (sys host | get hostname))
                 sysinit-set-user-var "1337;SetUserVar=WEZTERM_IN_TMUX" (if ($env.TMUX? | is-empty) { "0" } else { "1" })
+                if $env.SYSINIT_PUBLISHED_PANE? != $env.WEZTERM_PANE? {
+                    try {
+                        ^ty pane publish
+                        $env.SYSINIT_PUBLISHED_PANE = $env.WEZTERM_PANE
+                    }
+                }
             }
         )
     }

@@ -45,6 +45,10 @@ autoload -Uz add-zsh-hook
 add-zsh-hook chpwd _seshy_export_workspace
 _seshy_export_workspace
 
+if [[ -t 1 && -n $WEZTERM_PANE ]]; then
+  ty pane publish 2> /dev/null || true
+fi
+
 function s() {
   if (($# == 0)); then
     _seshy_err "usage: s <session>"

@@ -41,6 +41,14 @@ same mux connection, including the same `WEZTERM_UNIX_SOCKET` when selecting
 one explicitly. Addresses survive moving a pane between tabs and expire when
 the pane closes or the mux socket is replaced.
 
+On remote hosts, use a native attachment such as `tether attach arrakis`.
+Run `ty` inside the remote pane, where Git, Leaf, Neovim, and the review
+history belong to the remote host. The GUI routes review links and palette
+actions to the attached host using its pane's published mux address. A pane
+started before the update can publish its address with `ty pane publish`.
+Use the native attachment for pane operations when a plain SSH or Mosh
+shell offers no remote WezTerm pane.
+
 `ty pane context` returns the current pane's address and live layout. It also
 accepts a pane ID or address. Claude Code and Codex session-start hooks supply
 the verified origin address when the harness starts inside a live WezTerm pane.

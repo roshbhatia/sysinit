@@ -2,6 +2,8 @@ local router, review_uri, root, file_uri, turn = table.unpack(arg)
 local handler, routed, notice, default_path, prompt
 local domain = "unix"
 local fullscreen = false
+local remote_address
+local request
 
 package.loaded.wezterm = {
   action = {
@@ -41,6 +43,10 @@ package.loaded.wezterm = {
     assert(output == "resolved review fixture")
     return { directory = root, turn = turn }
   end,
+  json_encode = function(value)
+    request = value
+    return "{}"
+  end,
   run_child_process = function(args)
     if args[1] == "/bin/file" then
       return true, args[#args]:match("%.png$") and "image/png" or "text/plain"
@@ -79,6 +85,9 @@ local pane = {
   get_domain_name = function()
     return domain
   end,
+  get_user_vars = function()
+    return { SYSINIT_PANE_ADDRESS = remote_address }
+  end,
   get_current_working_dir = function()
     return { file_path = root }
   end,
@@ -107,6 +116,8 @@ local palette = links.setup({
   home = "/home/test",
   file = "/bin/file",
   path = "/profile/bin",
+  ssh = "/bin/ssh",
+  persistentHosts = { "arrakis" },
   shortcuts = {
     { provider = "nvim", name = "review", title = "Open Worktree Review", paneFlag = "--pane-id" },
     { provider = "leaf", name = "review", title = "Review Changes in Leaf", paneFlag = "--pane" },
@@ -166,6 +177,18 @@ assert(routed == nil)
 domain = "remote"
 assert(handler(window, pane, review_uri) == false)
 assert(routed == nil and notice:find("remote shell", 1, true))
+domain = "ssh:arrakis"
+assert(handler(window, pane, review_uri) == false)
+assert(routed == nil and notice:find("ty pane publish", 1, true))
+remote_address = "pane:" .. string.rep("a", 64) .. ":17"
+assert(handler(window, pane, review_uri) == false)
+local remote = assert(routed)
+assert(remote[1] == "/bin/ssh" and remote[7] == "arrakis")
+assert(remote[8] == "agent-review-link" and remote[9] == "--dispatch" and remote[10] == "7b7d")
+assert(request.address == remote_address and request.uri == review_uri)
+palette[3].action(window, pane)
+prompt.action(window, pane, "~/remote plan.md")
+assert(request.provider == "leaf" and request.name == "plan" and request.path == "~/remote plan.md")
 domain = "unix"
 
 assert(handler(window, pane, file_uri .. "/file.nu#L10") == false)

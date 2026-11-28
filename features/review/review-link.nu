@@ -95,6 +95,39 @@ def resolve-link [uri: string] {
     }
 }
 
+def dispatch-review [encoded: string] {
+    let request = $encoded | decode hex | decode utf-8 | from json --strict
+    let address = $request.address
+    if $address !~ '^pane:[0-9a-f]{64}:\d+$' {
+        error make {msg: 'Expected a mux-scoped review pane address'}
+    }
+
+    $env.WEZTERM_UNIX_SOCKET = $env.HOME | path join .local state wezterm mux.sock
+    let placement = if $request.fullscreen? == true { [--fullscreen] } else { [] }
+    if $request.uri? != null {
+        let target = resolve-link $request.uri
+        let turn = if $target.turn == null { [] } else { [--turn $target.turn] }
+        exec ty shortcut nvim review --pane-id $address --cwd $target.directory ...$placement ...$turn
+    }
+
+    let pane_flag = $request.paneFlag
+    if $pane_flag not-in [--pane --pane-id] {
+        error make {msg: 'Expected a review shortcut pane option'}
+    }
+    let directory = $request.cwd | path expand --strict
+    let file = if $request.path? != null {
+        cd $directory
+        [
+            '--'
+            ($request.path | path expand --strict)
+        ]
+    } else {
+        []
+    }
+
+    exec ty shortcut $request.provider $request.name $pane_flag $address --cwd $directory ...$placement ...$file
+}
+
 def turn-link [baseline: record, tree: string] {
     cd $baseline.directory
 
@@ -190,10 +223,16 @@ def main [
     --hook
     --harness: string = 'legacy'
     --auto-open
+    --dispatch # Run a GUI review request inside the host's native mux.
     --resolve
     --json
     --prune
 ] {
+    if $dispatch {
+        dispatch-review $target
+        return
+    }
+
     if $resolve {
         let resolved = resolve-link $target
 

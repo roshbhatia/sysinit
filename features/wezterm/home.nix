@@ -42,6 +42,12 @@ let
   };
 
   sshCfg = config.sysinit.git.ssh;
+  persistentHosts = [
+    "arrakis"
+    "arrakis.local"
+    "lv426"
+    "lv426.local"
+  ];
   sshAgentSocket =
     if lib.hasPrefix "~/" sshCfg.agentSocket then
       config.home.homeDirectory + lib.removePrefix "~" sshCfg.agentSocket
@@ -72,6 +78,8 @@ in
           file = lib.getExe pkgs.file;
           home = config.home.homeDirectory;
           path = paths.getPathString config.home.username config.home.homeDirectory;
+          ssh = lib.getExe' pkgs.openssh "ssh";
+          inherit persistentHosts;
           inherit (pkgs.sysinit-ty) shortcuts;
         }
       )
@@ -96,12 +104,7 @@ in
     };
     settings = {
       unsetEnvironmentVariables = [ "NO_COLOR" ];
-      persistentRemoteHosts = [
-        "arrakis"
-        "arrakis.local"
-        "lv426"
-        "lv426.local"
-      ];
+      persistentRemoteHosts = persistentHosts;
 
       agents = import ../../modules/home/programs/llm/harnesses/deck-patterns.nix;
 

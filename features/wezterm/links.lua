@@ -54,6 +54,11 @@ local function source_position(pane, reference, home)
 end
 
 function M.setup(options)
+  local persistent_hosts = {}
+  for _, host in ipairs(options.persistentHosts or {}) do
+    persistent_hosts[host] = true
+  end
+
   local worktree_review
   for _, shortcut in ipairs(options.shortcuts) do
     if shortcut.provider == "nvim" and shortcut.name == "review" then
@@ -76,11 +81,54 @@ function M.setup(options)
   end
 
   local function can_review(window, pane)
-    if local_domains[pane:get_domain_name()] then
+    local domain = pane:get_domain_name()
+    if local_domains[domain] then
       return true
+    end
+    local host = domain:match("^ssh:(.+)$")
+    if persistent_hosts[host] then
+      local address = pane:get_user_vars().SYSINIT_PANE_ADDRESS
+      local mux = address and address:match("^pane:([0-9a-f]+):%d+$")
+      if mux and #mux == 64 then
+        return true, host, address
+      end
+      window:toast_notification(
+        "Review changes",
+        "Publish the remote pane with ty pane publish",
+        nil,
+        4000
+      )
+      return false
     end
     window:toast_notification("Review changes", "Run agent-diff in the remote shell", nil, 4000)
     return false
+  end
+
+  local function launch(window, title, command)
+    local ok, err = pcall(wezterm.background_child_process, command)
+    if not ok then
+      wezterm.log_error(title .. ": " .. tostring(err))
+      window:toast_notification(title, tostring(err), nil, 4000)
+    end
+  end
+
+  local function open_remote(window, title, host, request)
+    request.fullscreen = window:get_dimensions().is_full_screen
+    local encoded = wezterm.json_encode(request):gsub(".", function(char)
+      return ("%02x"):format(char:byte())
+    end)
+    launch(window, title, {
+      options.ssh,
+      "-o",
+      "BatchMode=yes",
+      "-o",
+      "ConnectTimeout=5",
+      "--",
+      host,
+      "agent-review-link",
+      "--dispatch",
+      encoded,
+    })
   end
 
   local function open_review(window, pane, entry, directory, args, path)
@@ -104,11 +152,7 @@ function M.setup(options)
       command[#command + 1] = "--"
       command[#command + 1] = path
     end
-    local ok, err = pcall(wezterm.background_child_process, command)
-    if not ok then
-      wezterm.log_error(entry.title .. ": " .. tostring(err))
-      window:toast_notification(entry.title, tostring(err), nil, 4000)
-    end
+    launch(window, entry.title, command)
   end
 
   wezterm.on("open-uri", function(window, pane, uri)
@@ -118,7 +162,12 @@ function M.setup(options)
       or uri:match("^review://worktree/")
       or (legacy_id and #legacy_id == 16)
     then
-      if not can_review(window, pane) then
+      local allowed, host, address = can_review(window, pane)
+      if not allowed then
+        return false
+      end
+      if host then
+        open_remote(window, "Review changes", host, { address = address, uri = uri })
         return false
       end
       local resolved = run(
@@ -206,7 +255,8 @@ function M.setup(options)
       palette[#palette + 1] = {
         brief = entry.title,
         action = wezterm.action_callback(function(window, pane)
-          if not can_review(window, pane) then
+          local allowed, host, address = can_review(window, pane)
+          if not allowed then
             return
           end
           local cwd = pane:get_current_working_dir()
@@ -219,8 +269,27 @@ function M.setup(options)
             )
             return
           end
+          local function open_shortcut(current_window, path)
+            if host then
+              open_remote(current_window, entry.title, host, {
+                address = address,
+                provider = entry.provider,
+                name = entry.name,
+                paneFlag = entry.paneFlag,
+                cwd = cwd.file_path,
+                path = path,
+              })
+            else
+              if path and path:sub(1, 2) == "~/" then
+                path = options.home .. path:sub(2)
+              elseif path and path:sub(1, 1) ~= "/" then
+                path = cwd.file_path .. "/" .. path
+              end
+              open_review(current_window, pane, entry, cwd.file_path, {}, path)
+            end
+          end
           if not entry.pathPrompt then
-            open_review(window, pane, entry, cwd.file_path, {})
+            open_shortcut(window)
             return
           end
           window:perform_action(
@@ -230,12 +299,7 @@ function M.setup(options)
                 if not path or path == "" then
                   return
                 end
-                if path:sub(1, 2) == "~/" then
-                  path = options.home .. path:sub(2)
-                elseif path:sub(1, 1) ~= "/" then
-                  path = cwd.file_path .. "/" .. path
-                end
-                open_review(current_window, pane, entry, cwd.file_path, {}, path)
+                open_shortcut(current_window, path)
               end),
             }),
             pane

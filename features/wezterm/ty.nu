@@ -20,6 +20,7 @@ Usage:
   ty session switch <session-id-or-name>
   ty pane address [pane-id]
   ty pane context [pane-id-or-address]
+  ty pane publish
   ty pane split <pane-id> --direction left|right|down|up|float [--cwd PATH] [--percent N]
   ty pane spawn <pane-id> --direction left|right|down|up|float [--cwd PATH] [--percent N] -- <command> [args...]
   ty pane run [pane-id] [--direction DIRECTION] [--cwd PATH] [--percent N] -- <command> [args...]
@@ -561,7 +562,7 @@ def pane [args: list<string>] {
             let id = pane-id $rest.0
             print --no-newline (pane-text $id)
         }
-        "address" | "context" => {
+        "address" | "context" | "publish" => {
             let action = $args.0
             if ($rest | length) > 1 { usage-error $"usage: ty pane ($action) [pane-id-or-address]" }
             let id = $rest.0? | default ($env.WEZTERM_PANE? | default "")
@@ -570,6 +571,11 @@ def pane [args: list<string>] {
             let target = pane-id $id
             let found = addressed-panes | where {|item| ($item.pane_id | into string) == $target } | get 0?
             if $found == null { error make {msg: $"No live WezTerm pane ($target)"} }
+            if $action == "publish" {
+                let value = $found.address | encode base64
+                print --no-newline $"(ansi -o $'1337;SetUserVar=SYSINIT_PANE_ADDRESS=($value)')(char bel)"
+                return
+            }
 
             let result = {
                 version: $version

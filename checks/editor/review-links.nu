@@ -133,7 +133,7 @@ def main [emitter: path, router: path, probe: path] {
         let requested = $root | path join requested
         let plan = $root | path join plan
         mkdir $bin
-        "#!/bin/sh\necho '{\"address\":\"pane:fixture:42\"}'\n" | save ($bin | path join ty)
+        "#!/bin/sh\nif [ \"$1\" = shortcut ]; then\n  printf '%s\\n' \"$@\"\nelse\n  echo '{\"address\":\"pane:fixture:42\"}'\nfi\n" | save ($bin | path join ty)
         '#!/bin/sh
 printf "%s\n" "$@" > "$REVIEW_REQUEST"
 touch "$REVIEW_REQUEST.done"
@@ -142,6 +142,18 @@ touch "$REVIEW_REQUEST.done"
         ^chmod +x ($bin | path join ty) ($bin | path join agent-diff) ($bin | path join leaf-pane)
 
         with-env {WEZTERM_PANE: '42', PATH: ($env.PATH | prepend $bin), REVIEW_REQUEST: $requested, REVIEW_PLAN: $plan} {
+            let address = $'pane:(("a" | fill --alignment center --character "a" --width 64)):42'
+            let request = {address: $address, uri: $uri, fullscreen: true} | to json --raw | encode hex
+            assert equal (^$emitter --dispatch $request | lines) [
+                shortcut nvim review --pane-id $address --cwd $repo --fullscreen --turn $id
+            ]
+            let filename = "a 'quoted' plan.md"
+            '# Fixture' | save ($repo | path join $filename)
+            let request = {address: $address, provider: leaf, name: plan, paneFlag: '--pane', cwd: $repo, path: $filename}
+                | to json --raw | encode hex
+            assert equal (^$emitter --dispatch $request | lines) [
+                shortcut leaf plan --pane $address --cwd $repo -- ($repo | path join $filename)
+            ]
             $turn | to json --raw | ^$emitter --hook --harness codex --auto-open
             'auto review' | save --force ($repo | path join uncommitted.txt)
             let edit_notice = $edit | to json --raw | ^$emitter --hook --harness codex --auto-open | from json

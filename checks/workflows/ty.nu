@@ -156,6 +156,10 @@ def main [script: path, nuwez_module: path] {
         ($context.pane.pane_id == 7 and $context.pane.address == $address)
         'pane context returned a different pane'
     )
+    let advertised = do $ty [pane publish $address]
+    do $check (
+        $advertised.exit_code == 0 and $advertised.stdout == $"(char --unicode '001b')]1337;SetUserVar=SYSINIT_PANE_ADDRESS=($address | encode base64)(char bel)"
+    ) 'pane published a different address'
     let discovered = do $ty [panes --addresses] | get stdout | from json | get panes.0.address
     (do
         $check

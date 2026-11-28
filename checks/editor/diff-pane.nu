@@ -178,7 +178,9 @@ def main [script: path, fixture: path, ty: path] {
             let metadata = $root | path join state agent-diff links retention ($project | hash sha256)
             mkdir $metadata
             $turn | save ($metadata | path join last-completed)
-            let snapshot_retry = ^$nu.current-exe --no-config-file $script --cwd $project --last-turn | complete
+            let snapshot_retry = with-env {REVIEW_NO_CLIENTS: '1'} {
+                ^$nu.current-exe --no-config-file $script --cwd $project --last-turn --background | complete
+            }
             assert equal $snapshot_retry.exit_code 0 $snapshot_retry.stderr
             assert ($snapshot_retry.stdout | str starts-with Reused)
             let snapshot_index = ($snapshot_split | enumerate | where item == --listen | first | get index) + 1
