@@ -32,6 +32,7 @@
     shell-script-authoring = "code-write-shell";
     skills-ecosystem-discovery = "skill-discover";
     taskwarrior = "task-manage";
+    terminal-shortcut-authoring = "terminal-shortcut-authoring";
     ty = "terminal-wezterm";
     untangle-codebase = "code-refactor-architecture";
     worklog = "work-report-activity";

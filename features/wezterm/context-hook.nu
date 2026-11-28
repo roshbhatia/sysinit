@@ -13,7 +13,7 @@ def main [] {
     {
         hookSpecificOutput: {
             hookEventName: 'SessionStart'
-            additionalContext: $"Your WezTerm pane is ($address). Use the ty skill to act beside this pane, and leaf-pane for requested plan and diff reviews."
+            additionalContext: $"Your WezTerm pane is ($address). Use the ty skill to act beside this pane. Run ty shortcuts to discover plan and diff review commands."
         }
     } | to json --raw
 }

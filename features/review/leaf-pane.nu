@@ -14,7 +14,10 @@ def --wrapped main [
     --wait: duration
     ...args: string
 ] {
-    if $view == null or $view in [--help -h help] {
+    if $view == null or $view in [--help -h help] or $args in [
+        [--help]
+        [-h]
+    ] {
         print --no-newline $usage
         return
     }

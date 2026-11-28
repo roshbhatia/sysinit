@@ -13,6 +13,8 @@ Usage:
   ty sessions
   ty panes [--addresses]
   ty clients
+  ty shortcuts
+  ty shortcut <provider> <name> [args...]
   ty session open <session-id-or-name>
   ty session launch <session-id-or-name>
   ty session switch <session-id-or-name>
@@ -75,6 +77,28 @@ def call [
 
 def emit [value: record] {
     print ($value | to json --raw)
+}
+
+def shortcuts [] {
+    let catalog = $env.SYSINIT_TY_SHORTCUTS?
+    if $catalog == null { return [] }
+    open --raw $catalog | from json --strict
+}
+
+def shortcut [args: list<string>] {
+    let provider = $args.0?
+    let name = $args.1?
+    if $provider == null or $name == null {
+        usage-error "usage: ty shortcut <provider> <name> [args...]"
+    }
+    let entry = shortcuts | where provider == $provider | where name == $name | first 1 | get 0?
+    if $entry == null { usage-error $"Unknown shortcut ($provider) ($name). See ty shortcuts." }
+
+    let command = $entry.command.0
+    if (which $command | is-empty) {
+        error make {msg: $"Shortcut ($provider) ($name) requires ($command) on PATH"}
+    }
+    exec $command ...($entry.command | skip 1) ...($args | skip 2)
 }
 
 def --env address-mux [] {
@@ -598,6 +622,13 @@ def --wrapped main [...args: string] {
                     clients: (list-mux list-clients clients)
                 }
             }
+            "shortcuts" => {
+                emit {
+                    version: $version
+                    shortcuts: (shortcuts | select provider name title)
+                }
+            }
+            "shortcut" => { shortcut ($args | skip 1) }
             "session" => { session ($args | skip 1) }
             "pane" => { pane ($args | skip 1) }
             $other => { usage-error $"unknown command \"($other)\"" }

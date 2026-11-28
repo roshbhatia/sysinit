@@ -85,6 +85,11 @@
     "avoid": ["desktop-control"]
   },
   {
+    "prompt": "Add a ty shortcut for this terminal command and make it available in the WezTerm palette",
+    "expected": ["terminal-shortcut-authoring"],
+    "avoid": ["desktop-control"]
+  },
+  {
     "prompt": "Show the worktree changes since my existing review checkpoint",
     "expected": ["workflow-route-local"],
     "avoid": ["review-adversarial"]

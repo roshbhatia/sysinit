@@ -72,11 +72,12 @@ in
           file = lib.getExe pkgs.file;
           home = config.home.homeDirectory;
           path = paths.getPathString config.home.username config.home.homeDirectory;
+          inherit (pkgs.sysinit-ty) shortcuts;
         }
       )
     }))
     package.path = package.path .. ";${luaSource}/?.lua;${luaSource}/?/init.lua"
-    local config = require("sysinit.pkg.bootstrap").build({ palette_entries = { review } })
+    local config = require("sysinit.pkg.bootstrap").build({ palette_entries = review })
     config.visual_bell_on_copy = true
     links.configure_mouse(config)
     links.configure_hyperlinks(config)

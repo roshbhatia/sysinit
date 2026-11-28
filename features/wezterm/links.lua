@@ -54,6 +54,13 @@ local function source_position(pane, reference, home)
 end
 
 function M.setup(options)
+  local worktree_review
+  for _, shortcut in ipairs(options.shortcuts) do
+    if shortcut.provider == "nvim" and shortcut.name == "review" then
+      worktree_review = shortcut
+    end
+  end
+
   local function run(window, title, command)
     local args = { "/usr/bin/env", "PATH=" .. options.path }
     for _, arg in ipairs(command) do
@@ -76,24 +83,31 @@ function M.setup(options)
     return false
   end
 
-  local function open_review(window, pane, directory, turn)
+  local function open_review(window, pane, entry, directory, args, path)
     local command = {
-      options.bin .. "/agent-diff",
-      "--pane-id=" .. pane:pane_id(),
+      "/usr/bin/env",
+      "PATH=" .. options.path,
+      options.bin .. "/ty",
+      "shortcut",
+      entry.provider,
+      entry.name,
+      entry.paneFlag .. "=" .. pane:pane_id(),
       "--cwd=" .. directory,
     }
-    if turn then
-      command[#command + 1] = "--turn=" .. turn
+    for _, arg in ipairs(args) do
+      command[#command + 1] = arg
     end
     if window:get_dimensions().is_full_screen then
       command[#command + 1] = "--fullscreen"
     end
-    table.insert(command, 1, "PATH=" .. options.path)
-    table.insert(command, 1, "/usr/bin/env")
+    if path then
+      command[#command + 1] = "--"
+      command[#command + 1] = path
+    end
     local ok, err = pcall(wezterm.background_child_process, command)
     if not ok then
-      wezterm.log_error("Review changes: " .. tostring(err))
-      window:toast_notification("Review changes", tostring(err), nil, 4000)
+      wezterm.log_error(entry.title .. ": " .. tostring(err))
+      window:toast_notification(entry.title, tostring(err), nil, 4000)
     end
   end
 
@@ -112,9 +126,10 @@ function M.setup(options)
         "Review changes",
         { options.bin .. "/agent-review-link", "--resolve", uri, "--json" }
       )
-      if resolved then
+      if resolved and worktree_review then
         local target = wezterm.json_parse(resolved)
-        open_review(window, pane, target.directory, target.turn)
+        local args = target.turn and { "--turn=" .. target.turn } or {}
+        open_review(window, pane, worktree_review, target.directory, args)
       end
       return false
     end
@@ -185,25 +200,51 @@ function M.setup(options)
     return false
   end)
 
-  return {
-    brief = "Open Worktree Review",
-    action = wezterm.action_callback(function(window, pane)
-      if not can_review(window, pane) then
-        return
-      end
-      local cwd = pane:get_current_working_dir()
-      if cwd and cwd.file_path then
-        open_review(window, pane, cwd.file_path)
-      else
-        window:toast_notification(
-          "Review changes",
-          "The focused pane has no working directory",
-          nil,
-          4000
-        )
-      end
-    end),
-  }
+  local palette = {}
+  for _, entry in ipairs(options.shortcuts) do
+    if entry.paneFlag then
+      palette[#palette + 1] = {
+        brief = entry.title,
+        action = wezterm.action_callback(function(window, pane)
+          if not can_review(window, pane) then
+            return
+          end
+          local cwd = pane:get_current_working_dir()
+          if not cwd or not cwd.file_path then
+            window:toast_notification(
+              entry.title,
+              "The focused pane has no working directory",
+              nil,
+              4000
+            )
+            return
+          end
+          if not entry.pathPrompt then
+            open_review(window, pane, entry, cwd.file_path, {})
+            return
+          end
+          window:perform_action(
+            wezterm.action.PromptInputLine({
+              description = entry.pathPrompt,
+              action = wezterm.action_callback(function(current_window, _, path)
+                if not path or path == "" then
+                  return
+                end
+                if path:sub(1, 2) == "~/" then
+                  path = options.home .. path:sub(2)
+                elseif path:sub(1, 1) ~= "/" then
+                  path = cwd.file_path .. "/" .. path
+                end
+                open_review(current_window, pane, entry, cwd.file_path, {}, path)
+              end),
+            }),
+            pane
+          )
+        end),
+      }
+    end
+  end
+  return palette
 end
 
 return M

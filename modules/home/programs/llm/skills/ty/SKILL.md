@@ -111,16 +111,21 @@ output before retrying. The action may have reached WezTerm.
 ### Present a plan or diff
 
 Use the requested pane, or omit `--pane` to open beside the current pane.
-Run `leaf-pane` where the review pane can read the checkout and write the
+Run the Leaf shortcut where the review pane can read the checkout and write the
 result to the same local filesystem.
 
 ```sh
-leaf-pane plan --pane "$address" -- /path/to/plan.md
-leaf-pane review --pane "$address" --cwd "$PWD" -- --staged
-agent-diff --pane-id "$address" --cwd "$PWD" --background
+ty shortcuts
+ty shortcut leaf plan --pane "$address" -- /path/to/plan.md
+ty shortcut leaf review --pane "$address" --cwd "$PWD" -- --staged
+ty shortcut nvim review --pane-id "$address" --cwd "$PWD" --background
 ```
 
-`leaf-pane` returns the new pane ID and a private local `result` path. Leaf
+The same actions appear in the WezTerm command palette. Each shortcut passes
+arguments to its review tool, `leaf-pane` or `agent-diff`.
+Use the `terminal-shortcut-authoring` skill when adding or reviewing a shortcut.
+
+Leaf shortcuts return the new pane ID and a private local `result` path. Leaf
 writes the verdict and comments there atomically. Read that JSON when it
 appears. An outcome of `closed` means the reviewer closed the pane before
 sending a verdict. Use `--wait 10min` to get the outcome in the command's JSON

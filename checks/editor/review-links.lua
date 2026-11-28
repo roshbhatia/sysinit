@@ -1,10 +1,16 @@
 local router, review_uri, root, file_uri, turn = table.unpack(arg)
-local handler, routed, notice, default_path
+local handler, routed, notice, default_path, prompt
 local domain = "unix"
 local fullscreen = false
 
 package.loaded.wezterm = {
-  action = { OpenLinkAtMouseCursor = "open", Nop = "nop" },
+  action = {
+    OpenLinkAtMouseCursor = "open",
+    Nop = "nop",
+    PromptInputLine = function(options)
+      return options
+    end,
+  },
   action_callback = function(callback)
     return callback
   end,
@@ -46,7 +52,7 @@ package.loaded.wezterm = {
       end
       return false, "", "Invalid review link"
     end
-    assert(args[3] ~= "/profile/bin/agent-diff", "review launch must be asynchronous")
+    assert(args[4] ~= "shortcut", "review launch must be asynchronous")
     routed = args
     return true, "", ""
   end,
@@ -61,6 +67,9 @@ local window = {
   end,
   toast_notification = function(_, _, message)
     notice = message
+  end,
+  perform_action = function(_, action)
+    prompt = action
   end,
 }
 local pane = {
@@ -93,17 +102,30 @@ assert(captured_down.action == "open")
 assert(captured_up.action == "nop")
 assert(normal_up.action == "open")
 
-local review = links.setup({
+local palette = links.setup({
   bin = "/profile/bin",
   home = "/home/test",
   file = "/bin/file",
   path = "/profile/bin",
+  shortcuts = {
+    { provider = "nvim", name = "review", title = "Open Worktree Review", paneFlag = "--pane-id" },
+    { provider = "leaf", name = "review", title = "Review Changes in Leaf", paneFlag = "--pane" },
+    {
+      provider = "leaf",
+      name = "plan",
+      title = "Review Plan in Leaf",
+      paneFlag = "--pane",
+      pathPrompt = "Path to the plan",
+    },
+    { provider = "fixture", name = "cli", title = "CLI only" },
+  },
 })
 assert(handler(window, pane, review_uri) == false)
-assert(routed[3] == "/profile/bin/agent-diff")
-assert(routed[4] == "--pane-id=42")
-assert(routed[5] == "--cwd=" .. root)
-assert(routed[6] == (turn and "--turn=" .. turn or nil))
+assert(routed[3] == "/profile/bin/ty" and routed[4] == "shortcut")
+assert(routed[5] == "nvim" and routed[6] == "review")
+assert(routed[7] == "--pane-id=42")
+assert(routed[8] == "--cwd=" .. root)
+assert(routed[9] == (turn and "--turn=" .. turn or nil))
 fullscreen = true
 assert(handler(window, pane, review_uri) == false)
 assert(routed[#routed] == "--fullscreen")
@@ -111,14 +133,30 @@ assert(routed[#routed] == "--fullscreen")
 local config = { hyperlink_rules = {} }
 links.configure_hyperlinks(config)
 assert(config.hyperlink_rules[1].format == "$1")
-assert(review.brief == "Open Worktree Review")
+assert(#palette == 3)
+assert(palette[1].brief == "Open Worktree Review")
 routed = nil
-review.action(window, pane)
+palette[1].action(window, pane)
 local palette_route = assert(routed)
-assert(palette_route[3] == "/profile/bin/agent-diff")
-assert(palette_route[4] == "--pane-id=42")
-assert(palette_route[5] == "--cwd=" .. root)
-assert(palette_route[6] == "--fullscreen")
+assert(palette_route[5] == "nvim" and palette_route[6] == "review")
+assert(palette_route[7] == "--pane-id=42")
+assert(palette_route[8] == "--cwd=" .. root)
+assert(palette_route[9] == "--fullscreen")
+
+palette[2].action(window, pane)
+local leaf_review = assert(routed)
+assert(leaf_review[5] == "leaf" and leaf_review[6] == "review" and leaf_review[7] == "--pane=42")
+
+routed = nil
+palette[3].action(window, pane)
+assert(prompt.description == "Path to the plan")
+prompt.action(window, pane, nil)
+assert(routed == nil)
+prompt.action(window, pane, "a plan.md")
+local leaf_plan = assert(routed)
+assert(leaf_plan[5] == "leaf" and leaf_plan[6] == "plan" and leaf_plan[7] == "--pane=42")
+assert(leaf_plan[9] == "--fullscreen" and leaf_plan[10] == "--")
+assert(leaf_plan[11] == root .. "/a plan.md")
 fullscreen = false
 
 routed = nil

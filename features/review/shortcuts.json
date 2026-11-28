@@ -1,0 +1,24 @@
+[
+  {
+    "provider": "nvim",
+    "name": "review",
+    "title": "Open Worktree Review",
+    "command": ["agent-diff", "--json"],
+    "paneFlag": "--pane-id"
+  },
+  {
+    "provider": "leaf",
+    "name": "review",
+    "title": "Review Changes in Leaf",
+    "command": ["leaf-pane", "review"],
+    "paneFlag": "--pane"
+  },
+  {
+    "provider": "leaf",
+    "name": "plan",
+    "title": "Review Plan in Leaf",
+    "command": ["leaf-pane", "plan"],
+    "paneFlag": "--pane",
+    "pathPrompt": "Path to the plan"
+  }
+]
