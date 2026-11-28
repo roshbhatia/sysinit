@@ -254,6 +254,11 @@ in
                 type = "command";
                 command = gateHook "SessionStart";
               }
+              {
+                type = "command";
+                command = "${profileBin}/wezterm-agent-context";
+                timeout = 3;
+              }
             ];
           }
         ];

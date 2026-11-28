@@ -17,6 +17,7 @@ Usage:
   ty session launch <session-id-or-name>
   ty session switch <session-id-or-name>
   ty pane address [pane-id]
+  ty pane context [pane-id-or-address]
   ty pane split <pane-id> --direction left|right|down|up|float [--cwd PATH] [--percent N]
   ty pane spawn <pane-id> --direction left|right|down|up|float [--cwd PATH] [--percent N] -- <command> [args...]
   ty pane read <pane-id>
@@ -515,8 +516,9 @@ def pane [args: list<string>] {
             let id = pane-id $rest.0
             print --no-newline (pane-text $id)
         }
-        "address" => {
-            if ($rest | length) > 1 { usage-error "usage: ty pane address [pane-id]" }
+        "address" | "context" => {
+            let action = $args.0
+            if ($rest | length) > 1 { usage-error $"usage: ty pane ($action) [pane-id-or-address]" }
             let id = $rest.0? | default ($env.WEZTERM_PANE? | default "")
             if $id == "" { usage-error "provide a pane ID or run this command from a WezTerm pane" }
 
@@ -524,12 +526,19 @@ def pane [args: list<string>] {
             let found = addressed-panes | where {|item| ($item.pane_id | into string) == $target } | get 0?
             if $found == null { error make {msg: $"No live WezTerm pane ($target)"} }
 
-            emit {
+            let result = {
                 version: $version
-                action: "pane.address"
+                action: $"pane.($action)"
                 pane_id: $target
                 address: $found.address
             }
+            emit (
+                if $action == "context" {
+                    $result | insert pane $found
+                } else {
+                    $result
+                }
+            )
         }
         "wait" => { wait-for-text $rest }
         "send" => { send $rest }

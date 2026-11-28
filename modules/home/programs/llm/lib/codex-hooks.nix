@@ -30,6 +30,13 @@ in
     (gate "UserPromptSubmit")
   ];
   hooks = {
+    SessionStart = [
+      {
+        hooks = [
+          ((commandHook "${profileBin}/wezterm-agent-context") // { timeout = 3; })
+        ];
+      }
+    ];
     PreToolUse = [ { hooks = [ (commandHook "${profileBin}/codex-gate-hook") ]; } ];
     PostToolUse = [
       { hooks = [ (commandHook "${profileBin}/gate-hook-codex-posttooluse") ]; }

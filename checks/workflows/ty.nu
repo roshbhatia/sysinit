@@ -150,6 +150,12 @@ def main [script: path, nuwez_module: path] {
     ) "submit did not press Enter"
 
     let address = do $ty [pane address 7] | get stdout | from json | get address
+    let context = do $ty [pane context $address] | get stdout | from json
+    (do
+        $check
+        ($context.pane.pane_id == 7 and $context.pane.address == $address)
+        'pane context returned a different pane'
+    )
     let discovered = do $ty [panes --addresses] | get stdout | from json | get panes.0.address
     (do
         $check

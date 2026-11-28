@@ -3,6 +3,6 @@
   perSystem =
     { pkgs, ... }:
     {
-      packages = { inherit (pkgs) agent-diff agent-review-link; };
+      packages = { inherit (pkgs) agent-diff agent-review-link leaf-pane; };
     };
 }

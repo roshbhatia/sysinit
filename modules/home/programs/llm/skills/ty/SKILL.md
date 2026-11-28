@@ -1,6 +1,6 @@
 ---
 name: ty
-description: Drive WezTerm from the CLI. Use to find or read a pane, run a command in a split, manage tabs or layout, or target a Neovim editor by worktree. Use with agent-diff when the user names a caller pane or asks to preserve focus.
+description: Drive WezTerm from the CLI. Use to find or read a pane, run a command in a split, manage layout, or present a plan or diff for review with Leaf or Neovim.
 ---
 
 # WezTerm and Neovim control
@@ -19,6 +19,7 @@ For example, `nuwez panes | get panes` selects the pane records.
 ```sh
 ty sessions
 ty panes
+ty pane context
 ty clients
 ty catalog
 ty sessions | jq '.sessions'
@@ -39,6 +40,10 @@ Pane actions accept the address wherever they accept a numeric ID. Use the
 same mux connection, including the same `WEZTERM_UNIX_SOCKET` when selecting
 one explicitly. Addresses survive moving a pane between tabs and expire when
 the pane closes or the mux socket is replaced.
+
+`ty pane context` returns the current pane's address and live layout. It also
+accepts a pane ID or address. Claude Code and Codex session-start hooks supply
+the verified origin address when the harness starts inside a live WezTerm pane.
 
 `catalog` combines the session and pane arrays. Use the target the user
 named. For “here” or “beside you,” use `$WEZTERM_PANE` after confirming it
@@ -102,6 +107,25 @@ If a split, launch, or send times out, inspect the pane list or the target’s
 output before retrying. The action may have reached WezTerm.
 
 ## Read scrollback and arrange panes
+
+### Present a plan or diff
+
+Use the requested pane, or omit `--pane` to open beside the current pane.
+Run `leaf-pane` where the review pane can read the checkout and write the
+result to the same local filesystem.
+
+```sh
+leaf-pane plan --pane "$address" -- /path/to/plan.md
+leaf-pane review --pane "$address" --cwd "$PWD" -- --staged
+agent-diff --pane-id "$address" --cwd "$PWD" --background
+```
+
+`leaf-pane` returns the new pane ID and a private local `result` path. Leaf
+writes the verdict and comments there atomically. Read that JSON when it
+appears. An outcome of `closed` means the reviewer closed the pane before
+sending a verdict. Use `--wait 10min` to get the outcome in the command's JSON
+response when the workflow needs to wait for the reviewer. Keep plan files
+and review results local unless the user asks to publish them.
 
 For operations outside `ty`, use the native command. Discover verbs with
 `wezterm cli --help` and arguments with `wezterm cli COMMAND --help`.
