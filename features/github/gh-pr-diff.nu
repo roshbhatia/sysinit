@@ -40,7 +40,6 @@ def main [
     if $history and $tool != nvim { error make {msg: '--history uses Neovim'} }
 
     let pr = $parsed | first
-
     let state = $env.XDG_STATE_HOME? | default ($env.HOME | path join .local state)
 
     let directory = $state | path join gh-dash reviews ($pr.owner | str lowercase) ($pr.repo | str lowercase) $pr.number
@@ -86,15 +85,10 @@ def main [
     git-command $directory [init --quiet '--template=']
 
     let endpoint = $'repos/($pr.owner)/($pr.repo)'
-
     let pull = api $'($endpoint)/pulls/($pr.number)'
-
     let base = revision $pull.base.sha
-
     let head = revision $pull.head.sha
-
     let comparison = api $'($endpoint)/compare/($base)...($head)'
-
     let merge_base = revision $comparison.merge_base_commit.sha
 
     let depth = if $history {

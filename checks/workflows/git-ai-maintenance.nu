@@ -29,7 +29,6 @@ def check [script: path, waiter: path] {
 
     try {
         let path = $root | path join metrics-db
-
         let now = 2_000_000_000
 
         let preserved = [
@@ -60,15 +59,10 @@ def check [script: path, waiter: path] {
         execute $path $seed
 
         let ready = $root | path join ready
-
         let insert = $root | path join insert
-
         let inserted = $root | path join inserted
-
         let lock = $root | path join lock
-
         let locked = $root | path join locked
-
         let release = $root | path join release
 
         let wait_insert = [$nu.current-exe --no-config-file $waiter $insert] | each { to json --raw } | str join ' '
@@ -107,15 +101,11 @@ ROLLBACK;
             wait-for $ready
 
             let before = rows $path 'SELECT * FROM metrics ORDER BY id'
-
             let expected = $before | where {|row| $row.id not-in [10 11]} | to json --raw | hash sha256
-
             let snapshot = $before | to json --raw | hash sha256
-
             let dry_run = maintain $path 100 7 --now $now
 
             assert equal $dry_run.status would-prune
-
             assert equal $dry_run.candidates 2
 
             assert equal (
@@ -127,9 +117,7 @@ ROLLBACK;
             let applied = maintain $path 100 7 --apply --now $now
 
             assert equal $applied.deleted 2
-
             assert equal $applied.status compacted
-
             assert ($applied.after_bytes < $applied.before_bytes)
 
             assert equal (
@@ -163,7 +151,6 @@ ROLLBACK;
             let busy = ^$nu.current-exe --no-config-file $script --database $path --max-session-bytes 100 --apply | complete
 
             assert equal $busy.exit_code 0 $busy.stderr
-
             assert equal ($busy.stdout | from json | get status) busy
 
             touch $release
@@ -201,11 +188,8 @@ ROLLBACK;
         execute $paged $data
 
         assert equal (maintain $paged 10000 7 --now $now | get candidates) 0
-
         assert equal (maintain $paged 210 7 --now $now | get candidates) 1
-
         assert equal (maintain $paged 210 7 --apply --now $now | get deleted) 1
-
         assert equal (rows $paged 'SELECT min(id) AS id FROM metrics' | first | get id) 2
 
         let chunks = $root | path join chunks.db
@@ -222,7 +206,6 @@ ROLLBACK;
         execute $chunks $data
 
         assert equal (maintain $chunks 100 7 --apply --now $now | get deleted) 130
-
         assert equal (rows $chunks 'SELECT id FROM metrics' | get id) [131]
     } catch {|failure|
         rm --recursive --force $root

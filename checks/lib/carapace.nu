@@ -3,7 +3,6 @@ use ./process.nu checked-command
 
 export def install [root: path, bridge: path, specifications: record] {
     let bridge_directory = $root | path join carapace bridge zsh
-
     let specification_directory = $root | path join carapace specs
 
     mkdir $bridge_directory $specification_directory

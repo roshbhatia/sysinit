@@ -8,17 +8,11 @@ def main [script: path, fixture: path, ty: path] {
     } | path expand --strict
 
     let fixture = $fixture | path expand --strict
-
     let root = mktemp --directory --tmpdir-path /tmp | path expand --strict
-
     let bin = $root | path join bin
-
     let project = $root | path join project
-
     let plain = $root | path join 'plain directory'
-
     let home = $root | path join home
-
     let runtime = $root | path join runtime
 
     let gui_directory = if $nu.os-info.name == macos {
@@ -30,7 +24,6 @@ def main [script: path, fixture: path, ty: path] {
     let alias_name = if $nu.os-info.name == macos { 'default-org.wezfurlong.wezterm' } else { 'x11-:0-org.wezfurlong.wezterm' }
 
     let socket = $gui_directory | path join gui-sock-fixture
-
     let other_socket = $gui_directory | path join gui-sock-other
 
     let ty_command = [

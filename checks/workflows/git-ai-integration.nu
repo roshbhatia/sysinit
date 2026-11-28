@@ -2,7 +2,6 @@ use std/assert
 
 def run-command [arguments: list<string>, --data: string, --unchecked] {
     let program = $arguments | first
-
     let arguments = $arguments | skip 1
 
     let result = if $data == null {
@@ -56,12 +55,10 @@ def main [
     storage: path
 ] {
     let git = which git | first | get path
-
     let root = mktemp --directory --tmpdir-path /tmp | path expand --strict
 
     try {
         let home = $root | path join home
-
         let repo = $root | path join repo
 
         mkdir $home $repo

@@ -34,7 +34,6 @@ def main [path: path] {
         }
 
         assert equal $header.name $entry.name $entry.path
-
         assert ($header.name =~ '^[a-z0-9]+(-[a-z0-9]+)*$' and ($header.name | str length) <= 64) $entry.path
 
         assert (
@@ -55,31 +54,21 @@ def main [path: path] {
 
         if 'metadata' in ($header | columns) {
             assert (($header.metadata | describe) | str starts-with record) $entry.path
-
             assert ($header.metadata | values | all {|value| ($value | describe) == string}) $entry.path
         }
     }
 
     let claude = frontmatter $manifest.rendered
-
     let portable = frontmatter $manifest.amp
 
     assert equal $claude.disable-model-invocation false
-
     assert equal $claude.model haiku
-
     assert ('model' not-in ($portable | columns))
-
     assert ('disable-model-invocation' not-in ($portable | columns))
-
     assert equal $portable.description "It's a fixture"
-
     assert equal $portable.license MIT
-
     assert equal $portable.compatibility 'Requires Git'
-
     assert equal $portable.metadata.author sysinit
-
     assert (($manifest.guidance | lines | length) <= 100)
 
     for case in $manifest.cases {

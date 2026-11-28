@@ -12,7 +12,6 @@ export def retain-turn [
     after: string
 ] {
     let turn = [$before $after] | str join ':' | hash sha256 | str substring 0..<16
-
     let ref = $'($namespace)/($turn)'
 
     let updated = $"update ($ref)/before ($before)\nupdate ($ref)/after ($after)\n" | ^git -C $checkout update-ref --stdin | complete
@@ -50,7 +49,6 @@ export def prune-turns [state: path, checkout: path, --force] {
     if not ($metadata | path exists) { return }
 
     let now = date now
-
     let stamp = $metadata | path join last-pruned
 
     let last_pruned = try {

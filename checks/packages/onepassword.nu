@@ -19,7 +19,6 @@ def main [module: path, fixture: path] {
         }
 
         let log = $root | path join calls.jsonl
-
         let clipboard = $root | path join clipboard
 
         with-env {PATH: ($env.PATH | prepend $root), OP_TEST_LOG: $log, OP_TEST_CLIPBOARD: $clipboard} {

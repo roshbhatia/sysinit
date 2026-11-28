@@ -16,7 +16,6 @@ def main [source: path, fixture: path] {
 
     try {
         let backend = $root | path join backend
-
         let focus = $root | path join 'focus handler'
 
         for entry in [

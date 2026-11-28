@@ -2,11 +2,8 @@ const root = path self | path dirname | path dirname
 
 def main [] {
     let version = open ($root | path join _sources generated.json) | get pi-coding-agent.version
-
     let project = $root | path join checks agents pi-types
-
     let manifest = open ($project | path join package.json)
-
     let sdk = ["@earendil-works/pi-coding-agent" "@earendil-works/pi-tui"]
 
     if ($sdk | all {|package| ($manifest.devDependencies | get $package) == $version }) { return }
@@ -27,7 +24,6 @@ def main [] {
         if $updated.exit_code != 0 { error make {msg: $updated.stderr} }
 
         let lockfile = $staging | path join package-lock.json
-
         let hash = ^prefetch-npm-deps $lockfile | complete
 
         if $hash.exit_code != 0 { error make {msg: $hash.stderr} }

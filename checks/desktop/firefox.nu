@@ -6,9 +6,7 @@ def main [fixtures: path, tridactyl: path] {
             let css = $fixture | get $name
 
             assert not ($css =~ '@(?:base\w+|opacity|blur|monospace-font|sans-font)\s*@') $name
-
             assert not ($css | str contains 'var(--sysinit-') $name
-
             assert ($css | str contains ('#' + $fixture.background)) $name
         }
 
@@ -27,7 +25,6 @@ def main [fixtures: path, tridactyl: path] {
         | where {|line| $line | str starts-with 'bind '}
     ) {
         let fields = $line | split row --regex '\s+' | skip 1
-
         let explicit_mode = $fields.0 | str starts-with '--mode='
 
         let mode = if $explicit_mode {

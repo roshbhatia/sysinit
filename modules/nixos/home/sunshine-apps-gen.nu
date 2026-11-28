@@ -22,7 +22,6 @@ def cover-from-url [url, key: string, covers: path] {
 
     try {
         let download = $covers | path join ($key + '.download')
-
         let downloaded = ^curl --fail --location --silent --show-error --output $download $url | complete
 
         if $downloaded.exit_code != 0 { return null }
@@ -64,7 +63,6 @@ def steam-games [home: path, covers: path] {
 
 def heroic-games [home: path, covers: path] {
     let heroic = $home | path join .config heroic
-
     let epic_library = $heroic | path join store_cache legendary_library.json
 
     let epic_games = if ($epic_library | path exists) {
@@ -92,7 +90,6 @@ def heroic-games [home: path, covers: path] {
             let metadata = $epic_games | where {|row| $row.app_name? == $game.app_name} | last 1 | get --optional 0 | default {}
 
             let url = $metadata.art_cover? | default --empty $metadata.art_square?
-
             let art = cover-from-url $url $'epic-($game.app_name)' $covers
 
             if $art != null { $entry = $entry | upsert image-path $art }
@@ -124,7 +121,6 @@ def heroic-games [home: path, covers: path] {
             }
 
             let url = $metadata.art_cover? | default --empty $metadata.art_square?
-
             let art = cover-from-url $url $'gog-($game.appName)' $covers
 
             if $art != null { $entry = $entry | upsert image-path $art }
@@ -138,9 +134,7 @@ def heroic-games [home: path, covers: path] {
 
 def main [] {
     let directory = $env.HOME | path join .config sunshine
-
     let covers = $directory | path join covers
-
     let extra = $directory | path join extra-apps.json
 
     let additions = if ($extra | path exists) {

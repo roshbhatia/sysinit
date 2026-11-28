@@ -68,7 +68,6 @@ export def "attribution notes" [--commit: string, --staged] {
     if $staged and $commit != null { error make {msg: "choose --staged or --commit"} }
 
     let target = if $commit != null { [--commit $commit] } else if $staged { [--staged] } else { [] }
-
     let result = (^changes note list --provider git-ai --json ...$target | complete)
 
     if $result.exit_code != 0 { error make {msg: $"changes failed: ($result.stderr | str trim)"} }

@@ -55,12 +55,10 @@ echo "never change"
             match $mode {
                 clean => {
                     assert equal $output {text: $text, status: clean}
-
                     assert (not ($calls | path exists))
                 }
                 unavailable => {
                     assert equal $output {text: $text, status: unavailable}
-
                     assert (not ($calls | path exists))
                 }
                 accepted => { assert equal $output {text: ($fixed | str replace --regex '^use ' 'Use '), status: fm} }
@@ -76,7 +74,6 @@ echo "never change"
         }
 
         assert equal $unicode.exit_code 0 $unicode.stderr
-
         assert equal ($unicode.stdout | from json) {text: 'café use `42`.', status: deterministic}
     } catch {|failure|
         rm --recursive --force $root

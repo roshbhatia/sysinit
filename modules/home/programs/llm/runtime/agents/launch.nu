@@ -11,7 +11,6 @@ Harness arguments pass through unchanged. List writes JSON.'
 
 def launch-choices [--all] {
     let catalog = agent-catalog
-
     let favorites = $catalog.favorites? | default [] | enumerate
 
     $catalog.agents

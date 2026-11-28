@@ -8,7 +8,6 @@ def command-output [program: string, arguments: list<string>] {
 
 def attempt [job: record] {
     let label = $job.label? | default ''
-
     let parts = $label | split row --number 2 ':'
 
     if ($parts.0 not-in [tq task-queue]) or $parts.1? == null { return {} }
@@ -32,9 +31,7 @@ def attempt [job: record] {
     ] | str join '-'
 
     let state = $env.XDG_STATE_HOME? | default ($env.HOME | path join .local state)
-
     let current = $state | path join tq
-
     let legacy = $state | path join task-queue
 
     let directory = if not ($current | path exists) and ($legacy | path type) == dir { $legacy } else { $current }
@@ -118,7 +115,6 @@ def respond [request: record, tq: string, viewer: string] {
         }
 
         let job = $snapshot | get $identifier
-
         let record = attempt $job
 
         let workspace = if ($record.terminal? | default '') != '' {
@@ -131,7 +127,6 @@ def respond [request: record, tq: string, viewer: string] {
 
         # tq has selected the attempt's tab before the launcher switches workspaces.
         let label = $workspace | default $'Pueue #($identifier)'
-
         let running = (status $job) == Running
 
         let command = if ($record.id? | default '') != '' {

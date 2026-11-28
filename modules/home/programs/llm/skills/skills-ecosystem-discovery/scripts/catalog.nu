@@ -1,8 +1,6 @@
 export def inventory [catalog: path, home: path, extra_roots: list<path>] {
     let declared = open --raw $catalog | from json
-
     let managed = $declared.roots | each {|root| $home | path join $root}
-
     let roots = $managed | append $extra_roots | uniq
 
     mut copies = {}
@@ -19,7 +17,6 @@ export def inventory [catalog: path, home: path, extra_roots: list<path>] {
 
         for file in $files {
             let name = $file | path dirname | path basename
-
             let previous = $copies | get --optional $name | default []
 
             let copy = {
@@ -61,11 +58,8 @@ def main [
     ...roots: path
 ] {
     let home = $home | default $env.HOME | path expand
-
     let config = $env.XDG_CONFIG_HOME? | default ($home | path join .config)
-
     let catalog = $catalog | default ($config | path join sysinit skills.json)
-
     let result = inventory $catalog $home ($roots | each {|root| $root | path expand})
 
     $result | to json | print

@@ -35,9 +35,7 @@ def main [output: path] {
     }
 
     let claude = $output | path join claude | path expand --strict
-
     let manifest = open ($claude | path join .claude-plugin plugin.json)
-
     let parts = $claude | path split
 
     for agent in $manifest.agents {

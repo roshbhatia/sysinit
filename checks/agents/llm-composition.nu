@@ -3,13 +3,10 @@ use ../lib/process.nu checked-command
 
 def main [configuration: path, templates: path] {
     let config = checked-command yq -o=json '.' $configuration | from json
-
     let carriers = $config.chains.PreToolUse | where {|step| $step.args?.reader? != null}
-
     let readers = $carriers | get args.reader | uniq
 
     assert equal ($readers | length) 1
-
     assert equal ($carriers | get provider | sort) [bash-guard read-router]
 
     let template = $readers.0 | split row '-t ' | last

@@ -2,13 +2,9 @@ use std/assert
 
 def main [script: path] {
     let script = $script | path expand --strict
-
     let root = mktemp --directory | path expand --strict
-
     let config = $root | path join config
-
     let bin = $root | path join bin
-
     let worktree = $root | path join 'working directory'
 
     mkdir ($config | path join sysinit) ($config | path join nushell) $bin $worktree
@@ -21,7 +17,6 @@ def main [script: path] {
         }
 
         assert equal $help.exit_code 0 $help.stderr
-
         assert ($help.stdout | str contains 'agents list')
 
         let fixture = '#!NU --no-config-file

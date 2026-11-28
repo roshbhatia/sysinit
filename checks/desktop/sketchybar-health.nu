@@ -53,7 +53,6 @@ def main [] {
 
     try {
         let binary = $root | path join bar
-
         let shell = $nu.current-exe
 
         ($'#!($shell) --no-config-file' + "\n" + (open --raw $fixture)) | save $binary
@@ -61,7 +60,6 @@ def main [] {
         ^chmod 700 $binary
 
         let calls = $root | path join calls.jsonl
-
         let reloaded = $root | path join reloaded
 
         with-env {HEALTH_TEST_CALLS: $calls, HEALTH_TEST_RELOADED: $reloaded, HEALTH_TEST_HEARTBEAT: '1000', HEALTH_TEST_MODE: healthy, XDG_CACHE_HOME: $root} {

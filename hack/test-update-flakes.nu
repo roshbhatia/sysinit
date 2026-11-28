@@ -21,7 +21,6 @@ def main [script: path, fixture: path] {
         ^git init --quiet $root
 
         let outer = $root | path join flake.nix
-
         let inner = $root | path join extras flake.nix
 
         '"github:owner/tool/v1.0.0?dir=extras" "github:owner/tool/main"' | save $outer

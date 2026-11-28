@@ -45,13 +45,9 @@ def main [
     $env.NIX_REMOTE = $'local?root=($root)/store'
 
     let first = fixture $root first
-
     let second = fixture $root second
-
     let third = fixture $root third
-
     let profiles = $root | path join nix/var/nix/profiles
-
     let current = $root | path join run/current-system
 
     mkdir $profiles ($current | path dirname)
@@ -67,7 +63,6 @@ def main [
     prune $script $profiles $current $backend
 
     assert equal (target ($profiles | path join system)) system-3-link
-
     assert equal (target ($profiles | path join system-3-link)) (target $current)
 
     for generation in [1 2] {
@@ -94,9 +89,7 @@ def main [
     }
 
     let race = $env.TMPDIR | path join system-generation-race
-
     let profiles = $race | path join nix/var/nix/profiles
-
     let current = $race | path join run/current-system
 
     mkdir $profiles ($current | path dirname)
@@ -112,9 +105,7 @@ def main [
     with-env {RACE_NEW_TARGET: $bash} { prune $script $profiles $current $racer }
 
     assert equal (target ($profiles | path join system)) system-4-link
-
     assert equal (target ($profiles | path join system-3-link)) (target $current)
-
     assert equal ($profiles | path join system-4-link | path type) symlink
 
     for generation in [1 2] {

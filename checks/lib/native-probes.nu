@@ -2,7 +2,6 @@ use std/assert
 
 def main [manifest: path] {
     let probes = open $manifest
-
     let root = $env.TMPDIR
 
     let environment = {

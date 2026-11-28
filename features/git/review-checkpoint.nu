@@ -14,9 +14,7 @@ def --wrapped git-output [...args: string] {
 
 export def snapshot [] {
     let index = git-output rev-parse --path-format=absolute --git-path index
-
     let temporary = mktemp --directory
-
     let alternate = $temporary | path join index
 
     let tree = try {

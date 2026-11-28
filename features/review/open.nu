@@ -28,9 +28,11 @@ def panes [] {
 }
 
 def restore-focus [previous: record, owner: record, review_pane: string] {
-    let selected = panes | where {|item|
-        $item.tab_id == $owner.tab_id and $item.is_active? == true
-    } | get -o 0.pane_id
+    let selected = (
+        panes
+        | where {|item| $item.tab_id == $owner.tab_id and $item.is_active? == true }
+        | get -o 0.pane_id
+    )
 
     if $selected == null or $selected == $previous.pane_id { return }
 
@@ -58,19 +60,21 @@ def rpc [socket: path, expression: string] {
 
 def select-review [socket: path, refresh: bool, range?: list<string>] {
     let lua = 'require("sysinit_workbench.review").select(_A.refresh, _A.range)'
-
-    let args = {refresh: $refresh} | merge (if $range != null { {range: $range} } else { {} }) | to json --raw | str replace --all "'" "''"
+    let range_fields = if $range != null { {range: $range} } else { {} }
+    let args = (
+        {refresh: $refresh}
+        | merge $range_fields
+        | to json --raw
+        | str replace --all "'" "''"
+    )
 
     rpc $socket ("luaeval('" + $lua + "', json_decode('" + $args + "'))")
 }
 
 def jump-to-source [socket: path, position: record, review: bool] {
     let lua = 'require("sysinit_workbench.source").jump(_A.position, _A.review) and 1 or 0'
-
     let args = {position: $position, review: $review} | to json --raw | str replace --all "'" "''"
-
     let expression = "luaeval('" + $lua + "', json_decode('" + $args + "'))"
-
     let result = rpc $socket $expression
 
     if $result.exit_code != 0 or ($result.stdout | str trim) != '1' {
@@ -80,7 +84,6 @@ def jump-to-source [socket: path, position: record, review: bool] {
 
 def review-file [root: path, file: string] {
     let target = $root | path join $file | path expand --strict
-
     let relative = $target | path relative-to $root
 
     if ($relative | path split | get 0?) == '..' or ($target | path type) != file {
@@ -96,10 +99,15 @@ def resolve-target [options: record] {
     }
 
     let directory_mode = $options.directory or (
-        ($options.allow_directory or $options.file == null) and $options.base == null and $options.turn == null and $git_root.exit_code? != 0
+        ($options.allow_directory or $options.file == null)
+        and $options.base == null
+        and $options.turn == null
+        and $git_root.exit_code? != 0
     )
 
-    if $options.against != null and $options.file == null { error make {msg: '--against also requires --file.'} }
+    if $options.against != null and $options.file == null {
+        error make {msg: '--against also requires --file.'}
+    }
 
     let root = if $directory_mode {
         let resolved = $options.cwd | path expand --strict
@@ -340,19 +348,12 @@ def main [
     }
 
     let root = $request.root
-
     let range = if $turn != null { read-turn $root $turn } else { [] }
-
     let target = $request.target
-
     let directory = $request.directory
-
     let review = $request.review
-
     let baseline = $request.baseline
-
     let position = $request.position
-
     let connection = wezterm-socket
 
     if $connection != '' {
@@ -448,7 +449,6 @@ def split-percent [
 
 def review-placement [owner: record, fullscreen: bool] {
     let cols = $owner.size?.cols? | default 0
-
     let rows = $owner.size?.rows? | default 0
 
     if $cols == 0 {
@@ -492,19 +492,14 @@ def focus-review [pane: string, zoom: bool] {
 
 def "main open-locked" [input: string] {
     let plan = $input | from json --strict
-
     let request = $plan.request
-
     let root = $request.root
-
     let record = $plan.state | path join $'($plan.key).json'
-
     let clients = command-output [ty clients] | from json --strict | get clients
 
     if ($clients | is-empty) { error make {msg: 'No attached WezTerm client.'} }
 
     let panes = panes
-
     let owner = $panes | where {|pane| ($pane.pane_id | into string) == $plan.parent} | get -o 0
 
     if $owner == null { error make {msg: 'The invoking pane is no longer live.'} }
@@ -515,7 +510,6 @@ def "main open-locked" [input: string] {
 
     # Keep the socket below the Unix-domain path limit, even with a long XDG path.
     let uid = ^id -u | str trim
-
     let socket_dir = '/tmp' | path join $'sysinit-diff-($uid)'
 
     if not ($socket_dir | path exists) {
@@ -525,7 +519,6 @@ def "main open-locked" [input: string] {
     }
 
     let symlink = ^test -L $socket_dir | complete
-
     let ownership = ^stat -c '%u:%a' $socket_dir | complete
 
     if $symlink.exit_code == 0 or $ownership.exit_code != 0 or ($ownership.stdout | str trim) !~ $'^($uid):[0-7]?00$' {
@@ -541,7 +534,6 @@ def "main open-locked" [input: string] {
     }
 
     let prior = $panes | where pane_id == $saved.pane?
-
     let live = $prior | where tab_id == $owner.tab_id
 
     if ($live | is-not-empty) and ($socket | path exists) {
@@ -570,7 +562,6 @@ def "main open-locked" [input: string] {
 
             if not $plan.background {
                 let cols = $live.0.size?.cols? | default 104
-
                 let rows = $live.0.size?.rows? | default 20
 
                 focus-review ($live.0.pane_id | into string) ($request.review and ($cols < 104 or $rows < 20))

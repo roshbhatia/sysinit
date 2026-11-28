@@ -80,11 +80,8 @@ def main [operation: string, ...arguments: string] {
 
     for entry in $entries {
         let target = $env.HOME | path join $entry.1
-
         let name = $target | path basename
-
         let prefix = if ($name | str starts-with '.') { '' } else { '.' }
-
         let base = $target | path dirname | path join $"($prefix)($name).nix-base"
 
         if not ((cache-operation

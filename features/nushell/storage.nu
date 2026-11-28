@@ -38,7 +38,6 @@ export def "storage nix-roots" [] {
 # Inspect managed cache thresholds; cleanup requires an explicit --apply.
 export def "storage caches" [--apply] {
     let arguments = if $apply { [--apply] } else { [] }
-
     let result = (^cache-maintain ...$arguments | complete)
 
     if $result.exit_code != 0 { error make {msg: $"cache-maintain failed: ($result.stderr | str trim)"} }

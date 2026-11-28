@@ -1,16 +1,10 @@
 def main [checkout: path, --context: string, --apply] {
     let manifests = $checkout | path join manifests
-
     let cilium = open ($manifests | path join apps app-cilium.yaml)
-
     let source = $cilium.spec.source
-
     let argo_values = $manifests | path join bootstrap argocd-values.yaml
-
     let root = $manifests | path join app-of-apps.yaml
-
     let argo_repository = 'https://argoproj.github.io/argo-helm'
-
     let argo_version = '10.18.3'
 
     let cilium_yaml = (

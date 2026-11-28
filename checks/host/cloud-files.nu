@@ -18,10 +18,8 @@ def main [
     | uniq
 
     let allowed = open $environment | get egressAllowlist
-
     let missing = $contacted | where {|host| $host not-in $allowed }
 
     assert ($missing | is-empty) $'Cloud setup contacts hosts missing from its allowlist: ($missing)'
-
     assert ($installer_host in $contacted) 'URL extraction omitted the installer host'
 }

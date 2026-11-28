@@ -2,13 +2,9 @@ use std/assert
 
 def fixture [name: string = 'Test App.app'] {
     let root = mktemp -d
-
     let source = $root | path join source
-
     let target = $root | path join target
-
     let original = $root | path join original.app
-
     let app = $target | path join $name
 
     mkdir $source $target $original $app
@@ -109,7 +105,6 @@ def main [helper: path, command: path] {
     expect-code 0 $source_changed check-permission
 
     assert ($source_changed.app | path join .DS_Store | path exists)
-
     assert (not ($source_changed.target | path join 'Existing.app' .DS_Store | path exists))
 
     let denied = (with-env {APP_COPY_TEST_TOUCH: $env.APP_COPY_TEST_FALSE} {
@@ -117,7 +112,6 @@ def main [helper: path, command: path] {
     })
 
     assert equal $denied.exit_code 1
-
     assert ($denied.stderr | str contains 'App Management permission')
 
     let missing = fixture
@@ -174,9 +168,7 @@ def main [helper: path, command: path] {
         expect-code 0 $preserved sync
 
         assert equal (^stat '--format=%i %y' ($preserved.app | path join payload)) $before
-
         assert equal (open --raw ($preserved.app | path join payload)) signed
-
         assert equal (open --raw ($preserved.target | path join Another.app payload)) 'new application'
     }
 
@@ -191,7 +183,6 @@ def main [helper: path, command: path] {
     assert equal (open --raw ($repaired.app | path join payload)) updated
 
     let protected = [--protect-running '["Test App"]' --pgrep $command]
-
     let running = fixture
 
     record $running

@@ -1,8 +1,6 @@
 def sqlite-output [path: path, sql: string, apply: bool] {
     let mode = if $apply { 'rw' } else { 'ro' }
-
     let uri = $'file:($path | url encode --all)?mode=($mode)'
-
     let result = ^sqlite3 -bail -batch -json -cmd '.timeout 1000' $uri $sql | complete
 
     if $result.exit_code != 0 { error make {msg: $result.stderr} }
@@ -49,7 +47,6 @@ export def maintain [
     if not ($path | path exists) { return {status: absent, deleted: 0} }
 
     let current = $now | default (date now | into int | $in // 1_000_000_000)
-
     let cutoff = $current - $days * 86400
 
     mut result = {
@@ -135,14 +132,11 @@ export def maintain [
 
     if $result.status != busy {
         let page_size = query $path 'PRAGMA page_size' true | first | get page_size
-
         let pages = query $path 'PRAGMA page_count' true | first | get page_count
-
         let free_pages = query $path 'PRAGMA freelist_count' true | first | get freelist_count
 
         if $free_pages > $pages // 4 {
             let required = ($pages - $free_pages) * $page_size * 3 + 256 * 1024 * 1024
-
             let space = ^df --block-size=1 --output=avail ($path | path dirname) | complete
 
             if $space.exit_code != 0 { error make {msg: $space.stderr} }

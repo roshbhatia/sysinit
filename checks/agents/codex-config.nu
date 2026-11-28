@@ -7,7 +7,6 @@ def reconcile [command: path] {
     let config = open ($env.HOME | path join .codex/config.toml)
 
     assert equal $config.desktop.external-agent-import-sync-enabled false
-
     assert equal $config.shell_environment_policy.set.PATH '/profile/bin:/usr/bin:/bin'
 }
 
@@ -69,19 +68,12 @@ def main [
     let document = open $config
 
     assert ($document.mcp_servers.computer-use? == null)
-
     assert ($document.mcp_servers.cua_repl? == null)
-
     assert equal $document.mcp_servers.node_repl.command '/app/node_repl'
-
     assert equal $document.mcp_servers.node_repl.env.NATIVE_PIPE '/app/pipe'
-
     assert ($document.mcp_servers.node_repl.enabled? | default true)
-
     assert equal ($document.plugins | get 'computer-use@openai-bundled' | get enabled) true
-
     assert ($document.plugins | get 'browser@openai-bundled' | get enabled)
-
     assert ($document.features.js_repl? == null)
 
     $document | update plugins.browser@openai-bundled.enabled false | to toml | save --force $config
@@ -112,7 +104,6 @@ def main [
     let document = open $config
 
     assert ($document.mcp_servers?.node_repl? == null)
-
     assert equal ($document.plugins | get 'browser@openai-bundled' | get enabled) false
 
     checked-command $codex mcp list | ignore

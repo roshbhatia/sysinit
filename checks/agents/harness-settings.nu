@@ -4,13 +4,11 @@ def main [timeout: path] {
     let parsed = open parsed.json
 
     assert equal $parsed.theme default
-
     assert equal $parsed.defaultPermissionMode allow-all
 
     let hook = $parsed.hooks.preToolUse.0
 
     assert equal $hook._vsCodeCompat PreToolUse
-
     assert equal $hook.matcher Bash
 
     for case in [

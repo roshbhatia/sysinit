@@ -6,7 +6,6 @@ def main [--update] {
     for cmd in $required_commands {
         if (which $cmd | is-empty) {
             print $"(ansi red_bold)[ERROR](ansi reset) Required command not found: ($cmd)"
-
             print $"(ansi blue)[INFO](ansi reset) Install it with: nix shell nixpkgs#($cmd)"
 
             exit 1
@@ -22,7 +21,6 @@ def main [--update] {
     }
 
     let wallpapers_dir = $env.HOME | path join ".local" "share" "wallpapers"
-
     let wallpapers_repo = "roshbhatia/wallpapers"
 
     print $"(ansi blue)[INFO](ansi reset) Checking wallpapers repository..."

@@ -24,7 +24,6 @@ export def apply [entries: list<any>, --defaults: string = '/usr/bin/defaults', 
 
         for key in ($desired | columns) {
             let value = $desired | get $key
-
             let exists = $key in ($current | columns)
 
             if $exists and ($current | get $key) == $value { continue }

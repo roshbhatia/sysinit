@@ -5,7 +5,6 @@ def main [root?: path, --chmod-command: string = chmod] {
         glob ($root | path join plugins cache openai-codex codex '*' hooks hooks.json)
     ) {
         let document = open --raw $path | from json
-
         let groups = $document.hooks.SessionEnd? | default []
 
         let updated = $groups | each {|group|

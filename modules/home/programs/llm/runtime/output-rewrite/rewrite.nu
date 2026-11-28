@@ -42,19 +42,14 @@ def deterministic [text: string, alerts: list<any>] {
 
     for alert in $alerts {
         let line = ($alert.Line? | default 0) - 1
-
         let span = $alert.Span? | default []
-
         let action = $alert.Action? | default {}
-
         let params = $action.Params? | default []
 
         if $line < 0 or $line >= ($lines | length) or ($span | length) != 2 { continue }
 
         let start = $span.0 - 1
-
         let end = $span.1
-
         let characters = $lines | get $line
 
         if $start < 0 { continue }
@@ -72,7 +67,6 @@ def deterministic [text: string, alerts: list<any>] {
 
     for edit in ($edits | sort-by line start end replacement | reverse) {
         let key = $edit.line | into string
-
         let characters = $lines | get $edit.line
 
         if $edit.end > ($boundary | get --optional $key | default ($characters | length)) { continue }
@@ -118,7 +112,6 @@ def rewrite [text: string, style: path, fm: string] {
     }
 
     let masked = protect $text
-
     let alerts = lint $masked.text $style
 
     if ($alerts | is-empty) { return {text: $text, status: clean} }
@@ -173,7 +166,6 @@ def main [--style: path, --fm: string = ''] {
     }
 
     let text = $request.text
-
     let result = try { rewrite $text $style $fm } catch { {text: $text, status: unavailable} }
 
     $result | to json --raw | print

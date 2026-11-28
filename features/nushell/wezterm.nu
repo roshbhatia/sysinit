@@ -1,7 +1,6 @@
 # Work with WezTerm pane and session records in Nushell. Subcommands match ty.
 export def --wrapped nuwez [...arguments: string] {
     let args = if ($arguments | is-empty) { [panes] } else { $arguments }
-
     let result = $in | ^ty ...$args | complete
 
     if $result.exit_code != 0 {

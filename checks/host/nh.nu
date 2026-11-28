@@ -5,7 +5,6 @@ def main [nh: path, fixture: path] {
 
     try {
         let bin = $root | path join bin
-
         let target = $root | path join built-system
 
         mkdir $bin ($target | path join sw bin)

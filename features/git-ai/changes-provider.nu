@@ -2,7 +2,6 @@ def command-output [directory: path, arguments: list<string>, input?: binary] {
     cd $directory
 
     let program = $arguments | first
-
     let arguments = $arguments | skip 1
 
     let result = if $input == null {
@@ -300,7 +299,6 @@ def notes [request: record] {
 
 def main [] {
     let input = $in
-
     let request = decode-json $input 'expected a JSON changes provider request'
 
     try {

@@ -8,11 +8,8 @@ def git-output [source: path, ...arguments: string] {
 
 export def inspect [flake: path, result?: path, active: path = /run/current-system] {
     let source = $flake | path expand --strict
-
     let revision = git-output $source rev-parse HEAD | str trim
-
     let changes = git-output $source status '--porcelain' | lines
-
     let lock = open --raw ($source | path join flake.lock) | from json
 
     let pins = $lock.nodes | transpose name node | where {|entry| 'locked' in $entry.node} | reduce --fold {} {|entry, pins|

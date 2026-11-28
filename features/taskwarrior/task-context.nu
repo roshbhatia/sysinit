@@ -51,9 +51,7 @@ export def backup [task: string, directory: path, keep: int] {
     }
 
     let tasks = task-output $task export | from json
-
     let config = (task-output $task _show)
-
     let now = date now | date to-timezone UTC
 
     let snapshot = {
@@ -71,7 +69,6 @@ export def backup [task: string, directory: path, keep: int] {
     atomic-save $name ($snapshot | to json --raw)
 
     let files = glob ($directory | path join "task-*.json") | sort
-
     let excess = ($files | length) - $keep
 
     if $excess > 0 {
@@ -110,7 +107,6 @@ export def restore [task: string, source: path, destination: path] {
     chmod 700 $target
 
     let rc = $target | path join "taskrc"
-
     let data = $target | path join "data"
 
     # Drop settings that point at the original data, hooks, sync server, or context.

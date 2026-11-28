@@ -2,13 +2,11 @@ use std/assert
 
 def main [emitter: path, router: path, probe: path] {
     let root = mktemp --directory | path expand --strict
-
     let cwd = $root | path join 'work #1'
 
     mkdir $cwd
 
     let cwd = $cwd | path expand --strict
-
     let post = {hook_event_name: PostToolUse, cwd: $cwd, session_id: codex-fixture}
 
     let patch = ($post | merge {

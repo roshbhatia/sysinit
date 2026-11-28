@@ -24,7 +24,6 @@ def main [manifest: path] {
         let applied = $document | to json | ^kubectl ...$arguments | complete
 
         print --no-newline $applied.stdout
-
         print --stderr --no-newline $applied.stderr
 
         if $applied.exit_code != 0 { exit $applied.exit_code }

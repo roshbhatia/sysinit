@@ -54,11 +54,8 @@ def main [helper: path] {
         ) [3 3 2 '30']
 
         assert equal ($result.hooks.SessionEnd | last) {other: preserved}
-
         assert equal $result.hooks.Stop $document.hooks.Stop
-
         assert equal $result.metadata preserved
-
         assert equal (ls --long $path | first | get mode) 'rw-r-----'
 
         let backup = $directory | path join hooks.json.before-sysinit-timeout
@@ -70,7 +67,6 @@ def main [helper: path] {
         ^$shell --no-config-file $helper $root
 
         assert equal (ls --long $path | first | get modified) $modified
-
         assert equal (open --raw $backup | from json) $document
 
         '{' | save --force $path
@@ -78,7 +74,6 @@ def main [helper: path] {
         let failed = ^$shell --no-config-file $helper $root | complete
 
         assert ($failed.exit_code != 0)
-
         assert equal (open --raw $path) '{'
     } catch {|failure|
         rm -rf $root

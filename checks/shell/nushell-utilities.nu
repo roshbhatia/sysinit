@@ -54,7 +54,6 @@ do {
 # task-context backup and restore against a real Taskwarrior in a scratch home.
 do {
     let root = (mktemp -d)
-
     let rc = $root | path join "taskrc"
 
     "confirmation=off\nnews.version=3.5.0\nuda.repo.type=string\n" | save $rc
@@ -91,9 +90,7 @@ do {
 # cache-maintain policy decisions, symlink handling, and uv lock handling.
 do {
     let dir = (mktemp -d)
-
     let empty_bytes = (allocated-bytes $dir)
-
     let file = $dir | path join "cached"
 
     0..8191 | each { "x" } | str join | save $file

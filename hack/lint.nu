@@ -37,7 +37,6 @@ def check [
     let failed = $result.exit_code != 0 or ($silent and ($result.stdout != '' or $result.stderr != ''))
 
     print --no-newline $result.stdout
-
     print --stderr --no-newline $result.stderr
 
     if $failed { print --stderr $'FAIL: ($label)' }
@@ -49,7 +48,6 @@ def main [--all] {
     cd $root
 
     let scope = if $all { 'all' } else { 'staged' }
-
     let temporary = (^mktemp -d | str trim)
 
     let result = try {
@@ -134,7 +132,6 @@ def run-checks [scope: string, temporary: path] {
             | where {|file| $file =~ '(^|/)\.luarc\.json$' and ($file | path exists) }
         ) {
             let directory = $configuration | path dirname
-
             let name = $directory | str replace --all '/' '_'
 
             $results = ($results | append (check $'lua-language-server ($directory)' [

@@ -5,9 +5,7 @@ def main [icons: path, plist: path, plugin: path] {
 
     try {
         let source = $root | path join icon.svg
-
         let manifest = $root | path join sources.json
-
         let shell = $nu.current-exe
 
         {icon: $source} | to json | save $manifest
@@ -59,13 +57,9 @@ def main [icons: path, plist: path, plugin: path] {
         }
 
         assert equal $decoded.Retained true
-
         assert equal $decoded.CFBundleName 'CLI Agents'
-
         assert equal $decoded.CFBundleIdentifier org.roshbhatia.sysinit.agents
-
         assert equal $decoded.CFBundleDisplayName 'CLI Agents'
-
         assert equal $decoded.CFBundleIconFile CLIAgents
     } catch {|failure|
         rm -rf $root

@@ -2,11 +2,8 @@ use std/assert
 
 def main [script: path, fixture: path, ty: path] {
     let script = $script | path expand --strict
-
     let fixture = $fixture | path expand --strict
-
     let root = mktemp --directory --tmpdir-path /tmp | path expand --strict
-
     let bin = $root | path join bin
 
     let ty_command = [
@@ -18,11 +15,8 @@ def main [script: path, fixture: path, ty: path] {
     ] | str join ' '
 
     let config = $root | path join config
-
     let project = $root | path join 'plain folder'
-
     let state = $root | path join state
-
     let socket = $root | path join mux.sock
 
     mkdir $bin ($config | path join sysinit) ($config | path join nushell) $project

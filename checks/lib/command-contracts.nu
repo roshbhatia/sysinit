@@ -17,7 +17,6 @@ def 'main gh-dash' [] {
     let result = ^gh-dash https://github.com/owner/repo/issues/1 | complete
 
     assert ($result.exit_code != 0) 'gh-dash accepted an issue URL as a PR'
-
     assert ($result.stderr | str contains 'points to an issue, only pull requests are supported')
 }
 

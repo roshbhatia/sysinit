@@ -5,7 +5,6 @@ def main [version: string, plugin: path, configuration: path] {
     let reported = checked-command changes --version | lines
 
     assert equal $reported.0 $version
-
     assert ($reported | any {|line| $line =~ '^provider/v1 spec [0-9.]+$'})
 
     $env.HOME = $env.TMPDIR | path join home
@@ -47,7 +46,6 @@ def main [version: string, plugin: path, configuration: path] {
     checked-command git commit --quiet -m fixture | ignore
 
     let fetch = checked-command git config --get-all remote.origin.fetch
-
     let push = checked-command git config --get-all remote.origin.push
 
     checked-command changes note add --commit HEAD --provider git-notes --file main.go --line 2 --origin user --author sysinit-test --message 'Keep this entry point explicit' | ignore
@@ -58,7 +56,6 @@ def main [version: string, plugin: path, configuration: path] {
     )
 
     assert equal (checked-command git config --get-all remote.origin.fetch) $fetch
-
     assert equal (checked-command git config --get-all remote.origin.push) $push
 
     "package main\nfunc main() {\n}\n" | save --force main.go
@@ -66,21 +63,13 @@ def main [version: string, plugin: path, configuration: path] {
     let workspace = checked-command changes workspace --refresh --no-symbols --quiet | from json
 
     assert equal $workspace.version changes.workspace/v1
-
     assert equal $workspace.repository.root $env.PWD
-
     assert equal $workspace.freshness.state fresh
-
     assert ($workspace.files | any {|file| $file.path == main.go})
-
     assert ($workspace.notes? == null or ($workspace.notes | describe) =~ '^list|^table')
-
     assert (($workspace.history | describe) =~ '^list|^table')
-
     assert equal ($workspace.rendered | describe) string
-
     assert equal (checked-command git config --get-all remote.origin.fetch) $fetch
-
     assert equal (checked-command git config --get-all remote.origin.push) $push
 
     cd ..

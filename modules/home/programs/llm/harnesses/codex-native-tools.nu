@@ -42,7 +42,6 @@ def migrate-document [document: record, is_config: bool] {
             if $name not-in $servers { continue }
 
             let server = $servers | get $name
-
             let disabled = $server.enabled? == false
 
             let inert = $name != node_repl or ($server.command? | default /bin/false | str ends-with /bin/false)
@@ -78,7 +77,6 @@ def migrate-document [document: record, is_config: bool] {
 
 def migrate [root: path, chmod_command: string] {
     let marker = $root | path join .sysinit-native-tools-v1
-
     let config = $root | path join config.toml
 
     if ($marker | path exists) or not ($config | path exists) { return }
@@ -90,7 +88,6 @@ def migrate [root: path, chmod_command: string] {
         if not ($path | path exists) { continue }
 
         let document = open --raw $path | from toml
-
         let updated = migrate-document $document ($path == $config)
 
         if $updated == $document { continue }
@@ -118,7 +115,6 @@ def drop-transportless-servers [root: path, chmod_command: string] {
     if not ($config | path exists) { return }
 
     let document = open --raw $config | from toml
-
     let servers = $document.mcp_servers? | default {}
 
     let empty = $native_servers | where {|name|

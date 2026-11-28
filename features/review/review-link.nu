@@ -20,9 +20,7 @@ def review-target [directory: path] {
     }
 
     let paths = $git.stdout | lines
-
     let root = $paths.0 | path expand --strict
-
     let repository = $paths.1 | path dirname | path basename
 
     let checkout = if $paths.1 != $paths.2 {
@@ -49,11 +47,8 @@ def review-link [cwd: path] {
     if ($directory | path type) != dir { return }
 
     let target = review-target $directory
-
     let id = $target.directory | hash sha256 | str substring 0..<16
-
     let links = link-directory
-
     let path = $links | path join $id
 
     if not ($path | path exists) {
@@ -106,9 +101,7 @@ def turn-link [baseline: record, tree: string] {
     if $tree == $baseline.tree { return }
 
     let link = review-link $baseline.directory
-
     let turn = retain-turn (link-directory) $baseline.directory $baseline.tree $tree
-
     let changed = ^git diff --name-only -z $baseline.tree $tree -- | complete
 
     let files = if $changed.exit_code == 0 {
@@ -181,11 +174,8 @@ def main [
         if $event == null { return }
 
         let session = $event.session
-
         let pending = link-directory | path join turns
-
         let marker = $pending | path join ($session | hash sha256)
-
         let baseline_path = $'($marker).baseline.json'
 
         match $event.phase {
@@ -193,7 +183,6 @@ def main [
                 rm --force $marker $baseline_path
 
                 let cwd = $event.cwd
-
                 let root = ^git -C $cwd rev-parse --show-toplevel | complete
 
                 if $root.exit_code == 0 {
@@ -202,7 +191,6 @@ def main [
                     cd $directory
 
                     let started = date now
-
                     let tree = snapshot
 
                     review-timing 'prompt-snapshot' $started
@@ -223,7 +211,6 @@ def main [
                     cd $baseline.directory
 
                     let started = date now
-
                     let tree = snapshot
 
                     review-timing 'turn-snapshot' $started
@@ -256,13 +243,11 @@ def main [
 
         if ($baseline_path | path exists) {
             let baseline = open $baseline_path
-
             let previous = if ($marker | path exists) { open --raw $marker } else { $baseline.tree }
 
             cd $baseline.directory
 
             let started = date now
-
             let tree = snapshot
 
             review-timing 'edit-snapshot' $started

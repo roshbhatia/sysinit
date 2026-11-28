@@ -85,7 +85,6 @@ export def maintain [policy: record, apply: bool, run: closure] {
 # Measure managed caches against their limits; --apply runs each cache's own cleanup above its limit.
 def main [--config: path, --apply, --report: path] {
     let policies = open --raw $config | from json
-
     let results = $policies | each {|policy| maintain $policy $apply {|p| prune $p } }
 
     let text = (

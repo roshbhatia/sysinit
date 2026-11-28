@@ -13,7 +13,6 @@ def main [script: path] {
 
     try {
         let home = $root | path join home
-
         let sunshine = $home | path join .config sunshine
 
         mkdir $sunshine

@@ -5,9 +5,7 @@ def account-args [account: string] {
 # Find item metadata without retrieving secret fields.
 export def op-find [query: string = "", --vault: string = "", --account: string = ""] {
     let args = (account-args $account)
-
     let vault_args = if ($vault | is-empty) { [] } else { [--vault $vault] }
-
     let result = (^op item list --format json ...$args ...$vault_args | complete)
 
     if $result.exit_code != 0 { error make {msg: $result.stderr} }
@@ -59,11 +57,8 @@ export def op-copy [
     let clipboard = if (which pbcopy | is-not-empty) { [pbcopy] } else if (which wl-copy | is-not-empty) { [wl-copy --type text/plain] } else if (which xclip | is-not-empty) { [xclip -selection clipboard] } else { error make {msg: "Install pbcopy, wl-copy, or xclip to copy secrets"} }
 
     let field = if $otp { "one-time password?attribute=otp" } else { $field }
-
     let reference = (op-ref $query --field $field --vault $vault --account $account)
-
     let args = (account-args $account)
-
     let result = (^op read $reference --no-newline ...$args | complete)
 
     if $result.exit_code != 0 {

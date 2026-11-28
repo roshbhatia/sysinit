@@ -66,7 +66,6 @@ def check [
     assert equal $env.LAST_EXIT_CODE 0
 
     let url = 'https://github.com/one/repo/pull/1'
-
     let directory = $env.XDG_STATE_HOME | path join gh-dash reviews one repo 1
 
     review $script $url [--tool changes] | ignore
@@ -78,7 +77,6 @@ def check [
     review $script $url [--history] | ignore
 
     assert equal (git-command $directory rev-list --count $head) '3'
-
     assert equal (git-command $directory notes show $head) 'Keep this review note'
 
     assert (
@@ -96,7 +94,6 @@ def check [
     assert equal (open ($directory | path join editor.json)) [-n --cmd 'let g:sysinit_pr_review = v:true' -c $'Atlas review ($url)']
 
     assert (not ($root | path join gh-calls | path exists))
-
     assert equal (git-command $source status --porcelain) ''
 
     for invalid in [
@@ -112,13 +109,10 @@ def check [
     let retired = ^$nu.current-exe --no-config-file $script $url --tool octo | complete
 
     assert ($retired.exit_code != 0)
-
     assert ($retired.stderr | str contains 'Unknown review tool')
-
     assert (not ($root | path join gh-calls | path exists))
 
     let lock = $'($directory).lock'
-
     let fixture = $env.REVIEW_TOOLS
 
     let holder = job spawn --auto-kill { ^flock --exclusive $lock $nu.current-exe --no-config-file $fixture lock }
@@ -146,7 +140,6 @@ def check [
     let released = ^flock --exclusive --timeout 5 $lock true | complete
 
     assert equal $released.exit_code 0 'Timed out waiting for the fixture review lock to be released'
-
     assert equal $conflict.exit_code 73
 
     review $script $url [--tool hunk] | ignore
@@ -162,9 +155,7 @@ def check [
     }
 
     assert equal $explicit.exit_code 7
-
     assert equal (open ($directory | path join hunk.json) | get explicit) explicit-fixture-token
-
     assert (not ($root | path join gh-calls | path exists))
 
     let request = {
@@ -191,7 +182,6 @@ def check [
 
         if $envelope.action == inference.generate {
             assert ($output.envelope.request.prompt | str contains 'terminal pipeline')
-
             assert equal ($output.envelope.request | reject prompt) ($request | reject prompt)
         } else {
             assert equal $output.envelope $envelope
@@ -223,7 +213,6 @@ def check [
     let changed = queue $functions $'Please review ($url)' $response [--dry-run]
 
     assert equal $changed.exit_code 0 $changed.stderr
-
     assert equal (open --raw ($root | path join ask-calls) | lines | length) 3
 
     for cache in (glob ($env.XDG_CACHE_HOME | path join '**/*.json')) {
@@ -233,11 +222,9 @@ def check [
     let malformed_cache = queue $functions $url $response [--dry-run]
 
     assert equal $malformed_cache.exit_code 0 $malformed_cache.stderr
-
     assert equal (open --raw ($root | path join ask-calls) | lines | length) 4
 
     let urls = [$url 'https://github.com/two/repo/pull/22']
-
     let message = "<github.com/one/repo/pull/1|link>\nhttps://github.com/two/repo/pull/22/files?x=y"
 
     let deduplicated = queue $functions $message ({
@@ -270,20 +257,17 @@ def check [
         let result = queue $functions $url $entry.response [--refresh] --code $entry.code
 
         assert ($result.exit_code != 0)
-
         assert (not ($root | path join gh-calls | path exists))
     }
 
     let dry = queue $functions $url $response [--dry-run --refresh]
 
     assert equal $dry.exit_code 0 $dry.stderr
-
     assert equal ($dry.stdout | from json) [$url]
 
     let empty = queue $functions 'No pull requests here' '{"urls":[]}'
 
     assert equal $empty.exit_code 0 $empty.stderr
-
     assert (not ($root | path join gh-calls | path exists))
 }
 
@@ -294,15 +278,10 @@ def main [
     fixture: path
 ] {
     let script = $script | path expand --strict
-
     let terminal = $terminal | path expand --strict
-
     let functions = $functions | path expand --strict
-
     let fixture = $fixture | path expand --strict
-
     let root = mktemp --directory --tmpdir-path /tmp | path expand --strict
-
     let bin = $root | path join bin
 
     mkdir $bin

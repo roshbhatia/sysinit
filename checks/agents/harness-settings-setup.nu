@@ -13,7 +13,6 @@ def main [
     let entry = open --raw $agents | from json | get agent_servers.goose
 
     assert equal $entry.command $goose
-
     assert equal $entry.args [acp]
 
     $env.HOME = $env.TMPDIR | path join home

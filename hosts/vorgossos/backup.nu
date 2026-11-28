@@ -1,8 +1,6 @@
 def main [] {
     let primary = '/mnt/backup/restic-vorgossos'
-
     let mirror = '/mnt/backup2/restic-vorgossos'
-
     let flags = [--repo $primary --insecure-no-password]
 
     let excludes = [

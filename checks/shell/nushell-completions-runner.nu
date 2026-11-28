@@ -12,6 +12,5 @@ def main [config: path, script: path] {
     let result = ^$nu.current-exe --config $config $script | complete
 
     assert equal $result.exit_code 0 $result.stderr
-
     assert equal $result.stderr ''
 }

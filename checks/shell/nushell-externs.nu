@@ -8,7 +8,6 @@ def success [module: path, code: string] {
     let result = evaluate $module $code
 
     assert equal $result.exit_code 0 $result.stderr
-
     assert equal $result.stderr ''
 
     $result.stdout
@@ -49,7 +48,6 @@ def main [module: path, fixture: path, cases_file: path] {
 
     try {
         let cases = open $cases_file
-
         let bin = $root | path join bin
 
         mkdir $bin

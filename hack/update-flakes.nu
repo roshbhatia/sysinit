@@ -15,7 +15,6 @@ def latest-tag [current: string, tags: list<string>] {
 
 def main [--root: path] {
     let root = $root | default ($env.FILE_PWD | path dirname) | path expand --strict
-
     let tracked = ^git -C $root ls-files -- flake.nix '*/flake.nix' | complete
 
     if $tracked.exit_code != 0 { error make {msg: $tracked.stderr} }
@@ -37,7 +36,6 @@ def main [--root: path] {
             let kind = if $pinned =~ '^[0-9a-f]{40}$' { 'sha' } else if $pinned =~ '^v?\d+\.\d+\.\d+$' { 'tag' } else { continue }
 
             let repository = $'($reference.owner)/($reference.repository)'
-
             let key = $'($repository):($kind)'
 
             if $key not-in $cache {
@@ -76,7 +74,6 @@ def main [--root: path] {
         let updated = ^nix flake update | complete
 
         print --no-newline $updated.stdout
-
         print --stderr --no-newline $updated.stderr
 
         if $updated.exit_code != 0 { exit $updated.exit_code }

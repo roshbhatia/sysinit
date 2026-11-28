@@ -46,7 +46,6 @@ def selected-path [node: record, window] {
     if $node.window_id? == $window { return [$node] }
 
     let children = $node.children? | default []
-
     let selected = $children | each {|child| selected-path $child $window } | flatten
 
     if ($selected | is-empty) {
@@ -66,11 +65,8 @@ def column [layout: record] {
 
 def gap [layout: record] {
     let config = rift execute config get | from json
-
     let gaps = $config.settings.layout.gaps
-
     let display = query displays | where space == $layout.space_id | get -o 0
-
     let override = $gaps.per_display? | default {} | get -o ($display.uuid? | default "") | default {}
 
     $override.inner?.horizontal? | default $gaps.inner.horizontal
@@ -104,7 +100,6 @@ def fullscreen-flags [layout: record] {
 
 def restore-reading [layout: record, --camera] {
     let state = saved
-
     let selected = column $layout
 
     if $state == null or $selected == null { return false }
@@ -119,14 +114,11 @@ def restore-reading [layout: record, --camera] {
 
     if $camera {
         let updated = query layout
-
         let restored = column $updated
 
         if $restored != null {
             let root = $updated.container_tree.frame
-
             let offset = $restored.frame.origin.x - $root.origin.x
-
             let delta = ($offset - $state.left * $root.size.width) / ($restored.frame.size.width + $gap)
 
             if ($delta | math abs) > 0.000001 {
@@ -153,15 +145,12 @@ def reading [] {
     for command in (fullscreen-flags $layout) { execute window $command }
 
     let layout = query layout
-
     let selected = column $layout
 
     if $selected == null { return }
 
     let root = $layout.container_tree.frame
-
     let gap = gap $layout
-
     let ratio = ratio $layout $selected $gap
 
     save-state {
@@ -182,14 +171,11 @@ def reading [] {
 
 def focus [direction: string] {
     let before = query layout
-
     let fullscreen = fullscreen-flags $before
-
     let selected = column $before
 
     if $selected != null and $direction in [left right] {
         let columns = $before.container_tree.children
-
         let index = $columns | enumerate | where item.node_id == $selected.node_id | get 0.index
 
         if ($direction == left and $index > 0) or ($direction == right and $index + 1 < ($columns | length)) {

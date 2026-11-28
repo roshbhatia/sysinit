@@ -9,7 +9,6 @@ def main [
     }
 
     let accounts_file = "@accounts@"
-
     let state_file = "@state@"
 
     if not ($accounts_file | path exists) {

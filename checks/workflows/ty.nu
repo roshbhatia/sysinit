@@ -1,7 +1,6 @@
 # Drives the ty script against stub sy and wezterm executables that log their argv.
 def main [script: path, nuwez_module: path] {
     let root = (mktemp -d)
-
     let log = $root | path join "calls.log"
 
     let stub = {|name, body|

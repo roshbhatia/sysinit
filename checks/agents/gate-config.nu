@@ -68,7 +68,6 @@ def main [
     let prompt = hook UserPromptSubmit {hook_event_name: UserPromptSubmit, prompt: hi, cwd: '/'}
 
     assert equal ($prompt | from json | get decision) context
-
     assert ($prompt | str contains 'why is this here')
 
     $env.PROSE_GATE_STATE_DIR = $env.TMPDIR | path join prose
@@ -85,7 +84,6 @@ def main [
     let prompt = hook UserPromptSubmit {hook_event_name: UserPromptSubmit, session_id: s1, prompt: go}
 
     assert ($prompt | str contains 'read like agent prose')
-
     assert ($prompt | str contains 'sysinit-ste output style is active')
 
     let work = $env.TMPDIR | path join work
@@ -103,7 +101,6 @@ def main [
     checked-command git -C $work -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false commit --quiet -m base | ignore
 
     let daemon_log = $env.TMPDIR | path join git-ai.log
-
     let daemon = job spawn --auto-kill { ^git-ai bg run out+err> $daemon_log }
 
     let result = try {
@@ -151,9 +148,7 @@ def main [
         assert not ($edit | str contains '"decision":"deny"')
 
         let digest = $work | hash sha256 | str substring 0..15
-
         let stem = $env.XDG_STATE_HOME | path join agents/edits $'work-($digest)'
-
         let edits = open --raw $'($stem).jsonl' | lines | each {from json}
 
         assert (

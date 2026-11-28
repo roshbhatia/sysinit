@@ -20,7 +20,6 @@ def --wrapped github [deadline: datetime, ...arguments: string] {
     if $remaining <= 0sec { error make {msg: 'GitHub observation deadline elapsed'} }
 
     let seconds = ($remaining / 1sec) | into string
-
     let result = ^timeout --signal=KILL $seconds gh ...$arguments | complete
 
     if $result.exit_code != 0 {

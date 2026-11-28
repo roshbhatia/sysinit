@@ -31,7 +31,6 @@ def record-path [id: string] {
 
 def load-workspace [id: string] {
     let directory = record-path $id
-
     let saved = open --raw ($directory | path join workspace.json) | from json --strict
 
     let workspace = {
@@ -56,7 +55,6 @@ def load-workspace [id: string] {
 
 def save-workspace [workspace: record] {
     let directory = record-path $workspace.id
-
     let temporary = mktemp --tmpdir-path $directory
 
     $workspace | to json --raw | save --force $temporary
@@ -74,7 +72,6 @@ def panes [] {
 
 def require-mux [] {
     let socket = wezterm-socket
-
     let identity = wezterm-mux-identity $socket
 
     if $identity == null {
@@ -116,9 +113,7 @@ def workspace-directory [session, cwd] {
     if $session == null { return (directory ($cwd | default $env.PWD)) }
 
     let selected = checked sy status $session --format json | from json --strict
-
     let repos = $selected.repos | each {|repo| directory $repo.path }
-
     let session_root = directory $selected.path
 
     if $cwd == null {
@@ -159,7 +154,6 @@ def launch-plan [
     if not $agent.available { error make {msg: $"Agent command ($agent.command) is unavailable."} }
 
     let create = $agent.launch.newSessionArgs? | default []
-
     let resume = $agent.launch.resumeArgs? | default []
 
     if $conversation != null and (($resume | is-empty) or ($conversation | str starts-with '-') or ($conversation | is-empty)) {
@@ -225,7 +219,6 @@ def ensure-client [] {
 
 def spawn-agent [workspace: record, parent] {
     let connection = require-mux
-
     let target = $parent | default $env.WEZTERM_PANE?
 
     let args = if $target == null {
@@ -391,7 +384,6 @@ def "main open" [
 
     let codex = if $adapter == codex {
         let endpoint = socket-path $socket
-
         let thread_id = (checked
             bun
             $client
@@ -564,12 +556,10 @@ def "main refresh" [
         }
 
         let owner = $workspace.pane_id | into string
-
         let focus_flags = if $focus { [] } else { [--background] }
 
         let args = if $workspace.review == directory or $against != null or $file != null {
             let file_flags = if $file == null { [] } else { [--file $file] }
-
             let baseline = if $against == null { [] } else { [--against $against] }
 
             [
@@ -583,7 +573,6 @@ def "main refresh" [
             ]
         } else {
             let status = checked git -C $workspace.root status --porcelain
-
             let base = $workspace.base
 
             let commits = if $base != null {
@@ -653,7 +642,6 @@ def "main note" [
 
     if $working_file or $workspace.base == null {
         let root = $workspace.root
-
         let target = $root | path join $file | path expand --strict
 
         if not (inside $target $root) or ($target | path type) != file {

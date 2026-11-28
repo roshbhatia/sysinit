@@ -32,7 +32,6 @@ export def probe [sketchybar: string, now: int] {
 
     let reason = try {
         let heartbeat = command-output $sketchybar '--query' sysinit_health | from json
-
         let age = $now - ($heartbeat.label.value | into int)
 
         if $age < 0 or $age > 90 { $'Lua heartbeat is stale (($age)s)' } else { '' }
@@ -115,7 +114,6 @@ def main [--sketchybar: string, --rift-cli: string, --check] {
     if $sketchybar == null or $rift_cli == null { error make {msg: '--sketchybar and --rift-cli are required'} }
 
     let now = date now | format date '%s' | into int
-
     let health = probe $sketchybar $now
 
     if $check {
@@ -129,7 +127,6 @@ def main [--sketchybar: string, --rift-cli: string, --check] {
     }
 
     let cache = $env.XDG_CACHE_HOME? | default ($env.HOME | path join .cache)
-
     let path = $cache | path join sketchybar health.json
 
     mkdir ($path | path dirname)

@@ -83,7 +83,6 @@ def main [connection: string, --config: path] {
     }
 
     let ssh_host = $target.sshHost? | default ""
-
     let credential_command = $target.credentialCommand? | default []
 
     if ($ssh_host | is-empty) or ($ssh_host | str starts-with "-") or ($credential_command | is-empty) {

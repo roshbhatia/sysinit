@@ -51,8 +51,11 @@ export def "pr urls" [--refresh(-f)]: string -> list<string> {
         | parse --regex '(?i)(?:https?://)?github\.com/(?P<owner>[a-z0-9-]+)/(?P<repo>[a-z0-9_.-]+)/pull/(?P<number>[1-9][0-9]*)(?:[/?#\s<>|),.;]|$)'
         | each {|pr| $"https://github.com/($pr.owner)/($pr.repo)/pull/($pr.number)" })
 
-    let cache_root = ($env.XDG_CACHE_HOME? | default ($nu.home-dir | path join ".cache")) | path join "gh-dash" "prq-v1"
-
+    let cache_root = (
+        $env.XDG_CACHE_HOME?
+        | default ($nu.home-dir | path join ".cache")
+        | path join "gh-dash" "prq-v1"
+    )
     let cache_file = $cache_root | path join $"($message | hash sha256).json"
 
     if not $refresh {
@@ -114,7 +117,9 @@ export def prq [--dry-run, --refresh(-f)] {
     let message = if ($piped | is-empty) {
         let clipboard = (^pbpaste | complete)
 
-        if $clipboard.exit_code != 0 { error make {msg: $"Could not read clipboard: ($clipboard.stderr | str trim)"} }
+        if $clipboard.exit_code != 0 {
+            error make {msg: $"Could not read clipboard: ($clipboard.stderr | str trim)"}
+        }
 
         $clipboard.stdout
     } else {
@@ -168,7 +173,6 @@ export def --env s [name?: string] {
     }
 
     let out = (^sy --greedy $name | complete)
-
     let target = $out.stdout | str trim
 
     if $out.exit_code != 0 or ($target | is-empty) {

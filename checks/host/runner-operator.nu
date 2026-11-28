@@ -11,7 +11,6 @@ def main [script: path, fixture: path] {
         ^chmod 700 $command
 
         let manifest = $root | path join operator.yaml
-
         let log = $root | path join operations.jsonl
 
         '' | save $log

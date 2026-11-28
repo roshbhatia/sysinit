@@ -46,7 +46,6 @@ def call [
     --timeout: duration = 15sec
 ] {
     let binary = (tool $name)
-
     let seconds = ($timeout / 1sec) | into string
 
     let result = if $input == null {
@@ -57,7 +56,6 @@ def call [
 
     if $result.exit_code != 0 {
         let detail = $result.stderr | str trim
-
         let base = $binary | path basename
 
         error make {
@@ -120,7 +118,6 @@ def session [args: list<string>] {
     }
 
     let action = $args.0
-
     let target = $args.1 | str trim
 
     if ($target | is-empty) {
@@ -327,11 +324,8 @@ def split [args: list<string>, spawn: bool] {
     }
 
     let pane = $pane
-
     let direction = $direction
-
     let cwd = $cwd
-
     let command = $command
 
     pane-id $pane | ignore
@@ -452,7 +446,6 @@ def wait-for-text [args: list<string>] {
     }
 
     let id = pane-id $args.0
-
     let needle = $args.1
 
     if ($needle | is-empty) or $limit <= 0sec { usage-error 'pane wait requires text and a positive timeout' }
@@ -505,7 +498,6 @@ def pane [args: list<string>] {
             if ($rest | length) != 1 { usage-error $"usage: ty pane ($action) <pane-id>" }
 
             let pane = (pane-id $rest.0)
-
             let command = if $action == "close" { "kill-pane" } else { "activate-pane" }
 
             try {

@@ -23,19 +23,14 @@ def main [helper: path] {
         }
 
         let shell = $nu.current-exe
-
         let other = $root | path join other
 
         let result = ^$shell --no-config-file $helper --catalog $catalog --home $root $other $other | from json
 
         assert equal ($result.missing | get ($root | path join managed)) [missing]
-
         assert equal ($result.missing | get ($root | path join absent)) [example missing]
-
         assert equal $result.different_copies [example]
-
         assert equal $result.copies.example.managed [true false]
-
         assert equal ($result.copies.example.sha256 | first) ('canonical' | hash sha256)
 
         let failed = ^$shell --no-config-file $helper --catalog $catalog --home $root --check | complete
