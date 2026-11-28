@@ -44,7 +44,7 @@ import ../lib/native.nix { inherit pkgs; } {
       ./agent-workspace.nu
       "${workspaceSource}/features/workspace/workspace.nu"
       ../fixtures/review-tools.nu
-      ../../features/wezterm/ty.nu
+      "${import ../../features/wezterm/ty-source.nix { inherit (pkgs) lib; }}/ty.nu"
     ]
   ];
 }

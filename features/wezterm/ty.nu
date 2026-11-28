@@ -2,6 +2,8 @@
 
 # Structured control of seshy sessions and WezTerm panes for agents and launchers.
 
+use ./mux.nu [wezterm-socket wezterm-mux-identity]
+
 const version = "sysinit.ty/v1"
 
 const usage = "ty: inspect and control seshy sessions in WezTerm
@@ -9,11 +11,12 @@ const usage = "ty: inspect and control seshy sessions in WezTerm
 Usage:
   ty catalog
   ty sessions
-  ty panes
+  ty panes [--addresses]
   ty clients
   ty session open <session-id-or-name>
   ty session launch <session-id-or-name>
   ty session switch <session-id-or-name>
+  ty pane address [pane-id]
   ty pane split <pane-id> --direction left|right|down|up|float [--cwd PATH] [--percent N]
   ty pane spawn <pane-id> --direction left|right|down|up|float [--cwd PATH] [--percent N] -- <command> [args...]
   ty pane read <pane-id>
@@ -23,6 +26,7 @@ Usage:
   ty pane close <pane-id>
 
 Catalog and action results use JSON. Pane read writes terminal text directly.
+Pane actions also accept addresses for the selected local mux.
 Pane send reads text from stdin when no text argument is supplied.
 "
 
@@ -72,12 +76,29 @@ def emit [value: record] {
     print ($value | to json --raw)
 }
 
-def pane-id [value: string] {
-    if $value !~ '^[0-9]+$' {
-        usage-error $"pane id must be a non-negative integer: \"($value)\""
+def --env address-mux [] {
+    let socket = wezterm-socket
+    let identity = wezterm-mux-identity $socket
+
+    if $identity == null {
+        error make {msg: "Pane addresses require a live local WezTerm mux socket"}
     }
 
-    $value
+    $env.WEZTERM_UNIX_SOCKET = $socket
+    [$socket $identity] | to json --raw | hash sha256
+}
+
+def --env pane-id [value: string] {
+    if $value =~ '^[0-9]+$' { return $value }
+
+    let address = $value | parse --regex '^pane:(?<mux>[0-9a-f]{64}):(?<id>[0-9]+)$' | get 0?
+    if $address == null { usage-error "expected a numeric pane ID or an address from ty" }
+
+    if $address.mux != (address-mux) {
+        error make {msg: "Pane address belongs to a different or restarted WezTerm mux"}
+    }
+
+    $address.id
 }
 
 def list-sessions [] {
@@ -110,6 +131,11 @@ def list-mux [command: string, object: string] {
 
 def list-panes [] {
     list-mux list panes
+}
+
+def addressed-panes [] {
+    let mux = address-mux
+    list-panes | each {|pane| $pane | insert address $"pane:($mux):($pane.pane_id)" }
 }
 
 def session [args: list<string>] {
@@ -323,12 +349,10 @@ def split [args: list<string>, spawn: bool] {
         $index += 1
     }
 
-    let pane = $pane
+    let pane = pane-id $pane
     let direction = $direction
     let cwd = $cwd
     let command = $command
-
-    pane-id $pane | ignore
 
     let placement = match $direction {
         left => "--left"
@@ -488,7 +512,24 @@ def pane [args: list<string>] {
         "read" => {
             if ($rest | length) != 1 { usage-error "usage: ty pane read <pane-id>" }
 
-            print --no-newline (pane-text (pane-id $rest.0))
+            let id = pane-id $rest.0
+            print --no-newline (pane-text $id)
+        }
+        "address" => {
+            if ($rest | length) > 1 { usage-error "usage: ty pane address [pane-id]" }
+            let id = $rest.0? | default ($env.WEZTERM_PANE? | default "")
+            if $id == "" { usage-error "provide a pane ID or run this command from a WezTerm pane" }
+
+            let target = pane-id $id
+            let found = addressed-panes | where {|item| ($item.pane_id | into string) == $target } | get 0?
+            if $found == null { error make {msg: $"No live WezTerm pane ($target)"} }
+
+            emit {
+                version: $version
+                action: "pane.address"
+                pane_id: $target
+                address: $found.address
+            }
         }
         "wait" => { wait-for-text $rest }
         "send" => { send $rest }
@@ -539,10 +580,8 @@ def --wrapped main [...args: string] {
                 }
             }
             "panes" => {
-                emit {
-                    version: $version
-                    panes: (list-panes)
-                }
+                let panes = if $args.1? == "--addresses" { addressed-panes } else { list-panes }
+                emit {version: $version, panes: $panes}
             }
             "clients" => {
                 emit {

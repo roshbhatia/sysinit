@@ -2,6 +2,8 @@
 def main [script: path, nuwez_module: path] {
     let root = (mktemp -d)
     let log = $root | path join "calls.log"
+    let socket = $root | path join "mux.sock"
+    touch $socket
 
     let stub = {|name, body|
         let path = $root | path join $name
@@ -36,7 +38,7 @@ def main [script: path, nuwez_module: path] {
     ] | str join "\n"))
 
     let ty = {|args|
-        with-env {SYSINIT_TY_SY: $sy SYSINIT_TY_WEZTERM: $wezterm SYSINIT_TY_ENV: "/usr/bin/env"} { ^nu --no-config-file $script ...$args | complete }
+        with-env {SYSINIT_TY_SY: $sy SYSINIT_TY_WEZTERM: $wezterm SYSINIT_TY_ENV: "/usr/bin/env" WEZTERM_UNIX_SOCKET: $socket} { ^nu --no-config-file $script ...$args | complete }
     }
 
     let calls = {
@@ -146,6 +148,30 @@ def main [script: path, nuwez_module: path] {
             | str starts-with "wezterm cli --no-auto-start send-text --no-paste --pane-id 3"
         ) and (open --raw $log | str contains "--pane-id 3 \r")
     ) "submit did not press Enter"
+
+    let address = do $ty [pane address 7] | get stdout | from json | get address
+    let discovered = do $ty [panes --addresses] | get stdout | from json | get panes.0.address
+    (do
+        $check
+        ($address == $discovered and $address =~ '^pane:[0-9a-f]{64}:7$')
+        'pane addressing disagrees with discovery'
+    )
+
+    do $reset
+    let addressed_read = do $ty [pane read $address]
+    do $check (
+        $addressed_read.stdout == "raw\ntext" and (do $calls | last) == 'wezterm cli --no-auto-start get-text --pane-id 7'
+    ) 'address did not resolve to the intended pane'
+
+    mv $socket ($root | path join "previous.sock")
+    touch $socket
+    do $reset
+    let rejected = do $ty [pane close $address]
+    (do
+        $check
+        ($rejected.exit_code == 1 and (do $calls | is-empty))
+        'address from replaced socket reached WezTerm'
+    )
 
     let read = (do $ty [pane read 5])
 

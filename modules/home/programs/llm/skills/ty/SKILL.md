@@ -26,6 +26,20 @@ ty panes | jq '.panes[] | {pane_id, workspace, cwd, title}'
 ty pane read <pane-id>
 ```
 
+Use `ty panes --addresses` for a handoff that may outlive the current shell.
+`ty pane address <pane-id>` returns the same address for one live pane.
+Omit the ID to address the current pane using `WEZTERM_PANE`.
+
+```sh
+address=$(ty pane address "$WEZTERM_PANE" | jq -er '.address')
+ty pane read "$address"
+```
+
+Pane actions accept the address wherever they accept a numeric ID. Use the
+same mux connection, including the same `WEZTERM_UNIX_SOCKET` when selecting
+one explicitly. Addresses survive moving a pane between tabs and expire when
+the pane closes or the mux socket is replaced.
+
 `catalog` combines the session and pane arrays. Use the target the user
 named. For “here” or “beside you,” use `$WEZTERM_PANE` after confirming it
 appears in `ty panes`. For “my focused pane,” match the intended client’s
