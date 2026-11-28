@@ -31,5 +31,8 @@ in
   };
 })
 // {
-  extraModules = [ remoteBuild ];
+  extraModules = [
+    remoteBuild
+    ../../features/screen-sharing/nixos.nix
+  ];
 }
