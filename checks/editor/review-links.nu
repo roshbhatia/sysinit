@@ -113,6 +113,8 @@ def main [emitter: path, router: path, probe: path] {
         ]
         let lookup = ^$emitter --resolve $uri --json | from json
         assert equal $lookup {directory: $repo, turn: $id}
+        let completed = $root | path join state agent-diff links retention ($repo | hash sha256) last-completed
+        assert equal (open --raw $completed) $id
 
         let expired = $root | path join state agent-diff links retention ($repo | hash sha256) $second_id
         '2000-01-01T00:00:00+00:00' | save --force $expired
@@ -126,5 +128,59 @@ def main [emitter: path, router: path, probe: path] {
         assert equal ($stop | to json --raw | ^$emitter --hook | str trim) ''
 
         ^lua $probe $router $uri $repo $"file://($repo | url encode)" $id
+
+        let bin = $root | path join bin
+        let requested = $root | path join requested
+        let plan = $root | path join plan
+        mkdir $bin
+        "#!/bin/sh\necho '{\"address\":\"pane:fixture:42\"}'\n" | save ($bin | path join ty)
+        '#!/bin/sh
+printf "%s\n" "$@" > "$REVIEW_REQUEST"
+touch "$REVIEW_REQUEST.done"
+' | save ($bin | path join agent-diff)
+        "#!/bin/sh\nfor path do :; done\ncat \"$path\" > \"$REVIEW_PLAN\"\necho '{\"result\":\"/tmp/verdict.json\"}'\n" | save ($bin | path join leaf-pane)
+        ^chmod +x ($bin | path join ty) ($bin | path join agent-diff) ($bin | path join leaf-pane)
+
+        with-env {WEZTERM_PANE: '42', PATH: ($env.PATH | prepend $bin), REVIEW_REQUEST: $requested, REVIEW_PLAN: $plan} {
+            $turn | to json --raw | ^$emitter --hook --harness codex --auto-open
+            'auto review' | save --force ($repo | path join uncommitted.txt)
+            let edit_notice = $edit | to json --raw | ^$emitter --hook --harness codex --auto-open | from json
+            assert ($edit_notice.systemMessage | str contains 'Review edit')
+            let marker = $'($requested).done'
+            let deadline = (date now) + 3sec
+            while not ($marker | path exists) and (date now) < $deadline { sleep 10ms }
+            assert ('--if-open' in (open --raw $requested | lines))
+            rm $marker
+
+            let turn_notice = $stop | to json --raw | ^$emitter --hook --harness codex --auto-open | from json
+            let turn_uri = $turn_notice.systemMessage | lines | get 2
+            let deadline = (date now) + 3sec
+            while not ($marker | path exists) and (date now) < $deadline { sleep 10ms }
+            let request = open --raw $requested | lines
+            assert equal $request [--pane-id pane:fixture:42 --cwd $repo --background --turn ($turn_uri | split row '=' | last)]
+            rm $marker
+
+            let codex_plan = $stop | insert last_assistant_message "<proposed_plan>\n# Codex plan\n</proposed_plan>"
+            let notice = $codex_plan | to json --raw | ^$emitter --hook --harness codex --auto-open | from json
+            assert ($notice.systemMessage | str contains 'Plan opened in Leaf')
+            assert equal (open --raw $plan) '# Codex plan'
+            let transcript = $root | path join transcript.jsonl
+            [
+                {type: event_msg, payload: {type: task_started, turn_id: previous, collaboration_mode_kind: plan}}
+                {type: response_item, payload: {role: assistant, phase: final_answer, content: [{type: output_text, text: "<proposed_plan>\n# Previous plan\n</proposed_plan>"}]}}
+                {type: event_msg, payload: {type: task_started, turn_id: current, collaboration_mode_kind: plan}}
+                {type: response_item, payload: {role: assistant, phase: final_answer, content: [{type: output_text, text: "<proposed_plan>\n# Recorded plan\n</proposed_plan>"}]}}
+            ] | each {|entry| $entry | to json --raw } | str join "\n" | save $transcript
+            let codex_stop = $stop | merge {transcript_path: $transcript, turn_id: current}
+            $codex_stop | to json --raw | ^$emitter --hook --harness codex --auto-open | ignore
+            assert equal (open --raw $plan) '# Recorded plan'
+            let wrong_turn = $codex_stop | update turn_id previous
+            assert equal ($wrong_turn | to json --raw | ^$emitter --hook --harness codex --auto-open | str trim) ''
+            let claude_plan = {hook_event_name: PreToolUse, tool_name: ExitPlanMode, cwd: $repo, tool_input: {plan: '# Claude plan'}}
+            let notice = $claude_plan | to json --raw | ^$emitter --hook --harness claude --auto-open | from json
+            assert ($notice.systemMessage | str contains '/tmp/verdict.json')
+            assert equal (open --raw $plan) '# Claude plan'
+            assert not ($marker | path exists)
+        }
     }
 }

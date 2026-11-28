@@ -5,6 +5,21 @@ def metadata-directory [state: path, checkout: path] {
     $state | path join retention ($checkout | hash sha256)
 }
 
+export def remember-last-turn [state: path, checkout: path, turn: string] {
+    let path = metadata-directory $state $checkout | path join last-completed
+    $turn | save --force $path
+}
+
+export def last-turn [state: path, checkout: path] {
+    let turn = try {
+        open --raw (metadata-directory $state $checkout | path join last-completed)
+    }
+    if $turn == null or $turn !~ '^[0-9a-f]{16}$' {
+        error make {msg: 'No completed turn review for this worktree.'}
+    }
+    $turn
+}
+
 export def retain-turn [
     state: path
     checkout: path

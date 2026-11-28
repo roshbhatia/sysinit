@@ -1,0 +1,8 @@
+[
+  {
+    "provider": "shell",
+    "name": "run",
+    "title": "Run Command in Split",
+    "command": ["ty", "pane", "run"]
+  }
+]

@@ -1,7 +1,7 @@
 use ./placement.nu review-placement
 
 const usage = "Usage: leaf-pane plan [--pane ID] [--cwd PATH] [--fullscreen] [--wait DURATION] -- plan.md
-       leaf-pane review [--pane ID] [--cwd PATH] [--fullscreen] [--wait DURATION] -- [diff options]
+       leaf-pane review|branch [--pane ID] [--cwd PATH] [--fullscreen] [--wait DURATION] -- [diff options]
 
 Open Leaf beside a WezTerm pane and return the local verdict path as JSON.
 "
@@ -22,8 +22,8 @@ def --wrapped main [
         return
     }
 
-    if $view not-in [plan review] {
-        error make {msg: "Expected 'plan' or 'review'"}
+    if $view not-in [plan review branch] {
+        error make {msg: "Expected 'plan', 'review', or 'branch'"}
     }
 
     if $wait != null and $wait <= 0sec { error make {msg: "The wait duration must be positive"} }
@@ -52,7 +52,13 @@ def --wrapped main [
     let directory = ^mktemp -d | str trim
     let result = $directory | path join verdict.json
     let leaf = which leaf | first | get path
-    let command = ["--" $leaf $view --result $result] ++ $leaf_args
+    let leaf_view = if $view == branch { 'review' } else { $view }
+    let leaf_args = if $view == branch {
+        $leaf_args | prepend '--branch'
+    } else {
+        $leaf_args
+    }
+    let command = ["--" $leaf $leaf_view --result $result] ++ $leaf_args
     let opened = (
         ^ty pane spawn $context.address --cwd $workspace ...$layout ...$command
         | from json --strict

@@ -20,5 +20,19 @@
     "command": ["leaf-pane", "plan"],
     "paneFlag": "--pane",
     "pathPrompt": "Path to the plan"
+  },
+  {
+    "provider": "leaf",
+    "name": "branch",
+    "title": "Review Branch in Leaf",
+    "command": ["leaf-pane", "branch"],
+    "paneFlag": "--pane"
+  },
+  {
+    "provider": "nvim",
+    "name": "last-turn",
+    "title": "Review Last Turn",
+    "command": ["agent-diff", "--json", "--last-turn"],
+    "paneFlag": "--pane-id"
   }
 ]

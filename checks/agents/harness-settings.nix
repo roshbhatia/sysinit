@@ -18,7 +18,7 @@ let
     lib.any (
       group:
       lib.any (
-        hook: lib.hasSuffix "/bin/agent-review-link --hook --harness ${harness}" hook.command
+        hook: lib.hasSuffix "/bin/agent-review-link --hook --harness ${harness} --auto-open" hook.command
       ) group.hooks
     );
   managedHooksValid =
@@ -37,11 +37,7 @@ let
       group: lib.any (hook: lib.hasSuffix "/bin/wezterm-agent-context" hook.command) group.hooks
     ) document.hooks.SessionStart
     && builtins.any (
-      group:
-      (group.matcher or "") == "^apply_patch$"
-      && builtins.any (
-        hook: lib.hasSuffix "/bin/agent-review-link --hook --harness codex" hook.command
-      ) group.hooks
+      group: (group.matcher or "") == "^apply_patch$" && hasReviewLink "codex" [ group ]
     ) document.hooks.PostToolUse
     && hasReviewLink "codex" document.hooks.UserPromptSubmit
     && hasReviewLink "codex" document.hooks.Stop;
@@ -74,12 +70,11 @@ assert builtins.elem "WezTerm" darwinHome.sysinit.managedFiles.handy.content.set
 assert builtins.all managedHooksValid systems;
 assert home.programs.claude-code.settings.permissions.defaultMode == "bypassPermissions";
 assert builtins.any (
-  group:
-  group.matcher == "Edit|Write|MultiEdit|NotebookEdit"
-  && builtins.any (
-    hook: lib.hasSuffix "/bin/agent-review-link --hook --harness claude" hook.command
-  ) group.hooks
+  group: group.matcher == "Edit|Write|MultiEdit|NotebookEdit" && hasReviewLink "claude" [ group ]
 ) home.programs.claude-code.settings.hooks.PostToolUse;
+assert builtins.any (
+  group: group.matcher == "^ExitPlanMode$" && hasReviewLink "claude" [ group ]
+) home.programs.claude-code.settings.hooks.PreToolUse;
 assert hasReviewLink "claude" home.programs.claude-code.settings.hooks.UserPromptSubmit;
 assert hasReviewLink "claude" home.programs.claude-code.settings.hooks.Stop;
 assert !(home.programs.claude-code.settings ? dangerouslySkipPermissions);

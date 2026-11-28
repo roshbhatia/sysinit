@@ -5,7 +5,10 @@
   nushell,
   seshy-cli,
   wezterm,
-  shortcutProviders ? [ ../review/shortcuts.json ],
+  shortcutProviders ? [
+    ../review/shortcuts.json
+    ./shortcuts.json
+  ],
 }:
 let
   shortcuts = builtins.concatMap (path: builtins.fromJSON (builtins.readFile path)) shortcutProviders;

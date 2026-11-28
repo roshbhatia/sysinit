@@ -1,6 +1,6 @@
 use ../git/review-checkpoint.nu snapshot
-use ./hook-event.nu normalize
-use ./turn-history.nu [retain-turn prune-turns]
+use ./hook-event.nu [normalize finished-plan]
+use ./turn-history.nu [retain-turn prune-turns remember-last-turn]
 use ./timing.nu review-timing
 
 def link-directory [] {
@@ -110,11 +110,59 @@ def turn-link [baseline: record, tree: string] {
 
     {
         uri: $"($link)?turn=($turn)"
+        turn: $turn
         files: $files
     }
 }
 
-def notice [link: record, title: string] {
+def open-review [link: record, origin: string, refresh_only: bool] {
+    let target = resolve-link $link.uri
+    let args = [
+        agent-diff
+        --pane-id
+        $origin
+        --cwd
+        $target.directory
+        --background
+    ]
+    let args = $args ++ (if $target.turn == null { [] } else { [--turn $target.turn] })
+    let args = $args ++ (if $refresh_only { [--if-open] } else { [] })
+
+    ^sh -c '"$@" </dev/null >/dev/null 2>&1 &' review ...$args
+}
+
+def review-notice [
+    link: record
+    title: string
+    origin?: string
+    --refresh-only
+    --plan-notice: string
+] {
+    if $origin != null and $plan_notice == null {
+        try {
+            open-review $link $origin $refresh_only
+        } catch {|failure|
+            print -e $"agent-review-link: ($failure.msg)"
+        }
+    }
+    notice $link $title --plan-notice $plan_notice
+}
+
+def open-plan [plan: string, origin: string, cwd: path] {
+    let directory = ^mktemp -d | str trim
+    let path = $directory | path join plan.md
+    $plan | save $path
+    try {
+        let opened = ^timeout 5s leaf-pane plan --pane $origin --cwd $cwd -- $path | from json --strict
+        $"Plan opened in Leaf. Leaf review result: ($opened.result)"
+    } catch {|failure|
+        rm $path
+        ^rmdir $directory | complete | ignore
+        print -e $"agent-review-link: ($failure.msg)"
+    }
+}
+
+def notice [link: record, title: string, --plan-notice: string] {
     let files = $link.files?
 
     let scope = match $files {
@@ -131,8 +179,9 @@ def notice [link: record, title: string] {
 
     let rule = '----------------------------------------'
 
+    let lines = [$rule $label $link.uri $rule]
     {
-        systemMessage: ([$rule $label $link.uri $rule] | str join "\n")
+        systemMessage: ($lines | prepend (if $plan_notice == null { [] } else { [$plan_notice] }) | str join "\n")
     } | to json --raw
 }
 
@@ -140,6 +189,7 @@ def main [
     target: string = '.'
     --hook
     --harness: string = 'legacy'
+    --auto-open
     --resolve
     --json
     --prune
@@ -169,9 +219,26 @@ def main [
     let input = $in
 
     try {
-        let event = normalize ($input | from json --strict) $harness
+        let payload = $input | from json --strict
+        let event = normalize $payload $harness
+        let pane = $env.WEZTERM_PANE? | default ''
+        let in_wezterm = $auto_open and $pane =~ '^\d+$'
+        let plan = if $in_wezterm {
+            try { finished-plan $payload $harness } catch {|failure| print -e $"agent-review-link: ($failure.msg)" }
+        }
+        let origin = if $in_wezterm and ($plan != null or $event.phase? in [edit stop]) {
+            try {
+                ^timeout 1s ty pane address $pane | from json --strict | get address
+            }
+        }
+        let plan_notice = if $origin != null and $plan != null and ($plan | str trim | is-not-empty) {
+            open-plan $plan $origin ($payload.cwd? | default $env.PWD)
+        }
 
-        if $event == null { return }
+        if $event == null {
+            if $plan_notice != null { return ({systemMessage: $plan_notice} | to json --raw) }
+            return
+        }
 
         let session = $event.session
         let pending = link-directory | path join turns
@@ -217,6 +284,10 @@ def main [
 
                     let link = turn-link $baseline $tree
 
+                    if $link != null {
+                        remember-last-turn (link-directory) $baseline.directory $link.turn
+                    }
+
                     rm --force $baseline_path $marker
 
                     try {
@@ -234,9 +305,12 @@ def main [
                     {uri: $link}
                 }
 
-                if $link == null { return }
+                if $link == null {
+                    if $plan_notice != null { return ({systemMessage: $plan_notice} | to json --raw) }
+                    return
+                }
 
-                return (notice $link 'Review turn edits')
+                return (review-notice $link 'Review turn edits' $origin --plan-notice $plan_notice)
             }
             'edit' => { }
         }
@@ -257,7 +331,7 @@ def main [
             if $link != null {
                 $tree | save --force $marker
 
-                return (notice $link 'Review edit')
+                return (review-notice $link 'Review edit' $origin --refresh-only)
             }
         } else if not ($marker | path exists) {
             let link = review-link ($event.cwd)
@@ -267,7 +341,7 @@ def main [
 
                 $link | save --force $marker
 
-                return (notice {uri: $link} 'Review edit')
+                return (review-notice {uri: $link} 'Review edit' $origin --refresh-only)
             }
         }
     } catch {|failure|

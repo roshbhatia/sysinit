@@ -175,7 +175,10 @@ def main [script: path, fixture: path, ty: path] {
             assert ('--bottom' in $snapshot_split)
             assert ($snapshot_split | window 2 | any {|pair| $pair == [--percent '67'] })
             assert (($snapshot_split | last) | str contains ([$before $after] | to json --raw | to json --raw)) ($snapshot_split | last)
-            let snapshot_retry = ^$nu.current-exe --no-config-file $script --cwd $project --turn $turn | complete
+            let metadata = $root | path join state agent-diff links retention ($project | hash sha256)
+            mkdir $metadata
+            $turn | save ($metadata | path join last-completed)
+            let snapshot_retry = ^$nu.current-exe --no-config-file $script --cwd $project --last-turn | complete
             assert equal $snapshot_retry.exit_code 0 $snapshot_retry.stderr
             assert ($snapshot_retry.stdout | str starts-with Reused)
             let snapshot_index = ($snapshot_split | enumerate | where item == --listen | first | get index) + 1

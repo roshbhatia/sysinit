@@ -9,6 +9,7 @@ let
   kit = llmLib.harnessKit.mkKit { inherit lib pkgs config; };
 
   profileBin = "${config.home.profileDirectory}/bin";
+  reviewHook = "${profileBin}/agent-review-link --hook --harness claude --auto-open";
   commandPath =
     llmLib.commandPath.renderHomeFor pkgs.stdenv.hostPlatform.isDarwin profileBin
       config.home.homeDirectory;
@@ -166,12 +167,21 @@ in
               }
               {
                 type = "command";
-                command = "${profileBin}/agent-review-link --hook --harness claude";
+                command = reviewHook;
               }
             ];
           }
         ];
         PreToolUse = [
+          {
+            matcher = "^ExitPlanMode$";
+            hooks = [
+              {
+                type = "command";
+                command = reviewHook;
+              }
+            ];
+          }
           {
 
             matcher = "";
@@ -217,7 +227,7 @@ in
             hooks = [
               {
                 type = "command";
-                command = "${profileBin}/agent-review-link --hook --harness claude";
+                command = reviewHook;
               }
             ];
           }
@@ -312,7 +322,7 @@ in
               }
               {
                 type = "command";
-                command = "${profileBin}/agent-review-link --hook --harness claude";
+                command = reviewHook;
               }
             ];
           }

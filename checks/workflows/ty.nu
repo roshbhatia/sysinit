@@ -252,6 +252,11 @@ def main [script: path, nuwez_module: path] {
         (do $calls | last) == "wezterm cli --no-auto-start split-pane --pane-id 5 --bottom --percent 45 -- echo two words" and ($spawned.stdout | from json | get action) == "pane.spawn"
     ) $"spawn ($spawned)"
 
+    let ran = with-env {WEZTERM_PANE: '5'} { do $ty [pane run -- echo 'two words'] }
+    do $check (
+        $ran.exit_code == 0 and (do $calls | last) == $"wezterm cli --no-auto-start split-pane --pane-id 5 --bottom --percent 35 --cwd ($env.PWD) -- echo two words"
+    ) $"run with default placement ($ran)"
+
     for placement in [
         {direction: left, command: 'split-pane --pane-id 5 --left'}
         {direction: up, command: 'split-pane --pane-id 5 --top'}

@@ -22,6 +22,7 @@ Usage:
   ty pane context [pane-id-or-address]
   ty pane split <pane-id> --direction left|right|down|up|float [--cwd PATH] [--percent N]
   ty pane spawn <pane-id> --direction left|right|down|up|float [--cwd PATH] [--percent N] -- <command> [args...]
+  ty pane run [pane-id] [--direction DIRECTION] [--cwd PATH] [--percent N] -- <command> [args...]
   ty pane read <pane-id>
   ty pane wait <pane-id> <text> [--timeout <duration>]
   ty pane send [--submit] <pane-id> [text...]
@@ -327,7 +328,7 @@ def login-shell [] {
     if ($shell | str starts-with "/") { $shell } else if $nu.os-info.name == "macos" { "/bin/zsh" } else { "/bin/sh" }
 }
 
-def split [args: list<string>, spawn: bool] {
+def split [args: list<string>, spawn: bool, --run] {
     mut pane = ""
 
     mut direction = ""
@@ -374,9 +375,28 @@ def split [args: list<string>, spawn: bool] {
         $index += 1
     }
 
+    let pane = if $run {
+        $pane | default --empty ($env.WEZTERM_PANE? | default '')
+    } else {
+        $pane
+    }
+    if $run and $pane == '' { usage-error 'Provide a pane ID or run from WezTerm' }
     let pane = pane-id $pane
-    let direction = $direction
-    let cwd = $cwd
+    let direction = if $run {
+        $direction | default --empty down
+    } else {
+        $direction
+    }
+    let cwd = if $run {
+        $cwd | default --empty $env.PWD
+    } else {
+        $cwd
+    }
+    let percent = if $run and $direction != float {
+        $percent | default --empty '35'
+    } else {
+        $percent
+    }
     let command = $command
 
     let placement = match $direction {
@@ -534,6 +554,7 @@ def pane [args: list<string>] {
     match $args.0 {
         "split" => { split $rest false }
         "spawn" => { split $rest true }
+        "run" => { split $rest true --run }
         "read" => {
             if ($rest | length) != 1 { usage-error "usage: ty pane read <pane-id>" }
 

@@ -1,5 +1,5 @@
 use ../wezterm/mux.nu wezterm-socket
-use ./turn-history.nu read-turn
+use ./turn-history.nu [read-turn last-turn]
 use ./timing.nu review-timing
 use ./placement.nu review-placement
 
@@ -102,7 +102,7 @@ def resolve-target [options: record] {
     let directory_mode = $options.directory or (
         ($options.allow_directory or $options.file == null)
         and $options.base == null
-        and $options.turn == null
+        and not $options.turn_review
         and $git_root.exit_code? != 0
     )
 
@@ -148,7 +148,7 @@ def resolve-target [options: record] {
     let directory = $directory_mode or $unchanged_file
 
     let review = if ($options.review or $options.file == null or $options.allow_directory) and not $directory and $options.base == null and $options.note_session == null {
-        $options.turn != null or (run-command [
+        $options.turn_review or (run-command [
             git
             -C
             $root
@@ -311,6 +311,7 @@ def main [
     --pane-id: string # WezTerm pane ID or address.
     --base: string
     --turn: string
+    --last-turn # Open the latest completed turn for this worktree.
     --directory
     --allow-directory
     --review
@@ -334,8 +335,12 @@ def main [
 
     if $parent !~ '^\d+$' { error make {msg: 'No WezTerm pane. Run agent-diff from a WezTerm session.'} }
 
-    if $turn != null and ($turn !~ '^[0-9a-f]{16}$' or $directory or $base != null or $file != null or $note_session != null) {
-        error make {msg: 'Expected a turn review ID for a Git worktree.'}
+    if $last_turn and $turn != null {
+        error make {msg: 'Use either --last-turn or --turn.'}
+    }
+    let turn_review = $last_turn or $turn != null
+    if ($turn_review and ($directory or $base != null or $file != null or $note_session != null)) or ($turn != null and $turn !~ '^[0-9a-f]{16}$') {
+        error make {msg: 'Expected a turn review for a Git worktree.'}
     }
 
     let request = resolve-target {
@@ -343,7 +348,7 @@ def main [
         directory: $directory
         allow_directory: $allow_directory
         base: $base
-        turn: $turn
+        turn_review: $turn_review
         review: $review
         file: $file
         line: $line
@@ -354,6 +359,8 @@ def main [
     }
 
     let root = $request.root
+    let state = ($env.XDG_STATE_HOME? | default ($env.HOME | path join .local state)) | path join agent-diff
+    let turn = if $last_turn { last-turn ($state | path join links) $root } else { $turn }
     let range = if $turn != null { read-turn $root $turn } else { [] }
     let target = $request.target
     let directory = $request.directory
@@ -383,8 +390,6 @@ def main [
 
         $resolved.stdout | str trim
     }
-
-    let state = ($env.XDG_STATE_HOME? | default ($env.HOME | path join .local state)) | path join agent-diff
 
     mkdir $state
 
@@ -595,7 +600,9 @@ def "main open-locked" [input: string] {
 
     let readiness_started = date now
 
-    if not $plan.background {
+    if $plan.background {
+        if $active != null { restore-focus $active $owner $pane }
+    } else {
         focus-review $pane false
     }
 
@@ -624,8 +631,6 @@ def "main open-locked" [input: string] {
                 if $placement.zoom and not $plan.background {
                     focus-review $pane true
                 }
-
-                if $plan.background and $active != null { restore-focus $active $owner $pane }
 
                 if $request.position != null { jump-to-source $socket $request.position $request.review }
 

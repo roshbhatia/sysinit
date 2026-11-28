@@ -65,6 +65,7 @@ ty session open <session-id-or-name>
 ty session launch <session-id-or-name>
 ty pane split <pane-id> --direction right
 ty pane spawn <pane-id> --direction right --percent 45 -- codex
+ty shortcut shell run -- cargo test
 ty pane wait <pane-id> 'ready marker' --timeout 10sec
 ty pane send <pane-id> 'text to paste'
 ty pane send --submit <pane-id> 'text to paste and submit'
@@ -87,6 +88,9 @@ program. Use `pane send` for text intended for an existing interactive
 program. It accepts stdin when text is omitted and pastes without pressing
 Enter. Use `--submit` only when the user requests submission. Inspect the
 new pane by its returned ID.
+The shell shortcut defaults to a lower split of 35% in the current working
+directory. Pass a pane ID or address before the options to target another pane.
+Pass an explicit shell such as `sh -c` when you need pipelines or redirection.
 
 For a request to open something beside the current work, split the intended
 pane in its existing tab and pass the checkout as `--cwd`. Use the requested
@@ -118,12 +122,23 @@ result to the same local filesystem.
 ty shortcuts
 ty shortcut leaf plan --pane "$address" -- /path/to/plan.md
 ty shortcut leaf review --pane "$address" --cwd "$PWD" -- --staged
+ty shortcut leaf branch --pane "$address"
 ty shortcut nvim review --pane-id "$address" --cwd "$PWD" --background
+ty shortcut nvim last-turn --pane-id "$address"
 ```
 
 The same actions appear in the WezTerm command palette. Each shortcut passes
 arguments to its review tool, `leaf-pane` or `agent-diff`.
 Use the `terminal-shortcut-authoring` skill when adding or reviewing a shortcut.
+
+Codex and Claude Code hooks open a background Neovim review for a completed
+turn with changes. Edit hooks update the pane when it is already open. The
+last-turn shortcut opens the latest completed snapshot for the worktree.
+
+The native plan handoffs open Leaf when the harness presents its finished plan.
+For an explicit request to present a plan outside that native workflow, open the
+finished Markdown with `ty shortcut leaf plan` and return the result path. Leaf
+feedback is separate from the harness's own approval prompt.
 
 Leaf shortcuts return the new pane ID and a private local `result` path. Leaf
 writes the verdict and comments there atomically. Read that JSON when it

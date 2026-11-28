@@ -84,7 +84,7 @@ in
       skills = [ "code-search" ];
     }
     {
-      intent = "Run an existing ty shortcut, drive WezTerm from the CLI, or control a Neovim editor";
+      intent = "Run an existing ty shortcut, present a finished plan in Leaf, drive WezTerm from the CLI, or control a Neovim editor";
       skills = [ "terminal-wezterm" ];
     }
     {
