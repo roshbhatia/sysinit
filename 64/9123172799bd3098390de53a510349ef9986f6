@@ -1,0 +1,22 @@
+hosts/arrakis/default.nix
+  s_8db7fc35d14233::t_48961f6b520891 34-37
+features/screen-sharing/nixos.nix
+  s_8db7fc35d14233::t_48961f6b520891 1-8,10-26,28-35
+  s_8db7fc35d14233::t_cbea5284036727 9,27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "649123172799bd3098390de53a510349ef9986f6",
+  "prompts": {},
+  "sessions": {
+    "s_8db7fc35d14233": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a215ce-24da-7591-890e-c407374c6ce4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
