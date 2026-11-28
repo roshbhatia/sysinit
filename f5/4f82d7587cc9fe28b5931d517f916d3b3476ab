@@ -1,0 +1,31 @@
+checks/workflows/default.nix
+  s_8db7fc35d14233::t_9dcbfabbf2c904 46-48,50-51
+  s_8db7fc35d14233::t_bdf3c03b630901 49
+checks/agents/skill-routing-cases.json
+  s_8db7fc35d14233::t_9dcbfabbf2c904 92-101
+modules/home/programs/llm/skills/ty/SKILL.md
+  s_8db7fc35d14233::t_bdf3c03b630901 3
+checks/workflows/ty-shortcuts.nu
+  s_8db7fc35d14233::t_9dcbfabbf2c904 1-45
+modules/home/programs/llm/skills/terminal-shortcut-authoring/SKILL.md
+  s_8db7fc35d14233::t_bdf3c03b630901 3
+modules/home/programs/llm/default.nix
+  s_8db7fc35d14233::t_bdf3c03b630901 87,90-92
+  s_8db7fc35d14233::t_823eac5958abd1 93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f54f82d7587cc9fe28b5931d517f916d3b3476ab",
+  "prompts": {},
+  "sessions": {
+    "s_8db7fc35d14233": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a215ce-24da-7591-890e-c407374c6ce4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
