@@ -1,3 +1,6 @@
 {
-  flake.modules.homeManager.github = ./home.nix;
+  flake.modules.homeManager = {
+    githubCli = ./cli.nix;
+    github = ./home.nix;
+  };
 }

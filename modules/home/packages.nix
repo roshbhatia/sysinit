@@ -26,9 +26,7 @@ in
         statix
         deadnix
         cachix
-        nix-output-monitor
         nix-tree
-        nix-your-shell
         nix-prefetch
         nix-prefetch-docker
         nix-prefetch-git
@@ -82,12 +80,10 @@ in
         argocd
         helm-ls
         istioctl
-        k9s
         kind
         krew
         kube-linter
         kubecolor
-        kubectl
         kubectx
         kubernetes-helm
         kubernetes-zeitgeist
@@ -111,7 +107,6 @@ in
         acp-amp
         amp-acp
         changes
-        git-ai
         claude-agent-acp
         codex-acp
         copilot-language-server

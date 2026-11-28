@@ -31,7 +31,6 @@ in
   home.packages = with pkgs; [
     walker
     wl-clipboard
-    imagemagick
   ];
 
   services.elephant.enable = true;

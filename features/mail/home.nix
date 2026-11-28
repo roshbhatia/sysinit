@@ -176,7 +176,6 @@ in
       sync
       pkgs.notmuch
       pkgs.lieer
-      pkgs.imagemagick
       pkgs.libsixel
       pkgs.gmailctl
     ];

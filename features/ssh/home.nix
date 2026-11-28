@@ -13,6 +13,7 @@ in
 {
   imports = [
     ./client.nix
+    ./package.nix
     ../git/options.nix
   ];
 

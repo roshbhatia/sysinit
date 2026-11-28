@@ -57,6 +57,8 @@ let
   };
 in
 {
+  imports = [ ./kubectl-package.nix ];
+
   home.file = {
     ".local/bin/k".source = "${pkgs.kubecolor}/bin/kubecolor";
 

@@ -88,6 +88,11 @@ let
     };
 in
 {
+  imports = [
+    ../kubernetes/kubectl-package.nix
+    ../ssh/package.nix
+  ];
+
   options.sysinit.ere.connections = lib.mkOption {
     description = "Named private runner connections used by configuration and credential setup.";
     type = lib.types.attrsOf (
@@ -144,9 +149,7 @@ in
     home.packages = with pkgs; [
       ere
       lima
-      kubectl
       kubevirt
-      openssh
       (pkgs.sysinit.writeShellApplication {
         name = "ere-setup";
         runtimeInputs = [

@@ -1,4 +1,4 @@
-# The `minimal` profile, named once. Read by modules/home/packages.nix.
+# Package-only tools in the minimal profile. Configured tools live in their feature modules.
 
 # ---------------------------------------------------------------- core unix
 
@@ -48,19 +48,7 @@ nix = "watch"
 nix = "socat"
 
 [[tool]]
-nix = "openssh"
-
-[[tool]]
 nix = "gnupg"
-
-[[tool]]
-nix = "bat"
-
-[[tool]]
-nix = "eza"
-
-[[tool]]
-nix = "fd"
 
 [[tool]]
 nix = "ripgrep"
@@ -81,9 +69,6 @@ none = "no release binary and no distribution package"
 
 [[tool]]
 nix = "duf"
-
-[[tool]]
-nix = "htop"
 
 [[tool]]
 nix = "glow"
@@ -112,12 +97,6 @@ nix = "_1password-cli"
 none = "vendor apt repository only, and an ephemeral box holds no vault"
 
 # ---------------------------------------------------------------------- git
-
-[[tool]]
-nix = "git"
-
-[[tool]]
-nix = "gh"
 
 [[tool]]
 nix = "delta"

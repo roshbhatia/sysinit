@@ -25,7 +25,9 @@ in
         features.fd
         features.fzf
         features.git
+        features.githubCli
         features.helix
+        features.htop
         features.hushlogin
         features.ere
         features.nix
@@ -47,7 +49,6 @@ in
         features.github
         features.gitAi
         features.hunk
-        features.htop
         features.java
         features.k9s
         features.kubectl

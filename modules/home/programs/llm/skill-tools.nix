@@ -34,7 +34,6 @@ in
     };
 
     home.packages = [
-      pkgs.sysinit-utils
       pkgs.citelock
       pkgs.ask
       pkgs.calldiff
