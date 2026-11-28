@@ -98,34 +98,22 @@ def resolve-link [uri: string] {
 def dispatch-review [encoded: string] {
     let request = $encoded | decode hex | decode utf-8 | from json --strict
     let address = $request.address
-    if $address !~ '^pane:[0-9a-f]{64}:\d+$' {
-        error make {msg: 'Expected a mux-scoped review pane address'}
+    if $address =~ '^pane:[0-9a-f]{64}:\d+$' {
+        $env.WEZTERM_UNIX_SOCKET = $env.HOME | path join .local state wezterm mux.sock
+    } else if $address !~ '^\d+$' {
+        error make {msg: 'Expected a pane ID or mux-scoped address'}
     }
 
-    $env.WEZTERM_UNIX_SOCKET = $env.HOME | path join .local state wezterm mux.sock
-    let placement = if $request.fullscreen? == true { [--fullscreen] } else { [] }
+    let context = {address: $address, fullscreen: $request.fullscreen?}
     if $request.uri? != null {
         let target = resolve-link $request.uri
         let turn = if $target.turn == null { [] } else { [--turn $target.turn] }
-        exec ty shortcut nvim review --pane-id $address --cwd $target.directory ...$placement ...$turn
+        let invocation = $context | insert cwd $target.directory | to json --raw | encode hex
+        exec ty shortcut nvim review --context $invocation ...$turn
     }
 
-    let pane_flag = $request.paneFlag
-    if $pane_flag not-in [--pane --pane-id] {
-        error make {msg: 'Expected a review shortcut pane option'}
-    }
-    let directory = $request.cwd | path expand --strict
-    let file = if $request.path? != null {
-        cd $directory
-        [
-            '--'
-            ($request.path | path expand --strict)
-        ]
-    } else {
-        []
-    }
-
-    exec ty shortcut $request.provider $request.name $pane_flag $address --cwd $directory ...$placement ...$file
+    let invocation = $context | merge {cwd: $request.cwd, path: $request.path?} | to json --raw | encode hex
+    exec ty shortcut $request.provider $request.name --context $invocation
 }
 
 def turn-link [baseline: record, tree: string] {
@@ -150,15 +138,17 @@ def turn-link [baseline: record, tree: string] {
 
 def open-review [link: record, origin: string, refresh_only: bool] {
     let target = resolve-link $link.uri
+    let context = {address: $origin, cwd: $target.directory} | to json --raw | encode hex
     let args = [
-        agent-diff
-        --pane-id
-        $origin
-        --cwd
-        $target.directory
+        ty
+        shortcut
+        nvim
+        review
+        --context
+        $context
         --background
     ]
-    let args = $args ++ (if $target.turn == null { [] } else { [--turn $target.turn] })
+    let args = $args ++ (if $refresh_only or $target.turn == null { [] } else { [--turn $target.turn] })
     let args = $args ++ (if $refresh_only { [--if-open] } else { [] })
 
     ^sh -c '"$@" </dev/null >/dev/null 2>&1 &' review ...$args
@@ -186,7 +176,8 @@ def open-plan [plan: string, origin: string, cwd: path] {
     let path = $directory | path join plan.md
     $plan | save $path
     try {
-        let opened = ^timeout 5s leaf-pane plan --pane $origin --cwd $cwd -- $path | from json --strict
+        let context = {address: $origin, cwd: $cwd, path: $path} | to json --raw | encode hex
+        let opened = ^timeout 5s ty shortcut leaf plan --context $context | from json --strict
         $"Plan opened in Leaf. Leaf review result: ($opened.result)"
     } catch {|failure|
         rm $path

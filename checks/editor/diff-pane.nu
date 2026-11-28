@@ -183,11 +183,18 @@ def main [script: path, fixture: path, ty: path] {
             }
             assert equal $snapshot_retry.exit_code 0 $snapshot_retry.stderr
             assert ($snapshot_retry.stdout | str starts-with Reused)
+            let refreshed = $root | path join review-refreshed
+            rm --force $refreshed
             let working = ^$nu.current-exe --no-config-file $script --cwd $project --pane-id 8 --review --background --json | complete
             assert equal $working.exit_code 0 $working.stderr
             let same = $working.stdout | from json
             assert $same.reused
             assert equal $same.pane_id 8
+            assert not ($refreshed | path exists)
+            let manual = ^$nu.current-exe --no-config-file $script --cwd $project --pane-id 8 --review --json | complete
+            assert equal $manual.exit_code 0 $manual.stderr
+            assert equal ($manual.stdout | from json | get pane_id) 8
+            assert ($refreshed | path exists)
             let snapshot_index = ($snapshot_split | enumerate | where item == --listen | first | get index) + 1
             rm --force ($snapshot_split | get $snapshot_index)
 

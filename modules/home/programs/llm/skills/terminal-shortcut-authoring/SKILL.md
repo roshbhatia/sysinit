@@ -18,12 +18,16 @@ for pane targeting and local review commands.
    Register additional catalogs through `shortcutProviders` in
    `features/wezterm/ty.nix`. Each entry has a unique `provider` and `name`
    pair, a short `title`, and a `command` argument list beginning with an
-   executable. Caller arguments follow that list unchanged. Keep credentials
-   out of the catalog and keep shell parsing in the owning tool.
-3. Provide `paneFlag` for a review command that accepts the GUI's origin
-   pane and working directory. Use `pathPrompt` if it needs a file. The GUI
-   also passes `--fullscreen` when appropriate. CLI-only shortcuts omit
-   `paneFlag`.
+   executable. Keep credentials out of the catalog and keep shell parsing in
+   the owning tool.
+3. Set `paneFlag` to the tool's native pane option, or to an empty string for a
+   positional pane. The shortcut adapter maps shared invocation context to
+   the tool's arguments. Context carries the pane `address`, `cwd`, optional
+   `fullscreen`, and optional `path`. Declare `pathPrompt` for shortcuts
+   that accept the file operand and `fullscreen: false` for tools without a
+   fullscreen option. Set `palette: false` for contextual shortcuts that
+   require extra CLI arguments. Omit `paneFlag` for shortcuts without pane
+   context.
 4. Build `ty`, verify discovery and argument forwarding through
    `ty shortcut <provider> <name>`, and exercise the real action. For a palette
    entry, check the originating pane and working directory. Check cancellation

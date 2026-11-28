@@ -3,6 +3,9 @@
     "provider": "shell",
     "name": "run",
     "title": "Run Command in Split",
+    "paneFlag": "",
+    "fullscreen": false,
+    "palette": false,
     "command": ["ty", "pane", "run"]
   }
 ]

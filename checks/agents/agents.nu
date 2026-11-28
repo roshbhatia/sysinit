@@ -30,24 +30,33 @@ def --wrapped main [...args: string] {
             chmod +x ($bin | path join $command)
         }
 
+        let local_address = $'pane:(("a" | fill --character "a" --width 64)):7'
+        let remote_address = $'pane:(("b" | fill --character "b" --width 64)):7'
         let attention_fixture = '#!NU --no-config-file
 def --wrapped main [...args: string] {
-    let agents = if ($args | is-empty) {
-        [{pane_id: 7, workspace: project, agent: pi, status: done}]
+    let local_pane = {pane_id: 7, tty_name: "/dev/pts/7", address: $env.LOCAL_ADDRESS, workspace: project}
+    let remote_pane = {pane_id: 7, tty_name: "/dev/pts/8", address: $env.REMOTE_ADDRESS, workspace: "remote workspace"}
+    let report = {|pane, agent, status, workspace|
+        {discovery_state: fresh, agents: [($pane | select pane_id | merge {agent: $agent, status: $status, tty: $pane.tty_name, workspace: $workspace})]}
+        | to json --raw | print
+    }
+    if ($args | is-empty) {
+        do $report $local_pane pi done project
+    } else if $args == [panes --addresses] {
+        {panes: [$local_pane]} | to json --raw | print
+    } else if $args.1? == present or (($args | last) | str contains "ty pane focus") {
+        ($args | to json --raw) + "\n" | save --append $env.ATTENTION_LOG
     } else if $args.5? == arrakis {
-        [{pane_id: 7, workspace: remote, agent: codex, status: waiting}]
+        do $report $remote_pane codex waiting remote
+        {panes: [$remote_pane]} | to json --raw | print
     } else {
         exit 255
     }
-
-    {discovery_state: fresh, agents: $agents} | to json --raw
 }'
 
-        for command in [agent-sessions ssh] {
+        for command in [agent-sessions ssh ty] {
             let path = $bin | path join $command
-
             $attention_fixture | str replace NU $nu.current-exe | save $path
-
             chmod +x $path
         }
 
@@ -67,7 +76,14 @@ def --wrapped main [...args: string] {
             ]
         } | to json | save ($config | path join sysinit agents.json)
 
-        with-env {XDG_CONFIG_HOME: $config, PATH: ($env.PATH | prepend $bin)} {
+        let log = $root | path join attention.log
+        with-env {
+            XDG_CONFIG_HOME: $config
+            PATH: ($env.PATH | prepend $bin)
+            LOCAL_ADDRESS: $local_address
+            REMOTE_ADDRESS: $remote_address
+            ATTENTION_LOG: $log
+        } {
             cd $worktree
             let available = ^$nu.current-exe --no-config-file $script list | from json --strict
             assert equal ($available | get name) [codex pi]
@@ -92,6 +108,14 @@ def --wrapped main [...args: string] {
             let attention = ^$nu.current-exe --no-config-file $script attention --json arrakis offline | from json --strict
             assert equal ($attention.agents | get host) [arrakis local]
             assert equal ($attention.agents | get pane_id) [7 7]
+            assert equal ($attention.agents | get address) [$remote_address $local_address]
+            ^$nu.current-exe --no-config-file $script attention --focus $remote_address arrakis
+            let routed = open --raw $log | lines | each {|line| $line | from json --strict }
+            assert equal ($routed.0 | last 2) [
+                arrakis
+                $"sh -c 'export WEZTERM_UNIX_SOCKET=\"$HOME/.local/state/wezterm/mux.sock\"; ty pane publish --tty ($remote_address) && ty pane focus ($remote_address)'"
+            ]
+            assert equal $routed.1 [pane present arrakis $remote_address 'remote workspace']
             assert equal ($attention.hosts | where host == offline | get 0.state) unavailable
 
             let unavailable = ^$nu.current-exe --no-config-file $script missing | complete

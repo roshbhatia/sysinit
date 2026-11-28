@@ -1,22 +1,31 @@
-def snapshot [host: string] {
-    let result = if $host == local {
-        ^agent-sessions | complete
-    } else {
-        ^timeout 8s ssh -o BatchMode=yes -o ConnectTimeout=3 -- $host 'agent-sessions --mux' | complete
-    }
+def remote-mux [host: string, command: string] {
+    # SSH may start Nushell on the host. Expand HOME inside POSIX sh.
+    ^timeout 8s ssh -o BatchMode=yes -o ConnectTimeout=3 -- $host $"sh -c '($command)'" | complete
+}
 
-    if $result.exit_code != 0 {
-        return {
-            host: $host
-            state: unavailable
-            agents: []
+def snapshot [host: string] {
+    let outputs = if $host == local {
+        let report = ^agent-sessions | complete
+        let panes = ^ty panes --addresses | complete
+        [$report.stdout $panes.stdout]
+    } else {
+        let result = remote-mux $host 'agent-sessions --mux | jq -c .; WEZTERM_UNIX_SOCKET="$HOME/.local/state/wezterm/mux.sock" ty panes --addresses'
+        if $result.exit_code == 0 {
+            $result.stdout | lines
+        } else {
+            []
         }
     }
 
     let catalog = try {
-        $result.stdout | from json --strict
+        $outputs.0 | from json --strict
     } catch {
         {}
+    }
+    let panes = try {
+        $outputs.1 | from json --strict | get panes
+    } catch {
+        []
     }
 
     if $catalog.discovery_state? != fresh or $catalog.agents? == null {
@@ -27,10 +36,40 @@ def snapshot [host: string] {
         }
     }
 
-    {host: $host, state: fresh, agents: $catalog.agents}
+    let agents = $catalog.agents | each {|agent|
+        let pane = $panes | where {|row| $row.pane_id == $agent.pane_id and $row.tty_name? == $agent.tty? } | get 0?
+        $agent | merge {address: $pane.address?, pane_workspace: $pane.workspace?}
+    }
+    {host: $host, state: fresh, agents: $agents}
 }
 
-export def main [--json, ...hosts: string] {
+def focus-agent [selected: record] {
+    let address = $selected.address?
+    if $address == null or $address !~ '^pane:[0-9a-f]{64}:\d+$' {
+        error make {msg: 'That agent pane has no live mux address.'}
+    }
+
+    let live = snapshot $selected.host
+    let pane = $live.agents | where {|row|
+        $row.address == $address and $row.tty? == $selected.tty? and $row.agent == $selected.agent
+    } | first 1 | get 0?
+    if $pane == null { error make {msg: 'That agent pane is no longer available.'} }
+
+    if $selected.host == local {
+        ^ty pane focus $address | ignore
+    } else {
+        let command = $'export WEZTERM_UNIX_SOCKET="$HOME/.local/state/wezterm/mux.sock"; ty pane publish --tty ($address) && ty pane focus ($address)'
+        let focused = remote-mux $selected.host $command
+        if $focused.exit_code != 0 {
+            error make {
+                msg: ($focused.stderr | str trim)
+            }
+        }
+        ^ty pane present $selected.host $address $pane.pane_workspace | ignore
+    }
+}
+
+export def main [--json, --focus: string, ...hosts: string] {
     let snapshots = [local] ++ $hosts | uniq | par-each {|host| snapshot $host }
 
     let agents = $snapshots | each {|snapshot|
@@ -44,6 +83,13 @@ export def main [--json, ...hosts: string] {
             $agent | merge {host: $snapshot.host, rank: $rank}
         }
     } | flatten | sort-by rank host workspace pane_id | reject rank
+
+    if $focus != null {
+        if $json { error make {msg: 'Use either --json or --focus.'} }
+        let matching = $agents | where address == $focus
+        if ($matching | length) != 1 { error make {msg: 'Expected one live agent at that mux address.'} }
+        return (focus-agent $matching.0)
+    }
 
     if $json {
         return ({
@@ -70,13 +116,5 @@ export def main [--json, ...hosts: string] {
 
     if $selected == null { return }
 
-    if $selected.host != local { exec tether attach $selected.host }
-
-    let live = snapshot local
-
-    let pane = $live.agents | any {|row| $row.pane_id == $selected.pane_id and $row.tty == $selected.tty and $row.workspace == $selected.workspace }
-
-    if not $pane { error make {msg: 'That agent pane is no longer available.'} }
-
-    ^ty pane focus ($selected.pane_id | into string) | ignore
+    focus-agent $selected
 }

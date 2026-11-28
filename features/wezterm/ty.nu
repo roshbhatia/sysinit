@@ -15,6 +15,7 @@ Usage:
   ty clients
   ty shortcuts
   ty shortcut <provider> <name> [args...]
+  ty shortcut <provider> <name> --context <hex-json> [args...]
   ty session open <session-id-or-name>
   ty session launch <session-id-or-name>
   ty session switch <session-id-or-name>
@@ -28,6 +29,7 @@ Usage:
   ty pane wait <pane-id> <text> [--timeout <duration>]
   ty pane send [--submit] <pane-id> [text...]
   ty pane focus <pane-id>
+  ty pane present <host> <pane-address> <workspace>
   ty pane close <pane-id>
 
 Catalog and action results use JSON. Pane read writes terminal text directly.
@@ -100,7 +102,38 @@ def shortcut [args: list<string>] {
     if (which $command | is-empty) {
         error make {msg: $"Shortcut ($provider) ($name) requires ($command) on PATH"}
     }
-    exec $command ...($entry.command | skip 1) ...($args | skip 2)
+    let native = $args | skip 2
+    let invocation = if $native.0? == '--context' {
+        if $native.1? == null { usage-error '--context requires a hex-encoded JSON object' }
+        let context = $native.1 | decode hex | decode utf-8 | from json --strict
+        (shortcut-context $entry $context) ++ ($native | skip 2)
+    } else {
+        $native
+    }
+    exec $command ...($entry.command | skip 1) ...$invocation
+}
+
+def shortcut-context [entry: record, context: record] {
+    let pane = $context.address
+    if $pane !~ '^(\d+|pane:[0-9a-f]{64}:\d+)$' { usage-error 'Expected a pane ID or scoped pane address' }
+    let target = match $entry.paneFlag? {
+        null => { usage-error 'This shortcut does not accept pane context' }
+        '' => { [$pane] }
+        $flag => { [$flag $pane] }
+    }
+    let directory = $context.cwd | path expand --strict
+    let fullscreen = if $entry.fullscreen? != false and $context.fullscreen? == true { [--fullscreen] } else { [] }
+    let file = if $context.path? != null {
+        if $entry.pathPrompt? == null { usage-error 'This shortcut does not accept a file' }
+        cd $directory
+        [
+            '--'
+            ($context.path | path expand --strict)
+        ]
+    } else {
+        []
+    }
+    $target ++ [--cwd $directory] ++ $fullscreen ++ $file
 }
 
 def --env address-mux [] {
@@ -607,6 +640,32 @@ def pane [args: list<string>] {
         }
         "wait" => { wait-for-text $rest }
         "send" => { send $rest }
+        "present" => {
+            if ($rest | length) != 3 { usage-error 'usage: ty pane present <host> <pane-address> <workspace>' }
+            let host = $rest.0
+            let address = $rest.1
+            let workspace = $rest.2
+            if $host !~ '^[a-zA-Z0-9][a-zA-Z0-9.-]*$' or $address !~ '^pane:[0-9a-f]{64}:\d+$' {
+                usage-error 'Expected a host alias and scoped pane address'
+            }
+            let directory = $env.HOME | path join .local state wezterm
+            mkdir $directory
+            let temporary = mktemp --tmpdir-path $directory
+            let expires = (date now | format date '%s' | into int) + 10
+            {
+                host: $host
+                address: $address
+                workspace: $workspace
+                expires: $expires
+            } | to json --raw | save --force $temporary
+            mv --force $temporary ($directory | path join focus-request.json)
+            emit {
+                version: $version
+                action: 'pane.present'
+                host: $host
+                address: $address
+            }
+        }
         "focus" | "close" => {
             let action = $args.0
 

@@ -1,6 +1,6 @@
 use std/assert
 
-def main [ty: path] {
+def main [ty: path, focus: path, probe: path] {
     let catalog = ^$ty shortcuts | from json --strict
     assert equal $catalog.version 'sysinit.ty/v1'
     let ids = $catalog.shortcuts | each {|shortcut| [$shortcut.provider $shortcut.name] }
@@ -15,7 +15,7 @@ def main [ty: path] {
         assert ($id in $ids) $"Missing shortcut ($id)"
     }
 
-    let bin = mktemp --directory
+    let bin = mktemp --directory | path expand --strict
     for command in [leaf-pane agent-diff ty] {
         let fixture = $bin | path join $command
         "#!/bin/sh\nprintf '%s\\n' \"$@\"\nexit \"${SHORTCUT_EXIT_CODE:-0}\"\n" | save $fixture
@@ -37,6 +37,13 @@ def main [ty: path] {
         assert equal (^$ty shortcut nvim last-turn | lines) [--json --last-turn]
         assert equal (^$ty shortcut leaf branch --pane=42 | lines) [branch --pane=42]
         assert equal (^$ty shortcut shell run -- echo $cwd | lines) [pane run -- echo $cwd]
+        let context = {address: '42', cwd: $bin, fullscreen: true} | to json --raw | encode hex
+        assert equal (^$ty shortcut nvim review --context $context --background | lines) [
+            --json --pane-id '42' --cwd $bin --fullscreen --background
+        ]
+        assert equal (^$ty shortcut shell run --context $context -- echo $cwd | lines) [
+            pane run '42' --cwd $bin -- echo $cwd
+        ]
 
         let failed = with-env {SHORTCUT_EXIT_CODE: '17'} {
             ^$ty shortcut leaf review | complete
@@ -49,4 +56,13 @@ def main [ty: path] {
     assert ($missing.stderr | str contains 'See ty shortcuts')
     let incomplete = ^$ty shortcut leaf | complete
     assert equal $incomplete.exit_code 2
+
+    with-env {HOME: $bin} {
+        let address = $'pane:(("a" | fill --character "a" --width 64)):42'
+        let result = ^$ty pane present arrakis $address 'arrakis workspace' | from json --strict
+        assert equal $result.address $address
+        let request = $bin | path join .local state wezterm focus-request.json
+        ^lua $probe $focus $request $address
+        assert not ($request | path exists)
+    }
 }

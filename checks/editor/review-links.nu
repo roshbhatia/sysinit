@@ -1,6 +1,11 @@
 use std/assert
 
-def main [emitter: path, router: path, probe: path] {
+def main [
+    emitter: path
+    router: path
+    probe: path
+    ty: path
+] {
     let root = mktemp --directory | path expand --strict
     let cwd = $root | path join 'work #1'
 
@@ -133,7 +138,17 @@ def main [emitter: path, router: path, probe: path] {
         let requested = $root | path join requested
         let plan = $root | path join plan
         mkdir $bin
-        "#!/bin/sh\nif [ \"$1\" = shortcut ]; then\n  printf '%s\\n' \"$@\"\nelse\n  echo '{\"address\":\"pane:fixture:42\"}'\nfi\n" | save ($bin | path join ty)
+        '#!/bin/sh
+if [ "$1" = shortcut ]; then
+  if [ "${REVIEW_DISPATCH_PROBE:-}" = 1 ]; then
+    printf "%s\n" "$@"
+  else
+    exec "$REVIEW_TY" "$@"
+  fi
+else
+  printf "{\"address\":\"%s\"}\n" "$REVIEW_ADDRESS"
+fi
+' | save ($bin | path join ty)
         '#!/bin/sh
 printf "%s\n" "$@" > "$REVIEW_REQUEST"
 touch "$REVIEW_REQUEST.done"
@@ -141,19 +156,19 @@ touch "$REVIEW_REQUEST.done"
         "#!/bin/sh\nfor path do :; done\ncat \"$path\" > \"$REVIEW_PLAN\"\necho '{\"result\":\"/tmp/verdict.json\"}'\n" | save ($bin | path join leaf-pane)
         ^chmod +x ($bin | path join ty) ($bin | path join agent-diff) ($bin | path join leaf-pane)
 
-        with-env {WEZTERM_PANE: '42', PATH: ($env.PATH | prepend $bin), REVIEW_REQUEST: $requested, REVIEW_PLAN: $plan} {
-            let address = $'pane:(("a" | fill --alignment center --character "a" --width 64)):42'
+        let address = $'pane:(("a" | fill --alignment center --character "a" --width 64)):42'
+        with-env {WEZTERM_PANE: '42', PATH: ($env.PATH | prepend $bin), REVIEW_REQUEST: $requested, REVIEW_PLAN: $plan, REVIEW_TY: $ty, REVIEW_ADDRESS: $address} {
             let request = {address: $address, uri: $uri, fullscreen: true} | to json --raw | encode hex
-            assert equal (^$emitter --dispatch $request | lines) [
-                shortcut nvim review --pane-id $address --cwd $repo --fullscreen --turn $id
-            ]
+            let routed = with-env {REVIEW_DISPATCH_PROBE: '1'} { ^$emitter --dispatch $request | lines }
+            assert equal ($routed | first 4) [shortcut nvim review --context]
+            assert equal ($routed | last 2) [--turn $id]
+            assert equal ($routed.4 | decode hex | decode utf-8 | from json) {address: $address, fullscreen: true, cwd: $repo}
             let filename = "a 'quoted' plan.md"
             '# Fixture' | save ($repo | path join $filename)
-            let request = {address: $address, provider: leaf, name: plan, paneFlag: '--pane', cwd: $repo, path: $filename}
+            let request = {address: $address, provider: leaf, name: plan, cwd: $repo, path: $filename}
                 | to json --raw | encode hex
-            assert equal (^$emitter --dispatch $request | lines) [
-                shortcut leaf plan --pane $address --cwd $repo -- ($repo | path join $filename)
-            ]
+            ^$emitter --dispatch $request | ignore
+            assert equal (open --raw $plan) '# Fixture'
             $turn | to json --raw | ^$emitter --hook --harness codex --auto-open
             'auto review' | save --force ($repo | path join uncommitted.txt)
             let edit_notice = $edit | to json --raw | ^$emitter --hook --harness codex --auto-open | from json
@@ -162,6 +177,7 @@ touch "$REVIEW_REQUEST.done"
             let deadline = (date now) + 3sec
             while not ($marker | path exists) and (date now) < $deadline { sleep 10ms }
             assert ('--if-open' in (open --raw $requested | lines))
+            assert ('--turn' not-in (open --raw $requested | lines))
             rm $marker
 
             let turn_notice = $stop | to json --raw | ^$emitter --hook --harness codex --auto-open | from json
@@ -169,7 +185,7 @@ touch "$REVIEW_REQUEST.done"
             let deadline = (date now) + 3sec
             while not ($marker | path exists) and (date now) < $deadline { sleep 10ms }
             let request = open --raw $requested | lines
-            assert equal $request [--pane-id pane:fixture:42 --cwd $repo --background --turn ($turn_uri | split row '=' | last)]
+            assert equal $request [--json --pane-id $address --cwd $repo --background --turn ($turn_uri | split row '=' | last)]
             rm $marker
 
             let codex_plan = $stop | insert last_assistant_message "<proposed_plan>\n# Codex plan\n</proposed_plan>"

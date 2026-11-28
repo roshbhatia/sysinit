@@ -3,7 +3,7 @@ use attention.nu
 
 const usage = 'Usage: agents [HARNESS [ARGS...]]
        agents list [--all] [--details]
-       agents attention [--json] [HOST...]
+       agents attention [--json | --focus ADDRESS] [HOST...]
        agents threads [ARGS...]
 
 Run without arguments to choose an installed harness or a captured conversation.
@@ -37,8 +37,8 @@ def --wrapped "main threads" [...args: string] {
     exec threads ...$args
 }
 
-def "main attention" [--json, ...hosts: string] {
-    attention --json=$json ...$hosts
+def "main attention" [--json, --focus: string, ...hosts: string] {
+    attention --json=$json --focus=$focus ...$hosts
 }
 
 def --wrapped main [name?: string, ...args: string] {

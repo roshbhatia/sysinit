@@ -59,13 +59,6 @@ function M.setup(options)
     persistent_hosts[host] = true
   end
 
-  local worktree_review
-  for _, shortcut in ipairs(options.shortcuts) do
-    if shortcut.provider == "nvim" and shortcut.name == "review" then
-      worktree_review = shortcut
-    end
-  end
-
   local function run(window, title, command)
     local args = { "/usr/bin/env", "PATH=" .. options.path }
     for _, arg in ipairs(command) do
@@ -98,7 +91,7 @@ function M.setup(options)
       return false
     end
     if local_domains[domain] then
-      return true
+      return true, nil, tostring(pane:pane_id())
     end
     window:toast_notification("Review changes", "Run agent-diff in the remote shell", nil, 4000)
     return false
@@ -141,30 +134,6 @@ function M.setup(options)
     })
   end
 
-  local function open_review(window, pane, entry, directory, args, path)
-    local command = {
-      "/usr/bin/env",
-      "PATH=" .. options.path,
-      options.bin .. "/ty",
-      "shortcut",
-      entry.provider,
-      entry.name,
-      entry.paneFlag .. "=" .. pane:pane_id(),
-      "--cwd=" .. directory,
-    }
-    for _, arg in ipairs(args) do
-      command[#command + 1] = arg
-    end
-    if window:get_dimensions().is_full_screen then
-      command[#command + 1] = "--fullscreen"
-    end
-    if path then
-      command[#command + 1] = "--"
-      command[#command + 1] = path
-    end
-    launch(window, entry.title, command)
-  end
-
   wezterm.on("open-uri", function(window, pane, uri)
     local legacy_id = uri:match("^review://([0-9a-f]+)$")
     if
@@ -176,20 +145,7 @@ function M.setup(options)
       if not allowed then
         return false
       end
-      if address then
-        dispatch_review(window, "Review changes", host, { address = address, uri = uri })
-        return false
-      end
-      local resolved = run(
-        window,
-        "Review changes",
-        { options.bin .. "/agent-review-link", "--resolve", uri, "--json" }
-      )
-      if resolved and worktree_review then
-        local target = wezterm.json_parse(resolved)
-        local args = target.turn and { "--turn=" .. target.turn } or {}
-        open_review(window, pane, worktree_review, target.directory, args)
-      end
+      dispatch_review(window, "Review changes", host, { address = address, uri = uri })
       return false
     end
 
@@ -261,7 +217,7 @@ function M.setup(options)
 
   local palette = {}
   for _, entry in ipairs(options.shortcuts) do
-    if entry.paneFlag then
+    if entry.paneFlag and entry.palette ~= false then
       palette[#palette + 1] = {
         brief = entry.title,
         action = wezterm.action_callback(function(window, pane)
@@ -280,23 +236,15 @@ function M.setup(options)
             return
           end
           local function open_shortcut(current_window, path)
-            if address then
-              dispatch_review(current_window, entry.title, host, {
-                address = address,
-                provider = entry.provider,
-                name = entry.name,
-                paneFlag = entry.paneFlag,
-                cwd = cwd.file_path,
-                path = path,
-              })
-            else
-              if path and path:sub(1, 2) == "~/" then
-                path = options.home .. path:sub(2)
-              elseif path and path:sub(1, 1) ~= "/" then
-                path = cwd.file_path .. "/" .. path
-              end
-              open_review(current_window, pane, entry, cwd.file_path, {}, path)
-            end
+            dispatch_review(current_window, entry.title, host, {
+              address = address,
+              provider = entry.provider,
+              name = entry.name,
+              -- Older remote dispatchers still read this field.
+              paneFlag = host and entry.paneFlag or nil,
+              cwd = cwd.file_path,
+              path = path,
+            })
           end
           if not entry.pathPrompt then
             open_shortcut(window)

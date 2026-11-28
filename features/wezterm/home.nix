@@ -70,6 +70,7 @@ in
     lib.hiPrio weztermLauncher
   );
   programs.wezterm.extraConfig = lib.mkForce ''
+    dofile("${./focus.lua}")("${config.home.homeDirectory}/.local/state/wezterm/focus-request.json")
     local links = dofile("${./links.lua}")
     local review = links.setup(wezterm.json_parse(${
       builtins.toJSON (

@@ -524,6 +524,7 @@ def "main open-locked" [input: string] {
 
     let socket = $socket_dir | path join $'($plan.key).sock'
     let saved = saved-pane $plan.state $plan.key
+    let manual_turn = $request.review and not $plan.background and ($plan.range | is-not-empty)
 
     let prior = $panes | where pane_id == $saved.pane?
     let live = $prior | where tab_id == $owner.tab_id
@@ -532,22 +533,25 @@ def "main open-locked" [input: string] {
         let probe = rpc $socket 'getcwd()'
 
         if $probe.exit_code == 0 and ($probe.stdout | str trim | path expand) == $root {
-            let refresh = if $request.directory {
-                rpc $socket "execute('checktime | redraw')"
-            } else if $request.review {
-                if ($plan.range | is-not-empty) { select-review $socket true $plan.range } else { select-review $socket true }
-            } else {
-                let visible = rpc $socket $diffview_ready
+            let keep_turn = $request.review and $plan.background and $saved.manual_turn? == true
+            if not $keep_turn {
+                let refresh = if $request.directory {
+                    rpc $socket "execute('checktime | redraw')"
+                } else if $request.review {
+                    if ($plan.range | is-not-empty) { select-review $socket true $plan.range } else { select-review $socket true }
+                } else {
+                    let visible = rpc $socket $diffview_ready
 
-                if $visible.exit_code != 0 or ($visible.stdout | str trim) != '1' {
-                    error make {msg: 'The diff editor has no active Diffview tab.'}
+                    if $visible.exit_code != 0 or ($visible.stdout | str trim) != '1' {
+                        error make {msg: 'The diff editor has no active Diffview tab.'}
+                    }
+
+                    rpc $socket "execute('checktime | DiffviewRefresh')"
                 }
 
-                rpc $socket "execute('checktime | DiffviewRefresh')"
-            }
-
-            if $refresh.exit_code != 0 or ($request.review and $request.position == null and ($refresh.stdout | str trim) != '1') {
-                error make {msg: 'The diff editor could not refresh yet. Run /diff again.'}
+                if $refresh.exit_code != 0 or ($request.review and $request.position == null and ($refresh.stdout | str trim) != '1') {
+                    error make {msg: 'The diff editor could not refresh yet. Run /diff again.'}
+                }
             }
 
             if $request.position != null { jump-to-source $socket $request.position $request.review }
@@ -563,6 +567,7 @@ def "main open-locked" [input: string] {
             }
 
             if not $plan.background {
+                $saved | upsert manual_turn $manual_turn | to json | save --force $record
                 let cols = $live.0.size?.cols? | default 104
                 let rows = $live.0.size?.rows? | default 20
 
@@ -644,6 +649,7 @@ def "main open-locked" [input: string] {
     {
         pane: ($pane | into int)
         root: $root
+        manual_turn: $manual_turn
     } | to json | save --force $record
 
     let deadline = (date now) + 4sec

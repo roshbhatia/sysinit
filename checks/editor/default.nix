@@ -17,6 +17,7 @@ in
       (lib.getExe pkgs.agent-review-link)
       ../../features/wezterm/links.lua
       ./review-links.lua
+      (lib.getExe pkgs.sysinit-ty)
     ];
   };
 

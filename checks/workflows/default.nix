@@ -46,7 +46,12 @@ in
   ty-shortcuts = nuCheck {
     name = "ty-shortcuts";
     script = ./ty-shortcuts.nu;
-    arguments = [ "${pkgs.sysinit-ty}/bin/ty" ];
+    inputs = [ pkgs.lua5_4 ];
+    arguments = [
+      "${pkgs.sysinit-ty}/bin/ty"
+      ../../features/wezterm/focus.lua
+      ./ty-focus.lua
+    ];
   };
 
   slack-guard = import ./slack-guard.nix { inherit pkgs; };

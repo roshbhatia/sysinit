@@ -132,31 +132,25 @@ local palette = links.setup({
   },
 })
 assert(handler(window, pane, review_uri) == false)
-assert(routed[3] == "/profile/bin/ty" and routed[4] == "shortcut")
-assert(routed[5] == "nvim" and routed[6] == "review")
-assert(routed[7] == "--pane-id=42")
-assert(routed[8] == "--cwd=" .. root)
-assert(routed[9] == (turn and "--turn=" .. turn or nil))
+assert(routed[3] == "/profile/bin/agent-review-link" and routed[4] == "--dispatch")
+assert(request.address == "42" and request.uri == review_uri)
 fullscreen = true
 assert(handler(window, pane, review_uri) == false)
-assert(routed[#routed] == "--fullscreen")
+assert(request.fullscreen == true)
 
 local config = { hyperlink_rules = {} }
 links.configure_hyperlinks(config)
 assert(config.hyperlink_rules[1].format == "$1")
 assert(#palette == 3)
 assert(palette[1].brief == "Open Worktree Review")
-routed = nil
+
 palette[1].action(window, pane)
-local palette_route = assert(routed)
-assert(palette_route[5] == "nvim" and palette_route[6] == "review")
-assert(palette_route[7] == "--pane-id=42")
-assert(palette_route[8] == "--cwd=" .. root)
-assert(palette_route[9] == "--fullscreen")
+assert(request.provider == "nvim" and request.name == "review")
+assert(request.address == "42" and request.cwd == root and request.fullscreen == true)
+assert(request.paneFlag == nil)
 
 palette[2].action(window, pane)
-local leaf_review = assert(routed)
-assert(leaf_review[5] == "leaf" and leaf_review[6] == "review" and leaf_review[7] == "--pane=42")
+assert(request.provider == "leaf" and request.name == "review")
 
 routed = nil
 palette[3].action(window, pane)
@@ -164,16 +158,15 @@ assert(prompt.description == "Path to the plan")
 prompt.action(window, pane, nil)
 assert(routed == nil)
 prompt.action(window, pane, "a plan.md")
-local leaf_plan = assert(routed)
-assert(leaf_plan[5] == "leaf" and leaf_plan[6] == "plan" and leaf_plan[7] == "--pane=42")
-assert(leaf_plan[9] == "--fullscreen" and leaf_plan[10] == "--")
-assert(leaf_plan[11] == root .. "/a plan.md")
+assert(request.provider == "leaf" and request.name == "plan")
+assert(request.address == "42" and request.path == "a plan.md")
 fullscreen = false
 
 routed = nil
 assert(handler(window, pane, "review://worktree/0000000000000000") == false)
 assert(handler(window, pane, "review://other/path") == nil)
-assert(routed == nil)
+assert(request.uri == "review://worktree/0000000000000000")
+routed = nil
 domain = "remote"
 assert(handler(window, pane, review_uri) == false)
 assert(routed == nil and notice:find("remote shell", 1, true))
@@ -189,6 +182,7 @@ assert(request.address == remote_address and request.uri == review_uri)
 palette[3].action(window, pane)
 prompt.action(window, pane, "~/remote plan.md")
 assert(request.provider == "leaf" and request.name == "plan" and request.path == "~/remote plan.md")
+assert(request.paneFlag == "--pane")
 domain = "unix"
 assert(handler(window, pane, review_uri) == false)
 local native = assert(routed)
