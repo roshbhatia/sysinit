@@ -42,6 +42,7 @@ let
     runnerId = "${identity}-${name}";
     env.PATH = "/opt/amp/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
   };
+  sysinitFlake = inputs.sysinit or inputs.self;
   arrakisHost = connections.arrakis.sshHost or "arrakis";
   codexVM = import ./ere-arrakis-vm.nix { inherit pkgs; };
   codexSSH = pkgs.writeShellScriptBin "ere-codex-ssh" ''
@@ -86,7 +87,7 @@ let
         name = "lv426-arrakis-opencode";
         runnerId = "lv426-arrakis-opencode";
         backend = "arrakis-docker";
-        image = "sysinit-ere-agents:${inputs.self.packages.x86_64-linux.ere-agent-image.imageTag}";
+        image = "sysinit-ere-agents:${sysinitFlake.packages.x86_64-linux.ere-agent-image.imageTag}";
         storage = {
           kind = "volume";
           source = "lv426-arrakis-opencode-workspace";
