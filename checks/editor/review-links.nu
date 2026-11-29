@@ -170,23 +170,16 @@ touch "$REVIEW_REQUEST.done"
             ^$emitter --dispatch $request | ignore
             assert equal (open --raw $plan) '# Fixture'
             $turn | to json --raw | ^$emitter --hook --harness codex --auto-open
-            'auto review' | save --force ($repo | path join uncommitted.txt)
+            'manual review' | save --force ($repo | path join uncommitted.txt)
             let edit_notice = $edit | to json --raw | ^$emitter --hook --harness codex --auto-open | from json
             assert ($edit_notice.systemMessage | str contains 'Review edit')
-            let marker = $'($requested).done'
-            let deadline = (date now) + 3sec
-            while not ($marker | path exists) and (date now) < $deadline { sleep 10ms }
-            assert ('--if-open' in (open --raw $requested | lines))
-            assert ('--turn' not-in (open --raw $requested | lines))
-            rm $marker
+            let edit_uri = $edit_notice.systemMessage | lines | get 2
+            assert ((^$emitter --resolve $edit_uri --json | from json).turn != null)
 
             let turn_notice = $stop | to json --raw | ^$emitter --hook --harness codex --auto-open | from json
+            assert ($turn_notice.systemMessage | str contains 'Review turn edits')
             let turn_uri = $turn_notice.systemMessage | lines | get 2
-            let deadline = (date now) + 3sec
-            while not ($marker | path exists) and (date now) < $deadline { sleep 10ms }
-            let request = open --raw $requested | lines
-            assert equal $request [--json --pane-id $address --cwd $repo --background --turn ($turn_uri | split row '=' | last)]
-            rm $marker
+            assert ((^$emitter --resolve $turn_uri --json | from json).turn != null)
 
             let codex_plan = $stop | insert last_assistant_message "<proposed_plan>\n# Codex plan\n</proposed_plan>"
             let notice = $codex_plan | to json --raw | ^$emitter --hook --harness codex --auto-open | from json
@@ -208,7 +201,7 @@ touch "$REVIEW_REQUEST.done"
             let notice = $claude_plan | to json --raw | ^$emitter --hook --harness claude --auto-open | from json
             assert ($notice.systemMessage | str contains '/tmp/verdict.json')
             assert equal (open --raw $plan) '# Claude plan'
-            assert not ($marker | path exists)
+            assert not ($requested | path exists)
         }
     }
 }

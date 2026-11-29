@@ -136,41 +136,6 @@ def turn-link [baseline: record, tree: string] {
     }
 }
 
-def open-review [link: record, origin: string, refresh_only: bool] {
-    let target = resolve-link $link.uri
-    let context = {address: $origin, cwd: $target.directory} | to json --raw | encode hex
-    let args = [
-        ty
-        shortcut
-        nvim
-        review
-        --context
-        $context
-        --background
-    ]
-    let args = $args ++ (if $refresh_only or $target.turn == null { [] } else { [--turn $target.turn] })
-    let args = $args ++ (if $refresh_only { [--if-open] } else { [] })
-
-    ^sh -c '"$@" </dev/null >/dev/null 2>&1 &' review ...$args
-}
-
-def review-notice [
-    link: record
-    title: string
-    origin?: string
-    --refresh-only
-    --plan-notice: string
-] {
-    if $origin != null and $plan_notice == null {
-        try {
-            open-review $link $origin $refresh_only
-        } catch {|failure|
-            print -e $"agent-review-link: ($failure.msg)"
-        }
-    }
-    notice $link $title --plan-notice $plan_notice
-}
-
 def open-plan [plan: string, origin: string, cwd: path] {
     let directory = ^mktemp -d | str trim
     let path = $directory | path join plan.md
@@ -213,7 +178,7 @@ def main [
     target: string = '.'
     --hook
     --harness: string = 'legacy'
-    --auto-open
+    --auto-open # Open finished plans in Leaf.
     --dispatch # Run a GUI review request inside the host's native mux.
     --resolve
     --json
@@ -256,14 +221,14 @@ def main [
         let plan = if $in_wezterm {
             try { finished-plan $payload $harness } catch {|failure| print -e $"agent-review-link: ($failure.msg)" }
         }
-        let origin = if $in_wezterm and ($plan != null or $event.phase? in [edit stop]) {
+        let origin = if $plan != null and ($plan | str trim | is-not-empty) {
             try {
                 let address = ^timeout 1s ty pane address $pane | from json --strict | get address
                 ^timeout 1s ty pane publish --tty $address | complete | ignore
                 $address
             }
         }
-        let plan_notice = if $origin != null and $plan != null and ($plan | str trim | is-not-empty) {
+        let plan_notice = if $origin != null {
             open-plan $plan $origin ($payload.cwd? | default $env.PWD)
         }
 
@@ -342,7 +307,7 @@ def main [
                     return
                 }
 
-                return (review-notice $link 'Review turn edits' $origin --plan-notice $plan_notice)
+                return (notice $link 'Review turn edits' --plan-notice $plan_notice)
             }
             'edit' => { }
         }
@@ -363,7 +328,7 @@ def main [
             if $link != null {
                 $tree | save --force $marker
 
-                return (review-notice $link 'Review edit' $origin --refresh-only)
+                return (notice $link 'Review edit')
             }
         } else if not ($marker | path exists) {
             let link = review-link ($event.cwd)
@@ -373,7 +338,7 @@ def main [
 
                 $link | save --force $marker
 
-                return (review-notice {uri: $link} 'Review edit' $origin --refresh-only)
+                return (notice {uri: $link} 'Review edit')
             }
         }
     } catch {|failure|
