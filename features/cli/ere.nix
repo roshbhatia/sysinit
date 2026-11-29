@@ -3,6 +3,7 @@
   lib,
   pkgs,
   values,
+  inputs,
   ...
 }:
 let
@@ -41,6 +42,59 @@ let
     runnerId = "${identity}-${name}";
     env.PATH = "/opt/amp/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
   };
+  arrakisHost = connections.arrakis.sshHost or "arrakis";
+  codexVM = import ./ere-arrakis-vm.nix { inherit pkgs; };
+  codexSSH = pkgs.writeShellScriptBin "ere-codex-ssh" ''
+    exec ${lib.getExe pkgs.openssh} -J ${lib.escapeShellArg arrakisHost} -p ${toString codexVM.port} \
+      -o HostName=127.0.0.1 -o HostKeyAlias=${codexVM.name} "$@"
+  '';
+  # These names identify the existing Arrakis sandboxes and their retained state.
+  arrakisAgents = {
+    providers = {
+      arrakis-docker = {
+        kind = "docker";
+        context = "ere-arrakis";
+      };
+      arrakis-libvirt = {
+        kind = "libvirt";
+        hypervisor = arrakisHost;
+        domainUUID = codexVM.uuid;
+        host = codexVM.name;
+        sshUser = "ere";
+        sshKey = "~/.ssh/ere";
+        binary = lib.getExe' codexSSH "ere-codex-ssh";
+      };
+    };
+    defaults = {
+      cpus = 2;
+      memoryMB = 4096;
+      mountPath = "/workspace";
+    };
+    runners = [
+      {
+        agent = "codex";
+        alias = "codex";
+        name = "lv426-arrakis-codex";
+        runnerId = "lv426-arrakis-codex-vm";
+        backend = "arrakis-libvirt";
+        env.PATH = "/run/wrappers/bin:/run/current-system/sw/bin";
+        storage.kind = "guest-disk";
+      }
+      {
+        agent = "opencode";
+        alias = "opencode";
+        name = "lv426-arrakis-opencode";
+        runnerId = "lv426-arrakis-opencode";
+        backend = "arrakis-docker";
+        image = "sysinit-ere-agents:${inputs.self.packages.x86_64-linux.ere-agent-image.imageTag}";
+        storage = {
+          kind = "volume";
+          source = "lv426-arrakis-opencode-workspace";
+        };
+      }
+    ];
+  };
+  arrakisAgentConfig = yaml.generate "ere-arrakis-agents.yaml" arrakisAgents;
   cluster =
     name: connection:
     base
@@ -150,6 +204,7 @@ in
       ere
       lima
       kubevirt
+      docker-client
       (pkgs.sysinit.writeShellApplication {
         name = "ere-setup";
         runtimeInputs = [
@@ -201,6 +256,8 @@ in
             ];
           }
         );
+        "ere/hosts/arrakis.yaml".source = arrakisAgentConfig;
+        "ere/arrakis-codex.xml".source = codexVM.domain;
         "ere/connections.json".source = (pkgs.formats.json { }).generate "ere-connections.json" connections;
       }
       // lib.mapAttrs' (

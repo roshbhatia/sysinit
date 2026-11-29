@@ -99,6 +99,39 @@ set per platform to packages, checks, development shells, and host builders.
 [sysinit.wezterm](https://github.com/roshbhatia/sysinit.wezterm) owns the terminal configuration.
 This flake pins both repositories and supplies host settings.
 
+## Ere on Arrakis
+
+`ere --host arrakis` selects the Nix-managed profile for Codex and OpenCode.
+Codex runs in a dedicated KVM guest so its workspace-write sandbox can
+create namespaces. OpenCode runs in a Docker container with a named volume.
+Each runner retains its workspace and native session state. Both discover the
+shared Sysinit skill catalog from their own environment.
+
+```sh
+ere --host arrakis ls
+ere --host arrakis login codex
+ere --host arrakis login opencode
+ere --host arrakis start codex
+ere --host arrakis eval opencode --skill code-search,code-validate-change
+```
+
+In WezTerm, choose **Open Ere Runner on Arrakis** from the command palette
+or run `ty shortcut ere arrakis` to open the picker in a split. The shared
+`ere-runner` skill covers native session operations and evals.
+
+Use `ere --host arrakis eval` to check native skill discovery and the session lifecycle
+without making a model request. The Codex eval also executes a command under
+its workspace-write policy.
+
+On a new client, create the context with
+`docker context create ere-arrakis --docker host=ssh://arrakis` and authorize
+the Codex guest's SSH key in the client's known hosts. On Arrakis, build the
+Docker image with `nix build .#ere-agent-image` and load it with
+`docker load --input result`. The `ere-codex-vm` package supplies the
+read-only base disk for the persistent domain defined by
+`~/.config/ere/arrakis-codex.xml`. Keep the base image rooted while the
+workspace overlay references it.
+
 ## Validate changes
 
 ```sh

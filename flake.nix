@@ -105,7 +105,7 @@
     };
 
     ere = {
-      url = "github:roshbhatia/ere/44814e2cad9bd719c03435d9a5e6d916b1c5cb97";
+      url = "github:roshbhatia/ere/eb82513b5f4320da6c1cc0f82bb2f35dd4a90c08";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

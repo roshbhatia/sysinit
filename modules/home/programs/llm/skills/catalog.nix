@@ -17,6 +17,7 @@
     debugging = "code-debug";
     diagram-mermaid-render = "docs-render-mermaid";
     docs-write-technical = "docs-write-technical";
+    ere-runner = "ere-runner";
     feature-based-session-manager = "workspace-manage";
     gh-stack = "github-stack-prs";
     inspect-agent-traces = "inspect-agent-traces";

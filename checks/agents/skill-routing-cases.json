@@ -100,6 +100,31 @@
     "avoid": ["terminal-shortcut-authoring"]
   },
   {
+    "prompt": "Pick up the coding session I left running on Arrakis yesterday",
+    "expected": ["ere-runner"],
+    "avoid": ["workspace-manage", "nix-deploy-host"]
+  },
+  {
+    "prompt": "Open a coding session in a sandbox that will keep its checkout when I disconnect",
+    "expected": ["ere-runner"],
+    "avoid": ["task-manage", "terminal-shortcut-authoring"]
+  },
+  {
+    "prompt": "Figure out why this unit test fails in the current checkout and rerun it",
+    "expected": ["code-debug"],
+    "avoid": ["ere-runner"]
+  },
+  {
+    "prompt": "Start an OpenCode session on Arrakis beside my current WezTerm pane",
+    "expected": ["ere-runner", "terminal-wezterm"],
+    "avoid": ["terminal-shortcut-authoring", "desktop-control"]
+  },
+  {
+    "prompt": "Verify that the Arrakis Codex runner can see our shared skills",
+    "expected": ["ere-runner"],
+    "avoid": ["nix-deploy-host", "terminal-shortcut-authoring"]
+  },
+  {
     "prompt": "Show the worktree changes since my existing review checkpoint",
     "expected": ["workflow-route-local"],
     "avoid": ["review-adversarial"]

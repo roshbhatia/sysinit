@@ -11,12 +11,13 @@ def main [ty: path, focus: path, probe: path] {
         [nvim review]
         [nvim last-turn]
         [shell run]
+        [ere arrakis]
     ] {
         assert ($id in $ids) $"Missing shortcut ($id)"
     }
 
     let bin = mktemp --directory | path expand --strict
-    for command in [leaf-pane agent-diff ty] {
+    for command in [leaf-pane agent-diff ty ere] {
         let fixture = $bin | path join $command
         "#!/bin/sh\nprintf '%s\\n' \"$@\"\nexit \"${SHORTCUT_EXIT_CODE:-0}\"\n" | save $fixture
         chmod +x $fixture
@@ -43,6 +44,11 @@ def main [ty: path, focus: path, probe: path] {
         ]
         assert equal (^$ty shortcut shell run --context $context -- echo $cwd | lines) [
             pane run '42' --cwd $bin -- echo $cwd
+        ]
+
+        let ere_binary = $bin | path join ere
+        assert equal (^$ty shortcut ere arrakis --context $context | lines) [
+            pane run '42' --cwd $bin -- $ere_binary --host arrakis start
         ]
 
         let failed = with-env {SHORTCUT_EXIT_CODE: '17'} {

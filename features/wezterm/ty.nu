@@ -110,7 +110,18 @@ def shortcut [args: list<string>] {
     } else {
         $native
     }
-    exec $command ...($entry.command | skip 1) ...$invocation
+    let pane_command = $entry.paneCommand?
+    let payload = if $pane_command == null {
+        []
+    } else {
+        let executable = $pane_command.0
+        let binary = which $executable | where type == external | first 1 | get 0.path?
+        if $binary == null {
+            error make {msg: $"Shortcut ($provider) ($name) requires ($executable) on PATH"}
+        }
+        [-- $binary] ++ ($pane_command | skip 1)
+    }
+    exec $command ...($entry.command | skip 1) ...$invocation ...$payload
 }
 
 def shortcut-context [entry: record, context: record] {

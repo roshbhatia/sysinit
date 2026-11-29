@@ -96,6 +96,17 @@ in
       skills = [ "review-worktree-diff" ];
     }
     {
+      intent = "Continue a saved remote agent session, work in a persistent isolated sandbox, or inspect or evaluate a configured runner. Choose from the task context, even when the user gives no tool name";
+      skills = [ "ere-runner" ];
+    }
+    {
+      intent = "Open or resume a remote coding-agent session beside a specific WezTerm pane";
+      skills = [
+        "ere-runner"
+        "terminal-wezterm"
+      ];
+    }
+    {
       intent = "Inspect or watch GitHub PR state, read changes since a review checkpoint, or plan a remote shell or native WezTerm attach";
       skills = [ "workflow-route-local" ];
     }

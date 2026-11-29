@@ -7,6 +7,7 @@
   wezterm,
   shortcutProviders ? [
     ../review/shortcuts.json
+    ../cli/ere-shortcuts.json
     ./shortcuts.json
   ],
 }:

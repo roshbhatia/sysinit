@@ -1,0 +1,11 @@
+[
+  {
+    "provider": "ere",
+    "name": "arrakis",
+    "title": "Open Ere Runner on Arrakis",
+    "paneFlag": "",
+    "fullscreen": false,
+    "command": ["ty", "pane", "run"],
+    "paneCommand": ["ere", "--host", "arrakis", "start"]
+  }
+]

@@ -68,11 +68,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-pB0kvrdezntjAJmFLwV4Nf+DD4SvOij57qbSuWSgDMI=",
+            "sha256": "sha256-amdcbY9GdeOVUN+s9+xkaXgvCZulbNzi8X7Zz1XNjNY=",
             "type": "url",
-            "url": "https://static.ampcode.com/cli/0.0.1795579235-g370682/amp-darwin-arm64.gz"
+            "url": "https://static.ampcode.com/cli/0.0.1795968032-gdb44de/amp-darwin-arm64.gz"
         },
-        "version": "0.0.1795579235-g370682"
+        "version": "0.0.1795968032-gdb44de"
     },
     "amp-cli-aarch64-linux": {
         "cargoLock": null,
@@ -83,11 +83,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-Unimh5Zw8dJxkfokAhLr95bZT7WgFj13pPZyesJYZ/8=",
+            "sha256": "sha256-XdP3yU/FqapBbOf2YAEbKHEZtLr9q3oFNvu6A77yLBU=",
             "type": "url",
-            "url": "https://static.ampcode.com/cli/0.0.1795579235-g370682/amp-linux-arm64.gz"
+            "url": "https://static.ampcode.com/cli/0.0.1795968032-gdb44de/amp-linux-arm64.gz"
         },
-        "version": "0.0.1795579235-g370682"
+        "version": "0.0.1795968032-gdb44de"
     },
     "amp-cli-x86_64-linux": {
         "cargoLock": null,
@@ -98,11 +98,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-CWzLFpgSsYY7FPybkfMMBxc57ePcxh0oI4xe6dau5nQ=",
+            "sha256": "sha256-XuVl4W7JvYe7lmjoxMOYoPdYa4nOvZa9/74a0xiGuoM=",
             "type": "url",
-            "url": "https://static.ampcode.com/cli/0.0.1795579235-g370682/amp-linux-x64-baseline.gz"
+            "url": "https://static.ampcode.com/cli/0.0.1795968032-gdb44de/amp-linux-x64-baseline.gz"
         },
-        "version": "0.0.1795579235-g370682"
+        "version": "0.0.1795968032-gdb44de"
     },
     "devin-cli": {
         "cargoLock": null,

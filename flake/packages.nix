@@ -45,6 +45,12 @@ in
       inherit (pkgs) lib;
     }).all;
 }
+// lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+  ere-agent-image = import ./ere-agent-image.nix { inherit pkgs; };
+}
+// lib.optionalAttrs (system == "x86_64-linux") {
+  ere-codex-vm = import ./ere-codex-vm.nix { inherit pkgs; };
+}
 // lib.genAttrs (lib.filter (
   name: lib.meta.availableOn pkgs.stdenv.hostPlatform candidates.${name}
 ) onDemand) (name: candidates.${name})
