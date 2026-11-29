@@ -1,0 +1,21 @@
+checks/editor/review-links.nu
+  s_8db7fc35d14233::t_62c062875b89a8 173,176-177,180,182,204
+features/review/review-link.nu
+  s_8db7fc35d14233::t_3d3b7df43f2089 181,224,231,310,331,341
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8b58bf2ddc4565781db3b7bb78db528ffd81cd4d",
+  "prompts": {},
+  "sessions": {
+    "s_8db7fc35d14233": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a215ce-24da-7591-890e-c407374c6ce4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
