@@ -245,7 +245,7 @@ in
               gateway = mkOption {
                 type = types.bool;
                 default = false;
-                description = "Whether this HTTP endpoint is already a host-owned loopback agentgateway.";
+                description = "Whether this HTTP endpoint is a host-managed service that must use a loopback URL.";
               };
               args = mkOption {
                 type = types.listOf types.str;

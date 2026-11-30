@@ -9,6 +9,7 @@
         description = server.description or "";
         enabled = server.enabled or true;
       }
+      // lib.optionalAttrs (server.headers or { } != { }) { inherit (server) headers; }
     else
       {
         inherit (server) command;
@@ -51,6 +52,7 @@
         {
           inherit (server) url;
         }
+        // lib.optionalAttrs (server.headers or { } != { }) { inherit (server) headers; }
       else
         {
           inherit (server) command;

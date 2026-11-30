@@ -17,11 +17,22 @@ let
       remote = {
         type = "http";
         url = "https://example.com/mcp";
+        headers."X-MCP-Fixture" = "fixture";
+        timeout = 10;
       };
       gateway = {
         type = "http";
         url = "http://127.0.0.1:18080/mcp";
         gateway = true;
+      };
+      legacy = {
+        type = "sse";
+        url = "https://example.com/sse";
+      };
+      remoteWithEnv = {
+        type = "http";
+        url = "https://example.com/mcp";
+        env.MCP_FIXTURE = "fixture";
       };
     };
   };
@@ -39,16 +50,33 @@ let
   rendered = map (render: normalize (render catalog.servers)) renderers;
   names = [
     "gateway"
+    "legacy"
     "remote"
+    "remoteWithEnv"
     "workspace"
   ];
+  endpoint = server: server.url or server.serverUrl or server.uri;
+  executable = server: server.command or server.cmd;
+  invalidGateway = builtins.tryEval (
+    routeServer "gateway" {
+      type = "http";
+      url = "http://localhost.example.com/mcp";
+      gateway = true;
+    }
+  );
 in
 assert builtins.all (servers: builtins.attrNames servers == names) rendered;
-assert builtins.all (server: !(server ? url) && !(server ? serverUrl) && !(server ? uri)) (
-  lib.concatMap builtins.attrValues rendered
-);
-assert builtins.all (server: lib.hasSuffix "sysinit-mcp-gateway" server.command) (
-  builtins.attrValues catalog.servers
-);
+assert builtins.all (servers: endpoint servers.gateway == "http://127.0.0.1:18080/mcp") rendered;
+assert builtins.all (servers: endpoint servers.remote == "https://example.com/mcp") rendered;
+assert builtins.all (servers: servers.remote.headers."X-MCP-Fixture" == "fixture") rendered;
+assert builtins.all (
+  servers: builtins.head (lib.toList (executable servers.workspace)) == "fixture"
+) rendered;
+assert lib.hasSuffix "sysinit-mcp-gateway" catalog.servers.legacy.command;
+assert lib.hasSuffix "sysinit-mcp-gateway" catalog.servers.remoteWithEnv.command;
+assert catalog.servers.remoteWithEnv.env.MCP_FIXTURE == "fixture";
+assert !invalidGateway.success;
+assert (mcp.formatForOpencode [ ] catalog.servers).servers.remote.timeout == 10;
+assert catalog.servers.workspace.args == [ "argument with spaces" ];
 assert catalog.servers.workspace.env.SYSINIT_TEST_SESSION == "fixture-session";
 pkgs.runCommand "mcp-client-routing" { } "touch $out"

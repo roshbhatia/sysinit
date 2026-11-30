@@ -51,6 +51,11 @@ let
     };
   };
 
+  mcpServers = kit.mcpServers.serversFor "codex";
+  remoteMcpServers = lib.filterAttrs (_: server: server ? url) mcpServers;
+  managedMcpServers = lib.filterAttrs (
+    name: server: server ? url && (config.sysinit.llm.mcp.additionalServers.${name}.gateway or false)
+  ) mcpServers;
   codexMcpServers = lib.mapAttrs (
     name: server:
     lib.hm.mcp.transformMcpServer {
@@ -58,6 +63,7 @@ let
       exclude = [
         "description"
         "headers"
+        "timeout"
         "type"
       ];
       extraTransforms = [
@@ -66,7 +72,7 @@ let
         (lib.hm.mcp.wrapEnvFilesCommand { inherit pkgs name; })
       ];
     }
-  ) (kit.mcpServers.serversFor "codex");
+  ) mcpServers;
 
   codexManagedFiles = [ "config.toml" ] ++ map (n: "${n}.config.toml") (lib.attrNames codexProfiles);
   daemonCommand = [
@@ -143,20 +149,43 @@ in
         path = ".codex/${f}";
         format = "toml";
         contentFile = config.home.file.".codex/${f}".source;
-        retire = lib.optionals (f == "config.toml") [
+        retire = lib.optionals (f == "config.toml") (
           [
-            "tools"
-            "web_search"
+            [
+              "tools"
+              "web_search"
+            ]
           ]
-        ];
-        enforce = lib.optionals (f == "config.toml") [
-          "approval_policy"
-          "sandbox_mode"
+          ++ lib.concatMap (
+            name:
+            map
+              (key: [
+                "mcp_servers"
+                name
+                key
+              ])
+              [
+                "command"
+                "args"
+                "env"
+              ]
+          ) (builtins.attrNames remoteMcpServers)
+        );
+        enforce = lib.optionals (f == "config.toml") (
           [
-            "desktop"
-            "external-agent-import-sync-enabled"
+            "approval_policy"
+            "sandbox_mode"
+            [
+              "desktop"
+              "external-agent-import-sync-enabled"
+            ]
           ]
-        ];
+          ++ map (name: [
+            "mcp_servers"
+            name
+            "url"
+          ]) (builtins.attrNames managedMcpServers)
+        );
       }
     ) codexManagedFiles
   );

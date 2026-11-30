@@ -61,7 +61,10 @@ let
     name: server:
     lib.hm.mcp.transformMcpServer {
       server = removeAttrs server [ "type" ];
-      exclude = [ "enabled" ];
+      exclude = [
+        "enabled"
+        "timeout"
+      ];
       extraTransforms = [
         lib.hm.mcp.addType
         (lib.hm.mcp.wrapEnvFilesCommand { inherit pkgs name; })

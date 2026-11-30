@@ -7,7 +7,6 @@
 let
   llmLib = import ../lib { inherit lib; };
   kit = llmLib.harnessKit.mkKit { inherit lib pkgs config; };
-  routeServer = import ../lib/mcp-routing.nix { inherit lib pkgs; };
 
   bundledExtensions = {
     # agent-desktop and screen-relay replace its UI automation; see the computer-use skill.
@@ -51,24 +50,20 @@ let
 
   gooseName = name: (lib.toUpper (builtins.substring 0 1 name)) + builtins.substring 1 (-1) name;
 
-  mkLocalExtension =
-    name: ext:
-    let
-      routed = routeServer name {
-        command = ext.cmd;
-        inherit (ext) args description enabled;
-      };
-    in
-    {
-      inherit (routed) args description enabled;
-      cmd = routed.command;
-      bundled = null;
-      env_keys = [ ];
-      envs = { };
-      name = gooseName name;
-      timeout = 300;
-      type = "stdio";
-    };
+  mkLocalExtension = name: ext: {
+    inherit (ext)
+      cmd
+      args
+      description
+      enabled
+      ;
+    bundled = null;
+    env_keys = [ ];
+    envs = { };
+    name = gooseName name;
+    timeout = 300;
+    type = "stdio";
+  };
 
   platformExtensions = {
     analyze = true;
