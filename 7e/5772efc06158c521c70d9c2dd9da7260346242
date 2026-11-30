@@ -1,0 +1,31 @@
+checks/agents/mcp-routing.nix
+  s_ce3bd8b44c9fed::t_61eb3598a4c55f 20-21,28-36,53,55,58-66,69-80
+modules/home/programs/llm/harnesses/claude/default.nix
+  s_ce3bd8b44c9fed::t_f33d6e7c2db23b 64-67
+modules/home/programs/llm/harnesses/codex.nix
+  s_ce3bd8b44c9fed::t_63d68a1ef0a40b 54-58,66,75,152,154-157,159-174,176-181,183-188
+modules/home/programs/llm/harnesses/goose.nix
+  s_ce3bd8b44c9fed::t_3cc813e20e68f8 53-66
+modules/home/programs/llm/lib/mcp-routing.nix
+  s_ce3bd8b44c9fed::t_c830f4f2175352 12-13,15-18,20-50
+modules/home/programs/llm/lib/mcp.nix
+  s_ce3bd8b44c9fed::t_2b0c3658decac3 12,55
+modules/home/programs/llm/options.nix
+  s_ce3bd8b44c9fed::t_5a75479b6012a6 248
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7e5772efc06158c521c70d9c2dd9da7260346242",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
