@@ -1,0 +1,27 @@
+hosts/arda/configuration.nix
+  s_26ce8710aa2472::t_6e9a4fe500e5cd 15
+  s_26ce8710aa2472::t_38dbfe1c5242bd 13
+  s_26ce8710aa2472::t_439d4bb3c416dc 44
+  s_26ce8710aa2472::t_c9a92a8b2d3bac 2,10-12,14,16-32
+features/ssh/home.nix
+  s_26ce8710aa2472::t_36516ab7540adb 58-63
+hosts/arda/sshd-start.nu
+  s_26ce8710aa2472::t_47a373a4f0cfd2 1,6,12
+  s_26ce8710aa2472::t_38dbfe1c5242bd 2-5,7-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "faedce88cc22100a71b799b17501067c8fcccc39",
+  "prompts": {},
+  "sessions": {
+    "s_26ce8710aa2472": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aaf332b6-bed2-447d-b4d5-66c4d78c3267",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
