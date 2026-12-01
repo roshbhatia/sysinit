@@ -319,7 +319,7 @@ func (m center) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m center) boxSizes() (int, int, int, int) {
-	body := max(0, m.height-4)
+	body := max(0, m.height-5)
 	if !m.preview {
 		return m.width, body, 0, 0
 	}
@@ -343,8 +343,8 @@ func (m *center) updateInspector() {
 		m.inspector.SetContent("Select an item to see its target.")
 		return
 	}
-	lines := []string{centerStatus(row.Status) + " · " + areaLabel(row.Area), row.Title}
-	if label := strings.TrimSpace(strings.Join([]string{row.Host, row.Workspace, row.Agent}, " ")); label != "" {
+	lines := []string{centerStatus(row.Status) + " / " + areaLabel(row.Area), row.Title, ""}
+	if label := centerLocation(*row); label != "" {
 		lines = append(lines, label)
 	}
 	if row.Reason != "" && row.Reason != row.Title {
@@ -360,9 +360,19 @@ func (m *center) updateInspector() {
 	if row.Status == "saved" || row.Status == "offline" {
 		lines = append(lines, "Saved conversation: "+row.SessionID)
 	}
-	lines = append(lines, "", strings.Join(m.actionHints(*row, c), " · "))
+	hints := m.actionHints(*row, c)
+	if len(hints) > 0 {
+		lines = append(lines, "", "Actions")
+		lines = append(lines, hints...)
+	}
 	for i, line := range lines {
 		lines[i] = ansi.Wrap(clean(line), max(1, width), "")
+		switch {
+		case i == 1:
+			lines[i] = title.Render(lines[i])
+		case i == 0 || i == 3 || line == "Actions":
+			lines[i] = muted.Render(lines[i])
+		}
 	}
 	m.inspector.SetContent(strings.Join(lines, "\n"))
 }
@@ -371,9 +381,26 @@ func (m center) View() string {
 	if m.width < 10 || m.height < 7 {
 		return cell.Truncate("Enlarge pane · q quit", max(1, m.width))
 	}
-	header := title.Render(cell.Truncate("Agent Command Center  ·  1 Attention  2 Session  3 Task board  ·  "+areaLabelForScope(centerScopes[m.scope]), m.width))
+	name, scope := "Agent Command Center", areaLabelForScope(centerScopes[m.scope])
+	header := title.Render(cell.Truncate(name, m.width))
+	if gap := m.width - cell.Width(name) - cell.Width(scope) - 2; gap >= 2 {
+		header += strings.Repeat(" ", gap) + muted.Render("  "+scope)
+	}
+	tabNames := []string{"1 Attention", "2 Session", "3 Task board"}
+	if m.width < 40 {
+		tabNames = []string{"1 Inbox", "2 Session", "3 Board"}
+	}
+	tabs := make([]string, len(tabNames))
+	for i, label := range tabNames {
+		if i == m.view {
+			tabs[i] = accent.Underline(true).Render(label)
+		} else {
+			tabs[i] = muted.Render(label)
+		}
+	}
+	navigation := cell.Truncate(strings.Join(tabs, "   "), m.width)
 	if m.view == 2 {
-		return header + "\n\n" + m.board.View()
+		return header + "\n" + navigation + "\n" + m.board.View()
 	}
 	context := "Configured WezTerm hosts"
 	if m.view == 1 {
@@ -397,31 +424,13 @@ func (m center) View() string {
 		context = m.search.View()
 	}
 	listWidth, listHeight, previewWidth, previewHeight := m.boxSizes()
-	rows := m.rows()
-	lines := make([]string, 0, listHeight)
-	if len(rows) == 0 {
-		message := "No matching items."
-		if m.loading {
-			message = "Loading sessions and tasks…"
-		}
-		lines = append(lines, muted.Render(cell.Truncate(message, listWidth)))
-	}
-	start := max(0, m.selection-listHeight+1)
-	for i := start; i < min(len(rows), start+listHeight); i++ {
-		row := rows[i]
-		marker, style := "  ", lipgloss.NewStyle()
-		if i == m.selection {
-			marker, style = "> ", accent
-		}
-		label := fmt.Sprintf("%s%s · %s · %s", marker, centerStatus(row.Status), areaLabel(row.Area), row.Title)
-		lines = append(lines, style.Render(cell.Truncate(clean(label), listWidth)))
-	}
-	list := lipgloss.NewStyle().Width(listWidth).Height(listHeight).Render(strings.Join(lines, "\n"))
+	list := m.centerList(listWidth, listHeight)
 	body := list
 	if previewHeight > 0 {
 		preview := m.inspector.View()
 		if previewWidth < m.width {
-			body = lipgloss.JoinHorizontal(lipgloss.Top, list, "   ", preview)
+			dividers := slices.Repeat([]string{muted.Render(" │ ")}, listHeight)
+			body = lipgloss.JoinHorizontal(lipgloss.Top, list, strings.Join(dividers, "\n"), preview)
 		} else {
 			body = list + "\n" + muted.Render(strings.Repeat("─", m.width)) + "\n" + preview
 		}
@@ -430,9 +439,59 @@ func (m center) View() string {
 	if notice == "" && len(m.data.errors) > 0 {
 		notice = m.data.errors[0]
 	}
-	footer := "j/k move  Enter open  i preview  PgUp/PgDn scroll  Tab scope  / filter  r refresh  q quit"
-	return strings.Join([]string{header, cell.Truncate(context, m.width), body,
-		cell.Truncate(clean(notice), m.width), muted.Render(cell.Truncate(footer, m.width))}, "\n")
+	footer := "j/k move   Enter open   Tab scope   / filter   i preview   PgUp/Dn scroll   r refresh   q quit"
+	if m.width < 95 {
+		footer = "Enter open  Tab scope  / filter  q quit"
+	}
+	return strings.Join([]string{header, navigation, muted.Render(cell.Truncate(context, m.width)), body,
+		warning.Render(cell.Truncate(clean(notice), m.width)), muted.Render(cell.Truncate(footer, m.width))}, "\n")
+}
+
+func centerLocation(row centerRow) string {
+	var fields []string
+	for _, value := range []string{row.Workspace, row.Host, row.Agent} {
+		if value != "" {
+			fields = append(fields, clean(value))
+		}
+	}
+	return strings.Join(fields, " · ")
+}
+
+func (m center) centerList(width, height int) string {
+	rows := m.rows()
+	var lines []string
+	selectedLine := 0
+	group := ""
+	roomForDetails := width >= 42 && height >= 8
+	for i, row := range rows {
+		if status := centerStatus(row.Status); group != status {
+			group = status
+			lines = append(lines, muted.Render(cell.Truncate("  "+clean(group), width)))
+		}
+		name := clean(row.Title)
+		if i == m.selection {
+			selectedLine = len(lines)
+			lines = append(lines, accent.Reverse(true).Render(cell.Truncate(" › "+name, width)))
+		} else {
+			lines = append(lines, cell.Truncate("   "+name, width))
+		}
+		if roomForDetails {
+			metadata := areaLabel(row.Area)
+			if location := centerLocation(row); location != "" {
+				metadata += " · " + location
+			}
+			lines = append(lines, muted.Render(cell.Truncate("   "+metadata, width)))
+		}
+	}
+	if len(lines) == 0 {
+		message := "No matching items."
+		if m.loading {
+			message = "Loading sessions and tasks…"
+		}
+		lines = append(lines, muted.Render(cell.Truncate(message, width)))
+	}
+	start := max(0, selectedLine-height+1)
+	return lipgloss.NewStyle().Width(width).Height(height).Render(strings.Join(lines[start:min(len(lines), start+height)], "\n"))
 }
 
 func areaLabelForScope(scope string) string {
