@@ -6,8 +6,7 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: update-sources
@@ -17,32 +16,40 @@ env:
   GH_TOKEN: ${{ github.token }}
 
 jobs:
-  pending-update:
+  update:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [core, sources]
     runs-on: ubuntu-latest
-    outputs:
-      count: ${{ steps.pending.outputs.count }}
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      UPDATE_GROUP: ${{ matrix.group }}
     steps:
-      - name: Preserve the open update PR
+      - name: Preserve an open update PR for this group
         id: pending
         run: |
-          count="$(gh pr list --repo "${{ github.repository }}" --head automation/update-sources --state open --json number --jq length)"
-          echo "count=${count}" >> "$GITHUB_OUTPUT"
+          count=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "automation/update-$UPDATE_GROUP" --state open --json number --jq length)
+          printf 'count=%s\n' "$count" >> "$GITHUB_OUTPUT"
 
-  update:
-    needs: pending-update
-    if: needs.pending-update.outputs.count == '0'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.pending.outputs.count == '0'
+        with:
+          persist-credentials: false
 
-      - uses: DeterminateSystems/nix-installer-action@v23
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        if: steps.pending.outputs.count == '0'
 
       - name: Configure git
+        if: steps.pending.outputs.count == '0'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
       - name: Update nvfetcher sources
+        if: steps.pending.outputs.count == '0' && matrix.group == 'sources'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NIX_CONFIG: "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}"
@@ -51,57 +58,59 @@ jobs:
           nvfetcher_keyfile="$(mktemp)"
           trap 'rm -f "${nvfetcher_keyfile}"' EXIT
           printf '[keys]\ngithub = "%s"\n' "${GITHUB_TOKEN}" > "${nvfetcher_keyfile}"
-          nix run nixpkgs#nvfetcher -- -k "${nvfetcher_keyfile}" -c nvfetcher.toml -o _sources
-          nix develop --command nu --no-config-file hack/update-pi-types.nu
+          nix develop .#updates --command nvfetcher -j 2 -k "${nvfetcher_keyfile}" -c nvfetcher.toml -o _sources
+          nix develop .#updates --command nu --no-config-file hack/update-pi-types.nu
 
       - name: Update flake inputs
+        if: steps.pending.outputs.count == '0'
         env:
           NIX_CONFIG: "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}"
         run: |
-          nix develop --command nu --no-config-file hack/test-update-flakes.nu \
+          nix develop .#updates --command nu --no-config-file hack/test-update-flakes.nu \
             "$GITHUB_WORKSPACE/hack/update-flakes.nu" \
             "$GITHUB_WORKSPACE/hack/fixtures/update-flakes-command.nu"
-          nix develop --command nu --no-config-file "$GITHUB_WORKSPACE/hack/update-flakes.nu"
+          nix develop .#updates --command nu --no-config-file "$GITHUB_WORKSPACE/hack/update-flakes.nu" --group "$UPDATE_GROUP"
 
       - name: Update Go vendorHash values
+        if: steps.pending.outputs.count == '0'
         env:
           NIX_CONFIG: "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}"
         run: |
           ./hack/update-vendor-hash.sh
 
       - name: Format and validate generated sources
+        if: steps.pending.outputs.count == '0'
         run: |
           nix fmt
           nix build --no-link .#checks.x86_64-linux.nvfetcher-sources
 
       - name: Create Pull Request
+        if: steps.pending.outputs.count == '0'
         id: cpr
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
           token: ${{ secrets.WORKFLOWS_PAT || secrets.GITHUB_TOKEN }}
-          branch: automation/update-sources
+          branch: automation/update-${{ matrix.group }}
           delete-branch: true
-          title: "chore: update nvfetcher sources and flake inputs"
-          commit-message: "chore: update nvfetcher sources and flake inputs"
+          title: "chore(deps): update ${{ matrix.group }}"
+          commit-message: "chore(deps): update ${{ matrix.group }}"
           body: |
-            Automated update:
-            - Regenerated `_sources/generated.nix` via nvfetcher
-            - Synchronized Pi extension type dependencies with the Pi release
-            - Updated flake inputs via `nix develop --command nu --no-config-file hack/update-flakes.nu`
-            - Auto-updated Go `vendorHash` values
+            Updated the ${{ matrix.group }} dependency group with the locked maintenance tools.
+            The sources group also refreshes nvfetcher sources and Pi type dependencies.
           labels: automated,dependencies
 
       - name: Merge automation PR
-        if: steps.cpr.outputs.pull-request-operation != ''
+        if: steps.cpr.outputs.pull-request-operation != '' && steps.cpr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ secrets.WORKFLOWS_PAT || secrets.GITHUB_TOKEN }}
+          HAS_WORKFLOW_CREDENTIAL: ${{ secrets.WORKFLOWS_PAT != '' }}
         run: |
           pr="${{ steps.cpr.outputs.pull-request-number }}"
           if [ -z "${pr}" ]; then
             echo "No PR number from create-pull-request step; nothing to merge."
             exit 0
           fi
-          if [ -z "${{ secrets.WORKFLOWS_PAT }}" ]; then
+          if [ "$HAS_WORKFLOW_CREDENTIAL" != true ]; then
             echo "::notice::WORKFLOWS_PAT unset, so the PR was opened by GITHUB_TOKEN"
             echo "::notice::and the check workflow will not run on it. Leaving PR #${pr} open."
             exit 0

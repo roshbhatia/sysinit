@@ -6,7 +6,7 @@ def main [script: path, fixture: path] {
     try {
         let bin = $root | path join bin
 
-        mkdir $bin ($root | path join extras)
+        mkdir $bin ($root | path join extras) ($root | path join template)
 
         for command in [gh nix] {
             let path = $bin | path join $command
@@ -22,12 +22,16 @@ def main [script: path, fixture: path] {
 
         let outer = $root | path join flake.nix
         let inner = $root | path join extras flake.nix
+        let template = $root | path join template flake.nix
+        let template_pin = '"github:owner/tool/v1.0.0"'
 
         '"github:owner/tool/v1.0.0?dir=extras" "github:owner/tool/main"' | save $outer
 
         $'"github:owner/tool/('a' | fill --width 40 --character a)"' | save $inner
 
-        ^git -C $root add flake.nix extras/flake.nix
+        '{}' | save ($root | path join extras flake.lock)
+        $template_pin | save $template
+        ^git -C $root add flake.nix extras/flake.nix extras/flake.lock template/flake.nix
 
         let log = $root | path join commands.jsonl
 
@@ -36,6 +40,7 @@ def main [script: path, fixture: path] {
             assert equal $result.exit_code 0 $result.stderr
             assert equal (open --raw $outer) '"github:owner/tool/v2.0.0?dir=extras" "github:owner/tool/main"'
             assert equal (open --raw $inner) $'"github:owner/tool/('b' | fill --width 40 --character b)"'
+            assert equal (open --raw $template) $template_pin
             let calls = open --raw $log | lines | each { from json }
             assert equal ($calls | where command == nix | get cwd) [$root ($root | path join extras)]
         }
@@ -59,6 +64,45 @@ def main [script: path, fixture: path] {
             let result = ^$nu.current-exe --no-config-file $script --root $root | complete
             assert ($result.exit_code != 0)
             assert equal (open --raw $outer) $before
+        }
+
+        let pinned = 'a' | fill --width 40 --character a
+        let updated = 'b' | fill --width 40 --character b
+        let core = $'"github:NixOS/nixpkgs/($pinned)"'
+        let source = $'"github:owner/tool/($pinned)"'
+        let lock = {
+            root: root
+            nodes: {
+                root: {
+                    inputs: {tailscale-nixpkgs: pinned, nixpkgs: nixpkgs, tool: tool}
+                }
+                pinned: {
+                    original: {owner: NixOS, repo: nixpkgs, rev: $pinned}
+                }
+                nixpkgs: {
+                    original: {owner: NixOS, repo: nixpkgs, ref: nixpkgs-unstable}
+                }
+                tool: {
+                    original: {owner: owner, repo: tool, rev: $pinned}
+                }
+            }
+        }
+
+        $lock | to json | save ($root | path join flake.lock)
+        $"($core) ($source)" | save --force $outer
+
+        with-env {PATH: ($env.PATH | prepend $bin), UPDATE_FIXTURE_LOG: $log, UPDATE_FIXTURE_MODE: releases} {
+            let result = ^$nu.current-exe --no-config-file $script --root $root --group sources | complete
+            assert equal $result.exit_code 0 $result.stderr
+            assert equal (open --raw $outer) $'($core) "github:owner/tool/($updated)"'
+            let calls = open --raw $log | lines | each { from json }
+            assert equal ($calls | last | get arguments) [flake update tool]
+
+            let result = ^$nu.current-exe --no-config-file $script --root $root --group core | complete
+            assert equal $result.exit_code 0 $result.stderr
+            assert equal (open --raw $outer) $'($core) "github:owner/tool/($updated)"'
+            let calls = open --raw $log | lines | each { from json }
+            assert equal ($calls | where command == nix | last 2 | get arguments) [[flake update nixpkgs] [flake update]]
         }
     } catch {|failure|
         rm --recursive --force $root

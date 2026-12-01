@@ -13,7 +13,7 @@ def --wrapped main [...arguments: string] {
     ) | save --append $env.UPDATE_FIXTURE_LOG
 
     if $env.UPDATE_FIXTURE_COMMAND == nix {
-        if $arguments != [flake update] { error make {msg: 'unexpected Nix operation'} }
+        if ($arguments | take 2) != [flake update] { error make {msg: 'unexpected Nix operation'} }
 
         return
     }

@@ -4,6 +4,16 @@ let
   inherit (pkgs.stdenv.hostPlatform) system;
 in
 {
+  updates = pkgs.mkShellNoCC {
+    name = "sysinit-source-updates";
+    packages = [
+      pkgs.gh
+      pkgs.git
+      pkgs.nushell
+      pkgs.nvfetcher
+    ];
+  };
+
   default = pkgs.mkShellNoCC {
     name = "sysinit-dev";
     packages = [

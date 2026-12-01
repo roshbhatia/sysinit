@@ -13,18 +13,59 @@ def latest-tag [current: string, tags: list<string>] {
     } | sort-by major minor patch order | last | get tag
 }
 
-def main [--root: path] {
+def main [--root: path, --group: string = all] {
+    if $group not-in [all core sources] { error make {msg: 'group must be all, core, or sources'} }
+
     let root = $root | default ($env.FILE_PWD | path dirname) | path expand --strict
     let tracked = ^git -C $root ls-files -- flake.nix '*/flake.nix' | complete
 
     if $tracked.exit_code != 0 { error make {msg: $tracked.stderr} }
 
     let paths = $tracked.stdout | lines | each {|path| {path: $path, depth: ($path | split row '/' | length)}} | sort-by depth path
+    let core = [
+        nixpkgs
+        darwin
+        determinate
+        home-manager
+        flake-parts
+        systems
+        stylix
+        onepassword-shell-plugins
+        nur
+        nix-gaming
+        comin
+        k0s-nix
+        swayfx
+        rust-overlay
+        pyproject-nix
+        uv2nix
+        pyproject-build-systems
+    ]
 
     mut cache = {}
 
     for relative in $paths.path {
+        if $group == sources and $relative != 'flake.nix' { continue }
+
         let path = $root | path join $relative
+        if $relative != 'flake.nix' {
+            let lock = $relative | path dirname | path join flake.lock
+            let tracked_lock = ^git -C $root ls-files -- $lock | complete
+
+            if $tracked_lock.exit_code != 0 { error make {msg: $tracked_lock.stderr} }
+            if ($tracked_lock.stdout | is-empty) or not ($root | path join $lock | path exists) { continue }
+        }
+        let selective = $group != all and $relative == 'flake.nix'
+        let selected = if $selective {
+            let lock = open --raw ($root | path join flake.lock) | from json
+
+            $lock.nodes | get $lock.root | get inputs | transpose name node | where {|input|
+                $input.name != 'tailscale-nixpkgs' and (($input.name in $core) == ($group == core))
+            } | each {|input| $input | insert original ($lock.nodes | get $input.node | get original) }
+        } else {
+            []
+        }
+        if $selective and ($selected | is-empty) { continue }
 
         mut text = open --raw $path
 
@@ -32,6 +73,11 @@ def main [--root: path] {
 
         for reference in $references {
             let pinned = $reference.reference
+            if $selective and not ($selected | any {|input|
+                let original = $input.original
+
+                $original.owner? == $reference.owner and $original.repo? == $reference.repository and ($original.rev? | default $original.ref?) == $pinned
+            }) { continue }
 
             let kind = if $pinned =~ '^[0-9a-f]{40}$' { 'sha' } else if $pinned =~ '^v?\d+\.\d+\.\d+$' { 'tag' } else { continue }
 
@@ -71,7 +117,7 @@ def main [--root: path] {
 
         cd ($path | path dirname)
 
-        let updated = ^nix flake update | complete
+        let updated = ^nix flake update ...($selected | get -o name | default []) | complete
 
         print --no-newline $updated.stdout
         print --stderr --no-newline $updated.stderr
