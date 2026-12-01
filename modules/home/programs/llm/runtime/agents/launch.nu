@@ -4,6 +4,7 @@ use attention.nu
 const usage = 'Usage: agents [HARNESS [ARGS...]]
        agents list [--all] [--details]
        agents attention [--json | --focus ADDRESS] [HOST...]
+       agents center [PANE]
        agents threads [ARGS...]
 
 Run without arguments to choose an installed harness or a captured conversation.
@@ -39,6 +40,12 @@ def --wrapped "main threads" [...args: string] {
 
 def "main attention" [--json, --focus: string, ...hosts: string] {
     attention --json=$json --focus=$focus ...$hosts
+}
+
+# Open the Agent Command Center beside the current or specified WezTerm pane.
+def "main center" [pane?: string] {
+    let target = [$pane] | compact
+    exec ty shortcut agents center ...$target
 }
 
 def --wrapped main [name?: string, ...args: string] {

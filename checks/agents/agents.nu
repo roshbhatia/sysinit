@@ -18,6 +18,7 @@ def main [script: path] {
 
         assert equal $help.exit_code 0 $help.stderr
         assert ($help.stdout | str contains 'agents list')
+        assert ($help.stdout | str contains 'agents center')
 
         let fixture = '#!NU --no-config-file
 def --wrapped main [...args: string] {
@@ -44,6 +45,8 @@ def --wrapped main [...args: string] {
         do $report $local_pane pi done project
     } else if $args == [panes --addresses] {
         {panes: [$local_pane]} | to json --raw | print
+    } else if ($args | take 3) == [shortcut agents center] {
+        $args | to json --raw | print
     } else if $args.1? == present or (($args | last) | str contains "ty pane focus") {
         ($args | to json --raw) + "\n" | save --append $env.ATTENTION_LOG
     } else if $args.5? == arrakis {
@@ -104,6 +107,11 @@ def --wrapped main [...args: string] {
             let threads = ^$nu.current-exe --no-config-file $script threads --all --print | from json --strict
             assert equal $threads.args [--all --print]
             assert equal $threads.cwd $worktree
+
+            assert equal (^$nu.current-exe --no-config-file $script center | from json) [shortcut agents center]
+            assert equal (^$nu.current-exe --no-config-file $script center $local_address | from json) [
+                shortcut agents center $local_address
+            ]
 
             let attention = ^$nu.current-exe --no-config-file $script attention --json arrakis offline | from json --strict
             assert equal ($attention.agents | get host) [arrakis local]

@@ -114,7 +114,7 @@ This flake pins both repositories and supplies host settings.
 ## Agent Command Center
 
 Open **Agent Command Center** from the WezTerm palette, or run
-`ty shortcut agents center` from a pane. The shortcut keeps the originating
+`agents center` from a pane. It uses `ty shortcut agents center` to keep the originating
 pane as context and uses the same placement rules as Leaf and Reviewr.
 
 - `1` shows agent attention and PRs awaiting review. `2` shows sessions and
