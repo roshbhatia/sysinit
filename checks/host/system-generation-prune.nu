@@ -16,8 +16,11 @@ def prune [
     profiles: path
     current: path
     backend: path
+    booted?: path
 ] {
-    checked-command bash $script ($profiles | path join system) $current $backend (which readlink | first | get path) (which sleep | first | get path) 1 0 | ignore
+    let arguments = if $booted == null { [] } else { [$booted] }
+
+    checked-command bash $script ($profiles | path join system) $current $backend (which readlink | first | get path) (which sleep | first | get path) 1 0 2 ...$arguments | ignore
 }
 
 def target [file: path] {
@@ -59,13 +62,25 @@ def main [
     ^ln -s (target ($profiles | path join system-3-link)) $current
 
     let backend = which nix-env | first | get path
+    let booted = $root | path join run/booted-system
+
+    ^ln -s $first $booted
+
+    prune $script $profiles $current $backend $booted
+    assert equal (target ($profiles | path join system-1-link)) $first
 
     prune $script $profiles $current $backend
 
     assert equal (target ($profiles | path join system)) system-3-link
     assert equal (target ($profiles | path join system-3-link)) (target $current)
 
-    for generation in [1 2] {
+    assert equal (target ($profiles | path join system-2-link)) $second
+
+    checked-command nix-env --profile ($profiles | path join system) --switch-generation 2 | ignore
+    assert equal (target ($profiles | path join system)) system-2-link
+    checked-command nix-env --profile ($profiles | path join system) --switch-generation 3 | ignore
+
+    for generation in [1] {
         assert (
             $profiles
             | path join $'system-($generation)-link'
@@ -108,7 +123,9 @@ def main [
     assert equal (target ($profiles | path join system-3-link)) (target $current)
     assert equal ($profiles | path join system-4-link | path type) symlink
 
-    for generation in [1 2] {
+    assert equal (target ($profiles | path join system-2-link)) $jq
+
+    for generation in [1] {
         assert (
             $profiles
             | path join $'system-($generation)-link'
