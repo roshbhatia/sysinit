@@ -37,4 +37,4 @@ def attention_rank:
     agents: ($records | map(select((.agent | type) == "string" and (.agent | length) > 0)
       | select(.status == "waiting" or .status == "working" or .status == "done")
       | {pane_id: $panes[.pane].pane_id, tty: $panes[.pane].tty_name, workspace: .session,
-         agent, status, reason, repo, since, session_id: (.thread_id // null)}))}
+         agent, status, reason, repo, since, branch, worktree, session_id: (.thread_id // null)}))}

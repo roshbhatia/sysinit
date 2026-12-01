@@ -125,13 +125,16 @@ originating pane, use **Open Agent Command Center** in the WezTerm palette
 or run `ty shortcut agents center`. Both views use the current session as
 context. Leaf and Reviewr use the shared preview placement rules.
 
-- `1` shows agent attention and PRs awaiting review. `2` shows sessions and
-  tasks related to the originating pane. `3` opens the Taskwarrior board.
+- `1` shows agents and PRs awaiting review. `2` shows sessions and tasks
+  related to the originating pane. `3` opens the Taskwarrior board.
+  Use `[` and `]` to move between views.
 - `Tab` cycles through All, Work, Personal, and Unclassified. Use `r` for a
   fresh snapshot. The preview fits the current pane and supports scrolling.
-- `Enter` runs the selected row's primary action. Available alternatives
-  appear in the preview. Leaf renders full handoffs and plans. Reviewr opens
-  explicitly linked saved turns.
+- `Enter` opens details for the selected row and `Esc` returns to the list.
+  Details show the latest captured request for matching local active sessions,
+  live activity, and available actions. Press `Enter` again to run the action
+  shown in the footer. Leaf renders handoffs and plans. Reviewr opens explicitly
+  linked saved turns.
 
 Taskwarrior owns lane state. Link a pull request with
 `taskwarrior <uuid> modify prurl:<canonical-GitHub-PR-URL>`. The Review lane

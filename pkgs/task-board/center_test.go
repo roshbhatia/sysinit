@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -9,6 +11,71 @@ import (
 	"github.com/roshbhatia/go-utils/cell"
 	"github.com/roshbhatia/go-utils/provider"
 )
+
+func TestCenterDetailsAndBack(t *testing.T) {
+	m := newCenter("", "", false)
+	m.data.rows = []centerRow{{
+		ID: "one", Title: "Agent Command Center", Request: "Make pane navigation visible",
+		Reason: "go test ./task-board", Status: "working", Host: "local", Workspace: "sysinit",
+		Address: "pane:" + strings.Repeat("a", 64) + ":1",
+	}}
+	next, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
+	m = next.(center)
+	for _, text := range []string{"Make pane navigation visible", "Enter details", "l Focus pane"} {
+		if !strings.Contains(m.View(), text) {
+			t.Fatalf("overview is missing %q", text)
+		}
+	}
+	next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = next.(center)
+	if !m.detail || cmd != nil {
+		t.Fatal("Enter should open details without switching panes")
+	}
+	for _, text := range []string{"Latest captured request", "go test ./task-board", "Esc back", "Enter Focus pane"} {
+		if !strings.Contains(m.View(), text) {
+			t.Fatalf("details are missing %q", text)
+		}
+	}
+	if _, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter}); cmd == nil {
+		t.Fatal("Enter in details should invoke the selected action")
+	}
+	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	if back := next.(center); back.detail || back.selected().ID != "one" {
+		t.Fatal("Esc should restore the overview selection")
+	}
+	next, _ = next.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{']'}})
+	if next.(center).view != 1 {
+		t.Fatal("] should go to the next view")
+	}
+}
+
+func TestCenterUsesExactCapturedThread(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	at := filepath.Join(dir, "atuin")
+	probe := `#!/bin/sh
+printf '%s\n' '{"session":{"harness":"codex","session_id":"thread"},"messages":[{"role":"user","content":[{"type":"text","text":"Old request"}]},{"role":"user","content":[{"type":"text","text":"Latest request"}]},{"role":"user","content":[{"type":"text","text":"<environment_context>"}]},{"role":"assistant","content":[]}]}'`
+	if err := os.WriteFile(at, []byte(probe), 0700); err != nil {
+		t.Fatal(err)
+	}
+	rows := []centerRow{
+		{Host: "local", Agent: "codex", SessionID: "thread", Status: "working"},
+		{Host: "arrakis", Agent: "codex", SessionID: "thread", Status: "working"},
+		{Host: "local", Agent: "opencode", SessionID: "thread", Status: "working"},
+	}
+	enrichLiveThreads(rows, []capturedThread{{Harness: "codex", ID: "thread", Preview: "Project title"}})
+	if rows[0].Title != "Project title" || rows[0].Request != "Latest request" {
+		t.Fatalf("missing captured work: %+v", rows[0])
+	}
+	for _, row := range rows[1:] {
+		if row.Title != "" || row.Request != "" {
+			t.Fatalf("accepted a capture belonging to another host or harness: %+v", row)
+		}
+	}
+	if got := centerRequest(centerRow{Host: "local", Agent: "codex", SessionID: "other"}); got != "" {
+		t.Fatalf("accepted a mismatched native session: %q", got)
+	}
+}
 
 func TestCenterPreviewFitsPane(t *testing.T) {
 	m := newCenter("", "", false)
@@ -44,7 +111,7 @@ func TestCenterSessionUsesExactLinksAndSeparatesScopes(t *testing.T) {
 	m.data.origin.Pane.Workspace = "origin"
 	m.data.origin.Pane.Cwd = "file:///checkout/subdir"
 	m.data.rows = []centerRow{
-		{ID: "live", Host: "local", Workspace: "origin", Area: "personal", TaskID: "linked"},
+		{ID: "live", Host: "local", Workspace: "reported session", MuxWorkspace: "origin", Area: "personal", TaskID: "linked"},
 		{ID: "other-host", Host: "arrakis", Workspace: "origin", Area: "personal"},
 		{ID: "linked-host", Host: "arrakis", Workspace: "different", Area: "personal", TaskID: "linked"},
 		{ID: "saved", Repo: "/checkout", Area: "work", Status: "saved"},
