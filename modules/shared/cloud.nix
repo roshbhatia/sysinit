@@ -10,7 +10,8 @@ let
   nixosCache.url = "https://cache.nixos.org";
 
   installer = {
-    url = "https://install.determinate.systems/nix";
+    url = "https://install.determinate.systems/nix/tag/v3.24.3/nix-installer-x86_64-linux";
+    sha256 = "795f001c671068eabb3e4d321419fbd4f290531f01b3220ca7661061cfcd39ec";
 
     flags = [
       "--init"
@@ -21,13 +22,18 @@ let
     ];
   };
 
+  repository = "https://github.com/roshbhatia/sysinit.git";
+
   egressImplicit = [
+    "api.github.com"
+    "codeload.github.com"
     "channels.nixos.org"
     "releases.nixos.org"
   ];
 
   scriptUrls = [
     installer.url
+    repository
     cachix.url
     nixosCache.url
   ];
@@ -39,6 +45,7 @@ in
     installer
     hostOf
     scriptUrls
+    repository
     ;
 
   substituters = [
@@ -46,7 +53,6 @@ in
     nixosCache.url
   ];
 
-  flakeRef = "github:roshbhatia/sysinit#packages.x86_64-linux.cloudTools";
   binDir = "/usr/local/bin";
   setupScript = "hack/cloud-setup.sh";
 

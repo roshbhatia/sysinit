@@ -30,7 +30,8 @@ let
             nixosCacheUrl = facts.nixosCache.url;
             installerUrl = facts.installer.url;
             installerFlags = lib.escapeShellArgs facts.installer.flags;
-            inherit (facts) flakeRef binDir;
+            installerSha256 = facts.installer.sha256;
+            inherit (facts) binDir repository;
           }
         } $out
         shellcheck --shell=bash $out
