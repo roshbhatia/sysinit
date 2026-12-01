@@ -326,7 +326,8 @@ def session [args: list<string>] {
 
     let window = [--workspace $workspace --cwd $cwd] ++ (if ($launched | is-empty) { [] } else { ["--"] ++ $launched })
 
-    if $action == "launch" {
+    # Starting a second GUI can attach it to the same persistent mux.
+    if $action == "launch" and (wezterm-socket) == "" {
 
         # The GUI outlives this command and must not hold its output pipes.
         try { ^/bin/sh -c '"$@" </dev/null >/dev/null 2>&1 &' sh (tool wezterm) start ...$window } catch {|error| error make {msg: $"launch WezTerm session \"($id)\": ($error.msg)"} }
@@ -356,15 +357,21 @@ def session [args: list<string>] {
         error make {msg: $"WezTerm returned invalid pane id: \"($spawned)\""}
     }
 
-    emit {
+    let result = {
         version: $version
-        action: (if $action == "switch" { "session.switch" } else { "session.open" })
+        action: $"session.($action)"
         session_id: $id
         workspace: $workspace
         cwd: $cwd
-        pane_id: $spawned
         opened: true
     }
+    emit (
+        if $action == "launch" {
+            $result
+        } else {
+            $result | insert pane_id $spawned
+        }
+    )
 }
 
 def login-shell [] {

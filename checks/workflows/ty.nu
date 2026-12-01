@@ -29,7 +29,7 @@ def main [script: path, nuwez_module: path] {
     let wezterm = (do $stub wezterm ([
         'case "$*" in'
         '  *"list --format json"*) echo "[{\"pane_id\":7,\"workspace\":\"feature\"}]";;'
-        '  *spawn*) echo 41;;'
+        '  *spawn*) if [ "$TY_TEST_FAIL_SPAWN" = 1 ]; then echo "mux unavailable" >&2; exit 1; fi; echo 41;;'
         '  *split-pane*) echo 42;;'
         '  *get-text*) printf "raw\\ntext";;'
         '  *activate-pane*"--pane-id 99"*) echo "no such pane" >&2; exit 1;;'
@@ -101,6 +101,21 @@ def main [script: path, nuwez_module: path] {
     do $check (
         (do $calls | last) == "wezterm cli --no-auto-start spawn --new-window --workspace feature --cwd /repo"
     ) "open spawned with the wrong arguments"
+
+    do $reset
+    let launched = do $ty [session launch feature]
+    do $check (
+        $launched.exit_code == 0 and ($launched.stdout | from json | get action) == "session.launch"
+        and (do $calls | last) == "wezterm cli --no-auto-start spawn --new-window --workspace feature --cwd /repo"
+        and not (do $calls | any {|c| $c | str starts-with "wezterm start" })
+    ) "launch did not reuse the existing mux"
+
+    do $reset
+    let unavailable = with-env {TY_TEST_FAIL_SPAWN: "1"} { do $ty [session launch feature] }
+    do $check (
+        $unavailable.exit_code == 1 and ($unavailable.stderr | str contains "mux unavailable")
+        and not (do $calls | any {|c| $c | str starts-with "wezterm start" })
+    ) "launch retried a failed mux spawn by starting another GUI"
 
     do $reset
 
