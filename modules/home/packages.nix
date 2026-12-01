@@ -89,7 +89,7 @@ in
         kubernetes-zeitgeist
         kustomize
 
-        docker
+        docker-client
         docker-compose
         docker-buildx
         docker-compose-language-service
