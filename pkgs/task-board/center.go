@@ -15,34 +15,36 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
-	"github.com/charmbracelet/x/ansi"
-	"github.com/roshbhatia/go-utils/cell"
 )
 
 type center struct {
-	origin        string
-	title         string
-	fullscreen    bool
-	data          centerData
-	captures      capturesLoaded
-	board         model
-	view, scope   int
-	width, height int
-	selection     int
-	search        textinput.Model
-	searching     bool
-	detail        bool
-	preview       bool
-	loading       bool
-	message       string
-	inspector     viewport.Model
-	conversation  conversation
-	transcriptErr string
-	generation    uint64
-	draft         textinput.Model
-	recipient     *centerRow
-	sending       bool
+	origin           string
+	title            string
+	fullscreen       bool
+	data             centerData
+	captures         map[string]capturesLoaded
+	board            model
+	view, scope      int
+	width, height    int
+	selection        int
+	search           textinput.Model
+	searching        bool
+	allHistory       bool
+	machine          string
+	machines         []string
+	selectionTouched bool
+	keyHelp          bool
+	detail           bool
+	preview          bool
+	loading          bool
+	message          string
+	inspector        viewport.Model
+	conversation     conversation
+	transcriptErr    string
+	generation       uint64
+	draft            textinput.Model
+	recipient        *centerRow
+	sending          bool
 }
 
 type centerLoaded centerData
@@ -56,7 +58,7 @@ func newCenter(origin, title string, fullscreen bool) center {
 	boardSearch := textinput.New()
 	boardSearch.Prompt = "/ "
 	return center{
-		origin: origin, title: title, fullscreen: fullscreen, width: 80, height: 24,
+		machines: centerHosts(), captures: map[string]capturesLoaded{}, origin: origin, title: title, fullscreen: fullscreen, width: 80, height: 24,
 		loading: true, preview: true, draft: textinput.New(), search: search, inspector: viewport.New(32, 6),
 		board: model{
 			filters: filters{All: true, Context: "none", Workspaces: true},
@@ -66,7 +68,11 @@ func newCenter(origin, title string, fullscreen bool) center {
 }
 
 func (m center) reload() tea.Cmd {
-	return tea.Batch(readCaptures, func() tea.Msg { return centerLoaded(readCenter(m.origin, m.board.filters)) })
+	cmds := []tea.Cmd{func() tea.Msg { return centerLoaded(readCenter(m.origin, m.board.filters, m.machines)) }}
+	for _, machine := range append([]string{"local"}, m.machines...) {
+		cmds = append(cmds, func() tea.Msg { return readCaptures(machine) })
+	}
+	return tea.Batch(cmds...)
 }
 
 func (m center) Init() tea.Cmd {
@@ -84,7 +90,26 @@ func (m center) selected() *centerRow {
 	return &rows[min(m.selection, len(rows)-1)]
 }
 
+const recentSessions = 6
+
 func (m center) rows() []centerRow {
+	rows := m.matchingRows()
+	if m.view != 0 || m.allHistory || m.searching || strings.TrimSpace(m.search.Value()) != "" {
+		return rows
+	}
+	history := 0
+	for i, row := range rows {
+		if row.Status == "saved" || row.Status == "done" {
+			history++
+			if history > recentSessions {
+				return rows[:i]
+			}
+		}
+	}
+	return rows
+}
+
+func (m center) matchingRows() []centerRow {
 	query := strings.ToLower(strings.TrimSpace(m.search.Value()))
 	area := centerScopes[m.scope]
 	directory := m.data.origin.directory()
@@ -104,7 +129,7 @@ func (m center) rows() []centerRow {
 				continue
 			}
 		case 1:
-			if !row.inSession(m.data.origin) && !matchingTasks[row.TaskID] && !sameCheckout(row.checkout(), directory) {
+			if !row.inSession(m.data.origin) && !matchingTasks[row.TaskID] && (row.remote || !sameCheckout(row.checkout(), directory)) {
 				if c := m.data.findTask(row.TaskID); c == nil || !sameCheckout(c.Task.Repo, directory) {
 					continue
 				}
@@ -134,6 +159,9 @@ func (m center) rows() []centerRow {
 	}
 
 	rows = slices.DeleteFunc(rows, func(row centerRow) bool {
+		if m.view == 0 && m.machine != "" && m.machine != row.Host {
+			return true
+		}
 		if area != "all" && area != row.Area {
 			return true
 		}
@@ -216,7 +244,7 @@ type conversationLoaded struct {
 }
 
 func (m center) conversationTarget() string {
-	if m.view == 2 || (!m.detail && !m.preview) {
+	if m.keyHelp || m.view == 2 || (!m.detail && !m.preview) {
 		return ""
 	}
 	if r := m.selected(); r != nil && r.canRead() {
@@ -273,7 +301,7 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 			m.message = msg.err.Error()
 			return m, nil
 		}
-		m.message = "Reply queued for " + m.recipient.Agent + " · " + m.recipient.SessionID
+		m.message = "Reply queued for " + m.recipient.Agent + " on " + m.recipient.Host + " · " + m.recipient.SessionID
 		m.recipient = nil
 		m.draft.Reset()
 		return m, nil
@@ -285,16 +313,18 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 			m.loading = false
 			m.setBoard(m.data.board)
 		case capturesLoaded:
-			m.captures = snapshot
-			m.data.rows = slices.DeleteFunc(m.data.rows, func(r centerRow) bool { return r.capture != "" && r.ID == "capture:"+r.capture })
+			m.captures[snapshot.machine] = snapshot
+			m.data.rows = slices.DeleteFunc(m.data.rows, func(r centerRow) bool { return r.capture != "" && r.ID == "capture:"+r.Host+":"+r.capture })
 		}
 		home, _ := os.UserHomeDir()
-		m.data.rows = addCapturedThreads(m.data.rows, m.captures.threads, m.captures.host, home)
+		for machine, capture := range m.captures {
+			m.data.rows = addCapturedThreads(m.data.rows, capture.threads, capture.host, home, machine)
+		}
 		m.selection = 0
-		if selected != nil {
+		if selected != nil && m.selectionTouched {
 			found := false
 			for i, row := range m.rows() {
-				if row.ID == selected.ID || (row.capture != "" && row.capture == selected.capture) {
+				if row.ID == selected.ID || (row.Host == selected.Host && row.capture != "" && row.capture == selected.capture) {
 					m.selection = i
 					found = true
 					break
@@ -346,8 +376,23 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 		m.updateInspector()
 		return m, cmd
 	case tea.KeyMsg:
+		m.selectionTouched = true
 		if msg.String() == "ctrl+c" {
 			return m, tea.Quit
+		}
+		if m.keyHelp {
+			switch msg.String() {
+			case "esc", "?":
+				m.keyHelp = false
+				m.updateInspector()
+			case "q":
+				return m, tea.Quit
+			default:
+				var cmd tea.Cmd
+				m.inspector, cmd = m.inspector.Update(msg)
+				return m, cmd
+			}
+			return m, nil
 		}
 		if m.recipient != nil {
 			if m.sending {
@@ -411,6 +456,39 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		}
 		if m.view != 2 {
+			if msg.String() == "@" && m.view == 0 && !m.detail {
+				machines := append([]string{"", "local"}, m.machines...)
+				m.machine = machines[(slices.Index(machines, m.machine)+1)%len(machines)]
+				m.selection = 0
+				m.updateInspector()
+				return m, nil
+			}
+			if msg.String() == "b" {
+				machine := "local"
+				if m.view == 0 && m.machine != "" {
+					machine = m.machine
+				}
+				if row := m.selected(); row != nil && (row.Host == "local" || row.remote) {
+					machine = row.Host
+				}
+				cmd, err := threadsPicker(machine, "")
+				if err != nil {
+					m.message = err.Error()
+					return m, nil
+				}
+				return m, tea.ExecProcess(cmd, centerProcessResult)
+			}
+			if msg.String() == "?" {
+				m.keyHelp = true
+				m.updateInspector()
+				return m, nil
+			}
+			if msg.String() == "h" && m.view == 0 && !m.detail && m.search.Value() == "" {
+				m.allHistory = !m.allHistory
+				m.selection = min(m.selection, max(0, len(m.rows())-1))
+				m.updateInspector()
+				return m, nil
+			}
 			if msg.String() == "m" {
 				if row := m.selected(); row != nil && row.canReply() {
 					m.recipient = row
@@ -491,313 +569,6 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-func (m center) boxSizes() (int, int, int, int) {
-	body := max(0, m.height-6)
-	if m.detail {
-		return 0, 0, m.width, body
-	}
-	if !m.preview {
-		return m.width, body, 0, 0
-	}
-	if m.width >= 100 {
-		side := m.width * 3 / 5
-		return m.width - side - 3, body, side, body
-	}
-	if body >= 10 {
-		sideRows := body * 3 / 5
-		return m.width, body - sideRows - 1, m.width, sideRows
-	}
-	return m.width, body, 0, 0
-}
-
-func (m *center) updateInspector() {
-	_, _, width, height := m.boxSizes()
-	m.inspector.Width, m.inspector.Height = max(1, width), height
-	m.inspector.GotoTop()
-	row := m.selected()
-	if row == nil {
-		m.inspector.SetContent("Select an item to see its target.")
-		return
-	}
-	lines := []string{row.Title, centerStatus(row.Status) + " · " + centerLocation(*row)}
-	if row.canRead() {
-		lines = []string{"Conversation", m.conversation.source}
-		if lines[1] == "" {
-			lines[1] = row.Agent
-		}
-		if m.detail {
-			lines[0] = row.Title
-			lines[1] = centerLocation(*row) + " · " + lines[1]
-			for _, event := range slices.Backward(m.conversation.events[max(0, len(m.conversation.events)-32):]) {
-				lines = append(lines, "", event.role)
-				lines = append(lines, strings.Split(event.text, "\n")...)
-			}
-		} else {
-			latest := make([]exchange, 0, 4)
-			seen := map[string]bool{}
-			for _, event := range slices.Backward(m.conversation.events) {
-				if !seen[event.role] {
-					latest = append(latest, event)
-					seen[event.role] = true
-				}
-			}
-			if !seen["Agent"] && row.lastReply != "" {
-				latest = append(latest, exchange{"Last reply", row.lastReply})
-			}
-			if !seen["You"] && row.capture != "" && row.Title != "" {
-				latest = append(latest, exchange{"Session", row.Title})
-			}
-			spacious := height >= 16
-			linesPerEvent := max(1, (height-2)/max(1, len(latest)))
-			for _, event := range latest {
-				body := strings.Join(strings.Fields(clean(event.text)), " ")
-				if spacious {
-					lines = append(lines, "", event.role)
-					textLines := strings.Split(ansi.Wrap(body, max(1, width), ""), "\n")
-					n := min(len(textLines), max(1, linesPerEvent-2))
-					if n < len(textLines) {
-						textLines[n-1] = ansi.Truncate(textLines[n-1], max(1, width-1), "") + "…"
-					}
-					lines = append(lines, textLines[:n]...)
-				} else {
-					budget := max(12, width*min(3, linesPerEvent)-12)
-					lines = append(lines, event.role+"  "+ansi.Truncate(body, budget, "…"))
-				}
-			}
-		}
-		if len(m.conversation.events) == 0 {
-			if m.detail && row.lastReply != "" {
-				lines = append(lines, "Agent  "+row.lastReply)
-			}
-			if m.transcriptErr != "" {
-				lines = append(lines, "Transcript unavailable · "+m.transcriptErr)
-			} else if m.conversation.source == "" {
-				lines = append(lines, "Reading session…")
-			} else {
-				lines = append(lines, "No messages yet")
-			}
-		}
-	} else if row.SessionID == "" && row.Agent != "" && row.Reason == "" {
-		lines = append(lines, "No linked session")
-	}
-	if row.Reason != "" {
-		lines = append(lines, "Activity  "+row.Reason)
-	}
-	if row.Since > 0 {
-		lines = append(lines, time.Unix(row.Since, 0).Local().Format("Jan 2 15:04"))
-	}
-	if row.Request != "" && row.Request != row.Title {
-		lines = append(lines, "Latest captured request", row.Request)
-	}
-	if m.detail {
-		lines = append(lines, "", strings.Join(m.actionHints(*row, m.data.findTask(row.TaskID)), "   "))
-	}
-	c := m.data.findTask(row.TaskID)
-	if c != nil {
-		lines = append(lines, "Task: "+c.Task.Description)
-		if c.Task.PullRequest != "" {
-			lines = append(lines, c.Task.PullRequest)
-		}
-	}
-	if m.detail {
-		if checkout := row.checkout(); checkout != "" {
-			lines = append(lines, "", checkout)
-		}
-		if row.SessionID != "" {
-			lines = append(lines, "Session  "+row.SessionID)
-		}
-	}
-	for i, line := range lines {
-		lines[i] = ansi.Wrap(clean(line), max(1, width), "")
-		switch {
-		case i == 0:
-			lines[i] = title.Render(lines[i])
-		case line == "You" || line == "Agent" || line == "Tool" || line == "Terminal" || line == "Last reply" || line == "Session" || line == "Transcript":
-			lines[i] = accent.Render(lines[i])
-		case i == 1 || line == "Latest captured request":
-			lines[i] = muted.Render(lines[i])
-		}
-	}
-	m.inspector.SetContent(strings.Join(lines, "\n"))
-}
-
-func (m center) View() string {
-	if m.width < 10 || m.height < 7 {
-		return cell.Truncate("Enlarge pane · q quit", max(1, m.width))
-	}
-	name, scope := "Agent Command Center", areaLabelForScope(centerScopes[m.scope])
-	header := title.Render(cell.Truncate(name, m.width))
-	if gap := m.width - cell.Width(name) - cell.Width(scope) - 2; gap >= 2 {
-		header += strings.Repeat(" ", gap) + muted.Render("  "+scope)
-	}
-	tabNames := []string{"1 Agents", "2 This workspace", "3 Task board"}
-	if m.width < 40 {
-		tabNames = []string{"1 Agents", "2 Local", "3 Board"}
-	}
-	tabs := make([]string, len(tabNames))
-	for i, label := range tabNames {
-		if i == m.view {
-			tabs[i] = accent.Underline(true).Render(label)
-		} else {
-			tabs[i] = muted.Render(label)
-		}
-	}
-	navigation := cell.Truncate(strings.Join(tabs, "   "), m.width)
-	if m.view == 2 {
-		return header + "\n" + navigation + "\n" + m.board.View()
-	}
-	context := "Sessions"
-	if m.view == 1 {
-		context = "Origin: " + m.data.origin.Pane.Workspace
-		if m.data.origin.Address == "" {
-			context = "Origin pane is unavailable"
-		}
-	}
-	if m.view == 0 && len(m.data.hosts) > 0 {
-		var hosts []string
-		for _, host := range m.data.hosts {
-			state := host.State
-			if state == "fresh" {
-				state = "online"
-			}
-			hosts = append(hosts, host.Host+" "+state)
-		}
-		context = fmt.Sprintf("%d sessions   %s", len(m.rows()), strings.Join(hosts, " · "))
-	}
-	if m.searching || m.search.Value() != "" {
-		context = m.search.View()
-	}
-	listWidth, listHeight, previewWidth, previewHeight := m.boxSizes()
-	var body string
-	if m.detail {
-		body = m.inspector.View()
-	} else {
-		list := m.centerList(listWidth, listHeight)
-		body = list
-		if previewHeight > 0 {
-			preview := m.inspector.View()
-			if previewWidth < m.width {
-				dividers := slices.Repeat([]string{muted.Render(" │ ")}, listHeight)
-				body = lipgloss.JoinHorizontal(lipgloss.Top, list, strings.Join(dividers, "\n"), preview)
-			} else {
-				body = list + "\n" + muted.Render(strings.Repeat("─", m.width)) + "\n" + preview
-			}
-		}
-	}
-	notice := m.message
-	if notice == "" && m.captures.err != nil {
-		notice = "Captured sessions: " + m.captures.err.Error()
-	}
-	if notice == "" && len(m.data.errors) > 0 {
-		notice = m.data.errors[0]
-	}
-	primary := "Enter details"
-	footer := "↑↓ Select  ·  [ ] Views  ·  Tab scope  ·  / Filter  ·  i Preview  ·  r Refresh  ·  q Quit"
-	if m.width < 65 {
-		footer = "↑↓ Select  [ ] Views  Tab scope  / Filter  r Refresh"
-	}
-	if m.detail {
-		primary = "Esc back"
-		if row := m.selected(); row != nil {
-			if actions := m.actions(*row, m.data.findTask(row.TaskID)); len(actions) > 0 {
-				primary += "  ·  Enter " + actions[0].title
-			}
-		}
-		footer = "↑↓ Scroll  ·  [ ] Views  ·  r Refresh  ·  q Quit"
-	} else if row := m.selected(); row != nil {
-		if actions := m.actions(*row, m.data.findTask(row.TaskID)); len(actions) > 0 {
-			primary += "  ·  " + actions[0].key + " " + actions[0].title
-		}
-	} else {
-		primary = "r Refresh  ·  q Quit"
-	}
-	if row := m.selected(); row != nil && row.canReply() {
-		primary = "m Reply  ·  " + primary
-	}
-	if m.recipient != nil {
-		primary = m.draft.View()
-		footer = "Enter queue reply  ·  Esc discard"
-		context = "Reply to " + m.recipient.Agent + " · " + clean(m.recipient.Title) + " · " + m.recipient.SessionID
-		if m.sending {
-			footer = "Queueing reply…"
-		}
-	}
-	return strings.Join([]string{header, navigation, muted.Render(cell.Truncate(context, m.width)), body,
-		warning.Render(cell.Truncate(clean(notice), m.width)), accent.Render(cell.Truncate(primary, m.width)),
-		muted.Render(cell.Truncate(footer, m.width))}, "\n")
-}
-
-func centerLocation(row centerRow) string {
-	var fields []string
-	repo := row.Repo
-	if filepath.IsAbs(repo) {
-		repo = filepath.Base(repo)
-	}
-	if row.Branch != "" {
-		repo += "@" + row.Branch
-	}
-	for _, value := range []string{row.Agent, repo, row.Workspace, row.Host, areaLabel(row.Area)} {
-		if value != "" {
-			fields = append(fields, clean(value))
-		}
-	}
-	return strings.Join(fields, " · ")
-}
-
-func (m center) centerList(width, height int) string {
-	rows := m.rows()
-	var lines []string
-	selectedLine := 0
-	group := ""
-	roomForDetails := width >= 30 && height >= 6
-	for i, row := range rows {
-		status := centerStatus(row.Status)
-		if row.Status == "saved" || row.Status == "done" {
-			status = "Recent sessions"
-		}
-		if group != status {
-			group = status
-			lines = append(lines, muted.Render(cell.Truncate("  "+clean(status), width)))
-		}
-		name := clean(row.Title)
-		if row.Request != "" {
-			name = clean(row.Request)
-		}
-		if i == m.selection {
-			selectedLine = len(lines)
-			lines = append(lines, accent.Reverse(true).Width(width).Render(cell.Truncate(" › "+name, width)))
-		} else {
-			lines = append(lines, cell.Truncate("   "+name, width))
-		}
-		if roomForDetails {
-			metadata := centerLocation(row)
-			if row.Since > 0 {
-				metadata = time.Unix(row.Since, 0).Local().Format("Jan 2 15:04") + " · " + metadata
-			}
-			if row.Reason != "" {
-				metadata += "  ·  " + row.Reason
-			}
-			lines = append(lines, muted.Render(cell.Truncate("   "+clean(metadata), width)))
-		}
-	}
-	if len(lines) == 0 {
-		message := "No matching items."
-		if m.loading {
-			message = "Loading sessions and tasks…"
-		}
-		lines = append(lines, muted.Render(cell.Truncate(message, width)))
-	}
-	start := max(0, selectedLine-height+1)
-	return lipgloss.NewStyle().Width(width).Height(height).Render(strings.Join(lines[start:min(len(lines), start+height)], "\n"))
-}
-
-func areaLabelForScope(scope string) string {
-	if scope == "all" {
-		return "All"
-	}
-	return areaLabel(scope)
-}
-
 func (m center) activate(key string) (tea.Model, tea.Cmd) {
 	row := m.selected()
 	if row == nil {
@@ -854,9 +625,10 @@ func (m center) actions(row centerRow, c *card) []centerAction {
 	}
 	if row.saved != "" {
 		actions = append(actions, centerAction{"s", "Resume saved session", execCenter("agent-workspace", "resume", row.saved)})
-	} else if row.capture != "" && row.Status == "saved" && row.Host == "local" && row.source == nil {
-		cmd := exec.Command("atuin", "threads", "resume", "--as-is", "--", row.capture)
-		actions = append(actions, centerAction{"s", "Resume session", tea.ExecProcess(cmd, centerProcessResult)})
+	} else if row.capture != "" && row.Status == "saved" && (row.Host == "local" || row.remote) && row.source == nil {
+		if cmd, err := threadsPicker(row.Host, row.capture); err == nil {
+			actions = append(actions, centerAction{"s", "Resume session", tea.ExecProcess(cmd, centerProcessResult)})
+		}
 	}
 	if row.source != nil && row.SessionID != "" && row.Status != "offline" {
 		for _, capability := range []struct{ operation, key, title string }{

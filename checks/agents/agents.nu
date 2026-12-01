@@ -157,6 +157,8 @@ def --wrapped main [...args: string] {
             let center = ^$nu.current-exe --no-config-file $script center | from json --strict
             assert equal $center.args [--center]
             assert equal $center.cwd $worktree
+            let remote_center = ^$nu.current-exe --no-config-file $script center --host arrakis | from json --strict
+            assert equal $remote_center.args [--center --host arrakis]
 
             let attention = ^$nu.current-exe --no-config-file $script attention --json arrakis offline | from json --strict
             assert equal ($attention.agents | get host) [arrakis local]

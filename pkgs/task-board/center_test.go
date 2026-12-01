@@ -2,8 +2,10 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -63,7 +65,7 @@ printf '%s\n' '{"session":{"harness":"codex","session_id":"thread"},"messages":[
 		{Host: "arrakis", Agent: "codex", SessionID: "thread", Status: "working"},
 		{Host: "local", Agent: "opencode", SessionID: "thread", Status: "working"},
 	}
-	rows = addCapturedThreads(rows, []capturedThread{{Harness: "codex", ID: "thread", Host: "here", Capture: "capture-1", Preview: "Project title"}, {Harness: "codex", ID: "unrelated", Host: "elsewhere", Capture: "capture-2"}}, "here", "/home/test")
+	rows = addCapturedThreads(rows, []capturedThread{{Harness: "codex", ID: "thread", Host: "here", Capture: "capture-1", Preview: "Project title"}, {Harness: "codex", ID: "unrelated", Host: "elsewhere", Capture: "capture-2"}}, "here", "/home/test", "local")
 	if len(rows) != 3 || rows[0].Title != "Project title" || rows[0].capture != "capture-1" || rows[1].capture != "" || rows[2].capture != "" {
 		t.Fatal(rows)
 	}
@@ -235,5 +237,103 @@ esac`
 	row.Host = "arrakis"
 	if sendReply(row, "Show the diff")().(replyResult).err == nil {
 		t.Fatal("local transport accepted remote target")
+	}
+}
+
+func TestCenterPreviewUsesOnlyCurrentTurn(t *testing.T) {
+	m := newCenter("", "", false)
+	m.data.rows = []centerRow{{ID: "test", Title: "Deploy the build", Status: "waiting", Host: "local", SessionID: "test", Agent: "codex", lastReply: "Obsolete cached answer"}}
+	m.conversation.events = []exchange{{"You", "Make the first build"}, {"Agent", "First build passed"}, {"Tool", "obsolete command"}, {"You", "Compare the revisions"}}
+	m.updateInspector()
+	body := m.inspector.View()
+	for _, stale := range []string{"First build passed", "obsolete command", "Obsolete cached answer"} {
+		if strings.Contains(body, stale) {
+			t.Fatalf("new turn shows %q", stale)
+		}
+	}
+	m.conversation.events = append(m.conversation.events, exchange{"Agent", "Which base revision?"})
+	m.updateInspector()
+	body = m.inspector.View()
+	if !strings.Contains(body, "Compare the revisions") || !strings.Contains(body, "Which base revision?") || strings.Index(body, "Which base revision?") > strings.Index(body, "Compare the revisions") {
+		t.Fatal(body)
+	}
+}
+
+func TestCenterHistoryAndSelectionDuringDiscovery(t *testing.T) {
+	m := newCenter("", "", false)
+	for i := range recentSessions + 3 {
+		m.data.rows = append(m.data.rows, centerRow{ID: fmt.Sprint(i), Title: fmt.Sprintf("archive %d", i), Status: "saved", Since: int64(i)})
+	}
+	if len(m.rows()) != recentSessions {
+		t.Fatal("overview did not bound history")
+	}
+	next, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("h")})
+	if len(next.(center).rows()) != recentSessions+3 {
+		t.Fatal("missing expanded history")
+	}
+	m.search.SetValue("archive 0")
+	if len(m.rows()) != 1 || m.selected().ID != "0" {
+		t.Fatal("search omitted an older session")
+	}
+	m.search.Reset()
+	data := m.data
+	data.rows = append(slices.Clone(data.rows), centerRow{ID: "urgent", Title: "Approve the change", Status: "waiting"})
+	next, _ = m.Update(centerLoaded(data))
+	if next.(center).selected().ID != "urgent" {
+		t.Fatal("initial discovery did not prioritize waiting session")
+	}
+	m.selectionTouched = true
+	next, _ = m.Update(centerLoaded(data))
+	if next.(center).selected().ID != m.selected().ID {
+		t.Fatal("refresh moved a deliberate selection")
+	}
+}
+
+func TestRemoteCaptureKeepsItsOwner(t *testing.T) {
+	t.Setenv("SYSINIT_AGENT_CENTER_HOSTS", "local arrakis arrakis.local")
+	m := newCenter("", "", false)
+	const capture = "11111111111111111111111111111111"
+	for _, machine := range []string{"local", "arrakis"} {
+		catalog := capturesLoaded{machine: machine, host: "host-id", threads: []capturedThread{{Host: "host-id", Harness: "opencode", ID: "ses_exact", Capture: capture, Preview: machine + " session"}}}
+		next, _ := m.Update(catalog)
+		m = next.(center)
+	}
+	if len(m.rows()) != 2 || m.rows()[0].ID == m.rows()[1].ID {
+		t.Fatal("aliased captures from different machines")
+	}
+	m.machine = "arrakis"
+	row := m.selected()
+	if row == nil || row.Host != "arrakis" || !row.remote || !row.canReply() {
+		t.Fatalf("wrong target: %+v", row)
+	}
+	cmd, err := threadsPicker(row.Host, row.capture)
+	if err != nil || cmd.Args[len(cmd.Args)-2] != "arrakis" || !strings.HasSuffix(cmd.Args[len(cmd.Args)-1], capture) {
+		t.Fatal(cmd, err)
+	}
+}
+
+func TestSSHReplyPreservesText(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	t.Setenv("REPLY_BODY", filepath.Join(dir, "reply"))
+	for name, script := range map[string]string{
+		"ssh": `[ "$6" = arrakis ] && [ "$7" = 'sh -s' ] || exit 7
+export PROBE_MACHINE="$6"
+exec sh -s`,
+		"codex": `[ "$PROBE_MACHINE" = arrakis ] && [ "$1" = queue ] && [ "$2" = --thread ] && [ "$3" = 0199ab00-0000-7000-9000-000000000001 ] || exit 8
+printf '%s' "${4#--message=}" > "$REPLY_BODY"`,
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\n"+script), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	row := centerRow{Host: "arrakis", remote: true, Agent: "codex", SessionID: "0199ab00-0000-7000-9000-000000000001"}
+	message := "What's the difference between \"$HOME\" and\nits expanded value?"
+	if result := sendReply(row, message)().(replyResult); result.err != nil {
+		t.Fatal(result.err)
+	}
+	got, err := os.ReadFile(os.Getenv("REPLY_BODY"))
+	if err != nil || string(got) != message {
+		t.Fatal(string(got), err)
 	}
 }

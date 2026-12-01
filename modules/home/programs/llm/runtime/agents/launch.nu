@@ -7,7 +7,7 @@ const usage = 'Usage: agents [HARNESS [ARGS...]]
        agents list [--all] [--details]
        agents info [HARNESS] [--json]
        agents attention [--json | --focus ADDRESS] [HOST...]
-       agents center
+       agents center [--host HOST]
        agents threads [ARGS...]
 
 Run without arguments to choose an installed harness or a captured conversation.
@@ -83,8 +83,9 @@ def "main attention" [--json, --focus: string, ...hosts: string] {
 }
 
 # Run the Agent Command Center in the current terminal.
-def "main center" [] {
-    exec task-board --center
+def "main center" [--host: string] {
+    let target = if $host == null { [] } else { [--host $host] }
+    exec task-board --center ...$target
 }
 
 def --wrapped main [name?: string, ...args: string] {

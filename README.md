@@ -120,24 +120,33 @@ Codex uses its app server, OpenCode uses its project session list, and Goose
 uses its working-directory session list. Use `--json` for scripts and
 `agents attention --json HOST` for remote panes.
 
-Run `agents center` in the current terminal. To open it beside the
+Run `agents center` in the current terminal to see sessions from this machine
+and the configured WezTerm hosts. Use `agents center --host arrakis` to start
+on one machine and `@` to change the machine filter. To open it beside the
 originating pane, use **Open Agent Command Center** in the WezTerm palette
 or run `ty shortcut agents center`. Both views use the current session as
 context. Leaf and Reviewr use the shared preview placement rules.
 
-- `1` shows live agents and recent local Atuin sessions. `2` shows sessions and tasks
+- `1` shows sessions needing input, running work, and the six most recent
+  finished or saved sessions. Use `h` for older history or `/` to filter all session titles and metadata.
+  `2` shows sessions and tasks
   related to the originating pane. `3` opens the Taskwarrior board.
   Use `[` and `]` to move between views.
 - `Tab` cycles through All, Work, Personal, and Unclassified. Use `r` for a
   fresh snapshot. The preview fits the current pane and supports scrolling.
 - `Enter` opens details for the selected row and `Esc` returns to the list.
-  The preview follows the selected conversation. Details show recent messages
-  and tool calls, newest first. Codex reads its local rollout file. OpenCode
+  The preview shows the request, latest reply, and latest tool from the current
+  turn. A session waiting for input puts the reply first. Press `?` for keys
+  and actions available on that session. Details show recent messages
+  and tool calls, newest first. Local Codex reads its rollout file. Remote Codex uses its Atuin capture. OpenCode
   reads its session API. Other local harnesses use the Atuin capture or the
   linked WezTerm pane. Press `Enter` again to run the action
   shown in the footer. Leaf renders handoffs and plans. Reviewr opens explicitly
   linked saved turns.
-- `m` opens a reply to the selected local Codex or OpenCode session.
+- `b` opens Atuin’s native Threads picker on the selected machine for search,
+  resume, and fork. Exit the picker to return to the center. Remote history,
+  transcripts, and session actions use SSH to the owning machine.
+- `m` opens a reply to the selected Codex or OpenCode session.
   `Enter` queues it through the harness and `Esc` discards the draft.
   Codex consumes a queued message when its thread runs. Use `s` to resume
   a saved capture in its harness.

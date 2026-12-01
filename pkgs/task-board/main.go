@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
 
 	"github.com/charmbracelet/bubbles/key"
@@ -313,13 +314,20 @@ func main() {
 	flag.BoolVar(&selected.Workspaces, "workspaces", false, "Include links from agent-workspace")
 	output := flag.Bool("json", false, "Write the board as JSON")
 	centerMode := flag.Bool("center", false, "Open the agent command center")
+	machine := flag.String("host", "", "Initially show sessions on this configured machine")
 	origin := flag.String("origin", "", "Originating WezTerm pane for the command center")
 	paneTitle := flag.String("title", "", "Set the command center pane title")
 	fullscreen := flag.Bool("fullscreen", false, "Use fullscreen review placement when opening previews")
 	flag.Parse()
 	selected.Terms = flag.Args()
 	if *centerMode {
-		_, err := tea.NewProgram(newCenter(*origin, *paneTitle, *fullscreen), tea.WithAltScreen()).Run()
+		m := newCenter(*origin, *paneTitle, *fullscreen)
+		if *machine != "" && *machine != "local" && !slices.Contains(m.machines, *machine) {
+			fmt.Fprintln(os.Stderr, "Unknown session host:", *machine)
+			os.Exit(2)
+		}
+		m.machine = *machine
+		_, err := tea.NewProgram(m, tea.WithAltScreen()).Run()
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)

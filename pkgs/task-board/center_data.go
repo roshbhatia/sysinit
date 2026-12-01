@@ -13,7 +13,6 @@ import (
 	"sync"
 	"time"
 
-	tea "github.com/charmbracelet/bubbletea"
 	"github.com/roshbhatia/go-utils/provider"
 )
 
@@ -46,6 +45,8 @@ type centerRow struct {
 	SessionID    string `json:"session_id"`
 	Review       string `json:"review_url"`
 	Plan         string `json:"plan"`
+	remote       bool
+	messages     int
 	capture      string
 	lastReply    string
 	saved        string
@@ -81,22 +82,23 @@ func centerConfigHome() string {
 }
 
 func centerHosts() []string {
-	if configured := os.Getenv("SYSINIT_AGENT_CENTER_HOSTS"); configured != "" {
-		return strings.Fields(configured)
-	}
 	var settings struct {
 		Hosts []string `json:"persistentRemoteHosts"`
 	}
-	data, err := os.ReadFile(filepath.Join(centerConfigHome(), "wezterm", "config.json"))
-	if err == nil {
-		_ = json.Unmarshal(data, &settings)
+	if configured := os.Getenv("SYSINIT_AGENT_CENTER_HOSTS"); configured != "" {
+		settings.Hosts = strings.Fields(configured)
+	} else {
+		data, err := os.ReadFile(filepath.Join(centerConfigHome(), "wezterm", "config.json"))
+		if err == nil {
+			_ = json.Unmarshal(data, &settings)
+		}
 	}
 	local, _ := os.Hostname()
 	local, _, _ = strings.Cut(strings.ToLower(local), ".")
 	var hosts []string
 	for _, candidate := range settings.Hosts {
 		host := strings.TrimSuffix(candidate, ".local")
-		if hostAlias.MatchString(host) && !strings.EqualFold(host, local) && !slices.Contains(hosts, host) {
+		if host != "local" && hostAlias.MatchString(host) && !strings.EqualFold(host, local) && !slices.Contains(hosts, host) {
 			hosts = append(hosts, host)
 		}
 	}
@@ -137,6 +139,7 @@ func (r centerRow) checkout() string {
 }
 
 type capturedThread struct {
+	Messages  int       `json:"message_count"`
 	Capture   string    `json:"atuin_id"`
 	Host      string    `json:"host"`
 	Directory string    `json:"cwd"`
@@ -158,10 +161,10 @@ func centerThreadKey(agent, id string) [2]string {
 	return [2]string{capturedHarness(agent), id}
 }
 
-func addCapturedThreads(rows []centerRow, threads []capturedThread, host, home string) []centerRow {
+func addCapturedThreads(rows []centerRow, threads []capturedThread, host, home, machine string) []centerRow {
 	local := map[[2]string]int{}
 	for i, row := range rows {
-		if row.Host == "local" && row.SessionID != "" && row.source == nil {
+		if row.Host == machine && row.SessionID != "" && row.source == nil {
 			local[centerThreadKey(row.Agent, row.SessionID)] = i
 		}
 	}
@@ -177,11 +180,19 @@ func addCapturedThreads(rows []centerRow, threads []capturedThread, host, home s
 				agent = "claude"
 			}
 			i = len(rows)
-			rows = append(rows, centerRow{ID: "capture:" + thread.Capture, Host: "local", Agent: agent, Status: "saved", SessionID: thread.ID, Repo: thread.Directory, Area: (task{Repo: thread.Directory}).area(home), Since: thread.Updated.Unix()})
+			area := "unclassified"
+			if machine == "local" {
+				area = (task{Repo: thread.Directory}).area(home)
+			}
+			rows = append(rows, centerRow{
+				ID: "capture:" + machine + ":" + thread.Capture, Host: machine, remote: machine != "local",
+				Agent: agent, Status: "saved", SessionID: thread.ID, Repo: thread.Directory,
+				Area: area, Since: thread.Updated.Unix(),
+			})
 			local[key] = i
 		}
 		row := &rows[i]
-		row.capture, row.lastReply = thread.Capture, thread.LastReply
+		row.capture, row.lastReply, row.messages = thread.Capture, thread.LastReply, thread.Messages
 		if name, _, _ := strings.Cut(strings.TrimSpace(thread.Preview), "\n"); name != "" && row.TaskID == "" {
 			row.Title = name
 		}
@@ -217,14 +228,15 @@ func invokeCenterProvider(manifest provider.Manifest, operation string, fields m
 }
 
 type capturesLoaded struct {
+	machine string
 	host    string
 	threads []capturedThread
 	err     error
 }
 
-func readCaptures() tea.Msg {
-	var result capturesLoaded
-	info, _, err := runCommand("atuin", "info")
+func readCaptures(machine string) capturesLoaded {
+	result := capturesLoaded{machine: machine}
+	info, _, err := runAt(machine, "atuin", "info")
 	if err != nil {
 		result.err = err
 		return result
@@ -239,11 +251,11 @@ func readCaptures() tea.Msg {
 		result.err = fmt.Errorf("missing Atuin host ID")
 		return result
 	}
-	result.threads, result.err = readJSON[[]capturedThread]("atuin", "threads", "list", "--style", "json")
+	result.threads, result.err = readAtJSON[[]capturedThread](machine, "atuin", "threads", "list", "--style", "json")
 	return result
 }
 
-func readCenter(origin string, filters filters) centerData {
+func readCenter(origin string, filters filters, machines []string) centerData {
 	var result centerData
 	var originErr, boardErr, liveErr error
 	var live attentionSnapshot
@@ -265,11 +277,7 @@ func readCenter(origin string, filters filters) centerData {
 
 	group.Go(func() {
 		args := []string{"attention", "--json"}
-		for _, host := range centerHosts() {
-			if hostAlias.MatchString(host) {
-				args = append(args, host)
-			}
-		}
+		args = append(args, machines...)
 		live, liveErr = readJSON[attentionSnapshot]("agents", args...)
 		if liveErr != nil && len(args) > 2 {
 			live, _ = readJSON[attentionSnapshot]("agents", args[:2]...)
@@ -300,6 +308,7 @@ func readCenter(origin string, filters filters) centerData {
 	}
 	active := map[string]bool{}
 	for _, row := range live.Agents {
+		row.remote = row.Host != "local" && slices.Contains(machines, row.Host)
 		row.ID = fmt.Sprintf("%s:%d", row.Host, row.PaneID)
 		if row.Address != "" {
 			row.ID = row.Address

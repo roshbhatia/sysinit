@@ -139,13 +139,27 @@ func capturedConversation(row centerRow) (conversation, error) {
 	if id == "" {
 		id = row.SessionID
 	}
-	thread, err := readJSON[struct {
+	command, args := "atuin", []string{"threads", "show", "--style", "json", "--", id}
+	if row.remote {
+		// Reduce the transcript on its owner before sending it over SSH.
+		const recent = `atuin threads show --style json -- "$1" | jq -c '{
+  session,
+  messages: ([.messages[]
+    | select(.role == "user" or .role == "assistant")
+    | {role, content: [.content[]?
+        | select(.type == "text" or .type == "tool_call")
+        | {type, name, text: ((.text // "")[:8000])}]}
+    | select(.content | length > 0)][-64:])
+}'`
+		command, args = "sh", []string{"-c", recent, "sh", id}
+	}
+	thread, err := readAtJSON[struct {
 		Session  capturedThread
 		Messages []struct {
 			Role    string
 			Content []struct{ Type, Text, Name string }
 		}
-	}]("atuin", "threads", "show", "--style", "json", "--", id)
+	}](row.Host, command, args...)
 	if err != nil {
 		return c, err
 	}
@@ -168,9 +182,9 @@ func capturedConversation(row centerRow) (conversation, error) {
 	return c, nil
 }
 
-func openCodeConversation(id string) (conversation, error) {
+func openCodeConversation(machine, id string) (conversation, error) {
 	c := conversation{source: "OpenCode session"}
-	page, err := readJSON[struct {
+	page, err := readAtJSON[struct {
 		Data []struct {
 			Type, Text string
 			Content    []struct {
@@ -178,7 +192,7 @@ func openCodeConversation(id string) (conversation, error) {
 				State            struct{ Input json.RawMessage }
 			}
 		}
-	}]("opencode", "api", "session.message.list", "--param", "sessionID="+id, "--param", "order=desc", "--param", "limit=24")
+	}](machine, "opencode", "api", "session.message.list", "--param", "sessionID="+id, "--param", "order=desc", "--param", "limit=24")
 	if err != nil {
 		return c, err
 	}
@@ -207,12 +221,12 @@ func (r centerRow) canRead() bool {
 		_, ok := r.source.Actions["agent-center.transcript"]
 		return ok && r.SessionID != "" && r.Status != "offline"
 	}
-	return r.Host == "local" && (r.SessionID != "" || paneAddress.MatchString(r.Address))
+	return (r.Host == "local" || r.remote) && (r.SessionID != "" || paneAddress.MatchString(r.Address))
 }
 
 func readConversation(row centerRow, previous conversation) (conversation, error) {
 	if !row.canRead() {
-		return conversation{}, errors.New("no local session linked")
+		return conversation{}, errors.New("no session linked on this machine")
 	}
 	if row.source != nil {
 		c := conversation{source: row.source.Name}
@@ -232,15 +246,17 @@ func readConversation(row centerRow, previous conversation) (conversation, error
 		var err error
 		switch row.Agent {
 		case "codex":
-			c, err = codexConversation(row.SessionID)
+			if !row.remote {
+				c, err = codexConversation(row.SessionID)
+			}
 		case "opencode":
-			c, err = openCodeConversation(row.SessionID)
+			c, err = openCodeConversation(row.Host, row.SessionID)
 		}
 		if err == nil && c.source != "" {
 			return c, nil
 		}
 		if !previous.captureUpdated.IsZero() {
-			threads, listErr := readJSON[[]capturedThread]("atuin", "threads", "list", "--style", "json")
+			threads, listErr := readAtJSON[[]capturedThread](row.Host, "atuin", "threads", "list", "--style", "json")
 			if listErr == nil {
 				for _, thread := range threads {
 					if thread.Capture == row.capture && previous.captureUpdated.Equal(thread.Updated) {
@@ -260,7 +276,11 @@ func readConversation(row centerRow, previous conversation) (conversation, error
 			return c, err
 		}
 	}
-	data, _, err := runCommand("ty", "pane", "read", row.Address)
+	name, args := "ty", []string{"pane", "read", row.Address}
+	if row.remote {
+		name, args = "sh", []string{"-c", `export WEZTERM_UNIX_SOCKET="$HOME/.local/state/wezterm/mux.sock"; exec ty pane read "$1"`, "sh", row.Address}
+	}
+	data, _, err := runAt(row.Host, name, args...)
 	c := conversation{source: "WezTerm pane"}
 	if err == nil {
 		lines := strings.Split(strings.TrimSpace(string(data)), "\n")
@@ -277,7 +297,7 @@ func (r centerRow) canReply() bool {
 		_, ok := r.source.Actions["agent-center.send"]
 		return ok
 	}
-	return r.Host == "local" && ((r.Agent == "codex" && codexID.MatchString(r.SessionID)) || r.Agent == "opencode")
+	return (r.Host == "local" || r.remote) && ((r.Agent == "codex" && codexID.MatchString(r.SessionID)) || r.Agent == "opencode")
 }
 
 type replyResult struct{ err error }
@@ -292,12 +312,12 @@ func sendReply(row centerRow, message string) tea.Cmd {
 		case row.source != nil:
 			_, err = invokeCenterProvider(*row.source, "send", map[string]string{"session_id": row.SessionID, "text": message})
 		case row.Agent == "codex":
-			_, _, err = runCommand("codex", "queue", "--thread", row.SessionID, "--message="+message)
+			_, _, err = runAt(row.Host, "codex", "queue", "--thread", row.SessionID, "--message="+message)
 		case row.Agent == "opencode":
 			body, _ := json.Marshal(map[string]string{"text": message, "delivery": "queue"})
 			type acknowledgement struct{ Data struct{ SessionID string } }
 			var ack acknowledgement
-			ack, err = readJSON[acknowledgement]("opencode", "api", "session.prompt", "--param", "sessionID="+row.SessionID, "--data", string(body))
+			ack, err = readAtJSON[acknowledgement](row.Host, "opencode", "api", "session.prompt", "--param", "sessionID="+row.SessionID, "--data", string(body))
 			if err == nil && ack.Data.SessionID != row.SessionID {
 				err = fmt.Errorf("OpenCode did not acknowledge session %s", row.SessionID)
 			}

@@ -42,6 +42,7 @@ export extern "agents attention" [
 
 # Open the Agent Command Center in the current pane.
 export extern "agents center" [
+  --host: string                  # Start with sessions from one configured machine
   --help(-h)
 ]
 

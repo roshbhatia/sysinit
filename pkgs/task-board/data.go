@@ -247,11 +247,18 @@ type filters struct {
 }
 
 func runCommand(name string, args ...string) ([]byte, string, error) {
+	return runWithInput("", name, args...)
+}
+
+func runWithInput(input, name string, args ...string) ([]byte, string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	var stderr bytes.Buffer
 	cmd := exec.CommandContext(ctx, name, args...)
 	cmd.Stderr = &stderr
+	if input != "" {
+		cmd.Stdin = strings.NewReader(input)
+	}
 	out, err := cmd.Output()
 	diagnostics := strings.TrimSpace(stderr.String())
 	if err != nil && diagnostics != "" {

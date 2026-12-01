@@ -107,6 +107,7 @@ def main [module: path, fixture: path, cases_file: path] {
             for invocation in [
                 {code: 'agents info codex', args: [agents info codex]}
                 {code: 'agents center', args: [agents center]}
+                {code: 'agents center --host arrakis', args: [agents center --host arrakis]}
                 {code: 'agents attention --focus pane:fixture arrakis', args: [agents attention --focus 'pane:fixture' arrakis]}
                 {code: 'agents codex --model "fixture model"', args: [agents codex --model 'fixture model']}
                 {code: 'agents threads --all --print', args: [agents threads --all --print]}
