@@ -1,0 +1,609 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/charmbracelet/bubbles/textinput"
+	"github.com/charmbracelet/bubbles/viewport"
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
+	"github.com/roshbhatia/go-utils/cell"
+)
+
+type center struct {
+	origin        string
+	title         string
+	fullscreen    bool
+	data          centerData
+	board         model
+	view, scope   int
+	width, height int
+	selection     int
+	search        textinput.Model
+	searching     bool
+	preview       bool
+	loading       bool
+	message       string
+	inspector     viewport.Model
+}
+
+type centerLoaded centerData
+type centerMessage struct{ text string }
+
+var centerScopes = []string{"all", "work", "personal", "unclassified"}
+
+func newCenter(origin, title string, fullscreen bool) center {
+	search := textinput.New()
+	search.Prompt = "/ "
+	boardSearch := textinput.New()
+	boardSearch.Prompt = "/ "
+	return center{
+		origin: origin, title: title, fullscreen: fullscreen, width: 80, height: 24,
+		loading: true, preview: true, search: search, inspector: viewport.New(32, 6),
+		board: model{
+			filters: filters{All: true, Context: "none", Workspaces: true},
+			input:   boardSearch, notes: viewport.New(80, 20), busy: true,
+		},
+	}
+}
+
+func (m center) reload() tea.Cmd {
+	return func() tea.Msg { return centerLoaded(readCenter(m.origin, m.board.filters)) }
+}
+
+func (m center) Init() tea.Cmd {
+	if m.title != "" {
+		return tea.Batch(tea.SetWindowTitle(m.title), m.reload())
+	}
+	return m.reload()
+}
+
+func (m center) selected() *centerRow {
+	rows := m.rows()
+	if len(rows) == 0 {
+		return nil
+	}
+	return &rows[min(m.selection, len(rows)-1)]
+}
+
+func (m center) rows() []centerRow {
+	query := strings.ToLower(strings.TrimSpace(m.search.Value()))
+	area := centerScopes[m.scope]
+	directory := m.data.origin.directory()
+	matchingTasks := map[string]bool{}
+	if m.view == 1 {
+		for _, row := range m.data.rows {
+			if row.inSession(m.data.origin) && row.TaskID != "" {
+				matchingTasks[row.TaskID] = true
+			}
+		}
+	}
+	var rows []centerRow
+	for _, row := range m.data.rows {
+		switch m.view {
+		case 0:
+			if row.Status != "waiting" && row.Status != "done" && row.Status != "working" {
+				continue
+			}
+		case 1:
+			if !row.inSession(m.data.origin) && !matchingTasks[row.TaskID] && !sameCheckout(row.Repo, directory) {
+				if c := m.data.findTask(row.TaskID); c == nil || !sameCheckout(c.Task.Repo, directory) {
+					continue
+				}
+			}
+		}
+		rows = append(rows, row)
+	}
+
+	for _, lane := range m.data.board.Lanes {
+		for _, card := range lane.Cards {
+			status := lane.Name
+			if m.view == 0 && status != "Review" {
+				if card.Attempt == nil || attemptStatus(card.Attempt) != "Running" {
+					continue
+				}
+				status = "working"
+			}
+			if m.view == 1 && !matchingTasks[card.Task.UUID] && !sameCheckout(card.Task.Repo, directory) &&
+				(card.Attempt == nil || !sameCheckout(card.Attempt.Cwd, directory)) {
+				continue
+			}
+			rows = append(rows, centerRow{
+				ID: card.Task.UUID, Title: card.Task.Description, Host: "local", TaskID: card.Task.UUID,
+				Status: status, Area: card.Area, Repo: card.Task.Repo,
+			})
+		}
+	}
+
+	rows = slices.DeleteFunc(rows, func(row centerRow) bool {
+		if area != "all" && area != row.Area {
+			return true
+		}
+		value := strings.Join([]string{row.Title, row.Host, row.Workspace, row.Agent, row.Status, row.Repo, row.Reason}, " ")
+		return !strings.Contains(strings.ToLower(value), query)
+	})
+	slices.SortStableFunc(rows, func(a, b centerRow) int { return centerRank(a.Status) - centerRank(b.Status) })
+	return rows
+}
+
+func centerRank(status string) int {
+	switch status {
+	case "waiting":
+		return 0
+	case "Review":
+		return 1
+	case "done":
+		return 2
+	case "working":
+		return 3
+	case "saved":
+		return 4
+	default:
+		return 5
+	}
+}
+
+func centerStatus(status string) string {
+	switch status {
+	case "waiting":
+		return "Needs input"
+	case "done":
+		return "Turn finished"
+	case "working":
+		return "Running"
+	case "saved":
+		return "Saved session"
+	case "Review":
+		return "PR review"
+	default:
+		return status
+	}
+}
+
+func (m center) filteredBoard() board {
+	data := m.data.board
+	data.Lanes = slices.Clone(data.Lanes)
+	if area := centerScopes[m.scope]; area != "all" {
+		for i := range data.Lanes {
+			data.Lanes[i].Cards = slices.DeleteFunc(slices.Clone(data.Lanes[i].Cards), func(c card) bool { return c.Area != area })
+		}
+	}
+	return data
+}
+
+func (m *center) setBoard(data board) {
+	m.data.board = data
+	m.board.board = m.filteredBoard()
+	m.board.cursors = make([]int, len(data.Lanes))
+	m.board.column = min(m.board.column, max(0, len(data.Lanes)-1))
+	m.board.busy = false
+}
+
+func (m center) Update(message tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := message.(type) {
+	case centerLoaded:
+		selected := m.selected()
+		m.data = centerData(msg)
+		m.loading = false
+		m.setBoard(m.data.board)
+		m.selection = 0
+		if selected != nil {
+			for i, row := range m.rows() {
+				if row.ID == selected.ID {
+					m.selection = i
+					break
+				}
+			}
+		}
+		m.updateInspector()
+		return m, nil
+	case centerMessage:
+		m.message = msg.text
+		if m.title != "" {
+			return m, tea.SetWindowTitle(m.title)
+		}
+		return m, nil
+	case centerDocument:
+		file, err := os.CreateTemp("", "agent-center-*.md")
+		if err != nil {
+			m.message = err.Error()
+			return m, nil
+		}
+		path := file.Name()
+		_, writeErr := file.WriteString(string(msg))
+		closeErr := file.Close()
+		if writeErr != nil || closeErr != nil {
+			_ = os.Remove(path)
+			m.message = fmt.Sprintf("Write handoff: %v", errors.Join(writeErr, closeErr))
+			return m, nil
+		}
+		return m, tea.ExecProcess(exec.Command("leaf", "open", path), func(err error) tea.Msg {
+			_ = os.Remove(path)
+			return centerProcessResult(err)
+		})
+	case loaded:
+		if msg.err == nil {
+			m.setBoard(msg.board)
+			if m.board.detail {
+				m.board.updateDetails()
+			}
+			return m, nil
+		}
+	case tea.WindowSizeMsg:
+		m.width, m.height = msg.Width, msg.Height
+		boardSize := tea.WindowSizeMsg{Width: msg.Width, Height: max(0, msg.Height-2)}
+		next, cmd := m.board.Update(boardSize)
+		m.board = next.(model)
+		m.search.Width = max(1, min(50, m.width-4))
+		m.updateInspector()
+		return m, cmd
+	case tea.KeyMsg:
+		if msg.String() == "ctrl+c" {
+			return m, tea.Quit
+		}
+		if m.searching {
+			if msg.String() == "enter" || msg.String() == "esc" {
+				m.searching = false
+				m.search.Blur()
+				return m, nil
+			}
+			var cmd tea.Cmd
+			m.search, cmd = m.search.Update(msg)
+			m.selection = 0
+			m.updateInspector()
+			return m, cmd
+		}
+		if m.view != 2 || (!m.board.filtering && !m.board.annotating && !m.board.confirm) {
+			switch msg.String() {
+			case "q":
+				return m, tea.Quit
+			case "1", "2", "3":
+				m.view, m.selection = int(msg.String()[0]-'1'), 0
+				m.search.Reset()
+				m.updateInspector()
+				return m, nil
+			case "tab":
+				m.scope, m.selection = (m.scope+1)%len(centerScopes), 0
+				m.board.detail = false
+				m.setBoard(m.data.board)
+				m.updateInspector()
+				return m, nil
+			case "r":
+				m.loading, m.message = true, ""
+				return m, m.reload()
+			}
+		}
+		if m.view != 2 {
+			switch msg.String() {
+			case "j", "down":
+				m.selection = min(m.selection+1, max(0, len(m.rows())-1))
+				m.updateInspector()
+			case "k", "up":
+				m.selection = max(0, m.selection-1)
+				m.updateInspector()
+			case "i":
+				m.preview = !m.preview
+				m.updateInspector()
+			case "pgup", "pgdown", "ctrl+u", "ctrl+d":
+				var cmd tea.Cmd
+				m.inspector, cmd = m.inspector.Update(msg)
+				return m, cmd
+			case "/":
+				m.searching = true
+				return m, m.search.Focus()
+			case "enter", "l", "s", "f", "p", "o", "v", "g", "t":
+				return m.activate(msg.String())
+			}
+			return m, nil
+		}
+	}
+	if m.view == 2 {
+		next, cmd := m.board.Update(message)
+		m.board = next.(model)
+		return m, cmd
+	}
+	if m.searching {
+		var cmd tea.Cmd
+		m.search, cmd = m.search.Update(message)
+		return m, cmd
+	}
+	return m, nil
+}
+
+func (m center) boxSizes() (int, int, int, int) {
+	body := max(0, m.height-4)
+	if !m.preview {
+		return m.width, body, 0, 0
+	}
+	if m.width >= 100 {
+		side := min(56, m.width/3)
+		return m.width - side - 3, body, side, body
+	}
+	if body >= 10 {
+		sideRows := min(8, body/3)
+		return m.width, body - sideRows - 1, m.width, sideRows
+	}
+	return m.width, body, 0, 0
+}
+
+func (m *center) updateInspector() {
+	_, _, width, height := m.boxSizes()
+	m.inspector.Width, m.inspector.Height = max(1, width), height
+	m.inspector.GotoTop()
+	row := m.selected()
+	if row == nil {
+		m.inspector.SetContent("Select an item to see its target.")
+		return
+	}
+	lines := []string{centerStatus(row.Status) + " · " + areaLabel(row.Area), row.Title}
+	if label := strings.TrimSpace(strings.Join([]string{row.Host, row.Workspace, row.Agent}, " ")); label != "" {
+		lines = append(lines, label)
+	}
+	if row.Reason != "" && row.Reason != row.Title {
+		lines = append(lines, row.Reason)
+	}
+	c := m.data.findTask(row.TaskID)
+	if c != nil {
+		lines = append(lines, "Task: "+c.Task.Description)
+		if c.Task.PullRequest != "" {
+			lines = append(lines, c.Task.PullRequest)
+		}
+	}
+	if row.Status == "saved" || row.Status == "offline" {
+		lines = append(lines, "Saved conversation: "+row.SessionID)
+	}
+	lines = append(lines, "", strings.Join(m.actionHints(*row, c), " · "))
+	for i, line := range lines {
+		lines[i] = ansi.Wrap(clean(line), max(1, width), "")
+	}
+	m.inspector.SetContent(strings.Join(lines, "\n"))
+}
+
+func (m center) View() string {
+	if m.width < 10 || m.height < 7 {
+		return cell.Truncate("Enlarge pane · q quit", max(1, m.width))
+	}
+	header := title.Render(cell.Truncate("Agent Command Center  ·  1 Attention  2 Session  3 Task board  ·  "+areaLabelForScope(centerScopes[m.scope]), m.width))
+	if m.view == 2 {
+		return header + "\n\n" + m.board.View()
+	}
+	context := "Configured WezTerm hosts"
+	if m.view == 1 {
+		context = "Origin: " + m.data.origin.Pane.Workspace
+		if m.data.origin.Address == "" {
+			context = "Origin pane is unavailable"
+		}
+	}
+	if m.view == 0 && len(m.data.hosts) > 0 {
+		var hosts []string
+		for _, host := range m.data.hosts {
+			state := host.State
+			if state == "fresh" {
+				state = "online"
+			}
+			hosts = append(hosts, host.Host+" "+state)
+		}
+		context = strings.Join(hosts, " · ")
+	}
+	if m.searching || m.search.Value() != "" {
+		context = m.search.View()
+	}
+	listWidth, listHeight, previewWidth, previewHeight := m.boxSizes()
+	rows := m.rows()
+	lines := make([]string, 0, listHeight)
+	if len(rows) == 0 {
+		message := "No matching items."
+		if m.loading {
+			message = "Loading sessions and tasks…"
+		}
+		lines = append(lines, muted.Render(cell.Truncate(message, listWidth)))
+	}
+	start := max(0, m.selection-listHeight+1)
+	for i := start; i < min(len(rows), start+listHeight); i++ {
+		row := rows[i]
+		marker, style := "  ", lipgloss.NewStyle()
+		if i == m.selection {
+			marker, style = "> ", accent
+		}
+		label := fmt.Sprintf("%s%s · %s · %s", marker, centerStatus(row.Status), areaLabel(row.Area), row.Title)
+		lines = append(lines, style.Render(cell.Truncate(clean(label), listWidth)))
+	}
+	list := lipgloss.NewStyle().Width(listWidth).Height(listHeight).Render(strings.Join(lines, "\n"))
+	body := list
+	if previewHeight > 0 {
+		preview := m.inspector.View()
+		if previewWidth < m.width {
+			body = lipgloss.JoinHorizontal(lipgloss.Top, list, "   ", preview)
+		} else {
+			body = list + "\n" + muted.Render(strings.Repeat("─", m.width)) + "\n" + preview
+		}
+	}
+	notice := m.message
+	if notice == "" && len(m.data.errors) > 0 {
+		notice = m.data.errors[0]
+	}
+	footer := "j/k move  Enter open  i preview  PgUp/PgDn scroll  Tab scope  / filter  r refresh  q quit"
+	return strings.Join([]string{header, cell.Truncate(context, m.width), body,
+		cell.Truncate(clean(notice), m.width), muted.Render(cell.Truncate(footer, m.width))}, "\n")
+}
+
+func areaLabelForScope(scope string) string {
+	if scope == "all" {
+		return "All"
+	}
+	return areaLabel(scope)
+}
+
+func (m center) activate(key string) (tea.Model, tea.Cmd) {
+	row := m.selected()
+	if row == nil {
+		return m, nil
+	}
+	c := m.data.findTask(row.TaskID)
+	actions := m.actions(*row, c)
+	if key == "enter" && len(actions) > 0 {
+		key = actions[0].key
+	}
+	for _, action := range actions {
+		if action.key == key {
+			return m, action.run
+		}
+	}
+	return m, nil
+}
+
+type centerAction struct {
+	key, title string
+	run        tea.Cmd
+}
+
+func (m center) actionHints(row centerRow, c *card) []string {
+	var hints []string
+	for i, action := range m.actions(row, c) {
+		key := action.key
+		if i == 0 {
+			key = "Enter"
+		}
+		hints = append(hints, key+" "+action.title)
+	}
+	return hints
+}
+
+func execCenter(binary string, args ...string) tea.Cmd {
+	return func() tea.Msg {
+		_, _, err := runCommand(binary, args...)
+		if err != nil {
+			return centerMessage{err.Error()}
+		}
+		return centerMessage{}
+	}
+}
+
+func (m center) actions(row centerRow, c *card) []centerAction {
+	var actions []centerAction
+	if paneAddress.MatchString(row.Address) && (row.Host == "local" || hostAlias.MatchString(row.Host)) {
+		args := []string{"attention", "--focus", row.Address}
+		if row.Host != "local" {
+			args = append(args, row.Host)
+		}
+		actions = append(actions, centerAction{"l", "Focus pane", execCenter("agents", args...)})
+	}
+	if row.saved != "" {
+		actions = append(actions, centerAction{"s", "Resume saved session", execCenter("agent-workspace", "resume", row.saved)})
+	}
+	if row.source != nil && row.SessionID != "" && row.Status != "offline" {
+		for _, capability := range []struct{ operation, key, title string }{
+			{"resume", "s", "Resume saved session"}, {"transcript", "t", "Read transcript in Leaf"},
+		} {
+			if _, ok := row.source.Actions["agent-center."+capability.operation]; !ok {
+				continue
+			}
+			actions = append(actions, centerAction{capability.key, capability.title, func() tea.Msg {
+				output, err := centerProviderAction(*row.source, capability.operation, row.SessionID)
+				if err != nil {
+					return centerMessage{err.Error()}
+				}
+				if capability.operation == "transcript" {
+					var markdown string
+					if err := json.Unmarshal(output, &markdown); err != nil {
+						return centerMessage{err.Error()}
+					}
+					return centerDocument(markdown)
+				}
+				return centerMessage{}
+			}})
+		}
+	}
+	if row.Host == "local" {
+		review, plan := centerLinks(row, c)
+		pane := os.Getenv("WEZTERM_PANE")
+		sizing := []string{}
+		if m.fullscreen {
+			sizing = []string{"--fullscreen"}
+		}
+		if strings.HasPrefix(review, "review://") && pane != "" {
+			actions = append(actions, centerAction{"f", "Review saved turn", func() tea.Msg {
+				resolved, err := readJSON[struct {
+					Directory string `json:"directory"`
+					Turn      string `json:"turn"`
+				}]("agent-review-link", "--resolve", "--json", review)
+				if err != nil {
+					return centerMessage{err.Error()}
+				}
+				if resolved.Turn == "" {
+					return centerMessage{"The link does not identify a saved turn."}
+				}
+				args := append([]string{"shortcut", "nvim", "review", "--pane-id", pane, "--cwd", resolved.Directory, "--turn", resolved.Turn}, sizing...)
+				return execCenter("ty", args...)()
+			}})
+		}
+		if filepath.IsAbs(plan) && filepath.Ext(plan) == ".md" && pane != "" {
+			args := append([]string{"shortcut", "leaf", "plan", "--pane", pane, "--cwd", filepath.Dir(plan)}, sizing...)
+			actions = append(actions, centerAction{"p", "Open plan in Leaf", execCenter("ty", append(args, "--", plan)...)})
+		}
+	}
+	if c != nil {
+		if c.Attempt != nil && c.Attempt.PueueID != nil {
+			actions = append(actions, centerAction{"o", "Queue logs", tea.ExecProcess(exec.Command("task-queue", "logs", c.Attempt.ID, "--pager"), centerProcessResult)})
+		}
+		if githubPullRequest.MatchString(c.Task.PullRequest) {
+			action := centerAction{"g", "Open PR in Leaf", tea.ExecProcess(exec.Command("leaf", "pr", c.Task.PullRequest), centerProcessResult)}
+			if row.Status == "Review" {
+				actions = slices.Insert(actions, 0, action)
+			} else {
+				actions = append(actions, action)
+			}
+		}
+		actions = append(actions, centerAction{"v", "Read handoff in Leaf", func() tea.Msg {
+			document := "# " + c.Task.Description + "\n\n"
+			for _, note := range c.Task.Annotations {
+				document += note.Description + "\n\n"
+			}
+			return centerDocument(document)
+		}})
+	}
+	return actions
+}
+
+func centerLinks(row centerRow, c *card) (string, string) {
+	review, plan := row.Review, row.Plan
+	if c == nil {
+		return review, plan
+	}
+	for _, note := range slices.Backward(c.Task.Annotations) {
+		for _, line := range strings.Split(note.Description, "\n") {
+			if plan == "" {
+				if value, ok := strings.CutPrefix(strings.TrimSpace(line), "Plan: "); ok {
+					plan = strings.Trim(value, "<>` ")
+				}
+			}
+			if review == "" {
+				for _, field := range strings.Fields(line) {
+					value := strings.Trim(field, "<>`.,)")
+					if strings.HasPrefix(value, "review://") && strings.Contains(value, "?turn=") {
+						review = value
+						break
+					}
+				}
+			}
+		}
+	}
+	return review, plan
+}
+
+type centerDocument string
+
+func centerProcessResult(err error) tea.Msg {
+	if err != nil {
+		return centerMessage{err.Error()}
+	}
+	return centerMessage{}
+}

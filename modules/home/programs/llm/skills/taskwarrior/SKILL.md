@@ -62,23 +62,23 @@ The board links tasks to queue attempts and agent workspaces by UUID. Use
 `--context`, `--repo`, or `--project` to set a view without changing the
 shared context. Use `f` to open the selected task's review in the configured
 terminal. Enter opens the full handoff and `a` records a new annotation.
-Use `+review` to mark a task ready for human review after recording the
-result and checks. Use `-review` when work resumes. A successful queue exit
-leaves the task in its existing lane.
+Link a PR with `taskwarrior <uuid> modify prurl:<canonical-GitHub-PR-URL>`.
+Review shows linked, open, non-draft PRs for which GitHub reports review required
+or an outstanding review request. Record local diffs and agent handoffs in
+annotations. Complete local tasks after verifying the requested outcome.
 
 When a decision blocks progress, annotate the task with the specific question,
 exact workspace, what changed, checks run, and the next step. Link a local
 handoff file from the annotation if more context is needed. Then set
-`+blocked -review`, stop the task, and let a queued attempt exit. Record the
-answer on the same UUID before clearing the blocker. Continue explicitly in
+`depends:<uuid>` for an unfinished prerequisite or `wait:<date>` to revisit
+an external blocker. Stop the task and let a queued attempt exit. Record the
+answer on the same UUID before clearing the wait or dependency. Continue in
 the same workspace. A fresh harness can read the annotations and inspect the
 workspace before making changes.
 
 Capture ideas with `taskwarrior add 'Idea' kind:idea +inbox` and reference notes with
 `taskwarrior add 'Note' kind:note`. Use `taskwarrior inbox`, `taskwarrior ideas`, or `taskwarrior notes` to find
 them. Clear `inbox` after triage. Convert an agreed idea with `kind:task -inbox`.
-Record a manual blocker with `+blocked` and an annotation; clear it with `-blocked`.
-Use `depends:<uuid>` when another task is the blocker.
 
 Contexts are shared mutable state. Agents use `rc.context:none` for automation
 or a one-command context override; do not change the persistent context.

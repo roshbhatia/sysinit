@@ -83,7 +83,11 @@ in
     let
       board = final.writeShellApplication {
         name = "task-board";
-        runtimeInputs = [ final.taskwarrior-cli ];
+        runtimeInputs = [
+          final.taskwarrior-cli
+          final.gh
+          final.agent-workspace
+        ];
         text = ''
           export SYSINIT_TERMINAL_PROVIDER="''${SYSINIT_TERMINAL_PROVIDER:-${final.tq-terminal-wezterm}/share/sysinit/terminal-providers/wezterm.json}"
           exec ${sysinit-gotools}/bin/task-board "$@"

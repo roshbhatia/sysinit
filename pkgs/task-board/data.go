@@ -6,8 +6,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -24,6 +26,7 @@ type task struct {
 	LinearID       string   `json:"linearid,omitempty"`
 	LinearAssigned string   `json:"linearassigned,omitempty"`
 	LinearState    string   `json:"linearstatetype,omitempty"`
+	PullRequest    string   `json:"prurl,omitempty"`
 	Tags           []string `json:"tags,omitempty"`
 	Urgency        float64  `json:"urgency"`
 	Annotations    []struct {
@@ -44,16 +47,45 @@ type attempt struct {
 }
 
 type workspace struct {
-	ID    string `json:"id"`
-	Task  string `json:"task"`
-	Cwd   string `json:"cwd"`
-	Agent string `json:"agent"`
+	ID           string `json:"id"`
+	Task         string `json:"task"`
+	Cwd          string `json:"cwd"`
+	Agent        string `json:"agent"`
+	Conversation string `json:"conversation"`
+	Codex        *struct {
+		ThreadID string `json:"thread_id"`
+	} `json:"codex"`
 }
 
 type card struct {
 	Task       task        `json:"task"`
+	Area       string      `json:"area"`
 	Attempt    *attempt    `json:"attempt,omitempty"`
 	Workspaces []workspace `json:"workspaces,omitempty"`
+}
+
+func (t task) area(home string) string {
+	work, personal := slices.Contains(t.Tags, "work"), slices.Contains(t.Tags, "personal")
+	switch {
+	case t.LinearID != "":
+		return "work"
+	case work && personal:
+		return "unclassified"
+	case work:
+		return "work"
+	case personal:
+		return "personal"
+	}
+	if home != "" && filepath.IsAbs(t.Repo) {
+		repo, err := filepath.Rel(filepath.Join(home, "github"), t.Repo)
+		if err == nil {
+			root, _, _ := strings.Cut(repo, string(filepath.Separator))
+			if root == "work" || root == "personal" {
+				return root
+			}
+		}
+	}
+	return "unclassified"
 }
 
 func (c card) reviewDirectory() (string, error) {
@@ -78,13 +110,15 @@ type lane struct {
 }
 
 type board struct {
-	Version string   `json:"version"`
-	Scope   string   `json:"scope"`
-	Lanes   []lane   `json:"lanes"`
-	Errors  []string `json:"errors,omitempty"`
+	Version          string   `json:"version"`
+	Scope            string   `json:"scope"`
+	Lanes            []lane   `json:"lanes"`
+	Errors           []string `json:"errors,omitempty"`
+	workspaceRecords []workspace
 }
 
-func projectBoard(tasks, blocked []task, attempts []attempt, workspaces []workspace, scope string) board {
+func projectBoard(tasks, held []task, attempts []attempt, workspaces []workspace, reviews map[string]bool, scope string) board {
+	home, _ := os.UserHomeDir()
 	b := board{Version: "sysinit.task-board/v1", Scope: scope, Lanes: []lane{
 		{Name: "Ready", Cards: []card{}},
 		{Name: "In Progress", Cards: []card{}},
@@ -92,9 +126,9 @@ func projectBoard(tasks, blocked []task, attempts []attempt, workspaces []worksp
 		{Name: "Review", Cards: []card{}},
 		{Name: "Backlog", Cards: []card{}},
 	}}
-	blockedByDependency := map[string]bool{}
-	for _, t := range blocked {
-		blockedByDependency[t.UUID] = true
+	blockedOrWaiting := map[string]bool{}
+	for _, t := range held {
+		blockedOrWaiting[t.UUID] = true
 	}
 	type selection struct {
 		current *attempt
@@ -134,16 +168,16 @@ func projectBoard(tasks, blocked []task, attempts []attempt, workspaces []worksp
 			continue
 		}
 		selected := latest[t.UUID]
-		c := card{Task: t, Attempt: selected.current, Workspaces: byTask[t.UUID]}
+		c := card{Task: t, Area: t.area(home), Attempt: selected.current, Workspaces: byTask[t.UUID]}
 		if selected.tied || (selected.count > 1 && selected.undated && selected.current.Sequence == 0) {
 			c.Attempt = nil
 			b.Errors = append(b.Errors, "Queue: unable to determine latest attempt for task "+t.UUID)
 		}
 		index := 0
 		switch {
-		case t.Status == "waiting" || blockedByDependency[t.UUID] || slices.Contains(t.Tags, "blocked"):
+		case t.Status == "waiting" || blockedOrWaiting[t.UUID]:
 			index = 2
-		case slices.Contains(t.Tags, "review"):
+		case reviews[t.PullRequest]:
 			index = 3
 		case t.Start != "":
 			index = 1
@@ -164,6 +198,46 @@ func projectBoard(tasks, blocked []task, attempts []attempt, workspaces []worksp
 		})
 	}
 	return b
+}
+
+var githubPullRequest = regexp.MustCompile(`^https://github\.com/[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+/pull/[1-9][0-9]*$`)
+
+type pullRequestState struct {
+	State          string            `json:"state"`
+	Draft          bool              `json:"isDraft"`
+	ReviewDecision string            `json:"reviewDecision"`
+	ReviewRequests []json.RawMessage `json:"reviewRequests"`
+}
+
+func (pr pullRequestState) awaitingReview() bool {
+	return pr.State == "OPEN" && !pr.Draft &&
+		(pr.ReviewDecision == "REVIEW_REQUIRED" || (pr.ReviewDecision == "" && len(pr.ReviewRequests) > 0))
+}
+
+func pullRequestReviews(tasks []task) (map[string]bool, []string) {
+	reviews := map[string]bool{}
+	var failures []string
+	for _, t := range tasks {
+		url := t.PullRequest
+		if url == "" || t.Kind == "idea" || t.Kind == "note" || t.LinearAssigned == "no" {
+			continue
+		}
+		if _, seen := reviews[url]; seen {
+			continue
+		}
+		reviews[url] = false
+		if !githubPullRequest.MatchString(url) {
+			failures = append(failures, "Expected a canonical GitHub PR URL for task "+t.UUID)
+			continue
+		}
+		pr, err := readJSON[pullRequestState]("gh", "pr", "view", url, "--json", "state,isDraft,reviewDecision,reviewRequests")
+		if err != nil {
+			failures = append(failures, fmt.Sprintf("PR %s: %v", url, err))
+			continue
+		}
+		reviews[url] = pr.awaitingReview()
+	}
+	return reviews, failures
 }
 
 type filters struct {
@@ -233,7 +307,7 @@ func (f filters) collect() (board, error) {
 			return board{}, err
 		}
 	}
-	blocked, err := readJSON[[]task]("taskwarrior", append(append(append(slices.Clone(prefix), terms...), "+BLOCKED"), "export")...)
+	held, err := readJSON[[]task]("taskwarrior", append(append(slices.Clone(prefix), terms...), "(", "+BLOCKED", "or", "+WAITING", ")", "export")...)
 	if err != nil {
 		return board{}, err
 	}
@@ -252,7 +326,10 @@ func (f filters) collect() (board, error) {
 			workspaceErr = json.Unmarshal(workspaceJSON, &workspaces)
 		}
 	}
-	result := projectBoard(tasks, blocked, attempts, workspaces, scope)
+	reviews, failures := pullRequestReviews(tasks)
+	result := projectBoard(tasks, held, attempts, workspaces, reviews, scope)
+	result.workspaceRecords = workspaces
+	result.Errors = append(result.Errors, failures...)
 	if queueErr != nil {
 		result.Errors = append(result.Errors, "Queue: "+queueErr.Error())
 	}

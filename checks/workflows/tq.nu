@@ -37,6 +37,13 @@ def main [
             assert equal $queue []
             assert equal $board (^task-board --all --context none --json | from json)
             assert equal $board (^tb --all --context none --json | from json)
+
+            ^taskwarrior add 'Real wait' wait:tomorrow | ignore
+            ^taskwarrior add 'Legacy markers' +blocked +review | ignore
+            let lanes = ^task-board --all --context none --json | from json | get lanes
+            assert equal ($lanes | where name == 'Blocked / Waiting' | first | get cards | get task.description) ['Real wait']
+            assert equal ($lanes | where name == Ready | first | get cards | get task.description) ['Legacy markers']
+            assert ($lanes | where name == Review | first | get cards | is-empty)
         }
     }
 }

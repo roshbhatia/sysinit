@@ -12,6 +12,7 @@ def main [ty: path, focus: path, probe: path] {
         [nvim last-turn]
         [shell run]
         [ere arrakis]
+        [agents center]
     ] {
         assert ($id in $ids) $"Missing shortcut ($id)"
     }
@@ -39,6 +40,9 @@ def main [ty: path, focus: path, probe: path] {
         assert equal (^$ty shortcut leaf branch --pane=42 | lines) [branch --pane=42]
         assert equal (^$ty shortcut shell run -- echo $cwd | lines) [pane run -- echo $cwd]
         let context = {address: '42', cwd: $bin, fullscreen: true} | to json --raw | encode hex
+        assert equal (^$ty shortcut agents center --context $context | lines) [
+            pane center '42' --cwd $bin --fullscreen
+        ]
         assert equal (^$ty shortcut nvim review --context $context --background | lines) [
             --json --pane-id '42' --cwd $bin --fullscreen --background
         ]

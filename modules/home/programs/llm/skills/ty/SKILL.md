@@ -128,12 +128,17 @@ result to the same local filesystem.
 
 ```sh
 ty shortcuts
+ty shortcut agents center
 ty shortcut leaf plan --pane "$address" -- /path/to/plan.md
 ty shortcut leaf review --pane "$address" --cwd "$PWD" -- --staged
 ty shortcut leaf branch --pane "$address"
 ty shortcut nvim review --pane-id "$address" --cwd "$PWD" --background
 ty shortcut nvim last-turn --pane-id "$address"
 ```
+
+Open Agent Command Center from the originating pane to inspect agent attention,
+linked sessions, and the Taskwarrior board. Use its preview for short context.
+Open full handoffs and plans in Leaf, and saved turn diffs in Reviewr.
 
 The same actions appear in the WezTerm command palette. Each shortcut passes
 arguments to its review tool, `leaf-pane` or `agent-diff`.

@@ -3,6 +3,7 @@
 # Structured control of seshy sessions and WezTerm panes for agents and launchers.
 
 use ./mux.nu [wezterm-socket wezterm-mux-identity]
+use ../review/placement.nu review-placement
 
 const version = "sysinit.ty/v1"
 
@@ -16,6 +17,7 @@ Usage:
   ty shortcuts
   ty shortcut <provider> <name> [args...]
   ty shortcut <provider> <name> --context <hex-json> [args...]
+  ty pane center [pane-id-or-address]
   ty session open <session-id-or-name>
   ty session launch <session-id-or-name>
   ty session switch <session-id-or-name>
@@ -604,6 +606,7 @@ def pane [args: list<string>] {
     let rest = $args | skip 1
 
     match $args.0 {
+        "center" => { open-center $rest }
         "split" => { split $rest false }
         "spawn" => { split $rest true }
         "run" => { split $rest true --run }
@@ -706,6 +709,68 @@ def pane [args: list<string>] {
         }
         $other => { usage-error $"unknown pane command \"($other)\"" }
     }
+}
+
+def open-center [args: list<string>] {
+    mut positional = []
+    mut cwd = ""
+    mut fullscreen = false
+    mut index = 0
+    while $index < ($args | length) {
+        match ($args | get $index) {
+            "--cwd" => {
+                $index += 1
+                $cwd = $args | get -o $index | default ""
+                if $cwd == "" { usage-error "--cwd requires a path" }
+            }
+            "--fullscreen" => { $fullscreen = true }
+            $arg => { $positional = $positional | append $arg }
+        }
+        $index += 1
+    }
+    if ($positional | length) > 1 { usage-error "usage: ty pane center [pane-id-or-address]" }
+    let source = pane-id ($positional.0? | default ($env.WEZTERM_PANE? | default ""))
+    let panes = addressed-panes
+    let origin = $panes | where {|row| ($row.pane_id | into string) == $source } | first 1 | get 0?
+    if $origin == null { error make {msg: "The originating pane is no longer live."} }
+
+    let title = $"Agent Command Center · pane ($source)"
+    let existing = $panes | where {|row| $row.tab_id == $origin.tab_id and $row.title? == $title } | first 1 | get 0?
+    if $existing != null {
+        call wezterm [
+            cli
+            --no-auto-start
+            activate-pane
+            --pane-id
+            ($existing.pane_id | into string)
+        ] | ignore
+        return
+    }
+    if ($origin.title? | default "" | str starts-with "Agent Command Center · pane ") { return }
+
+    let placement = review-placement $origin $fullscreen
+    let layout = if $placement.zoom {
+        [--direction float]
+    } else {
+        [--direction $placement.direction --percent $placement.percent]
+    }
+    let cwd = $cwd | default --empty $env.PWD
+    let sizing = if $fullscreen { [--fullscreen] } else { [] }
+    let binary = which task-board | where type == external | first 1 | get 0.path?
+    if $binary == null { error make {msg: "task-board is required to open the command center."} }
+    split (
+        [$origin.address] ++ $layout ++ [
+            --cwd
+            $cwd
+            --
+            $binary
+            --center
+            --origin
+            $origin.address
+            --title
+            $title
+        ] ++ $sizing
+    ) true
 }
 
 def --wrapped main [...args: string] {

@@ -34,8 +34,6 @@ var (
 	scroll       = binding("j/k", "scroll", "j", "k", "up", "down", "pgup", "pgdown", "ctrl+u", "ctrl+d")
 	diff         = binding("f", "diff")
 	note         = binding("a", "annotate")
-	review       = binding("v", "review")
-	block        = binding("b", "block")
 	start        = binding("s", "start/stop")
 	workspaceKey = binding("w", "workspace")
 	logs         = binding("o", "logs")
@@ -130,18 +128,27 @@ func cardView(c card, width, height int, selected bool) []string {
 		lines[i] = style.Render(prefix + cell.Truncate(line, textWidth))
 	}
 	if len(wrapped) < height {
-		var metadata []string
+		metadata := []string{areaLabel(c.Area)}
 		if c.Task.Project != "" {
 			metadata = append(metadata, clean(c.Task.Project))
 		}
 		if c.Attempt != nil {
 			metadata = append(metadata, clean(attemptStatus(c.Attempt)))
 		}
-		if len(metadata) > 0 {
-			lines[len(wrapped)] = muted.Render(indent + cell.Truncate(strings.Join(metadata, " · "), textWidth))
-		}
+		lines[len(wrapped)] = muted.Render(indent + cell.Truncate(strings.Join(metadata, " · "), textWidth))
 	}
 	return lines
+}
+
+func areaLabel(area string) string {
+	switch area {
+	case "work":
+		return "Work"
+	case "personal":
+		return "Personal"
+	default:
+		return "Unclassified"
+	}
 }
 
 func (m model) laneView(index, width, height int) string {
@@ -183,10 +190,14 @@ func (m *model) updateDetails() {
 	m.notes.Width = width
 	m.notes.Height = max(1, m.height-4)
 	lines := []string{title.Render(clean(c.Task.Description))}
+	lines = append(lines, areaLabel(c.Area))
 	if c.Task.Project != "" {
 		lines = append(lines, clean(c.Task.Project))
 	}
 	lines = append(lines, muted.Render(c.Task.UUID))
+	if c.Task.PullRequest != "" {
+		lines = append(lines, "PR: "+clean(c.Task.PullRequest))
+	}
 	if c.Attempt != nil {
 		lines = append(lines, "Run: "+clean(attemptStatus(c.Attempt))+"  "+muted.Render(c.Attempt.ID))
 	}
@@ -221,7 +232,7 @@ func (m model) View() string {
 	hints.Styles.ShortDesc = lipgloss.NewStyle()
 	hints.ShortSeparator = "  "
 	if m.showHelp {
-		groups := [][]key.Binding{{navigate, move, filter, details, refresh, quit}, {diff, note, review}, {start, block, complete}, {workspaceKey, logs}}
+		groups := [][]key.Binding{{navigate, move, filter, details, refresh, quit}, {diff, note}, {start, complete}, {workspaceKey, logs}}
 		var lines []string
 		for _, group := range groups {
 			lines = append(lines, hints.ShortHelpView(group))
@@ -262,7 +273,7 @@ func (m model) View() string {
 		notes := m.notes
 		notes.Height = bodyHeight
 		content = notes.View()
-		bindings = []key.Binding{helpKey, back, scroll, diff, note, review}
+		bindings = []key.Binding{helpKey, back, scroll, diff, note}
 		if c := m.selection(); c != nil && c.Attempt != nil && c.Attempt.PueueID != nil {
 			bindings = append(bindings, logs)
 		}

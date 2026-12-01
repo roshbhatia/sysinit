@@ -17,7 +17,7 @@ nativeCheck {
       "nu"
       "--no-config-file"
       "${../workflows/ty.nu}"
-      "${import ../../features/wezterm/ty-source.nix { inherit lib; }}/ty.nu"
+      "${import ../../features/wezterm/ty-source.nix { inherit lib; }}/wezterm/ty.nu"
       "${../../features/nushell/wezterm.nu}"
     ]
   ];

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"slices"
 	"strings"
 
 	"github.com/charmbracelet/bubbles/key"
@@ -59,7 +58,7 @@ func (m model) cards(index int) []card {
 	}
 	var result []card
 	for _, c := range list {
-		haystack := strings.ToLower(strings.Join([]string{c.Task.Description, c.Task.Project, c.Task.UUID, strings.Join(c.Task.Tags, " ")}, " "))
+		haystack := strings.ToLower(strings.Join([]string{c.Task.Description, c.Task.Project, c.Task.UUID, c.Area, strings.Join(c.Task.Tags, " ")}, " "))
 		if strings.Contains(haystack, query) {
 			result = append(result, c)
 		}
@@ -253,20 +252,6 @@ func (m model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 				return m.mutate(c.Task.UUID, "start")
 			}
 			return m.mutate(c.Task.UUID, "stop")
-		case key.Matches(msg, block):
-			if slices.Contains(c.Task.Tags, "blocked") {
-				return m.mutate(c.Task.UUID, "modify", "-blocked")
-			}
-			return m.mutate(c.Task.UUID, "modify", "+blocked", "-review")
-		case key.Matches(msg, review):
-			if slices.Contains(c.Task.Tags, "review") {
-				return m.mutate(c.Task.UUID, "modify", "-review")
-			}
-			if m.board.Lanes[m.column].Name == "Blocked / Waiting" {
-				m.message = "Resolve the blocker before marking work ready for review."
-				return m, nil
-			}
-			return m.mutate(c.Task.UUID, "modify", "+review")
 		case key.Matches(msg, diff):
 			dir, err := c.reviewDirectory()
 			if err != nil {
@@ -327,8 +312,20 @@ func main() {
 	flag.BoolVar(&selected.All, "all", false, "Use the context without inferring the current repository")
 	flag.BoolVar(&selected.Workspaces, "workspaces", false, "Include links from agent-workspace")
 	output := flag.Bool("json", false, "Write the board as JSON")
+	centerMode := flag.Bool("center", false, "Open the agent command center")
+	origin := flag.String("origin", "", "Originating WezTerm pane for the command center")
+	paneTitle := flag.String("title", "", "Set the command center pane title")
+	fullscreen := flag.Bool("fullscreen", false, "Use fullscreen review placement when opening previews")
 	flag.Parse()
 	selected.Terms = flag.Args()
+	if *centerMode {
+		_, err := tea.NewProgram(newCenter(*origin, *paneTitle, *fullscreen), tea.WithAltScreen()).Run()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *output {
 		data, err := selected.collect()
 		if err == nil {

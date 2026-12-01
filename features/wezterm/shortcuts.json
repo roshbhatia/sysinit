@@ -1,5 +1,12 @@
 [
   {
+    "provider": "agents",
+    "name": "center",
+    "title": "Open Agent Command Center",
+    "paneFlag": "",
+    "command": ["ty", "pane", "center"]
+  },
+  {
     "provider": "shell",
     "name": "run",
     "title": "Run Command in Split",

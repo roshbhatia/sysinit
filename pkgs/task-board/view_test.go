@@ -11,13 +11,13 @@ import (
 )
 
 func TestViewResizesAndScrollsHandoff(t *testing.T) {
-	tasks := []task{{UUID: "review", Description: "Review this fixture", Tags: []string{"review"}}}
+	tasks := []task{{UUID: "review", Description: "Review this fixture", PullRequest: "pr"}}
 	tasks[0].Annotations = make([]struct {
 		Entry       string `json:"entry"`
 		Description string `json:"description"`
 	}, 1)
 	tasks[0].Annotations[0].Description = strings.Repeat("A long line in the handoff.\n", 30) + "Final answer."
-	board := projectBoard(tasks, nil, nil, nil, "local")
+	board := projectBoard(tasks, nil, nil, nil, map[string]bool{"pr": true}, "local")
 	m := model{board: board, column: 3, cursors: make([]int, len(board.Lanes)), input: textinput.New(), notes: viewport.New(80, 20)}
 
 	sizes := []struct{ width, lanes int }{{55, 1}, {100, 2}, {160, 3}, {220, 5}}
@@ -70,7 +70,7 @@ func TestBoardUsesViewportAndWrapsCards(t *testing.T) {
 		UUID:        "task",
 		Description: "Compare the old and new queue output before sharing the final report",
 	}
-	board := projectBoard([]task{fixture}, nil, nil, nil, "local")
+	board := projectBoard([]task{fixture}, nil, nil, nil, nil, "local")
 	m := model{
 		board: board, width: 132, height: 35,
 		cursors: make([]int, len(board.Lanes)), input: textinput.New(),

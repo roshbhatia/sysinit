@@ -26,6 +26,8 @@ writeShellApplication {
     export SYSINIT_TY_WEZTERM="${wezterm}/bin/wezterm"
     export SYSINIT_TY_ENV="${coreutils}/bin/env"
     export SYSINIT_TY_SHORTCUTS="${catalog}"
-    exec ${lib.getExe nushell} --no-config-file ${import ./ty-source.nix { inherit lib; }}/ty.nu "$@"
+    exec ${lib.getExe nushell} --no-config-file ${
+      import ./ty-source.nix { inherit lib; }
+    }/wezterm/ty.nu "$@"
   '';
 }

@@ -11,7 +11,7 @@ let
     runtimeInputs = [ pkgs.git ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.xdg-utils ];
     text = ''exec ${lib.getExe pkgs.nushell} --no-config-file ${./task-context.nu} --task ${lib.getExe pkgs.taskwarrior-cli} --directory ${lib.escapeShellArg "${config.xdg.stateHome}/task-backups"} --keep ${toString cfg.backup.keep} "$@"'';
   };
-  actionable = "+PENDING -WAITING -BLOCKED -blocked -backlog -inbox ( kind:task or kind.none: )";
+  actionable = "+PENDING -WAITING -BLOCKED -backlog -inbox ( kind:task or kind.none: )";
   report = description: filter: {
     inherit description;
     filter = "${filter} limit:page";
@@ -85,6 +85,11 @@ in
       default = "url";
       description = "Task attribute containing the external source URL.";
     };
+    commandCenter.providers = lib.mkOption {
+      type = lib.types.attrsOf lib.types.path;
+      default = { };
+      description = "Agent Command Center provider/v1 manifests, keyed by JSON or YAML filename.";
+    };
     backup = {
       enable = lib.mkOption {
         type = lib.types.bool;
@@ -138,7 +143,7 @@ in
               sort = "start+,urgency-";
             };
             stalled =
-              (report "Blocked or waiting work" "( +PENDING or +WAITING ) ( +BLOCKED or +blocked or +WAITING )")
+              (report "Blocked or waiting work" "( +PENDING or +WAITING ) ( +BLOCKED or +WAITING )")
               // {
                 columns = "id,project,depends,wait.remaining,description";
                 labels = "ID,Project,Depends,Wait,Description";
@@ -202,6 +207,10 @@ in
               type = "string";
               label = "Repository";
             };
+            prurl = {
+              type = "string";
+              label = "Pull request URL";
+            };
             agent = {
               type = "string";
               label = "Agent session";
@@ -211,6 +220,9 @@ in
         // lib.mapAttrs' (name: value: lib.nameValuePair "color.${name}" value) colors;
       };
       home.sessionVariables.TASKRC = "${config.xdg.configHome}/task/taskrc";
+      xdg.configFile = lib.mapAttrs' (
+        name: source: lib.nameValuePair "sysinit/agent-center/providers/${name}" { inherit source; }
+      ) cfg.commandCenter.providers;
     }
     (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       launchd.agents.taskwarrior-backup = lib.mkIf cfg.backup.enable {

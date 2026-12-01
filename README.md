@@ -111,6 +111,36 @@ set per platform to packages, checks, development shells, and host builders.
 [sysinit.wezterm](https://github.com/roshbhatia/sysinit.wezterm) owns the terminal configuration.
 This flake pins both repositories and supplies host settings.
 
+## Agent Command Center
+
+Open **Agent Command Center** from the WezTerm palette, or run
+`ty shortcut agents center` from a pane. The shortcut keeps the originating
+pane as context and uses the same placement rules as Leaf and Reviewr.
+
+- `1` shows agent attention and PRs awaiting review. `2` shows sessions and
+  tasks related to the originating pane. `3` opens the Taskwarrior board.
+- `Tab` cycles through All, Work, Personal, and Unclassified. Use `r` for a
+  fresh snapshot. The preview fits the current pane and supports scrolling.
+- `Enter` runs the selected row's primary action. Available alternatives
+  appear in the preview. Leaf renders full handoffs and plans. Reviewr opens
+  explicitly linked saved turns.
+
+Taskwarrior owns lane state. Link a pull request with
+`taskwarrior <uuid> modify prurl:<canonical-GitHub-PR-URL>`. The Review lane
+uses GitHub's open, non-draft review state. Use `depends:<uuid>` or
+`wait:<date>` for blocked or waiting work. A handoff annotation can contain an
+exact `review://…?turn=…` link and a separate `Plan: /absolute/path.md` line.
+
+To register an additional source, supply a `provider/v1` manifest under
+`sysinit.tasks.commandCenter.providers`. Use the capability
+`agent-center.discover` to return rows with `id`, `title`, `host`, `workspace`,
+`agent`, and `status`. Rows may include a Taskwarrior `task` UUID, a `repo`,
+a native `session_id`, a `review_url`, or a `plan` path. A manifest may also
+declare `agent-center.resume` and `agent-center.transcript`. Both receive the
+exact `session_id`. The transcript action returns a Markdown string for Leaf.
+The UI supports the statuses `waiting`, `working`, `done`, `saved`, and
+`offline`.
+
 ## Ere on Arrakis
 
 `ere --host arrakis` selects the Nix-managed profile for Codex and OpenCode.
