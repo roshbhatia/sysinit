@@ -63,17 +63,16 @@ printf '%s\n' '{"session":{"harness":"codex","session_id":"thread"},"messages":[
 		{Host: "arrakis", Agent: "codex", SessionID: "thread", Status: "working"},
 		{Host: "local", Agent: "opencode", SessionID: "thread", Status: "working"},
 	}
-	enrichLiveThreads(rows, []capturedThread{{Harness: "codex", ID: "thread", Preview: "Project title"}})
-	if rows[0].Title != "Project title" || rows[0].Request != "Latest request" {
-		t.Fatalf("missing captured work: %+v", rows[0])
+	rows = addCapturedThreads(rows, []capturedThread{{Harness: "codex", ID: "thread", Host: "here", Capture: "capture-1", Preview: "Project title"}, {Harness: "codex", ID: "unrelated", Host: "elsewhere", Capture: "capture-2"}}, "here", "/home/test")
+	if len(rows) != 3 || rows[0].Title != "Project title" || rows[0].capture != "capture-1" || rows[1].capture != "" || rows[2].capture != "" {
+		t.Fatal(rows)
 	}
-	for _, row := range rows[1:] {
-		if row.Title != "" || row.Request != "" {
-			t.Fatalf("accepted a capture belonging to another host or harness: %+v", row)
-		}
+	c, err := capturedConversation(rows[0])
+	if err != nil || len(c.events) != 2 || c.events[1].text != "Latest request" {
+		t.Fatal(c, err)
 	}
-	if got := centerRequest(centerRow{Host: "local", Agent: "codex", SessionID: "other"}); got != "" {
-		t.Fatalf("accepted a mismatched native session: %q", got)
+	if _, err = capturedConversation(centerRow{Host: "local", Agent: "codex", SessionID: "other"}); err == nil {
+		t.Fatal("accepted another session")
 	}
 }
 
@@ -157,5 +156,84 @@ func TestCenterUsesProviderProtocol(t *testing.T) {
 	var markdown string
 	if err != nil || json.Unmarshal(output, &markdown) != nil || markdown != "# Saved transcript" {
 		t.Fatalf("transcript output = %s, err = %v", output, err)
+	}
+}
+
+func TestCenterFollowsSelectedFileAndKeepsDraftOnFailure(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("CODEX_HOME", root)
+	dir := filepath.Join(root, "sessions", "2026", "12", "01")
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	const id = "0199ab00-0000-7000-9000-000000000001"
+	file := filepath.Join(dir, "rollout-test-"+id+".jsonl")
+	records := `{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Which build is running?"}]}}
+{"type":"response_item","payload":{"type":"function_call","name":"exec_command","arguments":"{\"cmd\":\"nix build\"}"}}
+{"type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"The Darwin build."}]}}
+{"type":"response_item","payload":{"type":"reasoning","summary":"private"}}
+{"partial":`
+	if err := os.WriteFile(file, []byte(records), 0600); err != nil {
+		t.Fatal(err)
+	}
+	row := centerRow{ID: "one", Agent: "codex", Host: "local", Status: "done", SessionID: id}
+	m := newCenter("", "", false)
+	m.data.rows = []centerRow{row, {ID: "remote", Host: "arrakis", Agent: "codex", SessionID: id, Status: "done"}}
+	_, poll := m.Update(conversationPoll(m.generation))
+	next, _ := m.Update(poll())
+	m = next.(center)
+	for _, want := range []string{"Which build is running?", "nix build", "The Darwin build.", "m Reply"} {
+		if !strings.Contains(m.View(), want) {
+			t.Fatalf("missing %q", want)
+		}
+	}
+	key := func(k string) tea.KeyMsg { return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(k)} }
+	next, _ = m.Update(key("m"))
+	next, _ = next.Update(key("please retry"))
+	next, send := next.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	if send == nil || !next.(center).sending {
+		t.Fatal("missing send command")
+	}
+	next, duplicate := next.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	if duplicate != nil {
+		t.Fatal("double submit")
+	}
+	next, _ = next.Update(replyResult{os.ErrPermission})
+	if next.(center).draft.Value() != "please retry" || next.(center).recipient.SessionID != id {
+		t.Fatal("lost failed draft")
+	}
+	next, _ = next.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	next, _ = next.Update(key("j"))
+	next, _ = next.Update(conversationLoaded{generation: m.generation, data: m.conversation})
+	if strings.Contains(next.View(), "The Darwin build.") || strings.Contains(next.View(), "m Reply") {
+		t.Fatal("old transcript or local send leaked into remote selection")
+	}
+}
+
+func TestOpenCodeMessagesAndReply(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	script := `#!/bin/sh
+[ "$1" = api ] && [ "$3" = --param ] && [ "$4" = sessionID=ses_fixture ] || exit 2
+case "$2" in
+session.message.list) printf '%s' '{"data":[{"type":"assistant","content":[{"type":"tool","name":"git"},{"type":"text","text":"Branch is clean."}]},{"type":"user","text":"Check my branch"}]}' ;;
+session.prompt) [ "$5" = --data ] && [ "$6" = '{"delivery":"queue","text":"Show the diff"}' ] || exit 3
+printf '%s' '{"data":{"sessionID":"ses_fixture"}}' ;;
+*) exit 4 ;;
+esac`
+	if err := os.WriteFile(filepath.Join(dir, "opencode"), []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+	row := centerRow{Agent: "opencode", Host: "local", SessionID: "ses_fixture"}
+	c, err := readConversation(row, conversation{})
+	if err != nil || len(c.events) != 3 || c.events[0].role != "You" || c.events[1].text != "git" || c.events[2].text != "Branch is clean." {
+		t.Fatal(c, err)
+	}
+	if result := sendReply(row, "Show the diff")().(replyResult); result.err != nil {
+		t.Fatal(result.err)
+	}
+	row.Host = "arrakis"
+	if sendReply(row, "Show the diff")().(replyResult).err == nil {
+		t.Fatal("local transport accepted remote target")
 	}
 }

@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	tea "github.com/charmbracelet/bubbletea"
 	"github.com/roshbhatia/go-utils/provider"
 )
 
@@ -45,6 +46,8 @@ type centerRow struct {
 	SessionID    string `json:"session_id"`
 	Review       string `json:"review_url"`
 	Plan         string `json:"plan"`
+	capture      string
+	lastReply    string
 	saved        string
 	source       *provider.Manifest
 }
@@ -134,9 +137,14 @@ func (r centerRow) checkout() string {
 }
 
 type capturedThread struct {
-	Harness string `json:"harness"`
-	ID      string `json:"session_id"`
-	Preview string `json:"preview"`
+	Capture   string    `json:"atuin_id"`
+	Host      string    `json:"host"`
+	Directory string    `json:"cwd"`
+	Updated   time.Time `json:"updated_at"`
+	LastReply string    `json:"last_reply"`
+	Harness   string    `json:"harness"`
+	ID        string    `json:"session_id"`
+	Preview   string    `json:"preview"`
 }
 
 func capturedHarness(agent string) string {
@@ -150,61 +158,46 @@ func centerThreadKey(agent, id string) [2]string {
 	return [2]string{capturedHarness(agent), id}
 }
 
-func centerRequest(row centerRow) string {
-	thread, err := readJSON[struct {
-		Session  capturedThread
-		Messages []struct {
-			Role    string
-			Content json.RawMessage
-		}
-	}]("atuin", "threads", "show", "--style", "json", "--", row.SessionID)
-	if err != nil || [2]string{thread.Session.Harness, thread.Session.ID} != centerThreadKey(row.Agent, row.SessionID) {
-		return ""
-	}
-	for _, message := range slices.Backward(thread.Messages) {
-		if message.Role != "user" {
-			continue
-		}
-		var blocks []struct{ Type, Text string }
-		if json.Unmarshal(message.Content, &blocks) != nil {
-			continue
-		}
-		for _, block := range blocks {
-			request := strings.TrimSpace(block.Text)
-			if block.Type == "text" && request != "" && !strings.HasPrefix(request, "<") {
-				return request
-			}
+func addCapturedThreads(rows []centerRow, threads []capturedThread, host, home string) []centerRow {
+	local := map[[2]string]int{}
+	for i, row := range rows {
+		if row.Host == "local" && row.SessionID != "" && row.source == nil {
+			local[centerThreadKey(row.Agent, row.SessionID)] = i
 		}
 	}
-	return ""
-}
-
-func enrichLiveThreads(rows []centerRow, threads []capturedThread) {
-	captures := map[[2]string]capturedThread{}
 	for _, thread := range threads {
-		captures[[2]string{thread.Harness, thread.ID}] = thread
-	}
-	var group sync.WaitGroup
-	for i := range rows {
+		if host == "" || thread.Host != host || thread.ID == "" || thread.Capture == "" {
+			continue
+		}
+		key := [2]string{thread.Harness, thread.ID}
+		i, found := local[key]
+		if !found {
+			agent := thread.Harness
+			if agent == "claude-code" {
+				agent = "claude"
+			}
+			i = len(rows)
+			rows = append(rows, centerRow{ID: "capture:" + thread.Capture, Host: "local", Agent: agent, Status: "saved", SessionID: thread.ID, Repo: thread.Directory, Area: (task{Repo: thread.Directory}).area(home), Since: thread.Updated.Unix()})
+			local[key] = i
+		}
 		row := &rows[i]
-		if row.Host != "local" || row.SessionID == "" {
-			continue
+		row.capture, row.lastReply = thread.Capture, thread.LastReply
+		if name, _, _ := strings.Cut(strings.TrimSpace(thread.Preview), "\n"); name != "" && row.TaskID == "" {
+			row.Title = name
 		}
-		thread, ok := captures[centerThreadKey(row.Agent, row.SessionID)]
-		if !ok {
-			continue
-		}
-		title, _, _ := strings.Cut(strings.TrimSpace(thread.Preview), "\n")
-		row.Title = title
-		if row.Status == "working" || row.Status == "waiting" {
-			group.Go(func() { row.Request = centerRequest(*row) })
+		if row.Title == "" {
+			row.Title = filepath.Base(thread.Directory)
 		}
 	}
-	group.Wait()
+	return rows
 }
 
 func centerProviderAction(manifest provider.Manifest, operation, id string) (json.RawMessage, error) {
-	input, err := json.Marshal(map[string]string{"session_id": id})
+	return invokeCenterProvider(manifest, operation, map[string]string{"session_id": id})
+}
+
+func invokeCenterProvider(manifest provider.Manifest, operation string, fields map[string]string) (json.RawMessage, error) {
+	input, err := json.Marshal(fields)
 	if err != nil {
 		return nil, err
 	}
@@ -223,11 +216,37 @@ func centerProviderAction(manifest provider.Manifest, operation, id string) (jso
 	return call.Result.Output, nil
 }
 
+type capturesLoaded struct {
+	host    string
+	threads []capturedThread
+	err     error
+}
+
+func readCaptures() tea.Msg {
+	var result capturesLoaded
+	info, _, err := runCommand("atuin", "info")
+	if err != nil {
+		result.err = err
+		return result
+	}
+	for line := range strings.SplitSeq(string(info), "\n") {
+		if id, ok := strings.CutPrefix(line, "host id: "); ok {
+			result.host = strings.TrimSpace(id)
+			break
+		}
+	}
+	if result.host == "" {
+		result.err = fmt.Errorf("missing Atuin host ID")
+		return result
+	}
+	result.threads, result.err = readJSON[[]capturedThread]("atuin", "threads", "list", "--style", "json")
+	return result
+}
+
 func readCenter(origin string, filters filters) centerData {
 	var result centerData
 	var originErr, boardErr, liveErr error
 	var live attentionSnapshot
-	var threads []capturedThread
 	var group sync.WaitGroup
 	group.Go(func() {
 		args := []string{"pane", "context"}
@@ -243,9 +262,7 @@ func readCenter(origin string, filters filters) centerData {
 		}
 	})
 	group.Go(func() { result.board, boardErr = filters.collect() })
-	group.Go(func() {
-		threads, _ = readJSON[[]capturedThread]("atuin", "threads", "list", "--style", "json")
-	})
+
 	group.Go(func() {
 		args := []string{"attention", "--json"}
 		for _, host := range centerHosts() {
@@ -272,7 +289,7 @@ func readCenter(origin string, filters filters) centerData {
 	}
 	result.errors = append(result.errors, result.board.Errors...)
 	result.hosts = live.Hosts
-	enrichLiveThreads(live.Agents, threads)
+
 	home, _ := os.UserHomeDir()
 	saved := map[[2]string][]workspace{}
 	for _, w := range result.board.workspaceRecords {

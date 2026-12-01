@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,6 +25,7 @@ type center struct {
 	title         string
 	fullscreen    bool
 	data          centerData
+	captures      capturesLoaded
 	board         model
 	view, scope   int
 	width, height int
@@ -35,6 +37,12 @@ type center struct {
 	loading       bool
 	message       string
 	inspector     viewport.Model
+	conversation  conversation
+	transcriptErr string
+	generation    uint64
+	draft         textinput.Model
+	recipient     *centerRow
+	sending       bool
 }
 
 type centerLoaded centerData
@@ -49,7 +57,7 @@ func newCenter(origin, title string, fullscreen bool) center {
 	boardSearch.Prompt = "/ "
 	return center{
 		origin: origin, title: title, fullscreen: fullscreen, width: 80, height: 24,
-		loading: true, preview: true, search: search, inspector: viewport.New(32, 6),
+		loading: true, preview: true, draft: textinput.New(), search: search, inspector: viewport.New(32, 6),
 		board: model{
 			filters: filters{All: true, Context: "none", Workspaces: true},
 			input:   boardSearch, notes: viewport.New(80, 20), busy: true,
@@ -58,7 +66,7 @@ func newCenter(origin, title string, fullscreen bool) center {
 }
 
 func (m center) reload() tea.Cmd {
-	return func() tea.Msg { return centerLoaded(readCenter(m.origin, m.board.filters)) }
+	return tea.Batch(readCaptures, func() tea.Msg { return centerLoaded(readCenter(m.origin, m.board.filters)) })
 }
 
 func (m center) Init() tea.Cmd {
@@ -92,7 +100,7 @@ func (m center) rows() []centerRow {
 	for _, row := range m.data.rows {
 		switch m.view {
 		case 0:
-			if row.Status != "waiting" && row.Status != "done" && row.Status != "working" {
+			if row.Status != "waiting" && row.Status != "done" && row.Status != "working" && row.Status != "saved" {
 				continue
 			}
 		case 1:
@@ -108,7 +116,7 @@ func (m center) rows() []centerRow {
 	for _, lane := range m.data.board.Lanes {
 		for _, card := range lane.Cards {
 			status := lane.Name
-			if m.view == 0 && status != "Review" {
+			if m.view == 0 {
 				if card.Attempt == nil || attemptStatus(card.Attempt) != "Running" {
 					continue
 				}
@@ -132,7 +140,12 @@ func (m center) rows() []centerRow {
 		value := strings.Join([]string{row.Title, row.Request, row.Host, row.Workspace, row.Agent, row.Status, row.Repo, row.Branch, row.Reason}, " ")
 		return !strings.Contains(strings.ToLower(value), query)
 	})
-	slices.SortStableFunc(rows, func(a, b centerRow) int { return centerRank(a.Status) - centerRank(b.Status) })
+	slices.SortStableFunc(rows, func(a, b centerRow) int {
+		if rank := centerRank(a.Status) - centerRank(b.Status); rank != 0 {
+			return rank
+		}
+		return cmp.Compare(b.Since, a.Since)
+	})
 	return rows
 }
 
@@ -147,7 +160,7 @@ func centerRank(status string) int {
 	case "done":
 		return 3
 	case "saved":
-		return 4
+		return 3
 	default:
 		return 5
 	}
@@ -195,18 +208,93 @@ func (m *center) switchView(view int) {
 	m.updateInspector()
 }
 
+type conversationPoll uint64
+type conversationLoaded struct {
+	generation uint64
+	data       conversation
+	err        error
+}
+
+func (m center) conversationTarget() string {
+	if m.view == 2 || (!m.detail && !m.preview) {
+		return ""
+	}
+	if r := m.selected(); r != nil && r.canRead() {
+		return r.ID + "|" + r.SessionID
+	}
+	return ""
+}
+
 func (m center) Update(message tea.Msg) (tea.Model, tea.Cmd) {
+	before := m.conversationTarget()
+	next, cmd := m.update(message)
+	n := next.(center)
+	after := n.conversationTarget()
+	_, reloaded := message.(centerLoaded)
+	if before != after || reloaded {
+		n.generation++
+		n.conversation = conversation{}
+		n.transcriptErr = ""
+		n.updateInspector()
+		if after != "" {
+			return n, tea.Batch(cmd, tea.Tick(120*time.Millisecond, func(time.Time) tea.Msg { return conversationPoll(n.generation) }))
+		}
+	}
+	return n, cmd
+}
+
+func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := message.(type) {
-	case centerLoaded:
+	case conversationPoll:
+		if uint64(msg) != m.generation || m.conversationTarget() == "" {
+			return m, nil
+		}
+		row := *m.selected()
+		return m, func() tea.Msg {
+			data, err := readConversation(row, m.conversation)
+			return conversationLoaded{m.generation, data, err}
+		}
+	case conversationLoaded:
+		if msg.generation != m.generation {
+			return m, nil
+		}
+		offset := m.inspector.YOffset
+		m.conversation = msg.data
+		m.transcriptErr = ""
+		if msg.err != nil {
+			m.transcriptErr = msg.err.Error()
+		}
+		m.updateInspector()
+		m.inspector.SetYOffset(offset)
+		return m, tea.Tick(5*time.Second, func(time.Time) tea.Msg { return conversationPoll(msg.generation) })
+	case replyResult:
+		m.sending = false
+		if msg.err != nil {
+			m.message = msg.err.Error()
+			return m, nil
+		}
+		m.message = "Reply queued for " + m.recipient.Agent + " · " + m.recipient.SessionID
+		m.recipient = nil
+		m.draft.Reset()
+		return m, nil
+	case centerLoaded, capturesLoaded:
 		selected := m.selected()
-		m.data = centerData(msg)
-		m.loading = false
-		m.setBoard(m.data.board)
+		switch snapshot := msg.(type) {
+		case centerLoaded:
+			m.data = centerData(snapshot)
+			m.loading = false
+			m.setBoard(m.data.board)
+		case capturesLoaded:
+			m.captures = snapshot
+			m.data.rows = slices.DeleteFunc(m.data.rows, func(r centerRow) bool { return r.capture != "" && r.ID == "capture:"+r.capture })
+		}
+		home, _ := os.UserHomeDir()
+		m.data.rows = addCapturedThreads(m.data.rows, m.captures.threads, m.captures.host, home)
 		m.selection = 0
 		if selected != nil {
 			found := false
 			for i, row := range m.rows() {
-				if row.ID == selected.ID {
+				if row.ID == selected.ID || (row.capture != "" && row.capture == selected.capture) {
 					m.selection = i
 					found = true
 					break
@@ -250,6 +338,7 @@ func (m center) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
+		m.draft.Width = max(1, m.width-3)
 		boardSize := tea.WindowSizeMsg{Width: msg.Width, Height: max(0, msg.Height-2)}
 		next, cmd := m.board.Update(boardSize)
 		m.board = next.(model)
@@ -259,6 +348,28 @@ func (m center) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		if msg.String() == "ctrl+c" {
 			return m, tea.Quit
+		}
+		if m.recipient != nil {
+			if m.sending {
+				return m, nil
+			}
+			switch msg.String() {
+			case "esc":
+				m.recipient = nil
+				m.draft.Reset()
+				m.message = ""
+				return m, nil
+			case "enter":
+				if strings.TrimSpace(m.draft.Value()) != "" {
+					m.sending = true
+					m.message = "Queueing reply…"
+					return m, sendReply(*m.recipient, m.draft.Value())
+				}
+				return m, nil
+			}
+			var cmd tea.Cmd
+			m.draft, cmd = m.draft.Update(msg)
+			return m, cmd
 		}
 		if m.searching {
 			if msg.String() == "enter" || msg.String() == "esc" {
@@ -292,11 +403,25 @@ func (m center) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 				m.updateInspector()
 				return m, nil
 			case "r":
+				if m.loading {
+					return m, nil
+				}
 				m.loading, m.message = true, ""
 				return m, m.reload()
 			}
 		}
 		if m.view != 2 {
+			if msg.String() == "m" {
+				if row := m.selected(); row != nil && row.canReply() {
+					m.recipient = row
+					m.message = ""
+					m.draft.Reset()
+					m.draft.Prompt = "› "
+					m.draft.CharLimit = 0
+					m.draft.Width = max(1, m.width-3)
+					return m, m.draft.Focus()
+				}
+			}
 			if m.detail {
 				switch msg.String() {
 				case "esc":
@@ -353,6 +478,11 @@ func (m center) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 		m.board = next.(model)
 		return m, cmd
 	}
+	if m.recipient != nil {
+		var cmd tea.Cmd
+		m.draft, cmd = m.draft.Update(message)
+		return m, cmd
+	}
 	if m.searching {
 		var cmd tea.Cmd
 		m.search, cmd = m.search.Update(message)
@@ -370,11 +500,11 @@ func (m center) boxSizes() (int, int, int, int) {
 		return m.width, body, 0, 0
 	}
 	if m.width >= 100 {
-		side := min(70, m.width*2/5)
+		side := m.width * 3 / 5
 		return m.width - side - 3, body, side, body
 	}
 	if body >= 10 {
-		sideRows := min(8, body/3)
+		sideRows := body * 3 / 5
 		return m.width, body - sideRows - 1, m.width, sideRows
 	}
 	return m.width, body, 0, 0
@@ -390,21 +520,77 @@ func (m *center) updateInspector() {
 		return
 	}
 	lines := []string{row.Title, centerStatus(row.Status) + " · " + centerLocation(*row)}
-	if row.Reason != "" {
-		activity := "Activity  " + row.Reason
-		if row.Since > 0 {
-			activity += "  ·  " + time.Unix(row.Since, 0).Local().Format("Jan 2 15:04")
+	if row.canRead() {
+		lines = []string{"Conversation", m.conversation.source}
+		if lines[1] == "" {
+			lines[1] = row.Agent
 		}
-		lines = append(lines, activity)
+		if m.detail {
+			lines[0] = row.Title
+			lines[1] = centerLocation(*row) + " · " + lines[1]
+			for _, event := range slices.Backward(m.conversation.events[max(0, len(m.conversation.events)-32):]) {
+				lines = append(lines, "", event.role)
+				lines = append(lines, strings.Split(event.text, "\n")...)
+			}
+		} else {
+			latest := make([]exchange, 0, 4)
+			seen := map[string]bool{}
+			for _, event := range slices.Backward(m.conversation.events) {
+				if !seen[event.role] {
+					latest = append(latest, event)
+					seen[event.role] = true
+				}
+			}
+			if !seen["Agent"] && row.lastReply != "" {
+				latest = append(latest, exchange{"Last reply", row.lastReply})
+			}
+			if !seen["You"] && row.capture != "" && row.Title != "" {
+				latest = append(latest, exchange{"Session", row.Title})
+			}
+			spacious := height >= 16
+			linesPerEvent := max(1, (height-2)/max(1, len(latest)))
+			for _, event := range latest {
+				body := strings.Join(strings.Fields(clean(event.text)), " ")
+				if spacious {
+					lines = append(lines, "", event.role)
+					textLines := strings.Split(ansi.Wrap(body, max(1, width), ""), "\n")
+					n := min(len(textLines), max(1, linesPerEvent-2))
+					if n < len(textLines) {
+						textLines[n-1] = ansi.Truncate(textLines[n-1], max(1, width-1), "") + "…"
+					}
+					lines = append(lines, textLines[:n]...)
+				} else {
+					budget := max(12, width*min(3, linesPerEvent)-12)
+					lines = append(lines, event.role+"  "+ansi.Truncate(body, budget, "…"))
+				}
+			}
+		}
+		if len(m.conversation.events) == 0 {
+			if m.detail && row.lastReply != "" {
+				lines = append(lines, "Agent  "+row.lastReply)
+			}
+			if m.transcriptErr != "" {
+				lines = append(lines, "Transcript unavailable · "+m.transcriptErr)
+			} else if m.conversation.source == "" {
+				lines = append(lines, "Reading session…")
+			} else {
+				lines = append(lines, "No messages yet")
+			}
+		}
+	} else if row.SessionID == "" && row.Agent != "" && row.Reason == "" {
+		lines = append(lines, "No linked session")
 	}
-	hints := m.actionHints(*row, m.data.findTask(row.TaskID))
-	if len(hints) > 0 {
-		lines = append(lines, "", strings.Join(hints, "   "))
+	if row.Reason != "" {
+		lines = append(lines, "Activity  "+row.Reason)
+	}
+	if row.Since > 0 {
+		lines = append(lines, time.Unix(row.Since, 0).Local().Format("Jan 2 15:04"))
 	}
 	if row.Request != "" && row.Request != row.Title {
-		lines = append(lines, "", "Latest captured request", row.Request)
-	} else if row.Request == "" && m.detail && row.Address != "" && (row.Status == "working" || row.Status == "waiting") {
-		lines = append(lines, "", "Latest request unavailable")
+		lines = append(lines, "Latest captured request", row.Request)
+	}
+	if m.detail {
+		lines = append(lines, "", strings.Join(m.actionHints(*row, m.data.findTask(row.TaskID)), "   "))
 	}
 	c := m.data.findTask(row.TaskID)
 	if c != nil {
@@ -426,6 +612,8 @@ func (m *center) updateInspector() {
 		switch {
 		case i == 0:
 			lines[i] = title.Render(lines[i])
+		case line == "You" || line == "Agent" || line == "Tool" || line == "Terminal" || line == "Last reply" || line == "Session" || line == "Transcript":
+			lines[i] = accent.Render(lines[i])
 		case i == 1 || line == "Latest captured request":
 			lines[i] = muted.Render(lines[i])
 		}
@@ -458,7 +646,7 @@ func (m center) View() string {
 	if m.view == 2 {
 		return header + "\n" + navigation + "\n" + m.board.View()
 	}
-	context := "Configured WezTerm hosts"
+	context := "Sessions"
 	if m.view == 1 {
 		context = "Origin: " + m.data.origin.Pane.Workspace
 		if m.data.origin.Address == "" {
@@ -474,7 +662,7 @@ func (m center) View() string {
 			}
 			hosts = append(hosts, host.Host+" "+state)
 		}
-		context = strings.Join(hosts, " · ")
+		context = fmt.Sprintf("%d sessions   %s", len(m.rows()), strings.Join(hosts, " · "))
 	}
 	if m.searching || m.search.Value() != "" {
 		context = m.search.View()
@@ -497,6 +685,9 @@ func (m center) View() string {
 		}
 	}
 	notice := m.message
+	if notice == "" && m.captures.err != nil {
+		notice = "Captured sessions: " + m.captures.err.Error()
+	}
 	if notice == "" && len(m.data.errors) > 0 {
 		notice = m.data.errors[0]
 	}
@@ -519,6 +710,17 @@ func (m center) View() string {
 		}
 	} else {
 		primary = "r Refresh  ·  q Quit"
+	}
+	if row := m.selected(); row != nil && row.canReply() {
+		primary = "m Reply  ·  " + primary
+	}
+	if m.recipient != nil {
+		primary = m.draft.View()
+		footer = "Enter queue reply  ·  Esc discard"
+		context = "Reply to " + m.recipient.Agent + " · " + clean(m.recipient.Title) + " · " + m.recipient.SessionID
+		if m.sending {
+			footer = "Queueing reply…"
+		}
 	}
 	return strings.Join([]string{header, navigation, muted.Render(cell.Truncate(context, m.width)), body,
 		warning.Render(cell.Truncate(clean(notice), m.width)), accent.Render(cell.Truncate(primary, m.width)),
@@ -549,9 +751,13 @@ func (m center) centerList(width, height int) string {
 	group := ""
 	roomForDetails := width >= 30 && height >= 6
 	for i, row := range rows {
-		if status := centerStatus(row.Status); group != status {
+		status := centerStatus(row.Status)
+		if row.Status == "saved" || row.Status == "done" {
+			status = "Recent sessions"
+		}
+		if group != status {
 			group = status
-			lines = append(lines, muted.Render(cell.Truncate("  "+clean(group), width)))
+			lines = append(lines, muted.Render(cell.Truncate("  "+clean(status), width)))
 		}
 		name := clean(row.Title)
 		if row.Request != "" {
@@ -559,12 +765,15 @@ func (m center) centerList(width, height int) string {
 		}
 		if i == m.selection {
 			selectedLine = len(lines)
-			lines = append(lines, accent.Reverse(true).Render(cell.Truncate(" › "+name, width)))
+			lines = append(lines, accent.Reverse(true).Width(width).Render(cell.Truncate(" › "+name, width)))
 		} else {
 			lines = append(lines, cell.Truncate("   "+name, width))
 		}
 		if roomForDetails {
 			metadata := centerLocation(row)
+			if row.Since > 0 {
+				metadata = time.Unix(row.Since, 0).Local().Format("Jan 2 15:04") + " · " + metadata
+			}
 			if row.Reason != "" {
 				metadata += "  ·  " + row.Reason
 			}
@@ -645,6 +854,9 @@ func (m center) actions(row centerRow, c *card) []centerAction {
 	}
 	if row.saved != "" {
 		actions = append(actions, centerAction{"s", "Resume saved session", execCenter("agent-workspace", "resume", row.saved)})
+	} else if row.capture != "" && row.Status == "saved" && row.Host == "local" && row.source == nil {
+		cmd := exec.Command("atuin", "threads", "resume", "--as-is", "--", row.capture)
+		actions = append(actions, centerAction{"s", "Resume session", tea.ExecProcess(cmd, centerProcessResult)})
 	}
 	if row.source != nil && row.SessionID != "" && row.Status != "offline" {
 		for _, capability := range []struct{ operation, key, title string }{

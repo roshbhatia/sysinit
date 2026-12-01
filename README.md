@@ -125,16 +125,22 @@ originating pane, use **Open Agent Command Center** in the WezTerm palette
 or run `ty shortcut agents center`. Both views use the current session as
 context. Leaf and Reviewr use the shared preview placement rules.
 
-- `1` shows agents and PRs awaiting review. `2` shows sessions and tasks
+- `1` shows live agents and recent local Atuin sessions. `2` shows sessions and tasks
   related to the originating pane. `3` opens the Taskwarrior board.
   Use `[` and `]` to move between views.
 - `Tab` cycles through All, Work, Personal, and Unclassified. Use `r` for a
   fresh snapshot. The preview fits the current pane and supports scrolling.
 - `Enter` opens details for the selected row and `Esc` returns to the list.
-  Details show the latest captured request for matching local active sessions,
-  live activity, and available actions. Press `Enter` again to run the action
+  The preview follows the selected conversation. Details show recent messages
+  and tool calls, newest first. Codex reads its local rollout file. OpenCode
+  reads its session API. Other local harnesses use the Atuin capture or the
+  linked WezTerm pane. Press `Enter` again to run the action
   shown in the footer. Leaf renders handoffs and plans. Reviewr opens explicitly
   linked saved turns.
+- `m` opens a reply to the selected local Codex or OpenCode session.
+  `Enter` queues it through the harness and `Esc` discards the draft.
+  Codex consumes a queued message when its thread runs. Use `s` to resume
+  a saved capture in its harness.
 
 Taskwarrior owns lane state. Link a pull request with
 `taskwarrior <uuid> modify prurl:<canonical-GitHub-PR-URL>`. The Review lane
@@ -149,6 +155,8 @@ To register an additional source, supply a `provider/v1` manifest under
 a native `session_id`, a `review_url`, or a `plan` path. A manifest may also
 declare `agent-center.resume` and `agent-center.transcript`. Both receive the
 exact `session_id`. The transcript action returns a Markdown string for Leaf.
+Providers that accept replies declare `agent-center.send`, which receives
+`session_id` and `text` and acknowledges delivery with an OK result.
 The UI supports the statuses `waiting`, `working`, `done`, `saved`, and
 `offline`.
 
