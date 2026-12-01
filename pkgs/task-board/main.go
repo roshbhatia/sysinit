@@ -327,7 +327,7 @@ func main() {
 			os.Exit(2)
 		}
 		m.machine = *machine
-		_, err := tea.NewProgram(m, tea.WithAltScreen()).Run()
+		_, err := tea.NewProgram(m, tea.WithAltScreen(), tea.WithMouseCellMotion()).Run()
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)

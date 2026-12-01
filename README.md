@@ -136,7 +136,8 @@ context. Leaf and Reviewr use the shared preview placement rules.
   related to the originating pane. `3` opens the Taskwarrior board.
   Use `[` and `]` to move between views.
 - `Tab` cycles through All, Work, Personal, and Unclassified. Use `r` for a
-  fresh snapshot. The preview fits the current pane and supports scrolling.
+  fresh snapshot. Drag the divider to resize the preview. In narrow panes
+  the preview sits below the list, and the divider moves up and down.
 - `Enter` opens details for the selected row and `Esc` returns to the list.
   The preview shows the request, latest reply, and latest tool from the current
   turn. A session waiting for input puts the reply first. Press `?` for keys

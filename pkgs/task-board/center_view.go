@@ -7,13 +7,16 @@ import (
 	"strings"
 	"time"
 
+	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/roshbhatia/go-utils/cell"
 )
 
+const centerHeaderRows = 3
+
 func (m center) boxSizes() (int, int, int, int) {
-	body := max(0, m.height-6)
+	body := max(0, m.height-centerHeaderRows-3)
 	if m.detail || m.keyHelp {
 		return 0, 0, m.width, body
 	}
@@ -22,13 +25,61 @@ func (m center) boxSizes() (int, int, int, int) {
 	}
 	if m.width >= 100 {
 		list := min(64, m.width*2/5)
+		if m.listColumns != 0 {
+			list = min(max(24, m.listColumns), m.width-3-24)
+		}
 		return list, body, m.width - list - 3, body
 	}
 	if body >= 10 {
-		sideRows := body * 3 / 5
-		return m.width, body - sideRows - 1, m.width, sideRows
+		list := body - body*3/5 - 1
+		if m.listRows != 0 {
+			list = min(max(3, m.listRows), body-1-3)
+		}
+		return m.width, list, m.width, body - list - 1
 	}
 	return m.width, body, 0, 0
+}
+
+func (m center) updateMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
+	if msg.Action == tea.MouseActionRelease {
+		m.draggingDivider = false
+		return m, nil
+	}
+	listWidth, listHeight, previewWidth, previewHeight := m.boxSizes()
+	y := msg.Y - centerHeaderRows
+	if m.view == 2 || previewHeight == 0 {
+		return m, nil
+	}
+	sideBySide := previewWidth < m.width
+	if tea.MouseEvent(msg).IsWheel() {
+		overPreview := m.detail || m.keyHelp || (sideBySide && msg.X >= listWidth+3) || (!sideBySide && y > listHeight)
+		if overPreview && y >= 0 && y < m.height-centerHeaderRows-3 {
+			var cmd tea.Cmd
+			m.inspector, cmd = m.inspector.Update(msg)
+			return m, cmd
+		}
+		return m, nil
+	}
+	if m.detail || m.keyHelp || msg.Button != tea.MouseButtonLeft {
+		return m, nil
+	}
+	if msg.Action == tea.MouseActionPress {
+		m.draggingDivider = y == listHeight && !sideBySide
+		if sideBySide {
+			m.dividerOffset = msg.X - listWidth
+			m.draggingDivider = m.dividerOffset >= 0 && m.dividerOffset < 3 && y >= 0 && y < listHeight
+		}
+	} else if msg.Action == tea.MouseActionMotion && m.draggingDivider {
+		if sideBySide {
+			m.listColumns = max(1, msg.X-m.dividerOffset)
+		} else {
+			m.listRows = max(1, y)
+		}
+		offset := m.inspector.YOffset
+		m.updateInspector()
+		m.inspector.SetYOffset(offset)
+	}
+	return m, nil
 }
 
 // The most recent user message starts a new turn. Earlier replies and tools

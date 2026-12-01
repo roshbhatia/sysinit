@@ -105,6 +105,46 @@ func TestCenterPreviewFitsPane(t *testing.T) {
 	}
 }
 
+func TestCenterDragsOnlyThePreviewDivider(t *testing.T) {
+	for _, size := range []tea.WindowSizeMsg{{Width: 132, Height: 30}, {Width: 80, Height: 24}} {
+		m := newCenter("", "", false)
+		update := func(msg tea.Msg) {
+			next, _ := m.Update(msg)
+			m = next.(center)
+		}
+		update(size)
+		vertical := size.Width >= 100
+		position := func() int {
+			width, height, _, _ := m.boxSizes()
+			if vertical {
+				return width + 1
+			}
+			return 3 + height
+		}
+		mouse := func(action tea.MouseAction, at int) {
+			x, y := 8, at
+			if vertical {
+				x, y = at, 6
+			}
+			update(tea.MouseMsg{Action: action, Button: tea.MouseButtonLeft, X: x, Y: y})
+		}
+		initial := position()
+		mouse(tea.MouseActionPress, initial-3)
+		mouse(tea.MouseActionMotion, initial+3)
+		mouse(tea.MouseActionRelease, initial+3)
+		if position() != initial {
+			t.Fatal("drag outside divider moved it", size)
+		}
+		mouse(tea.MouseActionPress, initial)
+		mouse(tea.MouseActionMotion, initial+3)
+		mouse(tea.MouseActionRelease, initial+3)
+		mouse(tea.MouseActionMotion, initial-2)
+		if position() != initial+3 {
+			t.Fatalf("%v: divider at %d, want %d after release", size, position(), initial+3)
+		}
+	}
+}
+
 func TestCenterSessionUsesExactLinksAndSeparatesScopes(t *testing.T) {
 	m := newCenter("", "", false)
 	m.view = 1

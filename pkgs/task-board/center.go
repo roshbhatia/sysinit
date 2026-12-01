@@ -26,6 +26,10 @@ type center struct {
 	board            model
 	view, scope      int
 	width, height    int
+	listColumns      int
+	listRows         int
+	draggingDivider  bool
+	dividerOffset    int
 	selection        int
 	search           textinput.Model
 	searching        bool
@@ -257,6 +261,13 @@ func (m center) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 	before := m.conversationTarget()
 	next, cmd := m.update(message)
 	n := next.(center)
+	if (m.view == 2) != (n.view == 2) {
+		mouseMode := tea.EnableMouseCellMotion
+		if n.view == 2 {
+			mouseMode = tea.DisableMouse
+		}
+		cmd = tea.Batch(cmd, mouseMode)
+	}
 	after := n.conversationTarget()
 	_, reloaded := message.(centerLoaded)
 	if before != after || reloaded {
@@ -367,6 +378,7 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 	case tea.WindowSizeMsg:
+		m.draggingDivider = false
 		m.width, m.height = msg.Width, msg.Height
 		m.draft.Width = max(1, m.width-3)
 		boardSize := tea.WindowSizeMsg{Width: msg.Width, Height: max(0, msg.Height-2)}
@@ -375,7 +387,10 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 		m.search.Width = max(1, min(50, m.width-4))
 		m.updateInspector()
 		return m, cmd
+	case tea.MouseMsg:
+		return m.updateMouse(msg)
 	case tea.KeyMsg:
+		m.draggingDivider = false
 		m.selectionTouched = true
 		if msg.String() == "ctrl+c" {
 			return m, tea.Quit
