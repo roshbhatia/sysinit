@@ -74,6 +74,7 @@
   };
 
   codex = {
+    sessionProvider = "codex-app-server";
     shellAlias = {
       name = "cdx";
     };
@@ -249,6 +250,7 @@
   };
 
   goose = {
+    sessionProvider = "goose-cli";
     shellAlias = {
       name = "gse";
       args = [ "session" ];
@@ -295,6 +297,7 @@
   };
 
   opencode = {
+    sessionProvider = "opencode-cli";
     shellAlias = {
       name = "opc";
     };

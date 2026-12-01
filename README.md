@@ -113,6 +113,13 @@ This flake pins both repositories and supplies host settings.
 
 ## Agent Command Center
 
+`agents info` shows registered harnesses, installed versions, and live
+WezTerm pane counts. `agents info HARNESS` shows instructions and skill paths,
+live panes, and recent sessions where the harness offers native discovery.
+Codex uses its app server, OpenCode uses its project session list, and Goose
+uses its working-directory session list. Use `--json` for scripts and
+`agents attention --json HOST` for remote panes.
+
 Run `agents center` in the current terminal. To open it beside the
 originating pane, use **Open Agent Command Center** in the WezTerm palette
 or run `ty shortcut agents center`. Both views use the current session as

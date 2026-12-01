@@ -3,6 +3,7 @@ pkgs.writeShellApplication {
   name = "agents";
   runtimeInputs = [
     pkgs.coreutils
+    pkgs.nodejs
     pkgs.openssh
   ];
   text = ''

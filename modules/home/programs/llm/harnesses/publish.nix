@@ -36,6 +36,7 @@ let
       contextStyle = h.contextStyle or null;
       deck = deck.${name};
       launch = h.launch or { };
+      sessionProvider = h.sessionProvider or null;
     }
   ) registry;
   instructionRows = lib.mapAttrsToList (

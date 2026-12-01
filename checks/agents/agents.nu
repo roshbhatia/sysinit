@@ -18,10 +18,22 @@ def main [script: path] {
 
         assert equal $help.exit_code 0 $help.stderr
         assert ($help.stdout | str contains 'agents list')
+        assert ($help.stdout | str contains 'agents info')
         assert ($help.stdout | str contains 'agents center')
 
         let fixture = '#!NU --no-config-file
 def --wrapped main [...args: string] {
+    if $args == [--version] {
+        if ($env.CURRENT_FILE | path basename) == "fixture-codex" {
+            print --stderr "version probe failed"
+            exit 2
+        }
+        print "fixture-pi 1.2.3"
+        return
+    }
+    if $args == [--standalone session list --format json --max-count "5"] {
+        return ([{id: session-1, title: "Fixture session", updated: 1764601200000}] | to json --raw)
+    }
     {args: $args, cwd: $env.PWD} | to json --raw
 }'
 
@@ -68,6 +80,7 @@ def --wrapped main [...args: string] {
                     name: pi
                     label: Pi
                     command: fixture-pi
+                    sessionProvider: opencode-cli
                     launch: {
                         resumeArgs: [--resume]
                     }
@@ -94,6 +107,41 @@ def --wrapped main [...args: string] {
             assert equal ($all | columns) [name label command available]
             let details = ^$nu.current-exe --no-config-file $script list --details | from json --strict
             assert equal ($details | where name == pi | get 0.launch.resumeArgs) [--resume]
+
+            let info = ^$nu.current-exe --no-config-file $script info --json | from json --strict
+            assert equal $info.schema 'sysinit.agents-info/v1'
+            assert equal ($info.harnesses | get name) [missing codex pi]
+            assert equal ($info.harnesses | get runtime.state) [unavailable failed reported]
+            assert equal ($info.harnesses | get runtime.exit_code) [null 2 0]
+            assert equal $info.history null
+            assert equal ($info.live.agents | get agent) [pi]
+
+            let pi = ^$nu.current-exe --no-config-file $script info fixture-pi --json | from json --strict
+            assert equal ($pi.harnesses | get name) [pi]
+            assert equal $pi.harnesses.0.runtime.executable ($bin | path join fixture-pi)
+            assert equal $pi.harnesses.0.runtime.version 'fixture-pi 1.2.3'
+            assert equal $pi.harnesses.0.launch.resumeArgs [--resume]
+            assert equal $pi.live.hosts [{host: local, state: fresh}]
+            assert equal ($pi.live.agents | get address) [$local_address]
+            assert equal $pi.history.state reported
+            assert equal $pi.history.sessions.0.id session-1
+
+            let overview = ^$nu.current-exe --no-config-file $script info
+            assert ($overview | str contains 'Harness')
+            assert ($overview | str contains 'Live')
+            let detail = ^$nu.current-exe --no-config-file $script info pi
+            assert ($detail | str contains 'Live panes')
+            assert ($detail | str contains 'Recent sessions')
+            assert ($detail | str contains 'Fixture session')
+            assert ($detail | str contains 'session-1')
+
+            let no_live = ^$nu.current-exe --no-config-file $script info codex --json | from json --strict
+            assert equal $no_live.live.agents []
+            assert equal $no_live.history.state unsupported
+
+            let unknown = ^$nu.current-exe --no-config-file $script info unknown | complete
+            assert ($unknown.exit_code != 0)
+            assert ($unknown.stderr | str contains 'Unknown agent unknown')
 
             let launched = ^$nu.current-exe --no-config-file $script pi --model 'fixture model' | from json --strict
             assert equal $launched.args [--model 'fixture model']

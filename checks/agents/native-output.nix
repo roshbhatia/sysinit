@@ -7,6 +7,7 @@ import ../lib/native.nix { inherit pkgs; } {
   inputs = [
     pkgs.bun
     pkgs.git
+    pkgs.nodejs
     pkgs.flock
   ];
   files = {

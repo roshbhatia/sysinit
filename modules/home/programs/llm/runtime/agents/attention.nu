@@ -5,9 +5,9 @@ def remote-mux [host: string, command: string] {
 
 def snapshot [host: string] {
     let outputs = if $host == local {
-        let report = ^agent-sessions | complete
-        let panes = ^ty panes --addresses | complete
-        [$report.stdout $panes.stdout]
+        let report = try { (^agent-sessions | complete).stdout } catch { '' }
+        let panes = try { (^ty panes --addresses | complete).stdout } catch { '' }
+        [$report $panes]
     } else {
         let result = remote-mux $host 'agent-sessions --mux | jq -c .; WEZTERM_UNIX_SOCKET="$HOME/.local/state/wezterm/mux.sock" ty panes --addresses'
         if $result.exit_code == 0 {
@@ -69,7 +69,7 @@ def focus-agent [selected: record] {
     }
 }
 
-export def main [--json, --focus: string, ...hosts: string] {
+export def report [...hosts: string] {
     let snapshots = [local] ++ $hosts | uniq | par-each {|host| snapshot $host }
 
     let agents = $snapshots | each {|snapshot|
@@ -84,6 +84,16 @@ export def main [--json, --focus: string, ...hosts: string] {
         }
     } | flatten | sort-by rank host workspace pane_id | reject rank
 
+    {
+        hosts: ($snapshots | select host state)
+        agents: $agents
+    }
+}
+
+export def main [--json, --focus: string, ...hosts: string] {
+    let report = report ...$hosts
+    let agents = $report.agents
+
     if $focus != null {
         if $json { error make {msg: 'Use either --json or --focus.'} }
         let matching = $agents | where address == $focus
@@ -92,13 +102,10 @@ export def main [--json, --focus: string, ...hosts: string] {
     }
 
     if $json {
-        return ({
-            hosts: ($snapshots | select host state)
-            agents: $agents
-        } | to json --raw)
+        return ($report | to json --raw)
     }
 
-    let unavailable = $snapshots | where state == unavailable | get host | str join ', '
+    let unavailable = $report.hosts | where state == unavailable | get host | str join ', '
 
     if ($unavailable | is-not-empty) {
         print --stderr $"Agent status unavailable on ($unavailable)."

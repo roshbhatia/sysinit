@@ -1,14 +1,17 @@
 use catalog.nu agent-catalog
 use attention.nu
+use inspect.nu [inspect-harness inspect-sessions]
+use info-view.nu show-info
 
 const usage = 'Usage: agents [HARNESS [ARGS...]]
        agents list [--all] [--details]
+       agents info [HARNESS] [--json]
        agents attention [--json | --focus ADDRESS] [HOST...]
        agents center
        agents threads [ARGS...]
 
 Run without arguments to choose an installed harness or a captured conversation.
-Harness arguments pass through unchanged. List writes JSON.'
+Harness arguments pass through unchanged. Use info --json for scripts.'
 
 def launch-choices [--all] {
     let catalog = agent-catalog
@@ -31,6 +34,43 @@ def "main list" [--all, --details] {
         $choices | to json --raw
     } else {
         $choices | select name label command available | to json --raw
+    }
+}
+
+def select-harness [choices: list<any>, name: string] {
+    let selected = $choices | where {|entry| $entry.name == $name or $entry.command == $name } | get 0?
+    if $selected == null { error make {msg: $"Unknown agent ($name). Run agents list --all."} }
+    $selected
+}
+
+# Show installed harnesses, live panes, and recent sessions.
+def "main info" [name?: string, --json] {
+    let choices = launch-choices --all
+    let selected = if $name == null {
+        $choices
+    } else {
+        [
+            (select-harness $choices $name)
+        ]
+    }
+    let harnesses = $selected | par-each --keep-order {|harness| inspect-harness $harness }
+
+    let names = $harnesses | each {|harness| $harness.name }
+    let live = attention report | update agents {|record|
+        $record.agents | where {|agent| $agent.agent in $names }
+    }
+    let history = if $name != null { inspect-sessions $harnesses.0 }
+    let info = {
+        schema: 'sysinit.agents-info/v1'
+        cwd: $env.PWD
+        harnesses: $harnesses
+        live: $live
+        history: $history
+    }
+    if $json {
+        $info | to json --raw
+    } else {
+        show-info $info ($name != null)
     }
 }
 
@@ -69,9 +109,7 @@ def --wrapped main [name?: string, ...args: string] {
 
         $entries | input list --fuzzy --display label 'Choose an agent or conversation:'
     } else {
-        let selected = $choices | where {|entry| $entry.name == $name or $entry.command == $name } | get -o 0
-
-        if $selected == null { error make {msg: $"Unknown agent ($name). Run agents list --all."} }
+        let selected = select-harness $choices $name
 
         if not $selected.available { error make {msg: $"Agent command ($selected.command) is unavailable on PATH."} }
 
