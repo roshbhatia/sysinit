@@ -1,0 +1,25 @@
+README.md
+  s_ce3bd8b44c9fed::t_7741654d3ae4d1 123-125
+checks/shell/nushell-externs.nu
+  s_ce3bd8b44c9fed::t_7741654d3ae4d1 59,113,184-185
+features/nushell/externs/agents.nu
+  s_ce3bd8b44c9fed::t_7741654d3ae4d1 99
+checks/fixtures/nushell-extern-cases.nuon
+  s_ce3bd8b44c9fed::t_7741654d3ae4d1 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "54ebf2a6bee58b0b7e5c06c4714ed4967d57cc26",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
