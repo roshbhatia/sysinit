@@ -56,7 +56,7 @@ def main [module: path, fixture: path, cases_file: path] {
             $cases
             | get prefix
             | each { first }
-            | append [codex claude]
+            | append [codex claude threads]
             | uniq
         ) {
             let path = $bin | path join $name
@@ -110,7 +110,7 @@ def main [module: path, fixture: path, cases_file: path] {
                 {code: 'agents center --host arrakis', args: [agents center --host arrakis]}
                 {code: 'agents attention --focus pane:fixture arrakis', args: [agents attention --focus 'pane:fixture' arrakis]}
                 {code: 'agents codex --model "fixture model"', args: [agents codex --model 'fixture model']}
-                {code: 'agents threads --all --print', args: [agents threads --all --print]}
+                {code: 'agents threads --all --print', args: [threads --all --print]}
             ] {
                 assert equal (success $module $invocation.code | str trim) 'native text'
                 assert equal (last-arguments) $invocation.args $invocation.code
@@ -181,6 +181,8 @@ def main [module: path, fixture: path, cases_file: path] {
                 {command: 'codex resume --la', expected: --last}
                 {command: 'claude --res', expected: --resume}
                 {command: 'threads --a', expected: --all}
+                {command: 'agents threads --a', expected: --all}
+                {command: 'agents threads resume --in co', expected: codex}
                 {command: 'threads res', expected: 'threads resume'}
                 {command: 'threads resume --in co', expected: codex}
                 {command: 'atuin threads resume --in cl', expected: claude-code}

@@ -25,6 +25,7 @@
  ["atuin threads show latest" [atuin threads show --style json] record]
  ["atuin threads search fixture" [atuin threads search --style json] array]
  ["threads list" [atuin threads list --style json] array]
+ ["agents threads list" [atuin threads list --style json] array]
  ["threads show latest" [atuin threads show --style json] record]
  ["threads search fixture" [atuin threads search --style json] array]
 ]

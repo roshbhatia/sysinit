@@ -46,12 +46,6 @@ export extern "agents center" [
   --help(-h)
 ]
 
-# Browse captured conversations with threads.
-@complete external
-export extern "agents threads" [
-  ...args: string
-]
-
 # Pick a captured thread in the current folder, then resume, fork, or inspect it.
 @complete external
 export extern threads [
@@ -102,3 +96,4 @@ export alias "threads resume" = atuin threads resume
 export alias "threads tail" = atuin threads tail
 export alias "threads import" = atuin threads import
 export alias "threads enable" = atuin threads enable
+export alias "agents threads" = threads

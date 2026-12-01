@@ -120,6 +120,9 @@ Codex uses its app server, OpenCode uses its project session list, and Goose
 uses its working-directory session list. Use `--json` for scripts and
 `agents attention --json HOST` for remote panes.
 
+`threads` and `agents threads` open the same picker for the current folder
+and its subfolders. Add `--all` to include sessions from other folders.
+
 Run `agents center` in the current terminal to see sessions from this machine
 and the configured WezTerm hosts. Use `agents center --host arrakis` to start
 on one machine and `@` to change the machine filter. To open it beside the
