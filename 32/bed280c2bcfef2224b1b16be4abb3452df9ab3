@@ -1,0 +1,46 @@
+.github/actions/cachix/action.yml
+  s_ce3bd8b44c9fed::t_944c62dc26cc85 13
+.github/workflows/build-cache.yml
+  s_ce3bd8b44c9fed::t_389d88e439a3eb 14
+  s_ce3bd8b44c9fed::t_944c62dc26cc85 44,54
+README.md
+  s_ce3bd8b44c9fed::t_20c1d73df346f3 163,169-172,176-178,181-189
+  s_ce3bd8b44c9fed::t_fc84ce38d53265 173-175,179-180
+  s_ce3bd8b44c9fed::t_9a5230b8b44aaa 35-36
+  s_ce3bd8b44c9fed::t_5ffc8c7df5dfa7 29-34,37-43
+.github/workflows/arrakis-runner.yml
+  s_ce3bd8b44c9fed::t_944c62dc26cc85 15
+.github/workflows/check.yml
+  s_ce3bd8b44c9fed::t_c43ebf008e5b06 192-203
+  s_ce3bd8b44c9fed::t_79ae11f80b40a5 128
+  s_ce3bd8b44c9fed::t_7b03a916e7b1ee 187
+  s_ce3bd8b44c9fed::t_3104a1c5a0b590 154
+  s_ce3bd8b44c9fed::t_8cffba964ccdda 75-80,87-106,109-115,122-124,126-127,129-146,151-153,156,189-191,207-214
+  s_ce3bd8b44c9fed::t_944c62dc26cc85 21-23,25,33,64-66,68,73,158,162-170,172-175,178-179,183-186,188,229,234
+  s_ce3bd8b44c9fed::t_fc84ce38d53265 155
+  s_ce3bd8b44c9fed::t_2120e93ea778a4 107,116-120
+  s_ce3bd8b44c9fed::t_53e06bcd534229 108,121,125,147-150
+  s_ce3bd8b44c9fed::t_e65d2649f6b399 74,157
+.github/workflows/arda.yml
+  s_ce3bd8b44c9fed::t_944c62dc26cc85 35-36
+.github/workflows/auto-merge-dependabot.yml
+  s_ce3bd8b44c9fed::t_389d88e439a3eb 8,15,18-19,21-23,27,29,32-33
+.github/workflows/home-configurations.yml
+  s_ce3bd8b44c9fed::t_944c62dc26cc85 21-22,56,58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "32bed280c2bcfef2224b1b16be4abb3452df9ab3",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
