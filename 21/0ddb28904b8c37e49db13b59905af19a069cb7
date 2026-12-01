@@ -1,0 +1,71 @@
+checks/host/default.nix
+  s_ce3bd8b44c9fed::t_6ad63b2e851a9f 2,69-70
+  s_ce3bd8b44c9fed::t_a5721cbef5b5b5 71
+features/system-upgrade/prune-system-generations.sh
+  s_ce3bd8b44c9fed::t_fec9009871ff4d 1-11,13-77,82-85,91-107
+  s_ce3bd8b44c9fed::t_9a5230b8b44aaa 12,78-81,86-90
+checks/default.nix
+  s_ce3bd8b44c9fed::t_6ad63b2e851a9f 2,41-48
+lib/builders/nixos.nix
+  s_ce3bd8b44c9fed::t_1f48ba1221b1c0 35
+checks/host/system-generation-prune.nix
+  s_ce3bd8b44c9fed::t_fec9009871ff4d 13
+hosts/lv426/builders.nix
+  s_ce3bd8b44c9fed::t_03e572768968a8 1-28
+modules/darwin/system.nix
+  s_ce3bd8b44c9fed::t_fec9009871ff4d 17
+hosts/personal.nix
+  s_ce3bd8b44c9fed::t_1f48ba1221b1c0 45-46
+modules/darwin/ollama.nix
+  s_ce3bd8b44c9fed::t_03e572768968a8 3,8
+features/system-upgrade/common.nix
+  s_ce3bd8b44c9fed::t_a1197f0df092c1 5-8
+  s_ce3bd8b44c9fed::t_fec9009871ff4d 10-14
+lib/builders.nix
+  s_ce3bd8b44c9fed::t_1f48ba1221b1c0 41-42
+  s_ce3bd8b44c9fed::t_618d60967547ce 37-40,43-46
+hosts/lv426/default.nix
+  s_ce3bd8b44c9fed::t_03e572768968a8 11-16
+  s_ce3bd8b44c9fed::t_1f48ba1221b1c0 7-8
+features/system-upgrade/nixos.nix
+  s_ce3bd8b44c9fed::t_1f48ba1221b1c0 22-29,31-32
+  s_ce3bd8b44c9fed::t_fec9009871ff4d 1-6,16-21
+  s_ce3bd8b44c9fed::t_9a5230b8b44aaa 30
+checks/host/nixos-rollback.nix
+  s_ce3bd8b44c9fed::t_6ad63b2e851a9f 1-55,57-61,63-68,70-82
+  s_ce3bd8b44c9fed::t_20c1d73df346f3 56,62,69
+templates/discrete/hosts/default.nix
+  s_ce3bd8b44c9fed::t_1f48ba1221b1c0 22-23
+lib/builders/home.nix
+  s_ce3bd8b44c9fed::t_1f48ba1221b1c0 15,57
+lib/builders/darwin.nix
+  s_ce3bd8b44c9fed::t_1f48ba1221b1c0 36
+templates/discrete/flake.nix
+  s_ce3bd8b44c9fed::t_03e572768968a8 5
+templates/discrete/modules/darwin/default.nix
+  s_ce3bd8b44c9fed::t_2120e93ea778a4 1,4-5
+features/system-upgrade/comin-last-completed-deployment.patch
+  s_ce3bd8b44c9fed::t_ae616022b0c059 1-2,6,10,12-17,21
+  s_ce3bd8b44c9fed::t_a7bef70939021e 3-5,7-9,11,18-20
+flake/default.nix
+  s_ce3bd8b44c9fed::t_6ad63b2e851a9f 164
+  s_ce3bd8b44c9fed::t_1f48ba1221b1c0 60-64,118
+modules/home/default.nix
+  s_ce3bd8b44c9fed::t_1f48ba1221b1c0 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "210ddb28904b8c37e49db13b59905af19a069cb7",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
