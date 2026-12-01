@@ -52,18 +52,6 @@ function M.getColors()
   }
 end
 
-function M.getWindowSwitcherPrefs()
-  local colors = M.getColors()
-  return {
-    showThumbnails = true,
-    showTitles = false,
-    showSelectedTitle = false,
-    showSelectedThumbnail = false,
-    backgroundColor = colors.background,
-    highlightColor = colors.primary,
-  }
-end
-
 function M.getWorkspaceOverlayStyle()
   local colors = M.getColors()
   return {

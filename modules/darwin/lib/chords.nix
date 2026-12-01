@@ -180,8 +180,8 @@ rec {
 
   reservedChords = {
     "cmd+space" = "hammerspoon launcher";
-    "cmd+tab" = "hammerspoon window switcher";
-    "cmd+shift+tab" = "hammerspoon window switcher";
+    "cmd+tab" = "macOS app switcher";
+    "cmd+shift+tab" = "macOS app switcher";
     "cmd+shift+3" = "hammerspoon full-screen screenshot";
     "cmd+shift+4" = "hammerspoon area screenshot";
     "cmd+shift+5" = "hammerspoon window screenshot";
