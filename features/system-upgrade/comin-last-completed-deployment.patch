@@ -1,0 +1,21 @@
+--- a/internal/deployer/deployer.go
++++ b/internal/deployer/deployer.go
+@@ -34,1 +34,2 @@
+-	previousDeployment atomic.Pointer[protobuf.Deployment]
++	previousDeployment atomic.Pointer[protobuf.Deployment]
++	lastCompleted      atomic.Pointer[protobuf.Deployment]
+@@ -129,1 +130,2 @@
+-	deployer.deployment.Store(previousDeployment)
++	deployer.deployment.Store(previousDeployment)
++	deployer.lastCompleted.Store(previousDeployment)
+@@ -164,3 +166,3 @@
+-	previous := d.previousDeployment.Load()
+-	if previous == nil {
+-		logrus.Infof("deployer: no previous deployment found for generation %s", generation.Uuid)
++	previous := d.lastCompleted.Load()
++	if previous == nil || previous.Status != store.StatusToString(store.Done) {
++		logrus.Infof("deployer: no successful last deployment found for generation %s", generation.Uuid)
+@@ -259,1 +261,2 @@
+-
++
++			d.lastCompleted.Store(deployment)

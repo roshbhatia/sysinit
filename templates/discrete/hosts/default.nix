@@ -19,6 +19,8 @@ in
   yourhostname = {
     system = "aarch64-darwin";
     platform = "darwin";
+    stateVersion = 6;
+    homeStateVersion = "26.05";
     inherit (common) username;
 
     values = {
@@ -37,13 +39,6 @@ in
         };
       };
 
-      darwin = {
-        homebrew.additionalPackages = {
-          taps = [ ];
-          brews = [ ];
-          casks = [ ];
-        };
-      };
     };
   };
 

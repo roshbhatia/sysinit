@@ -1,4 +1,5 @@
 {
+  inputs,
   pkgs,
   homeManagerLib,
   homeConfigurations,
@@ -37,7 +38,14 @@ in
     ;
 })
 // (import ./editor { inherit pkgs homeManagerLib; })
-// (import ./host { inherit pkgs darwinConfigurations nixosConfigurations; })
+// (import ./host {
+  inherit
+    inputs
+    pkgs
+    darwinConfigurations
+    nixosConfigurations
+    ;
+})
 // {
   managed-file-cache = import ./managed-files/managed-file-cache.nix { inherit pkgs; };
 }

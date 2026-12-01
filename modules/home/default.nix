@@ -31,7 +31,7 @@ in
   manual.manpages.enable = false;
 
   home = {
-    stateVersion = "26.05";
+    stateVersion = lib.mkDefault (values.homeStateVersion or "26.05");
 
     sessionVariables = {
       XDG_CACHE_HOME = config.xdg.cacheHome;

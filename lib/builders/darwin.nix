@@ -33,6 +33,7 @@
             inherit hostname;
           };
           nixpkgs.pkgs = lib.mkDefault pkgs;
+          system.stateVersion = lib.mkDefault (hostConfig.stateVersion or 6);
         }
         inputs.determinate.darwinModules.default
         {

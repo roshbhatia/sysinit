@@ -2,7 +2,7 @@
   description = "Host-specific configuration consuming roshbhatia/sysinit";
 
   inputs = {
-    sysinit.url = "github:roshbhatia/sysinit";
+    sysinit.url = "github:roshbhatia/sysinit/stable";
 
     darwin.follows = "sysinit/darwin";
     determinate.follows = "sysinit/determinate";

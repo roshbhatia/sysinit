@@ -34,11 +34,16 @@ in
         inherit (hostConfig) system;
         overlays = mkOverlays;
       };
-      values = (hostConfig.values or { }) // {
-        inherit hostname;
-        user.username = hostConfig.username;
-        isDesktop = hostConfig.desktop or false;
-      };
+      values =
+        (hostConfig.values or { })
+        // {
+          inherit hostname;
+          user.username = hostConfig.username;
+          isDesktop = hostConfig.desktop or false;
+        }
+        // lib.optionalAttrs (hostConfig ? homeStateVersion) {
+          inherit (hostConfig) homeStateVersion;
+        };
 
       platform = hostConfig.platform or null;
       profile = hostConfig.profile or "workstation";

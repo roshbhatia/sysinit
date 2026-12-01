@@ -1,10 +1,11 @@
 {
   config,
+  lib,
   ...
 }:
 
 {
-  launchd.user.agents.ollama = {
+  launchd.user.agents.ollama = lib.mkIf config.homebrew.enable {
     serviceConfig = {
       Label = "com.ollama.default";
       ProgramArguments = [

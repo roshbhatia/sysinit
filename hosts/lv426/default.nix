@@ -4,9 +4,16 @@
   system = "aarch64-darwin";
   platform = "darwin";
   profile = "workstation";
+  stateVersion = 6;
+  homeStateVersion = "26.05";
   extraModules = [
     ../../features/system-upgrade/public-remote.nix
-    { services.comin.enable = true; }
+    ./builders.nix
+    {
+      services.comin.enable = true;
+      homebrew.enable = true;
+      homebrew.onActivation.cleanup = "uninstall";
+    }
   ];
   inherit (personal) username;
   values = {

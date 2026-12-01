@@ -54,12 +54,6 @@
       narinfo-cache-negative-ttl = 60;
     };
 
-    gc = {
-      automatic = true;
-      dates = "daily";
-      options = "--delete-old";
-    };
-
     optimise = {
       automatic = true;
       dates = [ "weekly" ];
@@ -153,8 +147,6 @@
     packages = [ pkgs.terminus_font ];
     earlySetup = true;
   };
-
-  system.stateVersion = lib.mkDefault "26.05";
 
   time.timeZone = lib.mkDefault "America/Los_Angeles";
   i18n.defaultLocale = "en_US.UTF-8";

@@ -1,4 +1,5 @@
 {
+  inputs,
   pkgs,
   darwinConfigurations,
   nixosConfigurations,
@@ -64,4 +65,7 @@ in
       import ./system-generation-prune.nix { inherit pkgs; }
     else
       evalOnly "system-generation-prune-not-applicable";
+}
+// lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux") {
+  nixos-rollback = import ./nixos-rollback.nix { inherit pkgs inputs; };
 }

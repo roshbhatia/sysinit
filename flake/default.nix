@@ -57,10 +57,11 @@ let
   };
 
   mkPkgs = { system, ... }: (getSystem system).allModuleArgs.pkgs;
-  standaloneProfiles = [
-    "dev"
-    "minimal"
-  ];
+  standaloneStateVersions = {
+    dev = "26.05";
+    minimal = "26.05";
+  };
+  standaloneProfiles = builtins.attrNames standaloneStateVersions;
   outputs = {
     inherit darwinConfigurations;
     nixosConfigurations = nixosWorkstationConfigurations;
@@ -114,6 +115,7 @@ let
             name = "${profile}-${system}";
             value = buildHome {
               inherit system profile;
+              stateVersion = standaloneStateVersions.${profile};
               inherit (personal) username;
               hostname = "standalone";
               values = {
@@ -159,6 +161,7 @@ in
       devShells = import ./dev-shells.nix { inherit pkgs; };
       checks = import ../checks {
         inherit
+          inputs
           system
           pkgs
           darwinConfigurations

@@ -101,11 +101,9 @@ in
   );
 
   homebrew = {
-    enable = true;
     onActivation = {
       autoUpdate = false;
       upgrade = false;
-      cleanup = "uninstall";
     };
     global = {
       brewfile = true;

@@ -10,7 +10,7 @@ in
   script = ./system-generation-prune.nu;
   sources = [ ../lib/process.nu ];
   arguments = [
-    ../../modules/darwin/prune-system-generations.sh
+    ../../features/system-upgrade/prune-system-generations.sh
     racer
     pkgs.hello
     pkgs.jq

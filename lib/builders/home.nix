@@ -12,6 +12,7 @@
       hostname,
       profile ? "dev",
       theme ? false,
+      stateVersion ? "26.05",
       values ? { },
     }:
     let
@@ -53,7 +54,7 @@
         ../../modules/home
         {
           home = {
-            inherit username homeDirectory;
+            inherit username homeDirectory stateVersion;
           };
 
           sysinit = {

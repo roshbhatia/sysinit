@@ -32,6 +32,7 @@
             inherit hostname;
           };
           nixpkgs.pkgs = lib.mkDefault pkgs;
+          system.stateVersion = lib.mkDefault (hostConfig.stateVersion or "26.05");
         }
         {
           config.sysinit.user.username = hostConfig.username;

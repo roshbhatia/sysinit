@@ -42,6 +42,8 @@ in
     system = "x86_64-linux";
     platform = "linux";
     profile = "workstation";
+    stateVersion = "26.05";
+    homeStateVersion = "26.05";
     desktop = true;
     inherit username hardware;
     values = {
