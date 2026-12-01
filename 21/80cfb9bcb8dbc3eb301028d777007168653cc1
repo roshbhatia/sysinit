@@ -1,0 +1,29 @@
+checks/fixtures/nushell-extern-command.nu
+  s_ce3bd8b44c9fed::t_566b2a8911b597 14
+features/nushell/externs/agents.nu
+  s_ce3bd8b44c9fed::t_b711c055d96a99 4,14
+  s_ce3bd8b44c9fed::t_566b2a8911b597 1-3,5-13,15-53
+checks/fixtures/nushell-extern-cases.nuon
+  s_ce3bd8b44c9fed::t_e05d9ad1c46f82 23
+  s_ce3bd8b44c9fed::t_566b2a8911b597 22
+checks/shell/nushell-externs.nu
+  s_ce3bd8b44c9fed::t_e05d9ad1c46f82 120-122,124-133
+  s_ce3bd8b44c9fed::t_566b2a8911b597 107-116
+  s_ce3bd8b44c9fed::t_b711c055d96a99 123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2180cfb9bcb8dbc3eb301028d777007168653cc1",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
