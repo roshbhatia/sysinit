@@ -104,10 +104,33 @@ def main [module: path, fixture: path, cases_file: path] {
             assert equal (success $module 'gh --repo fixture/repo pr list | collect | to json --raw' | from json) 'native text'
             assert equal (success $module 'let runs = gh run list --limit 3; $runs.name | to json --raw' | from json) fixture
             assert equal (last-arguments | last 2) [--limit '3']
+            for invocation in [
+                {code: 'agents info codex', args: [agents info codex]}
+                {code: 'agents center', args: [agents center]}
+                {code: 'agents attention --focus pane:fixture arrakis', args: [agents attention --focus 'pane:fixture' arrakis]}
+                {code: 'agents codex --model "fixture model"', args: [agents codex --model 'fixture model']}
+                {code: 'agents threads --all --print', args: [agents threads --all --print]}
+            ] {
+                assert equal (success $module $invocation.code | str trim) 'native text'
+                assert equal (last-arguments) $invocation.args $invocation.code
+            }
             let invalid = evaluate $module 'gh run list --limit invalid | collect'
             assert ($invalid.exit_code != 0)
             assert ($invalid.stderr | str contains int)
-            for command in ['gh pr list' 'threads list' 'docker ps'] {
+            with-env {EXTERN_DATA: '[{"name":"fixture-harness","label":"Fixture Harness"}]'} {
+                for completion in [
+                    {input: 'agents i', item: 'agents info'}
+                    {input: 'agents fixture-', item: 'fixture-harness'}
+                    {input: 'agents info fixture-', item: 'fixture-harness'}
+                    {input: 'agents info --j', item: '--json'}
+                ] {
+                    let source = $'use ($module | to json --raw) *' + "\n" + $completion.input
+                    $source | save --force completions.nu
+                    let suggestions = ^$nu.current-exe --no-config-file --ide-complete ($source | str length) completions.nu | from json
+                    assert ($completion.item in $suggestions.completions) $completion.input
+                }
+            }
+            for command in ['gh pr list' 'threads list' 'docker ps' 'agents info codex'] {
                 with-env {EXTERN_FAIL: '1'} { assert ((evaluate $module $'($command) | collect' | get exit_code) != 0) }
                 if $command != 'docker ps' {
                     with-env {EXTERN_BAD_JSON: '1'} { assert ((evaluate $module $'($command) | collect' | get exit_code) != 0) }

@@ -1,3 +1,56 @@
+# Use the same catalog as the launcher, including registered harnesses absent from PATH.
+def agent-harnesses [] {
+  try {
+    ^agents list --all | complete | get stdout | from json --strict | each {|harness|
+      {value: $harness.name, description: $harness.label}
+    }
+  } catch {
+    []
+  }
+}
+
+# Launch a harness, forwarding arguments unchanged.
+export extern agents [
+  harness?: string@agent-harnesses
+  --help(-h)
+  ...args: string
+]
+
+# List registered harnesses as JSON. A Nushell pipeline receives records.
+@structured [] { from json --strict }
+export extern "agents list" [
+  --all                          # Include unavailable harnesses
+  --details                      # Include registry capabilities
+  --help(-h)
+]
+
+# Inspect harnesses and recent sessions. A Nushell pipeline receives a record.
+@structured [--json] { from json --strict }
+export extern "agents info" [
+  harness?: string@agent-harnesses
+  --json                         # Write JSON
+  --help(-h)
+]
+
+# Show live agents and optionally focus a pane.
+export extern "agents attention" [
+  --json                         # Write JSON
+  --focus: string                # Focus a live pane by mux address
+  --help(-h)
+  ...hosts: string
+]
+
+# Open the Agent Command Center in the current pane.
+export extern "agents center" [
+  --help(-h)
+]
+
+# Browse captured conversations with threads.
+@complete external
+export extern "agents threads" [
+  ...args: string
+]
+
 # Pick a captured thread in the current folder, then resume, fork, or inspect it.
 @complete external
 export extern threads [

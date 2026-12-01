@@ -19,6 +19,8 @@
  ["cargo metadata --no-deps" [cargo metadata --format-version "1"] record]
  ["pueue status status=running" [pueue status --json] record]
  ["colima list" [colima list --json] objects]
+ ["agents list --all --details" [agents list --all --details] array]
+ ["agents info codex" [agents info --json codex] record]
  ["atuin threads list" [atuin threads list --style json] array]
  ["atuin threads show latest" [atuin threads show --style json] record]
  ["atuin threads search fixture" [atuin threads search --style json] array]

@@ -11,7 +11,7 @@ def --wrapped main [...arguments: string] {
         print 'invalid JSON'
     } else if ($env.EXTERN_EMPTY? | default '') != '' {
         return
-    } else if ([--json --format --format-version --style -o] | any {|flag| $flag in $arguments}) or 'inspect' in $arguments {
+    } else if ($env.EXTERN_TEST_COMMAND == agents and $arguments.0? == list) or ([--json --format --format-version --style -o] | any {|flag| $flag in $arguments}) or 'inspect' in $arguments {
         print $env.EXTERN_DATA
     } else {
         print 'native text'
