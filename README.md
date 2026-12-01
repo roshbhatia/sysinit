@@ -113,9 +113,10 @@ This flake pins both repositories and supplies host settings.
 
 ## Agent Command Center
 
-Open **Agent Command Center** from the WezTerm palette, or run
-`agents center` from a pane. It uses `ty shortcut agents center` to keep the originating
-pane as context and uses the same placement rules as Leaf and Reviewr.
+Run `agents center` in the current terminal. To open it beside the
+originating pane, use **Open Agent Command Center** in the WezTerm palette
+or run `ty shortcut agents center`. Both views use the current session as
+context. Leaf and Reviewr use the shared preview placement rules.
 
 - `1` shows agent attention and PRs awaiting review. `2` shows sessions and
   tasks related to the originating pane. `3` opens the Taskwarrior board.

@@ -25,7 +25,7 @@ def --wrapped main [...args: string] {
     {args: $args, cwd: $env.PWD} | to json --raw
 }'
 
-        for command in [fixture-pi fixture-codex threads] {
+        for command in [fixture-pi fixture-codex threads task-board] {
             $fixture | str replace NU $nu.current-exe | save ($bin | path join $command)
 
             chmod +x ($bin | path join $command)
@@ -45,8 +45,6 @@ def --wrapped main [...args: string] {
         do $report $local_pane pi done project
     } else if $args == [panes --addresses] {
         {panes: [$local_pane]} | to json --raw | print
-    } else if ($args | take 3) == [shortcut agents center] {
-        $args | to json --raw | print
     } else if $args.1? == present or (($args | last) | str contains "ty pane focus") {
         ($args | to json --raw) + "\n" | save --append $env.ATTENTION_LOG
     } else if $args.5? == arrakis {
@@ -108,10 +106,9 @@ def --wrapped main [...args: string] {
             assert equal $threads.args [--all --print]
             assert equal $threads.cwd $worktree
 
-            assert equal (^$nu.current-exe --no-config-file $script center | from json) [shortcut agents center]
-            assert equal (^$nu.current-exe --no-config-file $script center $local_address | from json) [
-                shortcut agents center $local_address
-            ]
+            let center = ^$nu.current-exe --no-config-file $script center | from json --strict
+            assert equal $center.args [--center]
+            assert equal $center.cwd $worktree
 
             let attention = ^$nu.current-exe --no-config-file $script attention --json arrakis offline | from json --strict
             assert equal ($attention.agents | get host) [arrakis local]
