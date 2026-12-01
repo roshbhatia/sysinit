@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
@@ -76,7 +77,7 @@ let
     recencyFile = "${home}/.local/state/sysinit/launcher_recency.json";
     emojiFile = "${home}/.local/state/sysinit/launcher_emoji.json";
     wezterm = "${pkgs.wezterm}/bin/wezterm";
-    sy = "/etc/profiles/per-user/${config.home.username}/bin/sy";
+    weztermStateDir = "${home}/.local/state/wezterm";
     fftabs = "${pkgs.firefox-tabs}/bin/firefox-tabs";
     firefoxProfileRoot = "${home}/Library/Application Support/Firefox/Profiles";
     bat = "${pkgs.bat}/bin/bat";
@@ -160,7 +161,7 @@ in
   config = {
     sysinit.hammerspoon.appExcludes = lib.mkBefore defaultAppExcludes;
 
-    launchd.agents.hammerspoon = {
+    launchd.agents.hammerspoon = lib.mkIf osConfig.homebrew.enable {
       enable = true;
       config = {
         ProgramArguments = [
@@ -181,7 +182,13 @@ in
     };
 
     home.file = {
-      ".hammerspoon/Spoons/CommandPalette.spoon".source = pkgs.command-palette;
+      ".hammerspoon/Spoons/CommandPalette.spoon".source = pkgs.command-palette.overrideAttrs (old: {
+        nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.patch ];
+        buildCommand = old.buildCommand + ''
+          chmod u+w "$out/command_palette" "$out/command_palette/init.lua"
+          patch -d "$out" -p1 < ${./command-palette-terminal-source.patch}
+        '';
+      });
       ".hammerspoon/init.lua".source = ./init.lua;
       ".hammerspoon/lua".source = ./lua;
       ".config/sysinit/launcher_config.json".source =

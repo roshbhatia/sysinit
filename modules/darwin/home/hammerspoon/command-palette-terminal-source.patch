@@ -1,0 +1,32 @@
+--- a/command_palette/init.lua
++++ b/command_palette/init.lua
+@@ -248,4 +248,7 @@
+ ---@param cb fun(rows: table[])
+ local function pane_rows(cb)
++  if settings().terminalRows then
++    return cb(settings().terminalRows())
++  end
+   local wezterm = settings().wezterm
+   if wezterm == nil then
+@@ -732,4 +735,6 @@
+   if choice.kind == "app" then
+     run({ "/usr/bin/open", "-a", choice.path })
++  elseif choice.kind == "terminal-target" then
++    settings().activateTerminalRow(choice)
+   elseif choice.kind == "pane" then
+     local wezterm = settings().wezterm
+@@ -801,5 +806,5 @@
+   local parts = {}
+   for index, row in ipairs(rows) do
+-    parts[index] = (row.text or "") .. "\1" .. (row.detail or "")
++    parts[index] = (row.id or "") .. "\1" .. (row.text or "") .. "\1" .. (row.detail or "")
+   end
+   return table.concat(parts, "\2")
+@@ -907,4 +912,7 @@
+     return
+   end
++  if settings().terminalRows then
++    refresh_live()
++  end
+   panel.show()
+ end

@@ -92,6 +92,7 @@ in
     links.configure_hyperlinks(config)
     ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
       dofile("${./clipboard.lua}")(config)
+      dofile("${./session-tree-export.lua}")("${config.home.homeDirectory}/.local/state/wezterm")
     ''}
     return config
   '';
