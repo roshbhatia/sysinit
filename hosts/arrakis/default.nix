@@ -34,5 +34,8 @@ in
   extraModules = [
     nixosFeatures.remoteBuild
     nixosFeatures.screenSharing
+    ({ config, ... }: {
+      home-manager.users.${config.sysinit.user.username}.sysinit.queue.enable = true;
+    })
   ];
 }
