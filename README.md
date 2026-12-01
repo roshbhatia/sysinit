@@ -26,9 +26,21 @@ A build checks the configuration without activating it. A switch applies it.
 Use the installed `nh` for routine builds and switches.
 
 After the first switch with Comin enabled, NixOS hosts and the personal Mac
-pull from `stable`. CI advances that branch after verification. Comin builds
-the host configuration using the published lockfile and switches only after a
-successful build. Use `comin status` to inspect deployments and pending reboots.
+pull from `stable`. CI advances that branch after building the same revision's
+system closures and standalone Home Manager profiles on their native platforms.
+Comin switches only after a successful build. Use `comin status` to inspect
+deployments and pending reboots.
+
+Comin retains five successful boot entries. System profile pruning retains the
+current generation, four recent alternatives, and any separate NixOS booted
+generation. For an automatic fleet
+rollback, revert the failing change on `main` and let the normal checks and
+promotion publish the revert. For a host-local recovery, use a retained
+generation and verify `/run/current-system` and the affected services. Check
+`comin status` after recovery to see whether another deployment is pending.
+
+System and Home Manager `stateVersion` values belong to host or profile
+definitions. Review changes to them as compatibility migrations.
 
 Arda uses a [separately pinned Nix-on-Droid flake](hosts/arda) inside the same
 checkout. On the tablet, run `nix-on-droid switch --flake ./hosts/arda#arda`
@@ -148,9 +160,30 @@ steps. Run `nix fmt -- path/to/script.nu` to format one script.
 ## Create a separate host repository
 
 ```sh
-nix flake init -t github:roshbhatia/sysinit#discrete
+nix flake init -t github:roshbhatia/sysinit/stable#discrete
 ```
 
 The [discrete template](templates/discrete) consumes this flake and keeps host settings
 in a separate repository. Its `sysinit.lib.mkHostLib inputs` call supplies host
 builders with the consuming flake's input overrides.
+
+On Apple Silicon, install Determinate Nix first. Set the username and hostname in
+`hosts/default.nix`, create a lock file with `nix flake lock`, and commit the
+generated configuration and lock file together. The template leaves Homebrew
+disabled and preserves the macOS defaults for sudo and download quarantine.
+Enable Homebrew explicitly after installing it if the host should manage a
+Brewfile.
+
+## Bootstrap cloud tools
+
+On x86-64 Linux with Git and curl, run as root or with sudo access. Pass the
+commit currently published to `stable`:
+
+```sh
+revision=$(git ls-remote --exit-code https://github.com/roshbhatia/sysinit.git refs/heads/stable | cut -f1)
+bash hack/cloud-setup.sh "$revision"
+```
+
+For environment setup hooks, set `SYSINIT_REVISION` to the same full SHA. The
+bootstrap checks the revision against `stable` before installing anything,
+verifies the pinned installer checksum, and builds the tools from the exact SHA.

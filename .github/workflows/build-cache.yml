@@ -11,6 +11,7 @@ on:
       - "overlays/**"
       - "pkgs/**"
       - "modules/**"
+      - "features/**"
       - "_sources/**"
       - "nvfetcher.toml"
       - ".github/workflows/build-cache.yml"
@@ -40,7 +41,7 @@ jobs:
             system: aarch64-linux
     runs-on: ${{ matrix.system == 'x86_64-linux' && github.ref == 'refs/heads/main' && fromJSON('["self-hosted", "Linux", "X64", "arrakis", "nix"]') || matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Free disk space
         if: runner.os == 'Linux' && runner.environment != 'self-hosted'
@@ -50,7 +51,7 @@ jobs:
             "$AGENT_TOOLSDIRECTORY" || true
           df -h /
 
-      - uses: DeterminateSystems/nix-installer-action@v23
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
         if: runner.environment != 'self-hosted'
 
       - uses: ./.github/actions/cachix
