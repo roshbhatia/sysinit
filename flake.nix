@@ -141,6 +141,10 @@
     wezterm-fork.url = "github:roshbhatia/wezterm/f31ff74ed729eb87455a623389aa0e73473bbd63?dir=nix";
     sysinit-wezterm = {
       url = "github:roshbhatia/sysinit.wezterm/20250054ba9b6df25ce23441846250ea3801aea9";
+      inputs.session-tree = {
+        url = "github:roshbhatia/session-tree.wezterm/88aba30a1fa16cbe73717e058630525efcca046c";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
       inputs.nixpkgs.follows = "nixpkgs";
     };
     sysinit-nvim = {

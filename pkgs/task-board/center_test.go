@@ -240,7 +240,7 @@ func TestCenterFollowsSelectedFileAndKeepsDraftOnFailure(t *testing.T) {
 	if duplicate != nil {
 		t.Fatal("double submit")
 	}
-	next, _ = next.Update(replyResult{os.ErrPermission})
+	next, _ = next.Update(replyResult{err: os.ErrPermission})
 	if next.(center).draft.Value() != "please retry" || next.(center).recipient.SessionID != id {
 		t.Fatal("lost failed draft")
 	}
@@ -375,5 +375,85 @@ printf '%s' "${4#--message=}" > "$REPLY_BODY"`,
 	got, err := os.ReadFile(os.Getenv("REPLY_BODY"))
 	if err != nil || string(got) != message {
 		t.Fatal(string(got), err)
+	}
+}
+
+func TestCenterTracksAcknowledgedReplyOnItsOwnHost(t *testing.T) {
+	m := newCenter("", "", false)
+	row := centerRow{ID: "remote", Agent: "opencode", SessionID: "ses_same", Host: "arrakis", remote: true, Status: "working", Title: "Fix router retries"}
+	other := row
+	other.ID, other.Host, other.remote = "local", "local", false
+	m.data.rows = []centerRow{row, other}
+	m.recipient = &row
+	m.draft.SetValue("Run the tests")
+	next, _ := m.Update(replyResult{messageID: "msg_reply"})
+	m = next.(center)
+	if m.selected().Status != "queued" || m.rows()[1].Status != "working" {
+		t.Fatal(m.rows())
+	}
+	poll := func(c conversation) {
+		next, _ := m.Update(conversationLoaded{generation: m.generation, data: c})
+		m = next.(center)
+	}
+	poll(conversation{status: "done", messages: []observedMessage{{id: "msg_older", text: "Run the tests"}}})
+	if m.selected().Status != "queued" {
+		t.Fatal("an older turn consumed the queued receipt")
+	}
+	poll(conversation{status: "waiting", reason: "Allow nix build?", messages: []observedMessage{{id: "msg_older"}}})
+	if !strings.Contains(m.View(), "Allow nix build?") || len(m.pending[row.sessionKey()]) != 1 {
+		t.Fatal(m.View())
+	}
+	poll(conversation{status: "working", messages: []observedMessage{{id: "msg_reply"}}})
+	if m.selected().Status != "working" || len(m.pending[row.sessionKey()]) != 0 {
+		t.Fatal(m.View())
+	}
+	poll(conversation{status: "done"})
+	if m.selected().Status != "done" || m.selected().ID != "remote" {
+		t.Fatal(m.rows())
+	}
+}
+
+func TestCodexTurnEvidence(t *testing.T) {
+	var c conversation
+	c.readCodex([]byte(`{"type":"event_msg","payload":{"type":"task_started","turn_id":"t"}}
+{"timestamp":"2026-12-02T10:00:00Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Build it"}]}}
+{"type":"response_item","payload":{"type":"function_call","name":"functions.request_user_input","call_id":"q","arguments":"{\"questions\":[{\"question\":\"Which host?\"}]}"}}
+{"type":"event_msg","payload":{"type":"token_count"}}
+{"type":"response_item","payload":{"type":"function_call_output","call_id":"other"}}`))
+	if c.status != "waiting" || c.reason != "Which host?" || len(c.messages) != 1 || c.messages[0].at.IsZero() {
+		t.Fatal(c)
+	}
+	var completed conversation
+	completed.readCodex([]byte(`{"type":"event_msg","payload":{"type":"task_complete","turn_id":"t"}}`))
+	if completed.status != "done" {
+		t.Fatal(completed)
+	}
+}
+
+func TestOpenCodePendingPermission(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	script := `#!/bin/sh
+case "$2" in
+session.message.list) echo '{"data":[{"id":"old","type":"idle","outcome":"succeeded"}]}' ;;
+session.active) echo '{"data":{"ses_child":{"type":"running"}}}' ;;
+session.form.list) echo '{"data":[{"id":"form_child","sessionID":"ses_child","title":"Other question"}]}' ;;
+session.permission.list) echo '{"data":[{"id":"perm_root","sessionID":"ses_root","message":"Allow build?"}]}' ;;
+session.permission.reply) [ "$4" = "sessionID=ses_root" ] && [ "$6" = "requestID=perm_root" ] && [ "$8" = '{"decision":"reject"}' ] ;;
+*) exit 2 ;;
+esac`
+	if err := os.WriteFile(filepath.Join(dir, "opencode"), []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+	row := centerRow{Host: "local", Agent: "opencode", SessionID: "ses_root"}
+	c, err := readConversation(row, conversation{})
+	if err != nil || c.status != "waiting" || c.reason != "Allow build?" {
+		t.Fatal(c, err)
+	}
+	if result := c.input.send(row, "run the build")().(replyResult); result.err == nil {
+		t.Fatal("ordinary text made a permission decision")
+	}
+	if result := c.input.send(row, "reject")().(replyResult); result.err != nil {
+		t.Fatal(result.err)
 	}
 }

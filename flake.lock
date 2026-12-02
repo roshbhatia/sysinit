@@ -1585,22 +1585,21 @@
     "session-tree": {
       "inputs": {
         "nixpkgs": [
-          "sysinit-wezterm",
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1795405699,
-        "narHash": "sha256-n8ZnjpJIceX5KksD2vNzXBtcXKyEpCgCERXf0yBfG6A=",
+        "lastModified": 1796250218,
+        "narHash": "sha256-ZzsrFdf/wY6C7JBkqSRNIjx5js9z48i5BD6ShBVvOKc=",
         "owner": "roshbhatia",
         "repo": "session-tree.wezterm",
-        "rev": "b9ce1b90c81c74fd5b7a96719d8cec8cee19a416",
+        "rev": "88aba30a1fa16cbe73717e058630525efcca046c",
         "type": "github"
       },
       "original": {
         "owner": "roshbhatia",
         "repo": "session-tree.wezterm",
-        "rev": "b9ce1b90c81c74fd5b7a96719d8cec8cee19a416",
+        "rev": "88aba30a1fa16cbe73717e058630525efcca046c",
         "type": "github"
       }
     },

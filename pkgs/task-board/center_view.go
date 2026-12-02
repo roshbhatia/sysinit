@@ -131,6 +131,9 @@ func (m *center) updateInspector() {
 			hints := m.actionHints(*row, m.data.findTask(row.TaskID))
 			if row.canReply() {
 				hints = append(hints, "m Reply")
+				if m.conversation.input.id != "" {
+					hints = append(hints, "a Answer request")
+				}
 			}
 			if len(hints) > 0 {
 				lines = append(lines, "", "Selected session", strings.Join(hints, "    "))
@@ -170,6 +173,9 @@ func (m *center) updateInspector() {
 			heading = centerStatus(row.Status)
 		}
 		lines := []string{title.Render(cell.Truncate(clean(heading), width))}
+		if n := len(m.pending[row.sessionKey()]); n > 0 {
+			lines = append(lines, warning.Render(cell.Truncate(fmt.Sprintf("Reply queued · %d awaiting pickup", n), width)))
+		}
 
 		// Keep the task and response visible together in a stacked preview.
 		roomy := height >= 15
@@ -186,6 +192,9 @@ func (m *center) updateInspector() {
 			lines = append(lines, muted.Render(fmt.Sprintf("%-*s", labelWidth, label))+strings.ReplaceAll(excerpt, "\n", "\n"+strings.Repeat(" ", labelWidth)))
 		}
 		replyLines := max(2, min(8, height/3))
+		if (row.Status == "waiting" || row.Status == "failed") && row.Reason != "" {
+			section(centerStatus(row.Status), row.Reason, 4)
+		}
 		if row.Status == "waiting" && reply != "" {
 			section("Latest reply", reply, replyLines)
 			section(label, request, 3)
@@ -196,7 +205,7 @@ func (m *center) updateInspector() {
 		if tool != "" {
 			section("Latest tool", tool, 2)
 		}
-		if row.Reason != "" && row.Reason != tool {
+		if row.Reason != "" && row.Reason != tool && row.Status != "waiting" && row.Status != "failed" {
 			section("Activity", row.Reason, 2)
 		}
 		section("Output", output, 6)
@@ -381,6 +390,9 @@ func (m center) View() string {
 	}
 	if row := m.selected(); row != nil && row.canReply() {
 		primary = "m Reply  ·  " + primary
+		if m.conversation.input.id != "" {
+			primary = "a Answer request  ·  " + primary
+		}
 	}
 	if m.keyHelp {
 		context = ""
@@ -395,8 +407,12 @@ func (m center) View() string {
 		primary = m.draft.View()
 		footer = "Enter queue reply  ·  Esc discard"
 		context = "Reply to " + m.recipient.Agent + " on " + m.recipient.Host + " · " + clean(m.recipient.Title) + " · " + m.recipient.SessionID
+		if m.answering.id != "" {
+			context = m.recipient.Reason
+			footer = m.answering.hint + "  ·  Enter submit  ·  Esc discard"
+		}
 		if m.sending {
-			footer = "Queueing reply…"
+			footer = m.message
 		}
 	}
 	return strings.Join([]string{header, navigation, cell.Truncate(context, m.width), body,
@@ -444,8 +460,15 @@ func (m center) centerList(width, height int) string {
 			lines = append(lines, style.Render(cell.Truncate("  "+clean(status), width)))
 		}
 		name := clean(row.Title)
-		if row.Request != "" {
+		if name == "" && row.Request != "" {
 			name = clean(row.Request)
+		}
+		if width >= 18 {
+			state := centerStatus(row.Status)
+			room := width - 6 - cell.Width(state)
+			if room >= 5 {
+				name = cell.Truncate(name, room) + " · " + state
+			}
 		}
 		if i == m.selection {
 			selectedLine = len(lines)

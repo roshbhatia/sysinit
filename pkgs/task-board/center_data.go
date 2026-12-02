@@ -29,6 +29,7 @@ type centerRow struct {
 	Title        string `json:"title"`
 	Host         string `json:"host"`
 	Workspace    string `json:"workspace"`
+	PaneTitle    string `json:"pane_title"`
 	MuxWorkspace string `json:"pane_workspace"`
 	Agent        string `json:"agent"`
 	Status       string `json:"status"`
@@ -193,7 +194,7 @@ func addCapturedThreads(rows []centerRow, threads []capturedThread, host, home, 
 		}
 		row := &rows[i]
 		row.capture, row.lastReply, row.messages = thread.Capture, thread.LastReply, thread.Messages
-		if name, _, _ := strings.Cut(strings.TrimSpace(thread.Preview), "\n"); name != "" && row.TaskID == "" {
+		if name, _, _ := strings.Cut(strings.TrimSpace(thread.Preview), "\n"); name != "" && row.TaskID == "" && row.PaneTitle == "" {
 			row.Title = name
 		}
 		if row.Title == "" {
@@ -312,6 +313,21 @@ func readCenter(origin string, filters filters, machines []string) centerData {
 		row.ID = fmt.Sprintf("%s:%d", row.Host, row.PaneID)
 		if row.Address != "" {
 			row.ID = row.Address
+		}
+		if row.PaneTitle != "" {
+			parts := strings.Split(row.PaneTitle, " | ")
+			if len(parts) >= 4 && strings.EqualFold(parts[len(parts)-2], row.Agent) {
+				row.PaneTitle = strings.Join(parts[1:len(parts)-2], " | ")
+			}
+			if strings.EqualFold(row.PaneTitle, row.Agent) {
+				row.PaneTitle = ""
+			}
+			if row.Title == "" {
+				row.Title = row.PaneTitle
+			}
+		}
+		if row.Title == "" {
+			row.Title = row.Request
 		}
 		if row.Title == "" {
 			row.Title = row.Repo

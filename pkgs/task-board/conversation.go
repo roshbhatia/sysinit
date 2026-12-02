@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -18,7 +19,48 @@ import (
 
 type exchange struct{ role, text string }
 
+type observedMessage struct {
+	id, text string
+	at       time.Time
+}
+
+type inputRequest struct {
+	kind, id, field, hint string
+}
+
+func (r inputRequest) send(row centerRow, value string) tea.Cmd {
+	return func() tea.Msg {
+		var body []byte
+		var param, operation string
+		switch r.kind {
+		case "permission":
+			if value != "once" && value != "reject" {
+				return replyResult{err: errors.New("enter once to allow this request or reject to deny it")}
+			}
+			param, operation = "requestID=", "session.permission.reply"
+			body, _ = json.Marshal(map[string]string{"decision": value})
+		case "form":
+			param, operation = "formID=", "session.form.reply"
+			var answer map[string]any
+			if r.field != "" {
+				answer = map[string]any{r.field: value}
+			} else if json.Unmarshal([]byte(value), &answer) != nil || answer == nil {
+				return replyResult{err: errors.New("enter a JSON object with the form field names")}
+			}
+			body, _ = json.Marshal(map[string]any{"answer": answer})
+		default:
+			return replyResult{err: errors.New("no pending request")}
+		}
+		_, _, err := runAt(row.Host, "opencode", "api", operation, "--param", "sessionID="+row.SessionID, "--param", param+r.id, "--data", string(body))
+		return replyResult{err: err}
+	}
+}
+
 type conversation struct {
+	input          inputRequest
+	status, reason string
+	statusAt       time.Time
+	messages       []observedMessage
 	events         []exchange
 	source         string
 	captureUpdated time.Time
@@ -44,10 +86,19 @@ func (c *conversation) add(role, value string) {
 
 var codexID = regexp.MustCompile(`^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$`)
 
-func codexConversation(id string) (conversation, error) {
+func codexConversation(machine, id string) (conversation, error) {
 	c := conversation{source: "Codex session file"}
 	if !codexID.MatchString(id) {
 		return c, errors.New("invalid Codex thread ID")
+	}
+	if machine != "local" {
+		const recent = `set -- "${CODEX_HOME:-$HOME/.codex}"/sessions/*/*/*/rollout-*-"$1".jsonl
+[ "$#" = 1 ] && [ -f "$1" ] && tail -c 2097152 "$1"`
+		data, _, err := runAt(machine, "sh", "-c", recent, "sh", id)
+		if err == nil {
+			c.readCodex(data)
+		}
+		return c, err
 	}
 	root := os.Getenv("CODEX_HOME")
 	if root == "" {
@@ -79,19 +130,44 @@ func codexConversation(id string) (conversation, error) {
 	if start > 0 {
 		_, data, _ = bytes.Cut(data, []byte("\n"))
 	}
+	c.readCodex(data)
+	return c, nil
+}
+
+func (c *conversation) readCodex(data []byte) {
+	var questionID string
 	for line := range bytes.SplitSeq(data, []byte("\n")) {
 		var event struct {
-			Type    string
-			Payload struct {
+			Type      string
+			Timestamp time.Time
+			Payload   struct {
 				Type, Role, Channel, Name string
 				Content                   []struct{ Type, Text string }
-				Arguments, Input          string
+				Arguments, Input, Message string
+				CallID                    string `json:"call_id"`
 			}
 		}
-		if json.Unmarshal(line, &event) != nil || event.Type != "response_item" {
+		if json.Unmarshal(line, &event) != nil {
 			continue
 		}
 		p := event.Payload
+		if event.Type == "event_msg" {
+			switch p.Type {
+			case "task_started":
+				c.statusAt = event.Timestamp
+				c.status, c.reason, questionID = "working", "", ""
+			case "task_complete":
+				c.status, c.reason, questionID = "done", "", ""
+			case "turn_aborted":
+				c.status, c.reason, questionID = "interrupted", "", ""
+			case "error":
+				c.status, c.reason = "failed", p.Message
+			}
+			continue
+		}
+		if event.Type != "response_item" {
+			continue
+		}
 		switch p.Type {
 		case "message":
 			role := "You"
@@ -103,11 +179,21 @@ func codexConversation(id string) (conversation, error) {
 			for _, part := range p.Content {
 				if part.Type == "input_text" || part.Type == "output_text" {
 					c.add(role, part.Text)
+					if role == "You" && part.Type == "input_text" {
+						c.messages = append(c.messages, observedMessage{text: part.Text, at: event.Timestamp})
+					}
 				}
 			}
 		case "function_call", "custom_tool_call":
-			var args struct{ Cmd, Title string }
+			var args struct {
+				Cmd, Title string
+				Questions  []struct{ Question string }
+			}
 			_ = json.Unmarshal([]byte(p.Arguments), &args)
+			if (p.Name == "request_user_input" || p.Name == "functions.request_user_input") && len(args.Questions) > 0 {
+				c.statusAt = event.Timestamp
+				c.status, c.reason, questionID = "waiting", args.Questions[0].Question, p.CallID
+			}
 			if args.Cmd == "" && p.Input != "" {
 				for line := range strings.SplitSeq(p.Input, "\n") {
 					line = strings.TrimSpace(line)
@@ -118,9 +204,13 @@ func codexConversation(id string) (conversation, error) {
 				}
 			}
 			c.add("Tool", toolLabel(p.Name, args.Cmd, args.Title))
+		case "function_call_output":
+			if questionID != "" && questionID == p.CallID {
+				c.statusAt = event.Timestamp
+				c.status, c.reason, questionID = "working", "", ""
+			}
 		}
 	}
-	return c, nil
 }
 
 func toolLabel(name, command, title string) string {
@@ -186,8 +276,9 @@ func openCodeConversation(machine, id string) (conversation, error) {
 	c := conversation{source: "OpenCode session"}
 	page, err := readAtJSON[struct {
 		Data []struct {
-			Type, Text string
-			Content    []struct {
+			ID, Type, Text, Outcome string
+			Error                   struct{ Message string }
+			Content                 []struct {
 				Type, Text, Name string
 				State            struct{ Input json.RawMessage }
 			}
@@ -200,6 +291,17 @@ func openCodeConversation(machine, id string) (conversation, error) {
 		switch m.Type {
 		case "user":
 			c.add("You", m.Text)
+			c.messages = append(c.messages, observedMessage{id: m.ID, text: m.Text})
+			c.status, c.reason = "", ""
+		case "idle":
+			switch m.Outcome {
+			case "succeeded":
+				c.status = "done"
+			case "failed":
+				c.status, c.reason = "failed", m.Error.Message
+			case "interrupted":
+				c.status = "interrupted"
+			}
 		case "assistant":
 			for _, p := range m.Content {
 				switch p.Type {
@@ -213,6 +315,102 @@ func openCodeConversation(machine, id string) (conversation, error) {
 			}
 		}
 	}
+	// These snapshots include requests that predate opening the center.
+	var group sync.WaitGroup
+	var active bool
+	var question, permission string
+	var formRequest, permissionRequest inputRequest
+	var activeErr, questionErr, permissionErr error
+	group.Go(func() {
+		result, err := readAtJSON[struct {
+			Data map[string]struct{ Type string }
+		}](machine, "opencode", "api", "session.active")
+		active, activeErr = result.Data[id].Type == "running", err
+	})
+	group.Go(func() {
+		result, err := readAtJSON[struct {
+			Data []struct {
+				ID, SessionID, Title string
+				Fields               []struct {
+					Title, Key, Type string
+					Hidden           bool
+					Options          []struct{ Value string }
+				}
+			}
+		}](machine, "opencode", "api", "session.form.list", "--param", "sessionID="+id)
+		questionErr = err
+		for _, form := range result.Data {
+			if form.SessionID == id {
+				question = form.Title
+				var fields []string
+				external := false
+				for _, f := range form.Fields {
+					if f.Hidden {
+						continue
+					}
+					if f.Type == "external" {
+						external = true
+					}
+					fields = append(fields, f.Key+" ("+f.Type+")")
+					if f.Title != "" && f.Title != question {
+						question = strings.TrimSpace(question + "  " + f.Title)
+					}
+					var options []string
+					for _, option := range f.Options {
+						options = append(options, option.Value)
+					}
+					if len(options) > 0 {
+						question += " (" + strings.Join(options, ", ") + ")"
+					}
+				}
+				if form.ID != "" && !external {
+					formRequest = inputRequest{kind: "form", id: form.ID, hint: "JSON answers for " + strings.Join(fields, ", ")}
+					if len(form.Fields) == 1 && form.Fields[0].Type == "string" {
+						formRequest.field, formRequest.hint = form.Fields[0].Key, "Enter your answer"
+					}
+				}
+				if question == "" {
+					question = "Answer the pending form"
+				}
+				break
+			}
+		}
+	})
+	group.Go(func() {
+		result, err := readAtJSON[struct {
+			Data []struct {
+				ID, SessionID, Message, Action string
+				Resources                      []string
+			}
+		}](machine, "opencode", "api", "session.permission.list", "--param", "sessionID="+id)
+		permissionErr = err
+		for _, p := range result.Data {
+			if p.SessionID == id {
+				permission = p.Message
+				if p.ID != "" {
+					permissionRequest = inputRequest{kind: "permission", id: p.ID, hint: "Type once to allow this request or reject to deny it"}
+				}
+				if permission == "" {
+					permission = strings.TrimSpace("Allow "+p.Action+" "+strings.Join(p.Resources, ", ")) + "?"
+				}
+				break
+			}
+		}
+	})
+	group.Wait()
+	switch {
+	case permission != "":
+		c.status, c.reason, c.input = "waiting", permission, permissionRequest
+	case question != "":
+		c.status, c.reason, c.input = "waiting", question, formRequest
+	case activeErr != nil || questionErr != nil || permissionErr != nil:
+		c.status, c.reason = "unknown", "Live session state unavailable"
+	case active:
+		c.status, c.reason = "working", ""
+	case c.status == "":
+		c.status = "unknown"
+	}
+
 	return c, nil
 }
 
@@ -246,8 +444,9 @@ func readConversation(row centerRow, previous conversation) (conversation, error
 		var err error
 		switch row.Agent {
 		case "codex":
-			if !row.remote {
-				c, err = codexConversation(row.SessionID)
+			c, err = codexConversation(row.Host, row.SessionID)
+			if c.status == "working" && row.Status == "waiting" && row.Since > 0 && row.Since >= c.statusAt.Unix() {
+				c.status, c.reason = row.Status, row.Reason
 			}
 		case "opencode":
 			c, err = openCodeConversation(row.Host, row.SessionID)
@@ -300,13 +499,18 @@ func (r centerRow) canReply() bool {
 	return (r.Host == "local" || r.remote) && ((r.Agent == "codex" && codexID.MatchString(r.SessionID)) || r.Agent == "opencode")
 }
 
-type replyResult struct{ err error }
+type replyResult struct {
+	err       error
+	messageID string
+	submitted time.Time
+}
 
 func sendReply(row centerRow, message string) tea.Cmd {
 	return func() tea.Msg {
 		if !row.canReply() || strings.TrimSpace(message) == "" {
-			return replyResult{errors.New("missing reply or session target")}
+			return replyResult{err: errors.New("missing reply or session target")}
 		}
+		result := replyResult{submitted: time.Now()}
 		var err error
 		switch {
 		case row.source != nil:
@@ -315,13 +519,17 @@ func sendReply(row centerRow, message string) tea.Cmd {
 			_, _, err = runAt(row.Host, "codex", "queue", "--thread", row.SessionID, "--message="+message)
 		case row.Agent == "opencode":
 			body, _ := json.Marshal(map[string]string{"text": message, "delivery": "queue"})
-			type acknowledgement struct{ Data struct{ SessionID string } }
+			type acknowledgement struct {
+				Data struct{ SessionID, ID string }
+			}
 			var ack acknowledgement
 			ack, err = readAtJSON[acknowledgement](row.Host, "opencode", "api", "session.prompt", "--param", "sessionID="+row.SessionID, "--data", string(body))
+			result.messageID = ack.Data.ID
 			if err == nil && ack.Data.SessionID != row.SessionID {
 				err = fmt.Errorf("OpenCode did not acknowledge session %s", row.SessionID)
 			}
 		}
-		return replyResult{err}
+		result.err = err
+		return result
 	}
 }
