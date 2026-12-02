@@ -5,11 +5,11 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     tailscale-nixpkgs.url = "github:NixOS/nixpkgs/d8b8a6de1fab544cd5e31a8b01558aff71cba89b";
     flake-parts = {
-      url = "github:hercules-ci/flake-parts/57928607ea566b5db3ad13af0e57e921e6b12381";
+      url = "github:hercules-ci/flake-parts/63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
     k0s-nix = {
-      url = "github:nix-community/k0s-nix/e7670c30f5e24cf46296bb3fd9fef3cd3febe97b";
+      url = "github:nix-community/k0s-nix/b0271229795657de3e2e7b959f2108a32ed2526c";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     comin = {

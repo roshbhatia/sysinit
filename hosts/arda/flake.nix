@@ -8,9 +8,9 @@
   };
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/1c872b8c508bbbfebc1b0b74777ff391ce0a574c";
+    nixpkgs.url = "github:NixOS/nixpkgs/19160084b0cc42000496021458929aa1b5c34f81";
     home-manager = {
-      url = "github:nix-community/home-manager/5b76c5b8eec25fdbce4f43309b3ee10584374a26";
+      url = "github:nix-community/home-manager/877b0e8cbd1f7c53fd534578a9460ab82eb09cc8";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-on-droid = {
