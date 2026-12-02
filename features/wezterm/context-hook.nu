@@ -10,6 +10,8 @@ def main [] {
     }
     if $address == null { return }
 
+    ^timeout 0.5s ty pane publish --tty $address | complete | ignore
+
     {
         hookSpecificOutput: {
             hookEventName: 'SessionStart'
