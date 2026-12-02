@@ -142,7 +142,7 @@
     sysinit-wezterm = {
       url = "github:roshbhatia/sysinit.wezterm/20250054ba9b6df25ce23441846250ea3801aea9";
       inputs.session-tree = {
-        url = "github:roshbhatia/session-tree.wezterm/668008baf91af636ef6fbeab094731af5dd9efb1";
+        url = "github:roshbhatia/session-tree.wezterm/ba41ed9f2275a23cbe642a36503c1a7c2239564a";
         inputs.nixpkgs.follows = "nixpkgs";
       };
       inputs.nixpkgs.follows = "nixpkgs";
