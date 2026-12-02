@@ -34,7 +34,6 @@ def main [--root: path, --group: string = all] {
         nur
         nix-gaming
         comin
-        k0s-nix
         swayfx
         rust-overlay
         pyproject-nix

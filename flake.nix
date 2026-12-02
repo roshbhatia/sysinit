@@ -8,10 +8,6 @@
       url = "github:hercules-ci/flake-parts/57928607ea566b5db3ad13af0e57e921e6b12381";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
-    k0s-nix = {
-      url = "github:nix-community/k0s-nix/e7670c30f5e24cf46296bb3fd9fef3cd3febe97b";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     comin = {
       url = "github:nlewo/comin/v0.14.0";
       inputs.nixpkgs.follows = "nixpkgs";
