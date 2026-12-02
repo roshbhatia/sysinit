@@ -1,0 +1,46 @@
+features/wezterm/session-tree-export.lua
+  s_ce3bd8b44c9fed::t_f92976921a4656 45-54,58
+pkgs/task-board/center.go
+  s_ce3bd8b44c9fed::t_f085e6195e5409 387-392
+  s_ce3bd8b44c9fed::t_f0ef2e895d2e7e 20-31,33-34,65,80,146-152,155,209,211,217,226-233,286,323-328,337-363,379-386,393-399,407,504,511-514,597,600-602
+flake.nix
+  s_ce3bd8b44c9fed::t_ab53d5f2f3b05c 145
+pkgs/task-board/center_view.go
+  s_ce3bd8b44c9fed::t_f0ef2e895d2e7e 134-136,176-178,195-197,208,393-395,410-413,415,463,466-472
+modules/home/programs/llm/runtime/agents/attention.nu
+  s_ce3bd8b44c9fed::t_f92976921a4656 41
+pkgs/task-board/conversation.go
+  s_ce3bd8b44c9fed::t_b04a04a2f4d17d 22,25-26,89,94,96,133,135-137,146,150,193,279,413,447,527,532
+  s_ce3bd8b44c9fed::t_f0ef2e895d2e7e 14,23-24,27-37,39-47,49-51,53-58,60-61,63,95,97-102,134,138,141-143,147,154-156,158-170,182-184,188-191,195-196,207-208,210-211,280-281,294-304,318-336,338-357,365-412,502-506,511,513,522-524,533
+  s_ce3bd8b44c9fed::t_f085e6195e5409 62,157,194,209,337,358-364,448-449
+README.md
+  s_ce3bd8b44c9fed::t_f085e6195e5409 143,145,156-165
+pkgs/task-board/center_test.go
+  s_ce3bd8b44c9fed::t_1781c476f6d71a 243,380-431
+  s_ce3bd8b44c9fed::t_ffd2bd641181cd 432-459
+pkgs/task-board/center_data.go
+  s_ce3bd8b44c9fed::t_1781c476f6d71a 32,317-331
+  s_ce3bd8b44c9fed::t_f92976921a4656 197
+features/wezterm/home.nix
+  s_ce3bd8b44c9fed::t_4ef89f18de7ca7 89,91
+features/wezterm/resize.lua
+  s_ce3bd8b44c9fed::t_98751891ed125c 1-17
+flake.lock
+  s_ce3bd8b44c9fed::t_f3c0ffe37be684 1592-1593,1596,1602
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "605b1e94d4f76a00b6c3945b7bca4c7dd7f4e8f2",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
