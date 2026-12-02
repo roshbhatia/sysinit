@@ -100,13 +100,13 @@ jobs:
           NIX_CONFIG: "access-tokens = github.com=${{ github.token }}"
         run: |
           set -euo pipefail
-          source=$(nix flake metadata --json "$GITHUB_WORKSPACE" | jq -er .path)
+          source="git+file://$GITHUB_WORKSPACE?rev=$GITHUB_SHA"
           template=$(mktemp -d "$RUNNER_TEMP/sysinit-template.XXXXXX")
           cd "$template"
-          nix flake init --template "path:$source#discrete"
+          nix flake init --template "$source#discrete"
           /usr/bin/sed -i '' "s/yourusername/$(id -un)/g" hosts/default.nix
           target="path:$template#darwinConfigurations.yourhostname"
-          override=(--override-input sysinit "path:$source")
+          override=(--override-input sysinit "$source")
           nix eval --json --no-write-lock-file "${override[@]}" \
             "$target.config" --apply 'c: {
               brew = c.homebrew.enable;
@@ -166,13 +166,14 @@ jobs:
             runner: ubuntu-latest
           - system: aarch64-linux
             runner: ubuntu-24.04-arm
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.system == 'x86_64-linux' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && fromJSON('["self-hosted", "Linux", "X64", "arrakis", "nix"]') || matrix.runner }}
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        if: runner.environment != 'self-hosted'
       - uses: ./.github/actions/cachix
         with:
           auth-token: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.CACHIX_AUTH_TOKEN || '' }}
