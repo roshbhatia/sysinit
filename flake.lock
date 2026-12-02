@@ -2074,18 +2074,18 @@
       },
       "locked": {
         "dir": "nix",
-        "lastModified": 1795585484,
-        "narHash": "sha256-I8R2TXheKdCe9jO8+CQyKHCHJKOLF1p6W3GlXtzgTfI=",
+        "lastModified": 1796236368,
+        "narHash": "sha256-hPI9W8/Q9bLveubozRNSjDP47KqZkfL8E2yWr0LX1jI=",
         "owner": "roshbhatia",
         "repo": "wezterm",
-        "rev": "fcf6050d0d833386804dd5fe228f7f9213e5ab11",
+        "rev": "f31ff74ed729eb87455a623389aa0e73473bbd63",
         "type": "github"
       },
       "original": {
         "dir": "nix",
         "owner": "roshbhatia",
         "repo": "wezterm",
-        "rev": "fcf6050d0d833386804dd5fe228f7f9213e5ab11",
+        "rev": "f31ff74ed729eb87455a623389aa0e73473bbd63",
         "type": "github"
       }
     },

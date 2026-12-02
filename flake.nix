@@ -138,7 +138,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Keep the fork's dependency lock so consumers match its CI cache paths.
-    wezterm-fork.url = "github:roshbhatia/wezterm/fcf6050d0d833386804dd5fe228f7f9213e5ab11?dir=nix";
+    wezterm-fork.url = "github:roshbhatia/wezterm/f31ff74ed729eb87455a623389aa0e73473bbd63?dir=nix";
     sysinit-wezterm = {
       url = "github:roshbhatia/sysinit.wezterm/20250054ba9b6df25ce23441846250ea3801aea9";
       inputs.nixpkgs.follows = "nixpkgs";
