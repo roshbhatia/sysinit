@@ -1215,11 +1215,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795135969,
-        "narHash": "sha256-QawSb2rEJ58uSW6KrfF1EAFSVbbAY2EQZZv919sMl0E=",
+        "lastModified": 1796335089,
+        "narHash": "sha256-Fv6FIt1R15KybmUNiLhF1RgDXuEi5iCR2CB72D+8WHo=",
         "owner": "roshbhatia",
         "repo": "nu_plugin_nvim",
-        "rev": "129904cea9cb6557112eb737ea02f3809310eb8c",
+        "rev": "b4b0f0f881540d1f3706a7c01ced9d86bf70aeaa",
         "type": "github"
       },
       "original": {
