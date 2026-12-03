@@ -9,8 +9,8 @@ def --wrapped main [...arguments: string] {
 
     (([$env.NH_TEST_COMMAND] | append $arguments | to json --raw) + "\n") | save --append $env.NH_TEST_LOG
 
-    if $env.NH_TEST_COMMAND == darwin-rebuild {
-        assert equal $arguments [activate]
+    if $env.NH_TEST_COMMAND in [darwin-rebuild activate] {
+        assert equal $arguments (if $env.NH_TEST_COMMAND == darwin-rebuild { [activate] } else { [] })
 
         assert equal $env.HOME /var/root
     } else if '--version' in $arguments {
@@ -32,6 +32,8 @@ def --wrapped main [...arguments: string] {
             let link = $arguments | enumerate | where item == '--out-link' | first | get index
 
             ^ln -s $env.NH_TEST_TARGET ($arguments | get ($link + 1))
+
+            if '--print-out-paths' in $arguments { print $env.NH_TEST_TARGET }
         }
     } else {
         error make {msg: $'unexpected Nix arguments: ($arguments | to nuon)'}

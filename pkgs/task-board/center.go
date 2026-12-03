@@ -17,7 +17,21 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 )
 
+type sessionKey struct{ host, agent, id, provider string }
+
+func (r centerRow) sessionKey() sessionKey {
+	key := sessionKey{host: r.Host, agent: r.Agent, id: r.SessionID}
+	if r.source != nil {
+		key.provider = r.source.Name
+	}
+	return key
+}
+
+type turnObservation struct{ status, reason string }
+
 type center struct {
+	observations     map[sessionKey]turnObservation
+	pending          map[sessionKey][]observedMessage
 	origin           string
 	title            string
 	fullscreen       bool
@@ -48,6 +62,7 @@ type center struct {
 	generation       uint64
 	draft            textinput.Model
 	recipient        *centerRow
+	answering        inputRequest
 	sending          bool
 }
 
@@ -62,6 +77,7 @@ func newCenter(origin, title string, fullscreen bool) center {
 	boardSearch := textinput.New()
 	boardSearch.Prompt = "/ "
 	return center{
+		observations: map[sessionKey]turnObservation{}, pending: map[sessionKey][]observedMessage{},
 		machines: centerHosts(), captures: map[string]capturesLoaded{}, origin: origin, title: title, fullscreen: fullscreen, width: 80, height: 24,
 		loading: true, preview: true, draft: textinput.New(), search: search, inspector: viewport.New(32, 6),
 		board: model{
@@ -127,9 +143,16 @@ func (m center) matchingRows() []centerRow {
 	}
 	var rows []centerRow
 	for _, row := range m.data.rows {
+		if turn, ok := m.observations[row.sessionKey()]; ok && row.Status != "offline" {
+			row.Status, row.Reason = turn.status, turn.reason
+		}
+		if len(m.pending[row.sessionKey()]) > 0 && row.Status != "waiting" && row.Status != "offline" {
+			row.Status, row.Reason = "queued", ""
+		}
+
 		switch m.view {
 		case 0:
-			if row.Status != "waiting" && row.Status != "done" && row.Status != "working" && row.Status != "saved" {
+			if centerRank(row.Status) == 5 || row.Status == "Review" {
 				continue
 			}
 		case 1:
@@ -183,15 +206,15 @@ func (m center) matchingRows() []centerRow {
 
 func centerRank(status string) int {
 	switch status {
-	case "waiting":
+	case "waiting", "failed":
 		return 0
-	case "working":
+	case "working", "queued":
 		return 1
 	case "Review":
 		return 2
 	case "done":
 		return 3
-	case "saved":
+	case "saved", "interrupted", "unknown":
 		return 3
 	default:
 		return 5
@@ -200,6 +223,14 @@ func centerRank(status string) int {
 
 func centerStatus(status string) string {
 	switch status {
+	case "queued":
+		return "Reply queued"
+	case "unknown":
+		return "State unknown"
+	case "failed":
+		return "Turn failed"
+	case "interrupted":
+		return "Interrupted"
 	case "waiting":
 		return "Needs input"
 	case "done":
@@ -252,7 +283,7 @@ func (m center) conversationTarget() string {
 		return ""
 	}
 	if r := m.selected(); r != nil && r.canRead() {
-		return r.ID + "|" + r.SessionID
+		return strings.Join([]string{r.Host, r.Agent, r.ID, r.SessionID}, "|")
 	}
 	return ""
 }
@@ -289,6 +320,12 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		row := *m.selected()
+		for _, discovered := range m.data.rows {
+			if discovered.ID == row.ID {
+				row = discovered
+				break
+			}
+		}
 		return m, func() tea.Msg {
 			data, err := readConversation(row, m.conversation)
 			return conversationLoaded{m.generation, data, err}
@@ -296,6 +333,33 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 	case conversationLoaded:
 		if msg.generation != m.generation {
 			return m, nil
+		}
+		row := m.selected()
+		if row == nil {
+			return m, nil
+		}
+		key := row.sessionKey()
+		if row.SessionID != "" && row.source == nil {
+			if msg.data.status != "" {
+				m.observations[key] = turnObservation{msg.data.status, msg.data.reason}
+			} else {
+				delete(m.observations, key)
+			}
+			m.pending[key] = slices.DeleteFunc(m.pending[key], func(sent observedMessage) bool {
+				return slices.ContainsFunc(msg.data.messages, func(seen observedMessage) bool {
+					if sent.id != "" {
+						return seen.id == sent.id
+					}
+					return !seen.at.IsZero() && !seen.at.Before(sent.at.Truncate(time.Millisecond)) && seen.text == sent.text
+				})
+			})
+			// A turn changing state can move its row to another section.
+			for i, candidate := range m.rows() {
+				if candidate.ID == row.ID {
+					m.selection = i
+					break
+				}
+			}
 		}
 		offset := m.inspector.YOffset
 		m.conversation = msg.data
@@ -312,7 +376,27 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 			m.message = msg.err.Error()
 			return m, nil
 		}
-		m.message = "Reply queued for " + m.recipient.Agent + " on " + m.recipient.Host + " · " + m.recipient.SessionID
+		if m.answering.id != "" {
+			m.answering, m.recipient, m.message = inputRequest{}, nil, "Answer submitted"
+			m.draft.Reset()
+			m.conversation.input = inputRequest{}
+			m.generation++
+			return m, func() tea.Msg { return conversationPoll(m.generation) }
+		}
+		key := m.recipient.sessionKey()
+		if m.recipient.source == nil {
+			m.pending[key] = append(m.pending[key], observedMessage{id: msg.messageID, text: m.draft.Value(), at: msg.submitted})
+			m.message = ""
+		} else {
+			m.message = "Reply accepted by " + m.recipient.source.Name
+		}
+		for i, candidate := range m.rows() {
+			if candidate.ID == m.recipient.ID {
+				m.selection = i
+				break
+			}
+		}
+		m.updateInspector()
 		m.recipient = nil
 		m.draft.Reset()
 		return m, nil
@@ -320,6 +404,7 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 		selected := m.selected()
 		switch snapshot := msg.(type) {
 		case centerLoaded:
+			clear(m.observations)
 			m.data = centerData(snapshot)
 			m.loading = false
 			m.setBoard(m.data.board)
@@ -416,12 +501,17 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 			switch msg.String() {
 			case "esc":
 				m.recipient = nil
+				m.answering = inputRequest{}
 				m.draft.Reset()
 				m.message = ""
 				return m, nil
 			case "enter":
 				if strings.TrimSpace(m.draft.Value()) != "" {
 					m.sending = true
+					if m.answering.id != "" {
+						m.message = "Submitting answer…"
+						return m, m.answering.send(*m.recipient, m.draft.Value())
+					}
 					m.message = "Queueing reply…"
 					return m, sendReply(*m.recipient, m.draft.Value())
 				}
@@ -504,9 +594,12 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 				m.updateInspector()
 				return m, nil
 			}
-			if msg.String() == "m" {
+			if msg.String() == "m" || (msg.String() == "a" && m.conversation.input.id != "") {
 				if row := m.selected(); row != nil && row.canReply() {
 					m.recipient = row
+					if msg.String() == "a" {
+						m.answering = m.conversation.input
+					}
 					m.message = ""
 					m.draft.Reset()
 					m.draft.Prompt = "› "

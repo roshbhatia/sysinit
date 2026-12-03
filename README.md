@@ -80,8 +80,7 @@ To trace a setting on Arrakis, Urth, or LV426, start with the host's entry in
 [`hosts/default.nix`](hosts/default.nix). The host supplies identity and feature
 choices. [`lib/builders.nix`](lib/builders.nix) selects the system builder, and the
 platform's Home Manager module passes the choices to the shared home profile.
-Vorgossos composes its server configuration in
-[`hosts/vorgossos/flake-module.nix`](hosts/vorgossos/flake-module.nix).
+Vorgossos runs Ubuntu. The homelab Ansible inventory owns its server configuration.
 
 Inspect the merged value or find the files that set it with `nix eval`.
 
@@ -140,9 +139,9 @@ context. Leaf and Reviewr use the shared preview placement rules.
   the preview sits below the list, and the divider moves up and down.
 - `Enter` opens details for the selected row and `Esc` returns to the list.
   The preview shows the request, latest reply, and latest tool from the current
-  turn. A session waiting for input puts the reply first. Press `?` for keys
+  turn. A session waiting for input puts its question or permission request first. Press `?` for keys
   and actions available on that session. Details show recent messages
-  and tool calls, newest first. Local Codex reads its rollout file. Remote Codex uses its Atuin capture. OpenCode
+  and tool calls, newest first. Codex reads its rollout file on the owning machine. OpenCode
   reads its session API. Other local harnesses use the Atuin capture or the
   linked WezTerm pane. Press `Enter` again to run the action
   shown in the footer. Leaf renders handoffs and plans. Reviewr opens explicitly
@@ -153,7 +152,16 @@ context. Leaf and Reviewr use the shared preview placement rules.
 - `m` opens a reply to the selected Codex or OpenCode session.
   `Enter` queues it through the harness and `Esc` discards the draft.
   Codex consumes a queued message when its thread runs. Use `s` to resume
-  a saved capture in its harness.
+  a saved capture in its harness. The selected session refreshes every five
+  seconds. A reply stays queued until its message appears in the owning
+  session. The preview shows provider failures and interruptions.
+- `a` answers a pending OpenCode form or permission request. The footer shows
+  the expected answer. For a permission request, enter `once` or `reject`.
+  Use the native harness for an external form or Codex approval.
+
+In the WezTerm command palette, **Resize panes** enters resize mode.
+Use `h`, `j`, `k`, and `l` repeatedly to adjust the split by three cells.
+The tabline shows `RESIZE` until you press `Esc`.
 
 Taskwarrior owns lane state. Link a pull request with
 `taskwarrior <uuid> modify prurl:<canonical-GitHub-PR-URL>`. The Review lane

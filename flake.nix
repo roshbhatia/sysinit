@@ -8,10 +8,6 @@
       url = "github:hercules-ci/flake-parts/63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
-    k0s-nix = {
-      url = "github:nix-community/k0s-nix/b0271229795657de3e2e7b959f2108a32ed2526c";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     comin = {
       url = "github:nlewo/comin/v0.14.0";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -110,7 +106,7 @@
     };
 
     traces = {
-      url = "github:roshbhatia/traces/8b24aada5697dd6a6d68b6328fc63ef127eb5589";
+      url = "github:roshbhatia/traces/58abca561373a125f75a1e13ed34d2dd5568caad";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
@@ -138,9 +134,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Keep the fork's dependency lock so consumers match its CI cache paths.
-    wezterm-fork.url = "github:roshbhatia/wezterm/fcf6050d0d833386804dd5fe228f7f9213e5ab11?dir=nix";
+    wezterm-fork.url = "github:roshbhatia/wezterm/f31ff74ed729eb87455a623389aa0e73473bbd63?dir=nix";
     sysinit-wezterm = {
       url = "github:roshbhatia/sysinit.wezterm/20250054ba9b6df25ce23441846250ea3801aea9";
+      inputs.session-tree = {
+        url = "github:roshbhatia/session-tree.wezterm/ba41ed9f2275a23cbe642a36503c1a7c2239564a";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
       inputs.nixpkgs.follows = "nixpkgs";
     };
     sysinit-nvim = {

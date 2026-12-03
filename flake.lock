@@ -926,27 +926,6 @@
         "type": "github"
       }
     },
-    "k0s-nix": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796178073,
-        "narHash": "sha256-6xJ7llr4dks1dtCQvx99Ag8IbRd2A4jA3qhqIlZJq8c=",
-        "owner": "nix-community",
-        "repo": "k0s-nix",
-        "rev": "b0271229795657de3e2e7b959f2108a32ed2526c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "k0s-nix",
-        "rev": "b0271229795657de3e2e7b959f2108a32ed2526c",
-        "type": "github"
-      }
-    },
     "libpng": {
       "flake": false,
       "locked": {
@@ -1448,7 +1427,6 @@
         "hunk-commit-log": "hunk-commit-log",
         "hunk-viewed": "hunk-viewed",
         "janestreet-skills": "janestreet-skills",
-        "k0s-nix": "k0s-nix",
         "meat": "meat",
         "nix-claude-code": "nix-claude-code",
         "nix-gaming": "nix-gaming",
@@ -1585,22 +1563,21 @@
     "session-tree": {
       "inputs": {
         "nixpkgs": [
-          "sysinit-wezterm",
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1795405699,
-        "narHash": "sha256-n8ZnjpJIceX5KksD2vNzXBtcXKyEpCgCERXf0yBfG6A=",
+        "lastModified": 1796254648,
+        "narHash": "sha256-rYadk2vbG7RSoRlnEwglVPVkE8Wh8qKR3VpLUf43eAQ=",
         "owner": "roshbhatia",
         "repo": "session-tree.wezterm",
-        "rev": "b9ce1b90c81c74fd5b7a96719d8cec8cee19a416",
+        "rev": "ba41ed9f2275a23cbe642a36503c1a7c2239564a",
         "type": "github"
       },
       "original": {
         "owner": "roshbhatia",
         "repo": "session-tree.wezterm",
-        "rev": "b9ce1b90c81c74fd5b7a96719d8cec8cee19a416",
+        "rev": "ba41ed9f2275a23cbe642a36503c1a7c2239564a",
         "type": "github"
       }
     },
@@ -1985,17 +1962,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1792467789,
-        "narHash": "sha256-geEt39f1eyfL/zeYloYa03em+whmKghJROWJAULgKDw=",
+        "lastModified": 1796319093,
+        "narHash": "sha256-RItEF4hZ/c3gl+YZYxR3y3u+ELKw1QCCMW+YjNNGA6s=",
         "owner": "roshbhatia",
         "repo": "traces",
-        "rev": "8b24aada5697dd6a6d68b6328fc63ef127eb5589",
+        "rev": "58abca561373a125f75a1e13ed34d2dd5568caad",
         "type": "github"
       },
       "original": {
         "owner": "roshbhatia",
         "repo": "traces",
-        "rev": "8b24aada5697dd6a6d68b6328fc63ef127eb5589",
+        "rev": "58abca561373a125f75a1e13ed34d2dd5568caad",
         "type": "github"
       }
     },
@@ -2074,18 +2051,18 @@
       },
       "locked": {
         "dir": "nix",
-        "lastModified": 1795585484,
-        "narHash": "sha256-I8R2TXheKdCe9jO8+CQyKHCHJKOLF1p6W3GlXtzgTfI=",
+        "lastModified": 1796236368,
+        "narHash": "sha256-hPI9W8/Q9bLveubozRNSjDP47KqZkfL8E2yWr0LX1jI=",
         "owner": "roshbhatia",
         "repo": "wezterm",
-        "rev": "fcf6050d0d833386804dd5fe228f7f9213e5ab11",
+        "rev": "f31ff74ed729eb87455a623389aa0e73473bbd63",
         "type": "github"
       },
       "original": {
         "dir": "nix",
         "owner": "roshbhatia",
         "repo": "wezterm",
-        "rev": "fcf6050d0d833386804dd5fe228f7f9213e5ab11",
+        "rev": "f31ff74ed729eb87455a623389aa0e73473bbd63",
         "type": "github"
       }
     },

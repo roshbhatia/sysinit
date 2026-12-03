@@ -38,7 +38,7 @@ def snapshot [host: string] {
 
     let agents = $catalog.agents | each {|agent|
         let pane = $panes | where {|row| $row.pane_id == $agent.pane_id and $row.tty_name? == $agent.tty? } | get 0?
-        $agent | merge {address: $pane.address?, pane_workspace: $pane.workspace?}
+        $agent | merge {address: $pane.address?, pane_workspace: $pane.workspace?, pane_title: $pane.title?}
     }
     {host: $host, state: fresh, agents: $agents}
 }

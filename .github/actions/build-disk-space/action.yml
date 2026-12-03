@@ -1,0 +1,21 @@
+name: Free disk space for Nix builds
+description: Remove unused SDKs from disposable GitHub-hosted builders.
+runs:
+  using: composite
+  steps:
+    - if: runner.environment == 'github-hosted' && runner.os == 'macOS'
+      shell: bash
+      run: |
+        active_xcode=$(cd "$(xcode-select -p)/../.." && pwd -P)
+        for bundle in /Applications/Xcode_*.app; do
+          if [[ -d "$bundle" && ! -L "$bundle" && ! "$bundle" -ef "$active_xcode" ]]; then
+            sudo rm -rf "$bundle"
+          fi
+        done
+        df -h /
+    - if: runner.environment == 'github-hosted' && runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+          /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/.ghcup
+        df -h /

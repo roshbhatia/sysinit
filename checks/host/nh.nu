@@ -24,6 +24,10 @@ def main [nh: path, fixture: path] {
                 name: darwin-rebuild
                 path: ($target | path join sw bin darwin-rebuild)
             }
+            {
+                name: activate
+                path: ($target | path join activate)
+            }
         ] {
             (
                 $'#!($nu.current-exe) --no-config-file' + "\n" + $'$env.NH_TEST_COMMAND = "($entry.name)"' + "\n" + (open --raw $fixture)
@@ -49,7 +53,7 @@ def main [nh: path, fixture: path] {
                 let result = with-env {NH_TEST_FAIL: (if $case.fail { '1' } else { '' })} { ^$nh ...$arguments | complete }
                 let commands = open --raw $log | lines | each { from json }
                 let profiles = $commands | where {|command| $command.0 == nix and '--profile' in $command}
-                let activations = $commands | where {|command| $command.0 == darwin-rebuild}
+                let activations = $commands | where {|command| $command.0 in [darwin-rebuild activate]}
                 if $case.fail {
                     assert ($result.exit_code != 0) $case.name
                     assert ($profiles | is-empty)

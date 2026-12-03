@@ -42,15 +42,20 @@ local function rows_for_tree(workspaces)
               context[#context + 1] = value
             end
           end
+          local text = display
+            .. " / "
+            .. badges.name(pane.pane_id)
+            .. " / "
+            .. (pane.is_floating and "[F] " or "")
+            .. pane.title
+          if pane.subject then
+            text = pane.subject .. " · " .. (pane.status or pane.agent)
+            context[#context + 1] = display .. " / " .. pane.agent
+          end
           add(
             "pane:" .. pane.pane_id,
             "WezTerm Pane",
-            display
-              .. " / "
-              .. badges.name(pane.pane_id)
-              .. " / "
-              .. (pane.is_floating and "[F] " or "")
-              .. pane.title,
+            text,
             table.concat(context, " · "),
             { workspace = name, tab_id = tab.tab_id, pane_id = pane.pane_id }
           )

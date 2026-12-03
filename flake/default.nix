@@ -6,7 +6,6 @@
 }:
 let
   inherit (config) systems;
-  inherit (config.flake) nixosConfigurations;
   inherit (inputs) nixpkgs;
   inherit (nixpkgs) lib;
 
@@ -51,7 +50,7 @@ let
     inherit buildConfig;
   };
 
-  nixosWorkstationConfigurations = outputBuilders.mkConfigurations {
+  nixosConfigurations = outputBuilders.mkConfigurations {
     configs = nixosConfigs;
     inherit buildConfig;
   };
@@ -63,8 +62,7 @@ let
   };
   standaloneProfiles = builtins.attrNames standaloneStateVersions;
   outputs = {
-    inherit darwinConfigurations;
-    nixosConfigurations = nixosWorkstationConfigurations;
+    inherit darwinConfigurations nixosConfigurations;
 
     lib = {
       inherit mkHostLib;
@@ -141,8 +139,6 @@ let
   };
 in
 {
-  imports = [ ../hosts/vorgossos/flake-module.nix ];
-
   systems = [
     "aarch64-darwin"
     "x86_64-linux"

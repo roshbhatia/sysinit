@@ -86,7 +86,9 @@ in
       )
     }))
     package.path = package.path .. ";${luaSource}/?.lua;${luaSource}/?/init.lua"
+    table.insert(review, { brief = "Resize panes", action = wezterm.action.ActivateKeyTable({ name = "resize_mode", one_shot = false }) })
     local config = require("sysinit.pkg.bootstrap").build({ palette_entries = review })
+    dofile("${./resize.lua}")(config)
     config.visual_bell_on_copy = true
     links.configure_mouse(config)
     links.configure_hyperlinks(config)
