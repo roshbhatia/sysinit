@@ -78,7 +78,7 @@
     };
 
     ask = {
-      url = "github:roshbhatia/ask/cb859b1eb08f253e916106fda4fa92a68a941d75";
+      url = "github:roshbhatia/ask/c9018ad69f20a09b53b366c672a5ffb4eacd1886";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
