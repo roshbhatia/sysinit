@@ -1,0 +1,19 @@
+.github/workflows/check.yml
+  s_ce3bd8b44c9fed::t_f82aa1056f4316 17-29,34,40-41,45,51,56-62,64,70,77,80-95,98,141-151,177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f8b67cd2f6f243043c0d3688f0b4ed67153b0355",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
