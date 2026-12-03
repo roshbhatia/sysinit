@@ -85,7 +85,8 @@ def main [
             try {
                 mut ready = false
                 for attempt in 1..60 {
-                    if (run-command [$ai bg status] --unchecked | get exit_code) == 0 { $ready = true; break }
+                    let status = run-command [$ai bg status --repo $home]
+                    if ($status.stdout | from json | get daemon_running) { $ready = true; break }
                     if (job list | where id == $daemon | is-empty) {
                         error make {msg: (open --raw $log)}
                     }
