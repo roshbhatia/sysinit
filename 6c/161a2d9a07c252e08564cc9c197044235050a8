@@ -1,0 +1,21 @@
+checks/agents/gate-config.nu
+  s_ce3bd8b44c9fed::t_23f9c1e2cfd573 110-112
+checks/workflows/git-ai-integration.nu
+  s_ce3bd8b44c9fed::t_2dfac0fcc1b5ab 88-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6c161a2d9a07c252e08564cc9c197044235050a8",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
