@@ -59,14 +59,19 @@ jobs:
 
   verify-linux:
     runs-on: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && fromJSON('["self-hosted", "Linux", "X64", "arrakis", "nix"]') || 'ubuntu-latest' }}
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
+      - uses: ./.github/actions/build-disk-space
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
         if: runner.environment != 'self-hosted'
+        with:
+          extra-conf: |
+            max-jobs = 1
+            cores = 3
 
       - uses: ./.github/actions/cachix
         with:
