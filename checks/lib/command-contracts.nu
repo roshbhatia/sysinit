@@ -1,6 +1,10 @@
 use std/assert
 use ./process.nu checked-command
 
+def main [] {
+    error make {msg: 'Select a command contract to check'}
+}
+
 def 'main contains' [file: path, text: string] {
     assert (open --raw $file | str contains $text)
 }
