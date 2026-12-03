@@ -913,11 +913,11 @@
     "janestreet-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1793728425,
-        "narHash": "sha256-bKGKDaK2pSJsp5uVMUQDcj8J+N9nX2fDdeU1DXM2qLw=",
+        "lastModified": 1794933351,
+        "narHash": "sha256-EuYu0C7d2T4Y3RlsTm5/22jZcCrrTPpdnGhcx7SOOeM=",
         "owner": "janestreet",
         "repo": "agent_skills",
-        "rev": "7c6715c29548a3b39d4a9545c698ee4fd17a7213",
+        "rev": "469868f4489cbdbe178c775a0af05bb6bef63689",
         "type": "github"
       },
       "original": {
