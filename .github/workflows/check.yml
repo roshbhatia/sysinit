@@ -121,6 +121,12 @@ jobs:
             .builderKey == false and .stockSudo and .stockQuarantine'
           closure=$(nix build --no-write-lock-file --print-out-paths --out-link "${template}-system" \
             "${override[@]}" "$target.system")
+          # Preserve the hosted image's files before nix-darwin takes ownership.
+          for file in /etc/shells /etc/nix/nix.custom.conf; do
+            if [[ -e "$file" ]]; then
+              sudo mv -n "$file" "$file.before-nix-darwin"
+            fi
+          done
           activate() {
             sudo env "NIX_CONFIG=$NIX_CONFIG" "$closure/sw/bin/darwin-rebuild" switch \
               --no-write-lock-file "${override[@]}" --flake "path:$template#yourhostname"
@@ -177,8 +183,6 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
         if: runner.environment != 'self-hosted'
       - uses: ./.github/actions/cachix
-        with:
-          auth-token: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.CACHIX_AUTH_TOKEN || '' }}
       - name: Build the system and standalone Home Manager closures for this revision
         env:
           NIX_CONFIG: "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}"
@@ -189,10 +193,14 @@ jobs:
           targets=$(jq -er '[.darwin[], .nixos[], .home[]] | unique | select(length > 0) | .[] + "^*"' <<< "$inventory")
           closures=()
           while IFS= read -r target; do closures+=("$target"); done <<< "$targets"
+          build_limits=(--max-jobs 2)
+          if [[ "$SYSTEM" == aarch64-linux ]]; then
+            build_limits=(--max-jobs 1 --cores 2)
+          fi
           if [[ "$SYSTEM" == x86_64-linux ]]; then
             closures+=(".#packages.$SYSTEM.cloudTools")
           fi
-          nix build --no-link --keep-going --print-build-logs --max-jobs 2 --print-out-paths \
+          nix build --no-link --keep-going --print-build-logs "${build_limits[@]}" --print-out-paths \
             "${closures[@]}" > "$RUNNER_TEMP/sysinit-closures"
       - name: Publish the verified closures
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
