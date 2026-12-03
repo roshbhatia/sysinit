@@ -1,0 +1,28 @@
+checks/host/nh.nu
+  s_ce3bd8b44c9fed::t_762a02e8a27b85 27-30,56
+overlays/nh.nix
+  s_ce3bd8b44c9fed::t_2bacc402a1e5c5 1-6,9-13
+checks/fixtures/nh-command.nu
+  s_ce3bd8b44c9fed::t_b5278c82b776b6 35-36
+  s_ce3bd8b44c9fed::t_762a02e8a27b85 12-13
+modules/darwin/defaults-incremental.nix
+  s_ce3bd8b44c9fed::t_45054ef74a83c2 22,67
+overlays/patches/nh-darwin-profile-target.patch
+  s_ce3bd8b44c9fed::t_1df13ae0492b9f 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0065badc2ec7f3c27fbabcc329decb537ad2cceb",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
