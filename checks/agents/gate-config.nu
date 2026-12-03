@@ -107,7 +107,9 @@ def main [
         mut ready = false
 
         for attempt in 1..40 {
-            if (^git-ai bg status | complete | get exit_code) == 0 {
+            let status = checked-command git-ai bg status --repo $env.HOME | from json
+
+            if $status.daemon_running {
                 $ready = true
 
                 break
