@@ -1,0 +1,8 @@
+diff --git a/crates/nh-darwin/src/darwin.rs b/crates/nh-darwin/src/darwin.rs
+--- a/crates/nh-darwin/src/darwin.rs
++++ b/crates/nh-darwin/src/darwin.rs
+@@ -153,1 +153,4 @@
++    let out_path = out_path
++      .canonicalize()
++      .context("Failed to resolve Darwin output path")?;
+     let target_profile = out_path.clone();
