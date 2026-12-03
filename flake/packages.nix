@@ -21,6 +21,7 @@ let
   };
 in
 {
+  inherit (pkgs) codex;
   cacheBundle = import ./cache.nix { inherit pkgs; };
 
   cloudTools = pkgs.symlinkJoin {
