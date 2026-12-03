@@ -106,7 +106,7 @@
     };
 
     traces = {
-      url = "github:roshbhatia/traces/8b24aada5697dd6a6d68b6328fc63ef127eb5589";
+      url = "github:roshbhatia/traces/58abca561373a125f75a1e13ed34d2dd5568caad";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
