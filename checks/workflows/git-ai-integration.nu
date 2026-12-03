@@ -99,6 +99,7 @@ def main [
                 "baseline\n" | save $sample
                 run-command [$git add .] | ignore
                 run-command [$git commit -m baseline] | ignore
+                run-command [$ai await --timeout '30'] | ignore
                 "baseline\nhuman line\n" | save --force $sample
                 let payload = {
                     cwd: $repo, session_id: native-codex-test, model: test-model, tool_name: functions.apply_patch, tool_use_id: call-1
@@ -184,6 +185,7 @@ def main [
                 "baseline\n" | save $quoted
                 run-command [$git add -- $quoted] | ignore
                 run-command [$git commit -m 'quoted filename baseline'] | ignore
+                run-command [$ai await --timeout '30'] | ignore
                 let quoted_payload = $payload
                     | upsert tool_use_id call-quoted
                     | upsert tool_input ("*** Begin Patch\n*** Update File: " + $quoted + "\n@@\n baseline\n+agent first\n+agent second\n*** End Patch")
