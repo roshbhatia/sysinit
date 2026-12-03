@@ -1,5 +1,10 @@
 [
   {
+    "prompt": "Show me which parts of this migration work end to end, what you are doing now, and what still depends on it.",
+    "expected": ["progress"],
+    "avoid": ["work-report-activity"]
+  },
+  {
     "prompt": "Find callers of this function",
     "expected": ["code-search"],
     "avoid": []

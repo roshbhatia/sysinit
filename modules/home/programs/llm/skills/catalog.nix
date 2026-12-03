@@ -26,6 +26,7 @@
     nix-deployment = "nix-deploy-host";
     note = "review-annotate-diff";
     pr-walkthrough = "pr-walkthrough";
+    progress = "progress";
     resolve-merge-conflicts = "resolve-merge-conflicts";
     spec-driven-implementation = "spec-driven-implementation";
     review-change-groups = "review-change-groups";
