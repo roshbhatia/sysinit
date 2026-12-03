@@ -47,7 +47,7 @@ def 'main plugins' [plugin: path] {
 
     touch $configuration
 
-    checked-command $nu.current-exe --no-config-file --plugin-config $configuration --commands $'plugin add ($plugin)' | ignore
+    checked-command $nu.current-exe --plugin-config $configuration --commands $'plugin add ($plugin)' | ignore
 
-    checked-command $nu.current-exe --no-config-file --plugin-config $configuration --commands 'plugin use nuvim; nuvim servers | ignore' | ignore
+    checked-command $nu.current-exe --plugin-config $configuration --commands 'plugin use nuvim; nuvim servers | ignore' | ignore
 }
