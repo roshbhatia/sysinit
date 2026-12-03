@@ -110,6 +110,7 @@ let
     "com.apple.Stickies"
     "com.apple.archiveutility"
     "com.apple.ScreenSharing"
+    "com.apple.ScreenContinuity"
     "com.apple.Image_Capture"
     "com.apple.audio.AudioMIDISetup"
     "com.okta.mobile"

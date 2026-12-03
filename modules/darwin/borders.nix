@@ -16,6 +16,9 @@ in
     width = 6.0;
     active_color = lib.mkForce (hexToJanky colors.base0D);
     inactive_color = lib.mkForce (hexToJanky colors.base02);
-    blacklist = [ "Hammerspoon" ];
+    blacklist = [
+      "Hammerspoon"
+      "iPhone Mirroring"
+    ];
   };
 }
