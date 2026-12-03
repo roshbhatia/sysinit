@@ -80,6 +80,10 @@ in
 {
   sysinit.llm.instructions.skillRoutes = lib.mkBefore [
     {
+      intent = "Show visual progress on the current task, its components, and the dependencies between them";
+      skills = [ "progress" ];
+    }
+    {
       intent = "Code discovery";
       skills = [ "code-search" ];
     }
