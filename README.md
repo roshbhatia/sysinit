@@ -1,6 +1,6 @@
 # sysinit
 
-Nix-managed dotfiles for macOS on Apple Silicon, NixOS, and Nix-on-Droid.
+Nix-managed dotfiles for macOS on Apple Silicon and NixOS.
 This repository owns system configuration, Home Manager modules, package overlays,
 and shared shell and agent tooling.
 
@@ -42,21 +42,6 @@ generation and verify `/run/current-system` and the affected services. Check
 System and Home Manager `stateVersion` values belong to host or profile
 definitions. Review changes to them as compatibility migrations.
 
-Arda uses a [separately pinned Nix-on-Droid flake](hosts/arda) inside the same
-checkout. On the tablet, run `nix-on-droid switch --flake ./hosts/arda#arda`
-from the repository root.
-
-To build Arda from a Mac configured to use Arrakis, set `android_uid` and
-`android_gid` from `id -u` and `id -g` inside the tablet's Nix-on-Droid shell.
-
-```sh
-nix build --impure --argstr source "git+file://$PWD?dir=hosts/arda" \
-  --arg uid "$android_uid" --arg gid "$android_gid" \
-  --expr '{ source, uid, gid }: ((builtins.getFlake source).lib.mkArda [
-    { user = { inherit uid gid; }; }
-  ]).activationPackage'
-```
-
 ## Structure
 
 | Path | Purpose |
@@ -94,10 +79,8 @@ Reusable capabilities and their supporting files live under `features/`.
 profiles choose the variants they need. Larger features such as Neovim, Firefox,
 GitHub tooling, Taskwarrior, and mail own their configuration and supporting files.
 Related small modules live together under shell, CLI, development, Kubernetes,
-and telemetry. Arda composes the shared Git identity, OpenSSH client,
-and interactive Nushell modules with a grayscale terminal palette. Workstation
-profiles add their Git and SSH policy. NixOS and Darwin share the Tailscale
-service module and select their own Stylix integration. Named Base16 schemes
+and telemetry. Workstation profiles add their Git and SSH policy. NixOS and
+Darwin share the Tailscale service module and select their own Stylix integration. Named Base16 schemes
 come from the pinned Tinted Theming source. Arrakis selects the remote builder
 role explicitly.
 

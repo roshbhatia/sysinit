@@ -55,12 +55,6 @@ in
           User = "rshnbhatia";
         };
 
-        "arda" = beforeStork {
-          HostName = "gocolor7.stork-eel.ts.net";
-          Port = 8022;
-          User = "nix-on-droid";
-        };
-
         "lv426.local" = {
           User = "rshnbhatia";
           HostKeyAlias = "lv426.stork-eel.ts.net";
