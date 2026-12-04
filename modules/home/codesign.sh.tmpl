@@ -21,8 +21,8 @@ ensure_identity() {
   fi
   echo "sysinit-codesign: creating the signing identity" >&2
 
-  if [ ! -f "$PW_FILE" ]; then
-    LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 40 > "$PW_FILE"
+  if [ ! -s "$PW_FILE" ]; then
+    (umask 077 && @openssl@ rand -hex 20 > "$PW_FILE")
     chmod 600 "$PW_FILE"
   fi
   local pw work
@@ -30,14 +30,14 @@ ensure_identity() {
   work="$(mktemp -d)"
   trap 'rm -rf "$work"' RETURN
 
-  openssl req -x509 -newkey rsa:2048 -keyout "$work/key.pem" -out "$work/cert.pem" \
+  @openssl@ req -x509 -newkey rsa:2048 -keyout "$work/key.pem" -out "$work/cert.pem" \
     -days 7300 -nodes -subj "/CN=$IDENTITY" \
     -addext "basicConstraints=critical,CA:false" \
     -addext "keyUsage=critical,digitalSignature" \
     -addext "extendedKeyUsage=critical,codeSigning" 2> /dev/null
 
-  openssl pkcs12 -export -legacy -out "$work/id.p12" \
-    -inkey "$work/key.pem" -in "$work/cert.pem" -passout "pass:$pw" 2> /dev/null
+  @openssl@ pkcs12 -export -legacy -out "$work/id.p12" \
+    -inkey "$work/key.pem" -in "$work/cert.pem" -passout "file:$PW_FILE" 2> /dev/null
 
   security delete-keychain "$KEYCHAIN" 2> /dev/null || true
   security create-keychain -p "$pw" "$KEYCHAIN"
@@ -46,8 +46,12 @@ ensure_identity() {
   security unlock-keychain -p "$pw" "$KEYCHAIN"
   security import "$work/id.p12" -k "$KEYCHAIN" -P "$pw" -A -T /usr/bin/codesign > /dev/null
   security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pw" "$KEYCHAIN" > /dev/null 2>&1
-  security add-trusted-cert -r trustRoot -p codeSign -k "$KEYCHAIN" "$work/cert.pem" > /dev/null
   install -m 644 "$work/cert.pem" "$CERT_FILE"
+  # With passwordless sudo, ensure_system_trust establishes trust without a user authorization dialog.
+  if ! sudo -n true 2> /dev/null; then
+    echo "sysinit-codesign: trusting the certificate for this user" >&2
+    security add-trusted-cert -r trustRoot -p codeSign -k "$KEYCHAIN" "$CERT_FILE" > /dev/null
+  fi
   # shellcheck disable=SC2046
   security list-keychains -d user -s $(security list-keychains -d user | tr -d ' "') "$KEYCHAIN"
 }
