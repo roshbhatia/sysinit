@@ -5,7 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     tailscale-nixpkgs.url = "github:NixOS/nixpkgs/d8b8a6de1fab544cd5e31a8b01558aff71cba89b";
     flake-parts = {
-      url = "github:hercules-ci/flake-parts/57928607ea566b5db3ad13af0e57e921e6b12381";
+      url = "github:hercules-ci/flake-parts/63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
     comin = {
@@ -78,7 +78,7 @@
     };
 
     ask = {
-      url = "github:roshbhatia/ask/cb859b1eb08f253e916106fda4fa92a68a941d75";
+      url = "github:roshbhatia/ask/c9018ad69f20a09b53b366c672a5ffb4eacd1886";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
