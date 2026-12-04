@@ -1,5 +1,19 @@
 [
   {
+    "provider": "leaf",
+    "name": "open",
+    "title": "Open Document in Leaf",
+    "command": ["leaf-pane", "open"],
+    "paneFlag": "--pane"
+  },
+  {
+    "provider": "leaf",
+    "name": "pr",
+    "title": "Browse PRs and Issues in Leaf",
+    "command": ["leaf-pane", "pr"],
+    "paneFlag": "--pane"
+  },
+  {
     "provider": "nvim",
     "name": "review",
     "title": "Open Worktree Review",

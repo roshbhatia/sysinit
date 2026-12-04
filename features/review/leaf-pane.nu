@@ -1,15 +1,17 @@
+use ./leaf-origin.nu origin-agent
 use ./placement.nu review-placement
 
-const usage = "Usage: leaf-pane plan [--pane ID] [--cwd PATH] [--fullscreen] [--wait DURATION] -- plan.md
+const usage = "Usage: leaf-pane open|pr [--pane ID] [--cwd PATH] [--fullscreen] -- [file, URL, or PR]
+       leaf-pane plan [--pane ID] [--cwd PATH] [--fullscreen] [--wait DURATION] -- plan.md
        leaf-pane review|branch [--pane ID] [--cwd PATH] [--fullscreen] [--wait DURATION] -- [diff options]
 
-Open Leaf beside a WezTerm pane and return the local verdict path as JSON.
+Open Leaf beside a WezTerm pane. Review views also return the local verdict path.
 "
 
 def --wrapped main [
     view?: string
     --pane: string
-    --cwd: path = '.'
+    --cwd: path
     --fullscreen
     --wait: duration
     ...args: string
@@ -22,8 +24,8 @@ def --wrapped main [
         return
     }
 
-    if $view not-in [plan review branch] {
-        error make {msg: "Expected 'plan', 'review', or 'branch'"}
+    if $view not-in [open pr plan review branch] {
+        error make {msg: "Expected 'open', 'pr', 'plan', 'review', or 'branch'"}
     }
 
     if $wait != null and $wait <= 0sec { error make {msg: "The wait duration must be positive"} }
@@ -37,11 +39,17 @@ def --wrapped main [
         error make {msg: "Pass only the plan path or diff source and options. leaf-pane manages delivery."}
     }
 
-    let workspace = $cwd | path expand --strict
     let target = $pane | default ($env.WEZTERM_PANE? | default '')
     if $target == '' { error make {msg: "Provide --pane or run from a WezTerm pane"} }
 
     let context = ^ty pane context $target | from json --strict
+    let workspace = if $cwd != null {
+        $cwd | path expand --strict
+    } else if $pane != null {
+        $context.pane.cwd | url parse | get path | url decode | path expand --strict
+    } else {
+        $env.PWD
+    }
     let placement = review-placement $context.pane $fullscreen
     let layout = if $placement.zoom {
         [--direction float]
@@ -49,22 +57,33 @@ def --wrapped main [
         [--direction $placement.direction --percent $placement.percent]
     }
 
-    let directory = ^mktemp -d | str trim
-    let result = $directory | path join verdict.json
+    let review = $view in [plan review branch]
+    if not $review and $wait != null { error make {msg: '--wait requires a plan or review'} }
+    let result = if $review {
+        ^mktemp -d | str trim | path join verdict.json
+    }
     let leaf = which leaf | first | get path
     let leaf_view = if $view == branch { 'review' } else { $view }
-    let leaf_args = if $view == branch {
-        $leaf_args | prepend '--branch'
-    } else {
-        $leaf_args
-    }
-    let command = ["--" $leaf $leaf_view --result $result] ++ $leaf_args
+    let origin = (try { origin-agent $context.pane }) | to json --raw
+    let command = [
+        "--" env
+        $"LEAF_AGENT_SENDER=($env.SYSINIT_LEAF_SENDER)"
+        $"LEAF_AGENT_PANE=($context.address)"
+        $"SYSINIT_LEAF_ORIGIN=($origin)"
+    ] ++ (
+        if ($env.WEZTERM_UNIX_SOCKET? | is-not-empty) { [$"WEZTERM_UNIX_SOCKET=($env.WEZTERM_UNIX_SOCKET)"] } else { [] }
+    ) ++ [$leaf $leaf_view] ++ (if $review { [--result $result] } else { [] }) ++ (if $view == branch { [--branch] } else { [] }) ++ $leaf_args
     let opened = (
         ^ty pane spawn $context.address --cwd $workspace ...$layout ...$command
         | from json --strict
     )
 
-    let response = {pane_id: $opened.pane_id, source_pane: $context.address, result: $result}
+    let response = {pane_id: $opened.pane_id, source_pane: $context.address}
+    let response = if $review {
+        $response | insert result $result
+    } else {
+        $response
+    }
     if $wait == null { return ($response | to json --raw) }
 
     let deadline = (date now) + $wait

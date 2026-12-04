@@ -431,11 +431,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-NeJEYF5qHuNx03YhR0driF9wsgUuEb37fRmdVrns3kQ=",
+            "sha256": "sha256-CDTS7GIolJ8g/ppYRj+GGTKwEJ8chOFSRQAfE59rKI8=",
             "type": "url",
-            "url": "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.17.1/leaf-aarch64-apple-darwin.tar.gz"
+            "url": "https://github.com/roshbhatia/leaf/releases/download/v0.20.2-sysinit.3/leaf-aarch64-apple-darwin.tar.gz"
         },
-        "version": "0.17.1"
+        "version": "0.20.2-sysinit.3"
     },
     "leaf-aarch64-linux": {
         "cargoLock": null,
@@ -446,11 +446,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-AGZ6Q4qgsdO9W+jWNBvTFHIc8bpNS8lSN0yb9zyCG/g=",
+            "sha256": "sha256-ivoWSLM5CjKTcle8ermi1oxhWdYmGlV1oKmOXtLCF+A=",
             "type": "url",
-            "url": "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.17.1/leaf-aarch64-unknown-linux-gnu.tar.gz"
+            "url": "https://github.com/roshbhatia/leaf/releases/download/v0.20.2-sysinit.3/leaf-aarch64-unknown-linux-gnu.tar.gz"
         },
-        "version": "0.17.1"
+        "version": "0.20.2-sysinit.3"
     },
     "leaf-x86_64-darwin": {
         "cargoLock": null,
@@ -461,11 +461,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-kmH5prUg1kAmuulSdgP7xHFMAIx6XNeyWqNb6PQXb2I=",
+            "sha256": "sha256-T5CcyBbAsdhTmPgxrnukhu/uVYuxNLHupjPCr4aERZI=",
             "type": "url",
-            "url": "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.17.1/leaf-x86_64-apple-darwin.tar.gz"
+            "url": "https://github.com/roshbhatia/leaf/releases/download/v0.20.2-sysinit.3/leaf-x86_64-apple-darwin.tar.gz"
         },
-        "version": "0.17.1"
+        "version": "0.20.2-sysinit.3"
     },
     "leaf-x86_64-linux": {
         "cargoLock": null,
@@ -476,11 +476,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-RbFNrGm994LFpnzXzVhFUpACge8AfMWXujhhVsSeNBY=",
+            "sha256": "sha256-pL7jcjvmsPcF1B9Wkt79ZivtwcwAXha+1wHF5Hyaiz4=",
             "type": "url",
-            "url": "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.17.1/leaf-x86_64-unknown-linux-gnu.tar.gz"
+            "url": "https://github.com/roshbhatia/leaf/releases/download/v0.20.2-sysinit.3/leaf-x86_64-unknown-linux-gnu.tar.gz"
         },
-        "version": "0.17.1"
+        "version": "0.20.2-sysinit.3"
     },
     "localias": {
         "cargoLock": null,

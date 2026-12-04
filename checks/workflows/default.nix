@@ -1,5 +1,6 @@
 { pkgs, nuFunctions }:
 let
+  inherit (pkgs) lib;
   nuCheck = import ../lib/nushell.nix { inherit pkgs; };
 in
 {
@@ -40,6 +41,20 @@ in
       "help"
       "${pkgs.sysinit-utils}/bin/ty"
       "ty catalog"
+    ];
+  };
+
+  leaf-origin = nuCheck {
+    name = "leaf-origin";
+    script = ./leaf-origin.nu;
+    arguments = [
+      (lib.fileset.toSource {
+        root = ../../features/review;
+        fileset = lib.fileset.unions [
+          ../../features/review/leaf-send.nu
+          ../../features/review/leaf-origin.nu
+        ];
+      })
     ];
   };
 

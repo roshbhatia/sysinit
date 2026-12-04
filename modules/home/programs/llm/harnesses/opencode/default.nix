@@ -23,7 +23,7 @@ let
     cp -r ${./plugins} ./plugins
     chmod -R u+w ./plugins
     substituteInPlace ./plugins/sysinit-output.ts --replace-fail '@rewriter@' '${lib.getExe rewriter}'
-    bun build ./plugins/sysinit-notify.ts ./plugins/sysinit-edits.ts ./plugins/sysinit-output.ts ./plugins/sysinit-diff.ts --target=bun --outdir "$out"
+    bun build --external solid-js ./plugins/sysinit-session.ts ./plugins/sysinit-notify.ts ./plugins/sysinit-edits.ts ./plugins/sysinit-output.ts ./plugins/sysinit-diff.ts --target=bun --outdir "$out"
   '';
 
   opencodeConfig = render.main // {
@@ -64,6 +64,7 @@ in
 
   xdg.configFile = lib.mkMerge [
     {
+      "opencode/plugins/sysinit-session/tui.js".source = "${plugins}/sysinit-session.js";
       "opencode/sysinit-notify.js" = {
         source = "${plugins}/sysinit-notify.js";
         force = true;

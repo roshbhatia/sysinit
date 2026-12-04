@@ -233,34 +233,34 @@
   };
   leaf = {
     pname = "leaf";
-    version = "0.17.1";
+    version = "0.20.2-sysinit.3";
     src = fetchurl {
-      url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.17.1/leaf-aarch64-apple-darwin.tar.gz";
-      sha256 = "sha256-NeJEYF5qHuNx03YhR0driF9wsgUuEb37fRmdVrns3kQ=";
+      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.2-sysinit.3/leaf-aarch64-apple-darwin.tar.gz";
+      sha256 = "sha256-CDTS7GIolJ8g/ppYRj+GGTKwEJ8chOFSRQAfE59rKI8=";
     };
   };
   leaf-aarch64-linux = {
     pname = "leaf-aarch64-linux";
-    version = "0.17.1";
+    version = "0.20.2-sysinit.3";
     src = fetchurl {
-      url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.17.1/leaf-aarch64-unknown-linux-gnu.tar.gz";
-      sha256 = "sha256-AGZ6Q4qgsdO9W+jWNBvTFHIc8bpNS8lSN0yb9zyCG/g=";
+      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.2-sysinit.3/leaf-aarch64-unknown-linux-gnu.tar.gz";
+      sha256 = "sha256-ivoWSLM5CjKTcle8ermi1oxhWdYmGlV1oKmOXtLCF+A=";
     };
   };
   leaf-x86_64-darwin = {
     pname = "leaf-x86_64-darwin";
-    version = "0.17.1";
+    version = "0.20.2-sysinit.3";
     src = fetchurl {
-      url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.17.1/leaf-x86_64-apple-darwin.tar.gz";
-      sha256 = "sha256-kmH5prUg1kAmuulSdgP7xHFMAIx6XNeyWqNb6PQXb2I=";
+      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.2-sysinit.3/leaf-x86_64-apple-darwin.tar.gz";
+      sha256 = "sha256-T5CcyBbAsdhTmPgxrnukhu/uVYuxNLHupjPCr4aERZI=";
     };
   };
   leaf-x86_64-linux = {
     pname = "leaf-x86_64-linux";
-    version = "0.17.1";
+    version = "0.20.2-sysinit.3";
     src = fetchurl {
-      url = "https://github.com/DeepanshuMishraa/leaf/releases/download/v0.17.1/leaf-x86_64-unknown-linux-gnu.tar.gz";
-      sha256 = "sha256-RbFNrGm994LFpnzXzVhFUpACge8AfMWXujhhVsSeNBY=";
+      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.2-sysinit.3/leaf-x86_64-unknown-linux-gnu.tar.gz";
+      sha256 = "sha256-pL7jcjvmsPcF1B9Wkt79ZivtwcwAXha+1wHF5Hyaiz4=";
     };
   };
   localias = {

@@ -129,6 +129,8 @@ result to the same local filesystem.
 ```sh
 ty shortcuts
 ty shortcut agents center
+ty shortcut leaf open --pane "$address"
+ty shortcut leaf pr --pane "$address"
 ty shortcut leaf plan --pane "$address" -- /path/to/plan.md
 ty shortcut leaf review --pane "$address" --cwd "$PWD" -- --staged
 ty shortcut leaf branch --pane "$address"
@@ -153,7 +155,12 @@ For an explicit request to present a plan outside that native workflow, open the
 finished Markdown with `ty shortcut leaf plan` and return the result path. Leaf
 feedback is separate from the harness's own approval prompt.
 
-Leaf shortcuts return the new pane ID and a private local `result` path. Leaf
+Use `leaf open` for the document picker or pass a document after `--`. Use
+`leaf pr` for pull requests and issues in the source checkout. In a document,
+select a passage and press `@` to ask the agent in the originating pane. If
+that session is unavailable, the reader copies the question and selection.
+
+Leaf plan and review shortcuts return the new pane ID and a private local `result` path. Leaf
 writes the verdict and comments there atomically. Read that JSON when it
 appears. An outcome of `closed` means the reviewer closed the pane before
 sending a verdict. Use `--wait 10min` to get the outcome in the command's JSON

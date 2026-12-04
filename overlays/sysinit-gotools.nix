@@ -202,7 +202,9 @@ in
       );
 
   agent-diff = final.callPackage ../features/review/package.nix { };
-  leaf-pane = final.callPackage ../features/review/leaf-pane.nix { };
+  leaf-pane = final.callPackage ../features/review/leaf-pane.nix {
+    agent-sessions = (final.callPackage ../modules/home/programs/llm/runtime { }).sessionsScript;
+  };
   agent-review-link = final.callPackage ../features/review/review-link.nix { };
   agent-workspace = final.callPackage ../features/workspace/package.nix { };
   sysinit-ty = final.callPackage ../features/wezterm/ty.nix { };

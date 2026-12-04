@@ -5,6 +5,8 @@ def main [ty: path, focus: path, probe: path] {
     assert equal $catalog.version 'sysinit.ty/v1'
     let ids = $catalog.shortcuts | each {|shortcut| [$shortcut.provider $shortcut.name] }
     for id in [
+        [leaf open]
+        [leaf pr]
         [leaf plan]
         [leaf review]
         [leaf branch]
@@ -26,6 +28,8 @@ def main [ty: path, focus: path, probe: path] {
 
     with-env {PATH: ($env.PATH | prepend $bin)} {
         let plan = '/tmp/a plan $(literal).md'
+        assert equal (^$ty shortcut leaf open --pane=42 -- $plan | lines) [open --pane=42 -- $plan]
+        assert equal (^$ty shortcut leaf pr --pane=42 -- 123 | lines) [pr --pane=42 -- "123"]
         let result = ^$ty shortcut leaf plan --pane=42 -- $plan | lines
         assert equal $result [plan --pane=42 -- $plan]
 

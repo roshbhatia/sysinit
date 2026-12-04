@@ -18,7 +18,9 @@ in
     dontBuild = true;
     dontStrip = true;
 
-    nativeBuildInputs = final.lib.optionals platform.isLinux [ final.autoPatchelfHook ];
+    nativeBuildInputs =
+      final.lib.optionals platform.isLinux [ final.autoPatchelfHook ]
+      ++ final.lib.optionals platform.isDarwin [ final.makeWrapper ];
     buildInputs = final.lib.optionals platform.isLinux [
       final.alsa-lib
       final.stdenv.cc.cc.lib
@@ -30,6 +32,12 @@ in
       install -Dm644 LICENSE "$out/share/licenses/leaf-reader/LICENSE"
       install -Dm644 README.md "$out/share/doc/leaf-reader/README.md"
       runHook postInstall
+    '';
+
+    # The picker suppresses Kitty probes for WezTerm's Unicode placeholders.
+    # The browser uses direct placements, which the mux supports.
+    postInstall = final.lib.optionalString platform.isDarwin ''
+      wrapProgram "$out/bin/leaf" --run 'if [[ "''${1:-}" == browser ]]; then unset WEZTERM_EXECUTABLE; fi'
     '';
 
     doInstallCheck = true;
