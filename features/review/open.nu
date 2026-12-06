@@ -255,7 +255,9 @@ def editor-command [
             []
         }
 
-        let comparison = if $target.baseline == null {
+        let comparison = if $browse {
+            []
+        } else if $target.baseline == null {
             [-- $target.target]
         } else {
             [-d -- $target.baseline $target.target]

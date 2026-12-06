@@ -223,7 +223,8 @@ def main [script: path, fixture: path, ty: path] {
             }
             assert equal $directory.exit_code 0 $directory.stderr
             let directory_split = open ($root | path join split.json)
-            assert equal ($directory_split | last) $plain
+            assert ($directory_split | window 2 | any {|pair| $pair == [--cwd $plain] })
+            assert equal ($directory_split | where {|arg| $arg == $plain } | length) 1
             assert ('DiffviewOpen' not-in $directory_split)
             assert ($directory_split | any {|arg| $arg | str contains 'sysinit_workbench.directory_review'})
             let socket_index = ($directory_split | enumerate | where item == --listen | first | get index) + 1
