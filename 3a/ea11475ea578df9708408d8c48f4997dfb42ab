@@ -1,0 +1,32 @@
+features/firefox/home.nix
+  s_6228520ec92b19::t_20bff39175fdf3 288,290
+  s_6228520ec92b19::t_f4856f5341a4a2 98
+  s_6228520ec92b19::t_5861bf8521aff6 57-60,123,135,265-275,283-286,292,294
+modules/darwin/home/firefox.nix
+  s_6228520ec92b19::t_f9a3d085188051 2-3,9-27,51-55
+  s_6228520ec92b19::t_be33c2fcf88a0c 56-62
+features/firefox/userContent.css
+  s_6228520ec92b19::t_90fae3e3b1aade 10-11,13,37
+  s_6228520ec92b19::t_eff9e896cdb4a3 12,35
+  s_6228520ec92b19::t_0393040ef7c423 23
+  s_6228520ec92b19::t_a200342db4626d 21-22,26-28
+  s_6228520ec92b19::t_20bff39175fdf3 3-5,14-16,18-20,29-34,36,38
+  s_6228520ec92b19::t_03d9e80f2f48ec 17,24-25
+  s_6228520ec92b19::t_2c7f24e4244cb8 39-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3aea11475ea578df9708408d8c48f4997dfb42ab",
+  "prompts": {},
+  "sessions": {
+    "s_6228520ec92b19": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2486d-4e05-7740-aecb-057853caeaed",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
