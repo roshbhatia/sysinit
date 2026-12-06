@@ -3,9 +3,6 @@
 " Theme
 colors stylix
 
-" New tab page
-set newtab https://www.google.com
-
 " Smooth scrolling
 set smoothscroll true
 

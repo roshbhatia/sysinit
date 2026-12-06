@@ -1,7 +1,41 @@
 @-moz-document url("about:blank"), url("about:newtab"), url("about:home") {
   :root {
+    --newtab-background-color: var(--sysinit-base00) !important;
+    --newtab-background-color-secondary: var(--sysinit-base01) !important;
+    --newtab-text-primary-color: var(--sysinit-base05) !important;
     color-scheme: dark light;
     background-color: var(--sysinit-base00);
     color: var(--sysinit-base05);
+  }
+
+  body {
+    font-family: "@monospace-font@", monospace !important;
+  }
+}
+
+@-moz-document regexp("^moz-extension://[^/]+/index[.]html$")
+{
+  :root:has(> head > script[src$="theme.js"]):has(
+      > head > link[href="/icons/128.png"]
+    ) {
+    background-color: var(--sysinit-base00) !important;
+    color: var(--sysinit-base05);
+
+    & .Dashboard {
+      background-color: var(--sysinit-base00) !important;
+      background-image: var(--tabliss-background-image, none) !important;
+      background-position: center;
+      background-size: cover;
+      color: var(--sysinit-base05) !important;
+    }
+
+    & .Background {
+      display: none !important;
+    }
+
+    & .Widgets .Widget {
+      color: var(--sysinit-base05) !important;
+      font-family: "@monospace-font@", monospace !important;
+    }
   }
 }

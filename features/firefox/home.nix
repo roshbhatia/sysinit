@@ -54,6 +54,10 @@ let
   userContentCSS = renderTheme ./userContent.css;
   tridactylThemeCSS = renderTheme ./tridactyl.css;
   tridactylRC = builtins.readFile ./tridactylrc;
+  tridactylNoNewTab = pkgs.fetchurl {
+    url = "https://tridactyl.cmcaine.co.uk/betas/nonewtab/tridactyl_nonewtab_beta-1.25.1.7822.xpi";
+    hash = "sha256-+WuMpUhuvxy++1dNrGdx8n18fJyUfE6oJEAIT0wRH2A=";
+  };
 
 in
 {
@@ -75,7 +79,6 @@ in
         reddit-enhancement-suite
         refined-github
         sponsorblock
-        tridactyl
         ublock-origin
         web-clipper-obsidian
       ];
@@ -92,7 +95,7 @@ in
         "browser.compactmode.show" = true;
         "font.default.x-western" = "serif";
         "font.name.serif.x-western" = themeConfig.font.serif;
-        "font.name.sans-serif.x-western" = themeConfig.font.serif;
+        "font.name.sans-serif.x-western" = themeConfig.font.sansSerif;
         "font.name.monospace.x-western" = monospaceFont;
         "font.size.variable.x-western" = 15;
         "font.size.fixed.x-western" = 12;
@@ -117,7 +120,7 @@ in
             ];
             "unified-extensions-area" = [
               "uBlock0_raymondhill_net-browser-action"
-              "tridactyl_vim_cmcaine_co_uk-browser-action"
+              "tridactyl_vim_betas_nonewtab_cmcaine_co_uk-browser-action"
               "jid1-BoFifL9Vbdl2zQ_jetpack-browser-action"
               "_testpilot-containers-browser-action"
               "sponsorBlocker_ajay_app-browser-action"
@@ -128,9 +131,8 @@ in
           };
           seen = [
             "_d634138d-c276-4fc8-924b-40a0ea21d284_-browser-action"
-            "addon_darkreader_org-browser-action"
             "uBlock0_raymondhill_net-browser-action"
-            "tridactyl_vim_cmcaine_co_uk-browser-action"
+            "tridactyl_vim_betas_nonewtab_cmcaine_co_uk-browser-action"
             "jid1-BoFifL9Vbdl2zQ_jetpack-browser-action"
             "_testpilot-containers-browser-action"
             "sponsorBlocker_ajay_app-browser-action"
@@ -260,6 +262,17 @@ in
         URL = "https://www.google.com";
         StartPage = "previous-session";
       };
+      NewTabPage = true;
+      FirefoxHome = {
+        Search = true;
+        TopSites = false;
+        SponsoredTopSites = false;
+        Highlights = false;
+        Stories = false;
+        SponsoredStories = false;
+        Weather = false;
+        Widgets.Enabled = false;
+      };
       DisplayBookmarksToolbar = "never";
       DisplayMenuBar = "default-off";
       SearchBar = "unified";
@@ -267,14 +280,18 @@ in
         Default = "Google";
         PreventInstalls = true;
       };
+      Extensions.Uninstall = [
+        "addon@darkreader.org"
+        "tridactyl.vim@cmcaine.co.uk"
+      ];
       ExtensionSettings = {
-        "tridactyl.vim@cmcaine.co.uk" = {
+        "extension@tabliss.io" = {
           installation_mode = "force_installed";
-          install_url = "https://addons.mozilla.org/firefox/downloads/latest/tridactyl-vim/latest.xpi";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/tabliss/latest.xpi";
         };
-        "addon@darkreader.org" = {
+        "tridactyl.vim.betas.nonewtab@cmcaine.co.uk" = {
           installation_mode = "force_installed";
-          install_url = "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi";
+          install_url = "file://${tridactylNoNewTab}";
         };
         "jid1-BoFifL9Vbdl2zQ@jetpack" = {
           installation_mode = "force_installed";
