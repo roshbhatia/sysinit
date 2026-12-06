@@ -1,0 +1,21 @@
+checks/editor/diff-pane.nu
+  s_6228520ec92b19::t_3540457cafc19e 226-227
+features/review/open.nu
+  s_6228520ec92b19::t_3540457cafc19e 258-260
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "927b023923530eee084d1a27bdbde197486e9d47",
+  "prompts": {},
+  "sessions": {
+    "s_6228520ec92b19": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2486d-4e05-7740-aecb-057853caeaed",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
