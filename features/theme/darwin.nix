@@ -12,7 +12,6 @@
   };
 
   fonts.packages = [
-    pkgs.ibm-plex
     pkgs.bookerly
   ];
 }

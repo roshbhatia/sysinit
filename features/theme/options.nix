@@ -49,6 +49,12 @@ in
     };
 
     font = {
+      sansSerif = mkOption {
+        type = types.str;
+        default = "IBM Plex Sans";
+        description = "Proportional sans serif font for document and website text";
+      };
+
       serif = mkOption {
         type = types.str;
         default = "Source Serif 4";
