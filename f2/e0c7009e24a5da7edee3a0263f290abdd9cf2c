@@ -1,0 +1,25 @@
+overlays/opencode-schemas/2.2.0/LICENSE
+  s_cccc57401e3d8c::t_c136bc95727a00 1-21
+overlays/opencode-schemas/2.2.0/cli.json
+  s_cccc57401e3d8c::t_e80b4954ec23eb 1-2426
+overlays/opencode-schemas/2.2.0/config.json
+  s_cccc57401e3d8c::t_77b4406caed751 1-2398
+overlays/opencode.nix
+  s_cccc57401e3d8c::t_142669139df5c0 23-24,47-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f2e0c7009e24a5da7edee3a0263f290abdd9cf2c",
+  "prompts": {},
+  "sessions": {
+    "s_cccc57401e3d8c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a17e4b-b712-7e82-993b-13c0fa9fac0e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

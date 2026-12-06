@@ -1,0 +1,21 @@
+flake.lock
+  s_a4a3eea4720821::t_f217320f0b6fe7 1916-1917,1920,1926
+flake.nix
+  s_a4a3eea4720821::t_c5fa8714132006 160
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "437fdb69c30af5007487d63ea9ebd5ff362e60a6",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

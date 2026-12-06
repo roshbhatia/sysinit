@@ -1,0 +1,32 @@
+features/review/open.nu
+  s_8db7fc35d14233::t_0d6eb9ae664e07 31-42,424,449,526,555,563
+  s_8db7fc35d14233::t_c3b4a06c4945fa 408-423
+  s_8db7fc35d14233::t_fd3dea7c597295 556-562,672-674
+features/review/review-link.nu
+  s_8db7fc35d14233::t_b98d70eff8353f 270-272
+checks/editor/review-links.lua
+  s_8db7fc35d14233::t_fd3dea7c597295 3,193-201
+features/wezterm/ty.nu
+  s_8db7fc35d14233::t_b98d70eff8353f 23,567-572,582-590
+checks/editor/diff-pane.nu
+  s_8db7fc35d14233::t_fd3dea7c597295 187-190
+  s_8db7fc35d14233::t_b75fdd36fd2e34 186
+features/wezterm/links.lua
+  s_8db7fc35d14233::t_34951b8c663990 86,94,100-102,115,120-129,179-180,283-284
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0f037eae9f39abcd477233cd144aaa004e4f7835",
+  "prompts": {},
+  "sessions": {
+    "s_8db7fc35d14233": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a215ce-24da-7591-890e-c407374c6ce4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

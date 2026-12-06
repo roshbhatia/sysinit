@@ -1,0 +1,49 @@
+flake.lock
+  s_a4a3eea4720821::t_9e3933f4c644e4 1650-1651,1654,1660,1795-1796,1799,1818-1819,1822,1828
+modules/home/programs/llm/skills/local-workflows/references/execution-and-terminals.md
+  s_a4a3eea4720821::t_04897e9f87cb2a 72,114-117
+modules/home/programs/llm/skills/taskwarrior/references/queued-execution.md
+  s_a4a3eea4720821::t_0b48dc77e76537 32,34,36,53-56,65-67
+modules/home/programs/wezterm/default.nix
+  s_a4a3eea4720821::t_93cc53a5d16865 71-74,168-198
+overlays/tq-picker/default.nix
+  s_a4a3eea4720821::t_90966cbe0f8dd2 15,32
+pkgs/task-board/main.go
+  s_a4a3eea4720821::t_7eee2e212896d8 202
+pkgs/tq/browse.go
+  s_a4a3eea4720821::t_112005c1eeaf03 18,87,91,97,100,102-103,105,120-127,131-165
+pkgs/tq/main.go
+  s_a4a3eea4720821::t_0f6650c876047c 18,20,83-93,105,117,122-124,155,171,192-193,199-216,219-220,222,229,234-235,245,256,258
+pkgs/tq/state.go
+  s_a4a3eea4720821::t_75904f71e66e6d 40-47
+pkgs/tq/submit.go
+  s_a4a3eea4720821::t_80c9e5ecd1cf95 38,165
+pkgs/tq/terminal.go
+  s_a4a3eea4720821::t_fa132b3dbccfd2 38-41,43,50-54,56,68-89,94,98-118,121-135,138-139,143-144,151-221,378,393,398
+checks/tq-picker.py
+  s_a4a3eea4720821::t_767e357df9532e 71,178-182,194-198,202-203,209-210,214
+flake.nix
+  s_a4a3eea4720821::t_5ed78fd958ac90 131-135
+modules/home/programs/pueue/_tq
+  s_a4a3eea4720821::t_e6a1f243c0f2aa 8,18,25-30
+overlays/tq-picker/provider.nu
+  s_a4a3eea4720821::t_17c78e1ec899da 69,124-130,132-133,155,169
+pkgs/tq/main_test.go
+  s_a4a3eea4720821::t_68a21d0c3c866f 6,251-259,261,266,273-311,368-409,621-632
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4945a284cf4f2f21abfca92334695706eae36bbe",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

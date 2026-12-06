@@ -1,0 +1,32 @@
+flake/cloud/cloud-setup.sh.in
+  s_ce3bd8b44c9fed::t_9a8cca631df268 62,66,88
+  s_ce3bd8b44c9fed::t_79ae11f80b40a5 61,63-64,70,75-76,91-92
+  s_ce3bd8b44c9fed::t_15c65e43d429bb 9-10,13-25,34,40-50
+hack/cloud-setup.sh
+  s_ce3bd8b44c9fed::t_53e06bcd534229 8-10,13-25,34,40-50
+  s_ce3bd8b44c9fed::t_9525bdc3dbf879 61-64,66,70,75-76,88,91-92
+checks/host/cloud-files.nix
+  s_ce3bd8b44c9fed::t_41a38f3abc431a 8-11
+checks/host/cloud-files.nu
+  s_ce3bd8b44c9fed::t_acf0027a66ecfa 25-45
+flake/cloud-files.nix
+  s_ce3bd8b44c9fed::t_edd1b4a3021554 33-34
+modules/shared/cloud.nix
+  s_ce3bd8b44c9fed::t_a7c5f0fafbc5e9 13-14,25-26,28-29,36,48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1724a1814b8ef7295b8d6e523ee47b6832c700cf",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

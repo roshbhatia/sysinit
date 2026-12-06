@@ -1,0 +1,25 @@
+checks/agents/agents.nu
+  s_ce3bd8b44c9fed::t_04f1f373cef389 28,109-111
+README.md
+  s_ce3bd8b44c9fed::t_04f1f373cef389 116-119
+modules/home/programs/llm/skills/ty/SKILL.md
+  s_ce3bd8b44c9fed::t_2f0e3458031a55 139-140
+modules/home/programs/llm/runtime/agents/launch.nu
+  s_ce3bd8b44c9fed::t_04f1f373cef389 7,45-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b9afb11dfa022bd2663af4cb4e4f1ebeca0caaac",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+checks/workflows/default.nix
+  s_ce3bd8b44c9fed::t_67a5aa7cc74c30 3,47-57
+  s_ce3bd8b44c9fed::t_dbee8200fea22f 58-60
+checks/workflows/leaf-origin.nu
+  s_ce3bd8b44c9fed::t_c122d7e742cec3 1-91
+checks/workflows/ty-shortcuts.nu
+  s_ce3bd8b44c9fed::t_20cd93cb934ac7 8-9,31-32
+features/review/leaf-origin.nu
+  s_ce3bd8b44c9fed::t_a7a2060754f838 1-42
+features/review/leaf-pane.nix
+  s_ce3bd8b44c9fed::t_37b9efa15a9ab1 8-10,17-18,22-34,38,40
+features/review/leaf-pane.nu
+  s_ce3bd8b44c9fed::t_e6f0fb7102bb3a 1,4-5,8,14,27-28,46-52,60-64,67-75,81-86
+features/review/leaf-send.nu
+  s_ce3bd8b44c9fed::t_75f2a1c0657d95 1-17
+features/review/shortcuts.json
+  s_ce3bd8b44c9fed::t_1c34e1f860b9c3 2-15
+modules/home/programs/llm/harnesses/opencode/default.nix
+  s_ce3bd8b44c9fed::t_9d6e7344343a77 26,67
+modules/home/programs/llm/harnesses/opencode/plugins/sysinit-session.ts
+  s_ce3bd8b44c9fed::t_5e9792fb5d3e1c 1-34
+modules/home/programs/llm/skills/ty/SKILL.md
+  s_ce3bd8b44c9fed::t_22ca51e5b5e02e 132-133,158-163
+nvfetcher.toml
+  s_ce3bd8b44c9fed::t_e0b2d936223cb2 206,208-209,211,214-215,217,220-221,223,226-227,229
+overlays/leaf.nix
+  s_ce3bd8b44c9fed::t_8d893ae06ad926 21-23,37-42
+overlays/sysinit-gotools.nix
+  s_ce3bd8b44c9fed::t_ceaad955f3a89b 205-207
+_sources/generated.json
+  s_ce3bd8b44c9fed::t_6dc576c6a07e77 434,436,438,449,451,453,464,466,468,479,481,483
+_sources/generated.nix
+  s_ce3bd8b44c9fed::t_0c1a0600d80bb8 236,238-239,244,246-247,252,254-255,260,262-263
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c6eef9bfac5d6bad59748585a7bab4902005441c",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+checks/default.nix
+  s_a4a3eea4720821::t_ec308ab38d98a5 73-78
+overlays/inputs.nix
+  s_a4a3eea4720821::t_b56e5ac0a683cd 22-36,86-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "57ca2fee2c232a9461faa4cfffe6c06a6dae2e46",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "unknown"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

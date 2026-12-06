@@ -1,0 +1,39 @@
+flake.lock
+  s_a4a3eea4720821::t_0bb126ea1c10dc 2006-2007,2010,2016
+modules/home/programs/llm/skills/taskwarrior/SKILL.md
+  s_a4a3eea4720821::t_b8faf6613e1fe5 58-62
+pkgs/task-board/data.go
+  s_a4a3eea4720821::t_134c12cb3f7684 1-196
+pkgs/task-board/main.go
+  s_a4a3eea4720821::t_7a70073eed4374 1-324
+pkgs/tq/main.go
+  s_a4a3eea4720821::t_0cc9e4144f2de1 40,49-60,103-108,150-153,164
+docs/composability-audit.md
+  s_a4a3eea4720821::t_878ead4e146fab 1-80
+docs/task-board.md
+  s_a4a3eea4720821::t_9e593e753b1bd9 1-32
+flake.nix
+  s_a4a3eea4720821::t_3b27003cdc6adc 164,367
+modules/home/programs/taskwarrior.nix
+  s_a4a3eea4720821::t_663c9e1b0fbb5b 105
+overlays/sysinit-gotools.nix
+  s_a4a3eea4720821::t_a5cc6b0ba24759 76-87
+pkgs/task-board/data_test.go
+  s_a4a3eea4720821::t_617e148338482a 1-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c647fc471fb4ffe8ef5ef8e862dfc52e646feee7",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

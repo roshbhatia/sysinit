@@ -1,0 +1,54 @@
+features/cli/ere.nix
+  s_ce3bd8b44c9fed::t_8e4a711221897d 82-83,88-91,93-95
+flake/ere-agent-skills.nix
+  s_ce3bd8b44c9fed::t_b41871d25aabf0 1-9
+flake/ere-agent-image.nix
+  s_ce3bd8b44c9fed::t_8e4a711221897d 39-41
+  s_ce3bd8b44c9fed::t_d9c7918cf679de 1
+features/cli/ere-arrakis-vm.nix
+  s_ce3bd8b44c9fed::t_b41871d25aabf0 9-14
+_sources/generated.nix
+  s_ce3bd8b44c9fed::t_4f1ae2a370ff05 43,45-46,51,53-54,59,61-62
+_sources/generated.json
+  s_ce3bd8b44c9fed::t_4f1ae2a370ff05 71,73,75,86,88,90,101,103,105
+checks/agents/skill-routing-cases.json
+  s_ce3bd8b44c9fed::t_8bffab680a4cc8 102-126
+checks/workflows/ty-shortcuts.nu
+  s_ce3bd8b44c9fed::t_315bfc4f120c57 14,20,49-53
+features/cli/ere-shortcuts.json
+  s_ce3bd8b44c9fed::t_f0264cb6118415 1-11
+features/wezterm/ty.nix
+  s_ce3bd8b44c9fed::t_18551c079422c5 10
+features/wezterm/ty.nu
+  s_ce3bd8b44c9fed::t_07627cbcece01a 113-124
+flake.nix
+  s_ce3bd8b44c9fed::t_3a71600190c745 108
+flake/ere-codex-vm.nix
+  s_ce3bd8b44c9fed::t_faa26d1af68f38 1-53
+flake/packages.nix
+  s_ce3bd8b44c9fed::t_fd78831f86b3ea 48-53
+modules/home/programs/llm/default.nix
+  s_ce3bd8b44c9fed::t_43be3b54fb4cad 98-108
+modules/home/programs/llm/skills/catalog.nix
+  s_ce3bd8b44c9fed::t_14a5952e552374 20
+modules/home/programs/llm/skills/ere-runner/SKILL.md
+  s_ce3bd8b44c9fed::t_4287c33f45c04b 1-55
+flake.lock
+  s_ce3bd8b44c9fed::t_2c9d48d720083b 405-406,409,415
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1fff3a47003f018f1c8e6ade608ee547cf3c4d78",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

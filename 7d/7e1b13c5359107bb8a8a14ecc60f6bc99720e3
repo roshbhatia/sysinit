@@ -1,0 +1,21 @@
+checks/default.nix
+  s_a4a3eea4720821::t_cea7bd1f80e525 113
+modules/home/programs/llm/default.nix
+  s_a4a3eea4720821::t_50456bc50e02fb 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7d7e1b13c5359107bb8a8a14ecc60f6bc99720e3",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "unknown"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

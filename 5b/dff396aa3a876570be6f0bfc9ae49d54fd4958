@@ -1,0 +1,45 @@
+pkgs/task-board/center.go
+  s_ce3bd8b44c9fed::t_ef93dff23cd249 207,211,215,504-507,520-521,569
+  s_ce3bd8b44c9fed::t_f1f89054f4bcce 12,33,99,132,143,145,147,192-195,280-286,289,300-312,314-328,345,365-368,373,392-402,404-405,416-422,427,429
+  s_ce3bd8b44c9fed::t_dcfb947d42a647 406
+  s_ce3bd8b44c9fed::t_1f0d8dc5694305 407
+  s_ce3bd8b44c9fed::t_4ef5d5cda31551 445,447,483-496,503,508-519,524-525,530-537,550,557-559,567-568,571,619
+  s_66d7b70efc5789::t_2999c8f7231171 196-197
+pkgs/task-board/center_test.go
+  s_ce3bd8b44c9fed::t_1f0d8dc5694305 114
+  s_ce3bd8b44c9fed::t_f62603481f4d69 5-6,15-78
+  s_ce3bd8b44c9fed::t_d33b0275d089d8 79
+modules/home/programs/llm/runtime/agent-sessions.jq
+  s_ce3bd8b44c9fed::t_82be940169dda2 40
+README.md
+  s_ce3bd8b44c9fed::t_7c609120b16d75 128-130,133-137
+pkgs/task-board/center_data.go
+  s_ce3bd8b44c9fed::t_82be940169dda2 37-40,127,129-196,199-203,230,246-248,275,290-295,299,306
+  s_ce3bd8b44c9fed::t_ef93dff23cd249 197-198
+  s_ce3bd8b44c9fed::t_1f0d8dc5694305 32,122-126
+  s_ce3bd8b44c9fed::t_81ab01e012cf24 28-31,33-36,41-49,128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5bdff396aa3a876570be6f0bfc9ae49d54fd4958",
+  "prompts": {},
+  "sessions": {
+    "s_66d7b70efc5789": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a232e3-f48a-79e1-a8b3-c0524efa0c4b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

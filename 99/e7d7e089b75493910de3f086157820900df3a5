@@ -1,0 +1,20 @@
+features/wezterm/context-hook.nu
+  s_ce3bd8b44c9fed::t_0b12114dcc521a 14
+  s_ce3bd8b44c9fed::t_251fdb19bb57c5 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "99e7d7e089b75493910de3f086157820900df3a5",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

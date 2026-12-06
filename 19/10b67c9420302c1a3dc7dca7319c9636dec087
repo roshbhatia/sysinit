@@ -1,0 +1,31 @@
+checks/opencode.nu
+  s_a4a3eea4720821::t_c3a7e8b1c5f39a 3,10-15
+modules/home/programs/git/review-checkpoint.nu
+  s_a4a3eea4720821::t_7768ad4cf51a40 1-72
+checks/default.nix
+  s_a4a3eea4720821::t_b41478b0dc09ee 238-243
+checks/review-checkpoint.nu
+  s_a4a3eea4720821::t_9a63592bec3bdd 1-62
+docs/review-tools.md
+  s_a4a3eea4720821::t_5c63ea48dc45a4 22-42
+modules/home/programs/git/default.nix
+  s_a4a3eea4720821::t_764e4f777b7b70 245-254
+modules/home/programs/llm/harnesses/opencode/render.nix
+  s_a4a3eea4720821::t_4dfe9b5c91f010 219,247,250
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1910b67c9420302c1a3dc7dca7319c9636dec087",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

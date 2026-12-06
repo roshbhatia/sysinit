@@ -1,0 +1,16 @@
+checks/managed-file-cache.py
+  h_9ee7ffa72fd255 38-52
+modules/home/programs/llm/lib/managed-file-merge3.jq
+  h_9ee7ffa72fd255 20-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "46f1551fc98a9d256036a46ef757f85135c4aacd",
+  "prompts": {},
+  "humans": {
+    "h_9ee7ffa72fd255": {
+      "author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

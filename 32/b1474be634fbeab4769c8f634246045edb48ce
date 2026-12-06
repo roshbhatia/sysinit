@@ -1,0 +1,25 @@
+features/wezterm/ty.nu
+  s_ce3bd8b44c9fed::t_e0be7121bff6f5 329,360
+  s_ce3bd8b44c9fed::t_09e36ea4ada1f3 368-374
+  s_ce3bd8b44c9fed::t_00da2999b02f55 330,362
+checks/workflows/ty.nu
+  s_ce3bd8b44c9fed::t_00da2999b02f55 32,105-109,111-118
+  s_ce3bd8b44c9fed::t_e0be7121bff6f5 110
+  s_ce3bd8b44c9fed::t_26ca0f68be8909 119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "32b1474be634fbeab4769c8f634246045edb48ce",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

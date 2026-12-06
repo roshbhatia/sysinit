@@ -1,0 +1,39 @@
+modules/home/programs/llm/skills/taskwarrior/references/queued-execution.md
+  s_a4a3eea4720821::t_816c8d4af7335d 54-59
+pkgs/task-board/data.go
+  s_a4a3eea4720821::t_18dfdfb31e2c95 4-5,31-37,77-83,88-102,104,114-119,149,153,156-164,169,188,219-228,235-236
+pkgs/task-board/main.go
+  s_a4a3eea4720821::t_d8462fc141ca42 79,302
+pkgs/tq/browse.go
+  s_a4a3eea4720821::t_192ae0e543e7e7 42-44
+pkgs/tq/main.go
+  s_a4a3eea4720821::t_c7df40eda286d4 13-24,47-48,50-52,56-58,60-61,66-78,81-93,106-107,116,167-169,191,239,241
+pkgs/tq/state.go
+  s_a4a3eea4720821::t_8675ca979143ef 12,25-26,34-37
+pkgs/tq/submit.go
+  s_a4a3eea4720821::t_9ed83daa23629a 7,14-26,28-41,43-45,47-55,64,70-71,73-74,78,83-84,90,93,96-97,109-110,112-113,118,122,126,133,135-136,138,147-148,153-164
+pkgs/tq/terminal.go
+  s_a4a3eea4720821::t_9beb2d4765e3ad 49-58
+docs/task-board.md
+  s_a4a3eea4720821::t_f1381bc8c7b15a 7,32-42
+pkgs/task-board/data_test.go
+  s_a4a3eea4720821::t_00996766ba003f 6,10-11,18-20,26-33,37,46-54
+pkgs/tq/main_test.go
+  s_a4a3eea4720821::t_4486a575d72d0b 19-50,338-363,402-412,417-419,431-450
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "df06fa998465d7dac8c6d20d665f4cb08f012df1",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

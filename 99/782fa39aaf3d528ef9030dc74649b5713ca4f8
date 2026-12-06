@@ -1,0 +1,43 @@
+checks/agent-workspace.nu
+  s_a4a3eea4720821::t_0396317ef575f0 1-92
+checks/native-output.nix
+  s_a4a3eea4720821::t_ffe7ad540aba96 15,31-37
+docs/agent-workspaces.md
+  s_a4a3eea4720821::t_853968a6670237 3-5,8-14,17-22,24-30,32,34-42,46-49,52-61,64-66,71-75,77-79
+docs/repository-reference.md
+  s_a4a3eea4720821::t_2674572fe862f0 56-60
+modules/home/programs/llm/runtime/diff/directory-notes.lua
+  s_a4a3eea4720821::t_bdda54c386d3dd 1-35
+modules/home/programs/llm/runtime/workspace/observe.ts
+  s_a4a3eea4720821::t_f3254eeadfa653 1-72
+modules/home/programs/llm/runtime/workspace/workspace.nu
+  s_a4a3eea4720821::t_66ccd365e176d8 1-3,32-41,65,72-87,90-91,95,97-106,109-148,150-170,172-175,177,179-188,215,229,240-310,316-322,327,329,331-335,337,339-344,346-354,356-357,359-361,363-377,380,382-383,387,389-390,392-400,402-406,408-430,447-452,455-458,463-466,469-497,499-501,503-506,510-515,518,525-542,544-558,566,568-569,577-581,601,605-639,674-679,684-689,691-693,695-700,712-728,730,737-738,740,747
+modules/home/programs/llm/skills/ty/SKILL.md
+  s_a4a3eea4720821::t_7a33d2eac7fc88 77-84
+checks/agent-workspace.test.js
+  s_a4a3eea4720821::t_27f817b9321a9f 6,15-46
+checks/fixtures/review-tools.nu
+  s_a4a3eea4720821::t_1b4612648c1331 87-96
+modules/home/programs/llm/harnesses/registry.nix
+  s_a4a3eea4720821::t_a9d3483b0f4355 26-29,55,139,172,239,276-279,314,340-345,385,420-421,461-462
+modules/home/programs/llm/runtime/diff/default.nix
+  s_a4a3eea4720821::t_b50e9fe01a121e 11
+modules/home/programs/llm/runtime/diff/open.nu
+  s_a4a3eea4720821::t_7b8157d65312f4 2,34-45,50-52,54,64-73,76-78,80,82-98,150-157,195-197,199,220-224,252,254-259,261-276,278-284,286-314,351-357,359
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "99782fa39aaf3d528ef9030dc74649b5713ca4f8",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

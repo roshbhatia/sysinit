@@ -1,0 +1,39 @@
+modules/darwin/home/hammerspoon/lua/sysinit/pkg/url_routing.lua
+  s_a4a3eea4720821::t_c7062473a7bb0c 174,182,226-245,267
+pkgs/go.mod
+  s_cccc57401e3d8c::t_7bd47e7a92337a 6-14
+pkgs/go.sum
+  s_cccc57401e3d8c::t_eb991eecb85b70 1-12,15-22
+checks/url-routing.lua
+  s_a4a3eea4720821::t_77d166e70cdfda 3-4,30-32,85-89,117-118,126,135,143-144,194,196-200,357,361,364-366,368,371,377,391-413
+modules/darwin/home/hammerspoon/url-providers/default.nix
+  s_a4a3eea4720821::t_e52695c5e4b6b9 1-52
+modules/darwin/home/hammerspoon/url-routing.nix
+  s_a4a3eea4720821::t_e7006cfba04a48 39-53,73-74,76,93-102,109,115-152,155-182,189-203,222-224
+overlays/sysinit-gotools.nix
+  s_a4a3eea4720821::t_66126c3f71f1de 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "af6633e808586412530da091a0dc327d62a52382",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_cccc57401e3d8c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a17e4b-b712-7e82-993b-13c0fa9fac0e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

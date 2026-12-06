@@ -1,0 +1,61 @@
+checks/nushell-completions.nix
+  s_a4a3eea4720821::t_a03d552eb86d53 10,13-16,19-23
+checks/nushell-externs.nix
+  s_62c4cb57de6538::t_aa6e99ffb7d8b6 1-16
+docs/nushell-externs.md
+  s_4541d03bc240df::t_140ae81291df48 1-86
+modules/home/programs/nushell/completers.nu.tmpl
+  s_4541d03bc240df::t_0307f5076c1d9c 63-66
+modules/home/programs/nushell/externs/git.nu
+  s_4541d03bc240df::t_f7fcbeca3cbcab 1-86
+modules/home/programs/nushell/externs/tools.nu
+  s_4541d03bc240df::t_edc43c598cd2b4 1-234
+overlays/nushell.nix
+  s_796b0b41a96769::t_062ecbf25c29b3 1-24
+checks/default.nix
+  s_a4a3eea4720821::t_3f76acdd0365e8 345-348
+modules/home/programs/nushell/default.nix
+  s_a4a3eea4720821::t_b33077b67745a1 220-221
+overlays/default.nix
+  s_a4a3eea4720821::t_881410c73a4b89 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d126b45e3ae686439a1d170a12b93c3947b0e3a0",
+  "prompts": {},
+  "sessions": {
+    "s_4541d03bc240df": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1bd09-f672-7982-8a4f-e1e208a96834",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_62c4cb57de6538": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ec00-1de2-7bc2-a676-ca7ded8f2943",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_796b0b41a96769": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e530-4adf-7a10-879b-2ed1876f1c1f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

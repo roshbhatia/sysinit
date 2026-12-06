@@ -1,0 +1,37 @@
+checks/egm-plugins.nix
+  s_a4a3eea4720821::t_642255a0032752 1-31
+docs/repository-reference.md
+  s_a4a3eea4720821::t_dde78c4358b2bc 18-23
+flake.lock
+  s_a4a3eea4720821::t_91d257f3007c4e 398-413,1483
+modules/home/programs/llm/harnesses/claude/mods.nix
+  s_7028fc5da01072::t_25bfe5ba586b94 1-6,33
+checks/default.nix
+  s_a4a3eea4720821::t_3d6bfad6fd9aaa 334-337
+flake.nix
+  s_a4a3eea4720821::t_9f342c6cf2cfa0 21-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "278d58498a7f1570d3759512ae6f97ee89d8d35a",
+  "prompts": {},
+  "sessions": {
+    "s_7028fc5da01072": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d0ac-4380-7023-8b2f-a382ea7a16c4",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

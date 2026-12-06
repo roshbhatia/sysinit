@@ -1,0 +1,31 @@
+checks/agent-sessions.nix
+  s_796b0b41a96769::t_79d2d835bb5a01 5,13
+modules/home/programs/llm/runtime/agent-review.sh
+  s_1cfbbc236f4d97::t_aeeb6e8770495e 117
+modules/nixos/home/launcher/panes.lua
+  s_1cfbbc236f4d97::t_087e0b059896e6 4,10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "31e826b082eb71d9e2cb17b874cb9c86d11d20e0",
+  "prompts": {},
+  "sessions": {
+    "s_1cfbbc236f4d97": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b1b5-7f63-7962-8ac1-30c9a92ab568",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_796b0b41a96769": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e530-4adf-7a10-879b-2ed1876f1c1f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

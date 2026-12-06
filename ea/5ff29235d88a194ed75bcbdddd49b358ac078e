@@ -1,0 +1,19 @@
+modules/darwin/rift.nix
+  s_62c4cb57de6538::t_447796fb8fb3b7 214
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ea5ff29235d88a194ed75bcbdddd49b358ac078e",
+  "prompts": {},
+  "sessions": {
+    "s_62c4cb57de6538": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ec00-1de2-7bc2-a676-ca7ded8f2943",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

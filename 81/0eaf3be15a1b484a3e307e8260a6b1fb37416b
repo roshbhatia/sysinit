@@ -1,0 +1,14 @@
+modules/home/programs/llm/harnesses/codex.nix
+  h_9ee7ffa72fd255 189-194
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "810eaf3be15a1b484a3e307e8260a6b1fb37416b",
+  "prompts": {},
+  "humans": {
+    "h_9ee7ffa72fd255": {
+      "author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

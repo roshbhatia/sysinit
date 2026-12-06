@@ -1,0 +1,35 @@
+checks/default.nix
+  s_a4a3eea4720821::t_2cecb86f046111 115-116,124
+modules/home/programs/llm/skills/local-workflows/SKILL.md
+  s_a4a3eea4720821::t_1a63dc0a7b9efd 74,85-86
+pkgs/utils/main.go
+  s_7028fc5da01072::t_1298ff9da029d2 12,48-51,84
+modules/home/programs/llm/skills/ty/SKILL.md
+  s_a4a3eea4720821::t_fd2d593176c04c 2-3,8,10,16-21,33-40,56,58
+overlays/sysinit-gotools.nix
+  s_a4a3eea4720821::t_ddc08ce5b79321 200-202,215-219
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "72c19dee1702230829f4967e102c69e8031e9db9",
+  "prompts": {},
+  "sessions": {
+    "s_7028fc5da01072": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d0ac-4380-7023-8b2f-a382ea7a16c4",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

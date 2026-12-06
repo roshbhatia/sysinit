@@ -1,0 +1,33 @@
+checks/pr-workflow.nu
+  s_a4a3eea4720821::t_bdf86bda4d603f 88,90,94-101,112
+flake.lock
+  s_a4a3eea4720821::t_2034d539dbe73a 1796-1797,1800
+checks/url-routing.lua
+  s_a4a3eea4720821::t_81ee5f145c1199 138
+docs/review-tools.md
+  s_a4a3eea4720821::t_0d60ec436206d4 30,55
+modules/darwin/home/hammerspoon/url-providers/default.nix
+  s_a4a3eea4720821::t_c2221ac39f176a 40
+modules/darwin/home/hammerspoon/url-routing.nix
+  s_a4a3eea4720821::t_8f86132036ff3e 167
+modules/home/programs/gh-pr-diff.nu
+  s_a4a3eea4720821::t_c5b19e27ca1bbd 52,65-70,139
+modules/home/programs/gh.nix
+  s_a4a3eea4720821::t_4c91f8befb2dc2 66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0532af2d5aae759e7cd02593846d44d31dbc2c61",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

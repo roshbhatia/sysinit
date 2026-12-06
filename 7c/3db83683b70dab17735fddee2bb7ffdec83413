@@ -1,0 +1,16 @@
+docs/terminal-compatibility.md
+  h_9ee7ffa72fd255 9-11
+modules/darwin/home/rex/client.lua
+  h_9ee7ffa72fd255 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7c3db83683b70dab17735fddee2bb7ffdec83413",
+  "prompts": {},
+  "humans": {
+    "h_9ee7ffa72fd255": {
+      "author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

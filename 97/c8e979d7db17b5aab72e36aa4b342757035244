@@ -1,0 +1,14 @@
+modules/darwin/home/sketchybar/lua/sysinit/pkg/widgets/workspaces.lua
+  h_9ee7ffa72fd255 21,24-28,34-38,47-51,121-124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "97c8e979d7db17b5aab72e36aa4b342757035244",
+  "prompts": {},
+  "humans": {
+    "h_9ee7ffa72fd255": {
+      "author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

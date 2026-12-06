@@ -1,0 +1,41 @@
+checks/native-output.nix
+  s_a4a3eea4720821::t_244068b7881c91 13-14,21
+docs/agent-workspaces.md
+  s_a4a3eea4720821::t_6a3257ac9b8429 1-66
+modules/home/programs/llm/default.nix
+  s_a4a3eea4720821::t_1cb7068700293d 185
+modules/home/programs/llm/runtime/workspace/codex.ts
+  s_a4a3eea4720821::t_fa4bececf35627 1-402
+modules/home/programs/llm/runtime/workspace/workspace.nu
+  s_a4a3eea4720821::t_dd45028b240da5 1-392
+modules/home/programs/llm/skills/ty/SKILL.md
+  s_a4a3eea4720821::t_ff68310417574b 77-84
+README.md
+  s_a4a3eea4720821::t_0f5beea0658b70 49-51
+checks/agent-workspace.test.js
+  s_a4a3eea4720821::t_152cf1e9dc32e0 1-219
+modules/home/programs/changes.nix
+  s_a4a3eea4720821::t_3a1de098c21ed4 15,35-36
+modules/home/programs/llm/runtime/diff/open.nu
+  s_a4a3eea4720821::t_5d89ec21ce97db 33-43,47-50,57-77,87-96,101-116,142-151,170-172,174-178,184-185,200,203-232,237,244,247-258,271-279
+modules/home/programs/llm/runtime/workspace/default.nix
+  s_a4a3eea4720821::t_9faf14a950c968 1-18
+overlays/inputs.nix
+  s_a4a3eea4720821::t_cfa7c6f0f98152 82-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2caa6d59f0b9a55a5c2bcabf392123f159d997d0",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+modules/home/codesign.nix
+  s_ce3bd8b44c9fed::t_760154506385c0 29,38
+modules/home/codesign.sh.tmpl
+  s_ce3bd8b44c9fed::t_e4b0f85d6c5cfe 24-25,33,39-40,50-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a1a6c127d89111c41ebc109aff2d70452e59d5fc",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

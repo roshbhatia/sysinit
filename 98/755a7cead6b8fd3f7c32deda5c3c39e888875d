@@ -1,0 +1,21 @@
+modules/home/programs/wezterm/default.nix
+  s_a4a3eea4720821::t_35b4012bb49b4f 105
+modules/shared/terminal-palette.nix
+  s_a4a3eea4720821::t_58e5d632b7dcac 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "98755a7cead6b8fd3f7c32deda5c3c39e888875d",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

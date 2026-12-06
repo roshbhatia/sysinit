@@ -1,0 +1,41 @@
+checks/package-set.nix
+  s_de8d39c3c56992::t_ae6a6a123b3ede 1-37
+lib/builders/darwin.nix
+  s_1cfbbc236f4d97::t_8e1c8f93d45436 51
+lib/builders/nixos.nix
+  s_1cfbbc236f4d97::t_e79a56b18763c9 48
+checks/default.nix
+  s_a4a3eea4720821::t_4a71574c82e6ae 317-319
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f90770115f538f971b2e7644aff26fd18a2c22d8",
+  "prompts": {},
+  "sessions": {
+    "s_1cfbbc236f4d97": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b1b5-7f63-7962-8ac1-30c9a92ab568",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "unknown"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_de8d39c3c56992": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ad25-3528-7c81-a954-276c13dcabf6",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

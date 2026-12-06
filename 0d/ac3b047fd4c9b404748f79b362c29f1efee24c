@@ -1,0 +1,16 @@
+checks/tmux.py
+  h_9ee7ffa72fd255 239-245,275-277
+modules/home/programs/tmux/default.nix
+  h_9ee7ffa72fd255 227,458,470
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0dac3b047fd4c9b404748f79b362c29f1efee24c",
+  "prompts": {},
+  "humans": {
+    "h_9ee7ffa72fd255": {
+      "author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

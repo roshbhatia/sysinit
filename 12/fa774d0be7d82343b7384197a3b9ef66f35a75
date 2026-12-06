@@ -1,0 +1,31 @@
+modules/home/programs/llm/default.nix
+  s_a4a3eea4720821::t_bbb8d0d0e0398c 93-96
+modules/home/programs/llm/skills/ty/SKILL.md
+  s_a4a3eea4720821::t_fa93a744b474f5 3,13-16,60-76
+modules/home/programs/nushell/wezterm.nu
+  s_a4a3eea4720821::t_3bfaa278cb6746 1-22
+checks/default.nix
+  s_a4a3eea4720821::t_950da21f13c44b 233
+checks/diff-pane.nu
+  s_a4a3eea4720821::t_8bdcf4aaeb46f3 38,42
+checks/fixtures/review-tools.nu
+  s_a4a3eea4720821::t_2c3af8fc4e9df3 66-74
+modules/home/programs/nushell/default.nix
+  s_a4a3eea4720821::t_a4be7548b10265 232
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "12fa774d0be7d82343b7384197a3b9ef66f35a75",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

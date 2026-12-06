@@ -1,0 +1,31 @@
+flake.lock
+  s_a4a3eea4720821::t_3dbd50013aea82 534-549,702,741,1058-1079,1124,1339,1532,1549,1643,1781,1809,1888-1902,1917,1963-1978,1993,2008,2024,2039,2210,2297-2319
+flake.nix
+  s_a4a3eea4720821::t_5aa46af6cebb51 130-133
+lib/builders/pkgs.nix
+  s_a4a3eea4720821::t_df72b22deba899 40
+modules/darwin/desktop.nix
+  s_a4a3eea4720821::t_0f51d18a62b485 1,59-66
+modules/darwin/home/default.nix
+  s_a4a3eea4720821::t_3fc2d43eac679b 8
+modules/home/programs/wezterm/default.nix
+  s_a4a3eea4720821::t_2982a302d0dad7 18-25,151
+overlays/default.nix
+  s_a4a3eea4720821::t_8b9131aeab9747 27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4cb4219b50cd38f920ffcc020dc6a7284f6a1749",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

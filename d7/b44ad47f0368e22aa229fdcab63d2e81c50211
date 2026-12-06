@@ -1,0 +1,35 @@
+docs/atuin.md
+  s_a4a3eea4720821::t_b177801cceedfa 63-66,72-75
+pkgs/utils/internal/threads/threads.go
+  s_a4a3eea4720821::t_e98219594b76f5 1-166
+pkgs/utils/internal/threads/threads_test.go
+  s_a4a3eea4720821::t_593894db90d12b 1-127
+pkgs/utils/main.go
+  s_7028fc5da01072::t_a8917419219df0 11,22-26,70
+overlays/sysinit-gotools.nix
+  s_a4a3eea4720821::t_245af807141aae 180-181,206-207
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d7b44ad47f0368e22aa229fdcab63d2e81c50211",
+  "prompts": {},
+  "sessions": {
+    "s_7028fc5da01072": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d0ac-4380-7023-8b2f-a382ea7a16c4",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

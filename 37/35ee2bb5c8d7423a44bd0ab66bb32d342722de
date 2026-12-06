@@ -1,0 +1,14 @@
+checks/threads-picker.py
+  h_9ee7ffa72fd255 19-34,38,84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3735ee2bb5c8d7423a44bd0ab66bb32d342722de",
+  "prompts": {},
+  "humans": {
+    "h_9ee7ffa72fd255": {
+      "author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

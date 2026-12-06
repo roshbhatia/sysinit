@@ -1,0 +1,65 @@
+checks/egm-plugins.nix
+  s_a4a3eea4720821::t_6c785845958e47 2,7
+checks/egm-plugins.nu
+  s_a4a3eea4720821::t_62b0f89844b250 1-37
+checks/fixtures/homebrew-command.nu
+  s_a4a3eea4720821::t_fa3629eb5f29fb 1-48
+checks/fixtures/notifier-command.nu
+  s_a4a3eea4720821::t_85413b09afa74a 1-14
+checks/fixtures/onepassword-command.nu
+  s_a4a3eea4720821::t_c1ae99a638b890 1-25
+checks/harness-instructions.nu
+  s_a4a3eea4720821::t_747366529e543f 1-18
+checks/harness-settings.nix
+  s_a4a3eea4720821::t_c7bed728933ced 40,60
+checks/harness-settings.nu
+  s_a4a3eea4720821::t_5e6f091b53899a 1-28
+checks/homebrew-reconcile.nu
+  s_a4a3eea4720821::t_6c3edba86d6980 1-56
+checks/macos-notifier.nu
+  s_a4a3eea4720821::t_120d8be4fd5715 1-54
+checks/onepassword.nix
+  s_796b0b41a96769::t_ca8faa7703a390 2-13
+checks/onepassword.nu
+  s_a4a3eea4720821::t_a8b97d10bf9423 1-60
+checks/opencode-schema.nu
+  s_a4a3eea4720821::t_38f2453ba6f1d5 1-17
+checks/opencode.nix
+  s_92fd0f3961f64c::t_224819dabaf252 27,31
+checks/default.nix
+  s_a4a3eea4720821::t_9a2d514480e0cd 265-266,271-272,329-330,335-336
+checks/harness-instructions.nix
+  s_a4a3eea4720821::t_7ca25ecc4e4aef 70-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0f7958b3e4188bf2835714b5e0e28a7beb92b088",
+  "prompts": {},
+  "sessions": {
+    "s_796b0b41a96769": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e530-4adf-7a10-879b-2ed1876f1c1f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_92fd0f3961f64c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4f2-3b2d-7aa1-b866-d1bf837a48a5",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

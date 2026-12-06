@@ -1,0 +1,115 @@
+flake.lock
+  s_a4a3eea4720821::t_0ca05021684983 51-52,55,1615-1616,1619,1638-1639,1642,1950-1951,1954
+modules/darwin/home/default-apps.nix
+  s_7028fc5da01072::t_b0b297db8eef87 10,147,149,151
+modules/darwin/home/hammerspoon/lua/sysinit/pkg/url_routing.lua
+  s_a4a3eea4720821::t_7b871159a235e3 111-118,121-127,130-138,140-143,146-159
+modules/darwin/home/neovim-file-opener.swift
+  s_7028fc5da01072::t_4e6e1280a2e65a 9-21,103-114
+modules/darwin/rift.nix
+  s_62c4cb57de6538::t_591472ef98099e 74-75
+modules/home/programs/llm/runtime/agent-prompt.sh
+  s_b6baf4162ed3c9::t_e8dcde4a8baa44 1
+modules/home/programs/llm/runtime/agent-review.sh
+  s_1cfbbc236f4d97::t_9197ae78469745 112,114-115,117
+modules/home/programs/llm/runtime/agent-sessions.jq
+  s_a4a3eea4720821::t_8b8ec01edd5532 33
+modules/home/programs/llm/runtime/agent-sessions.sh
+  s_a4a3eea4720821::t_8635908eab46e3 43-47,50-51,54
+modules/home/programs/llm/runtime/default.nix
+  s_796b0b41a96769::t_01def6f71433a3 73,92,132
+modules/home/programs/llm/skills/local-workflows/SKILL.md
+  s_a4a3eea4720821::t_111dce5a2a8cbe 124,128,134,137-140,143-146
+modules/home/programs/mail/emacs/sysinit-mail-images.el
+  s_b6baf4162ed3c9::t_194ff4aea47329 19,39,41-43,45
+modules/home/programs/nushell/functions.nu
+  s_a4a3eea4720821::t_8a94a60aca043b 141,181-187,265-266,276-277,284,288
+modules/home/programs/utils/default.nix
+  s_7028fc5da01072::t_593cfa16ef71b3 53
+modules/home/programs/utils/dev/connect.nu
+  s_a4a3eea4720821::t_aa7e09404b3adc 4
+modules/home/programs/zsh/integrations/ask.zsh
+  s_b6baf4162ed3c9::t_ce067e865c10aa 9-10,12-13
+modules/nixos/home/desktop.nix
+  s_b6baf4162ed3c9::t_5091a5256b29a1 220
+modules/nixos/home/launcher.nix
+  s_de8d39c3c56992::t_c93f26e04b48e0 12,57,64
+modules/nixos/home/launcher/panes.lua
+  s_1cfbbc236f4d97::t_7cf2f8db321f9a 2,4,10,12-14
+modules/nixos/home/launcher/sessions.lua
+  s_1cfbbc236f4d97::t_b1b2de1c331a1a 4
+modules/darwin/home/hammerspoon/url-routing.nix
+  s_a4a3eea4720821::t_4a8b266e1971ef 57,226
+modules/home/programs/llm/harnesses/pi/extensions/diff-review.ts
+  s_a4a3eea4720821::t_6b401893110259 41-42,44-49,117,151
+modules/home/programs/llm/runtime/diff/default.nix
+  s_a4a3eea4720821::t_7c086dab6f866b 7-8
+modules/home/programs/wezterm/default.nix
+  s_a4a3eea4720821::t_eabda464e78802 39,41
+overlays/sysinit-gotools.nix
+  s_a4a3eea4720821::t_00e5c72e6414b9 201,218
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "54d212c83f48165f88fe00ce7e4e0ae061c36050",
+  "prompts": {},
+  "sessions": {
+    "s_1cfbbc236f4d97": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1b1b5-7f63-7962-8ac1-30c9a92ab568",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_62c4cb57de6538": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ec00-1de2-7bc2-a676-ca7ded8f2943",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_7028fc5da01072": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d0ac-4380-7023-8b2f-a382ea7a16c4",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_796b0b41a96769": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e530-4adf-7a10-879b-2ed1876f1c1f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_b6baf4162ed3c9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a19cf6-a9c0-7161-abce-266a87939179",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_de8d39c3c56992": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ad25-3528-7c81-a954-276c13dcabf6",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

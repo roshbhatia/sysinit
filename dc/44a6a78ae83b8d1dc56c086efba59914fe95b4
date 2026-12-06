@@ -1,0 +1,31 @@
+overlays/opentelemetry-collector-contrib.nix
+  s_7028fc5da01072::t_6628027844f8e2 1-10
+checks/default.nix
+  s_a4a3eea4720821::t_972939079a3433 60
+overlays/default.nix
+  s_a4a3eea4720821::t_85bf5c60510c6d 31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dc44a6a78ae83b8d1dc56c086efba59914fe95b4",
+  "prompts": {},
+  "sessions": {
+    "s_7028fc5da01072": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d0ac-4380-7023-8b2f-a382ea7a16c4",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "unknown"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

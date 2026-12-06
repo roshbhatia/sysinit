@@ -1,0 +1,14 @@
+modules/home/programs/llm/harnesses/goose.nix
+  h_9ee7ffa72fd255 117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d951c6e23856a606164d780a5bb976594d81bbb1",
+  "prompts": {},
+  "humans": {
+    "h_9ee7ffa72fd255": {
+      "author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

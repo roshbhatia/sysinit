@@ -1,0 +1,43 @@
+checks/default.nix
+  s_a4a3eea4720821::t_616431af6d8e98 169-180
+modules/home/programs/llm/runtime/default.nix
+  s_796b0b41a96769::t_0c134988453353 6,49-69,71,157,175
+modules/home/programs/llm/runtime/macos-notifier.nix
+  s_796b0b41a96769::t_4f26f8a4e253e6 1-49
+modules/home/programs/llm/runtime/macos-notifier.sh
+  s_de8d39c3c56992::t_a5fa545d441b54 1-60
+modules/home/programs/llm/default.nix
+  s_a4a3eea4720821::t_9a8dcad76e8f3b 131-135,201-202
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e3544fa6334d9937d7fbf90a0da84916626eb123",
+  "prompts": {},
+  "sessions": {
+    "s_796b0b41a96769": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e530-4adf-7a10-879b-2ed1876f1c1f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_de8d39c3c56992": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ad25-3528-7c81-a954-276c13dcabf6",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

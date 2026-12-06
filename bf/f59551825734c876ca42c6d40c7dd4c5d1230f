@@ -1,0 +1,43 @@
+docs/terminal-providers.md
+  s_a4a3eea4720821::t_ea28d06843facc 5
+modules/darwin/desktop.nix
+  s_a4a3eea4720821::t_307f72f728fdcd 1
+modules/home/programs/llm/default.nix
+  s_a4a3eea4720821::t_5359126902adce 101
+modules/home/programs/llm/runtime/diff/open.nu
+  s_a4a3eea4720821::t_c7ba24dfe975ea 16,27-28,83,85,169,171,191,216,292,313-318,453-466,468-469,473-474,476-477,480-483,503-507
+modules/home/programs/llm/skills/agent-diff/SKILL.md
+  s_a4a3eea4720821::t_667bd4a150c14c 6,9
+modules/home/programs/llm/skills/local-workflows/SKILL.md
+  s_a4a3eea4720821::t_2662d460dcb52d 17
+modules/home/programs/llm/skills/local-workflows/references/execution-and-terminals.md
+  s_a4a3eea4720821::t_b80069793caaa2 121,123
+modules/home/programs/wezterm/default.nix
+  s_a4a3eea4720821::t_c5cdc72a84dd4b 143-166
+overlays/tq-picker/default.nix
+  s_a4a3eea4720821::t_6012ca824c3e1a 21
+docs/composability-audit.md
+  s_a4a3eea4720821::t_ac40dbad6edfe7 113-114
+flake.lock
+  s_a4a3eea4720821::t_3707e57d01d344 686,725,1086,1301,1510,1604,1742,1770,1863,1923,1938,1954,1969,1984-1998,2155
+modules/home/programs/llm/skills/default.nix
+  s_a4a3eea4720821::t_751db3f664543e 10
+overlays/sysinit-gotools.nix
+  s_a4a3eea4720821::t_f5cd80fb681801 99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bff59551825734c876ca42c6d40c7dd4c5d1230f",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

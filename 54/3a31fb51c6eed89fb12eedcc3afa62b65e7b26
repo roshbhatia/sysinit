@@ -1,0 +1,48 @@
+features/shell/zsh/integrations/seshy-wezterm.zsh
+  s_8db7fc35d14233::t_ebd19e08bc06cd 48,50-51
+  s_8db7fc35d14233::t_5118c35028b67d 49
+features/wezterm/home.nix
+  s_8db7fc35d14233::t_ebd19e08bc06cd 45-50,81-82,107
+features/wezterm/links.lua
+  s_8db7fc35d14233::t_5118c35028b67d 95-100,121-130
+  s_8db7fc35d14233::t_1d8454b727e6f1 57-61,84-85,88-94,101-102,107-120,131-133,155,165-170,258-259,272-290,292,302
+features/nushell/functions.nu
+  s_8db7fc35d14233::t_ebd19e08bc06cd 297-302
+checks/editor/review-links.lua
+  s_8db7fc35d14233::t_901386abe4ca67 5-6,46-49,88-90,119-120,180-191
+checks/editor/review-links.nu
+  s_8db7fc35d14233::t_86171014713977 136,145-156
+features/review/open.nu
+  s_8db7fc35d14233::t_05b9e408f1dac8 465-468
+checks/editor/diff-pane.nu
+  s_8db7fc35d14233::t_05b9e408f1dac8 181-183
+features/wezterm/ty.nu
+  s_8db7fc35d14233::t_6a21b083bdd218 576
+  s_8db7fc35d14233::t_ebd19e08bc06cd 23,565,574-575,577-578
+modules/home/programs/llm/skills/ty/SKILL.md
+  s_8db7fc35d14233::t_09de107edc515d 44-51
+features/review/review-link.nu
+  s_8db7fc35d14233::t_4c82e957ea37d0 98-119,124-130,226,235
+  s_8db7fc35d14233::t_5118c35028b67d 120-123,231-234
+checks/fixtures/review-tools.nu
+  s_8db7fc35d14233::t_05b9e408f1dac8 94-96
+checks/workflows/ty.nu
+  s_8db7fc35d14233::t_901386abe4ca67 159-160,162
+  s_8db7fc35d14233::t_6a21b083bdd218 161
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "543a31fb51c6eed89fb12eedcc3afa62b65e7b26",
+  "prompts": {},
+  "sessions": {
+    "s_8db7fc35d14233": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a215ce-24da-7591-890e-c407374c6ce4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+features/wezterm/ty.nix
+  s_8db7fc35d14233::t_fce92047cae9e3 16
+features/wezterm/ty.nu
+  s_8db7fc35d14233::t_f4d7c8aa484900 527-532,584
+  s_8db7fc35d14233::t_fce92047cae9e3 5-6,14,19,29,79-84,87-101,136-140,352,515-526,583
+checks/shell/nushell-utilities.nix
+  s_8db7fc35d14233::t_fce92047cae9e3 20
+features/wezterm/ty-source.nix
+  s_8db7fc35d14233::t_fce92047cae9e3 1-8
+checks/agents/native-output.nix
+  s_8db7fc35d14233::t_fce92047cae9e3 47
+modules/home/programs/llm/skills/ty/SKILL.md
+  s_8db7fc35d14233::t_660d01af7edaa8 29-42
+checks/workflows/ty.nu
+  s_8db7fc35d14233::t_889e9776a1734c 5-6,41,152-153,155-165,168,171-172
+  s_8db7fc35d14233::t_93978157dfc26b 166-167,169,173
+checks/editor/diff-pane.nix
+  s_8db7fc35d14233::t_fce92047cae9e3 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9078c8eb6d01fac7e0a2a7bef6bd7a4723f00007",
+  "prompts": {},
+  "sessions": {
+    "s_8db7fc35d14233": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a215ce-24da-7591-890e-c407374c6ce4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

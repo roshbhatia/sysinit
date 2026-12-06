@@ -1,0 +1,25 @@
+checks/default.nix
+  s_a4a3eea4720821::t_88117aded4990e 349-385
+flake.lock
+  s_a4a3eea4720821::t_14ad1cc0dfbd50 1638-1639,1642
+modules/home/programs/nushell/functions.nu
+  s_a4a3eea4720821::t_43035f37d5ca58 159-185
+modules/home/programs/wezterm/default.nix
+  s_a4a3eea4720821::t_c4d5791d5103c7 15-36,49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "162b039274af65cadd0c43033971e33b2ba9e277",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

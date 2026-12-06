@@ -1,0 +1,66 @@
+features/review/turn-history.nu
+  s_8db7fc35d14233::t_2fe0a4f077f615 8-22
+checks/editor/review-links.nu
+  s_8db7fc35d14233::t_9fd3efb7e1e29d 167-178
+  s_8db7fc35d14233::t_7f120b21ebbee3 116-117,131-135,137-140,142-166,179-184
+  s_8db7fc35d14233::t_f4854f92685a57 136,141
+features/wezterm/ty.nu
+  s_8db7fc35d14233::t_7d849bfedd595f 25,331,378-383,385-399,557
+features/wezterm/shortcuts.json
+  s_8db7fc35d14233::t_7d849bfedd595f 1-8
+features/review/hook-event.nu
+  s_8db7fc35d14233::t_6ca392ccc40e10 41,76-80,88-89
+  s_8db7fc35d14233::t_f930f3b57a4e2f 42-75,81-87
+features/review/shortcuts.json
+  s_8db7fc35d14233::t_7d849bfedd595f 23-36
+modules/home/programs/llm/lib/codex-hooks.nix
+  s_8db7fc35d14233::t_68b32095af5585 25,46,54,63
+modules/home/programs/llm/default.nix
+  s_8db7fc35d14233::t_dce29d2e62c88e 87
+features/review/open.nu
+  s_8db7fc35d14233::t_f265bd41d33426 105,151,338-343,351
+  s_8db7fc35d14233::t_fd42b1318270c9 2,314,362-363,603-605
+checks/agents/harness-settings.nix
+  s_8db7fc35d14233::t_68b32095af5585 21,40,73,75-77
+features/wezterm/ty.nix
+  s_8db7fc35d14233::t_7d849bfedd595f 8-11
+checks/workflows/ty.nu
+  s_8db7fc35d14233::t_5c4b750a9d5a7f 255-259
+checks/editor/diff-pane.nu
+  s_8db7fc35d14233::t_5c4b750a9d5a7f 178-181
+modules/home/programs/llm/harnesses/claude/default.nix
+  s_8db7fc35d14233::t_68b32095af5585 12,170,176-184,230,325
+modules/home/programs/llm/skills/ty/SKILL.md
+  s_8db7fc35d14233::t_dce29d2e62c88e 68,91-93,125,127,134-141
+  s_8db7fc35d14233::t_5b047410d59431 142
+checks/workflows/ty-shortcuts.nu
+  s_8db7fc35d14233::t_dce29d2e62c88e 10,12-13,19,37-39
+  s_8db7fc35d14233::t_30df25fca03da3 40
+features/review/review-link.nu
+  s_8db7fc35d14233::t_1928982291b276 226,228
+  s_8db7fc35d14233::t_6ca392ccc40e10 2,134-141,148,151-165,182,184,222-224,230-236,238-241,308-311,313,334,344
+  s_8db7fc35d14233::t_f930f3b57a4e2f 225,229
+  s_8db7fc35d14233::t_00e19db9124d12 227
+  s_8db7fc35d14233::t_2fe0a4f077f615 3,113,118-133,142-147,149-150,192,287-289
+features/review/leaf-pane.nu
+  s_8db7fc35d14233::t_59f07adf3a9527 61
+  s_8db7fc35d14233::t_00e19db9124d12 56-60
+  s_8db7fc35d14233::t_2c9454c286e4bc 55
+  s_8db7fc35d14233::t_7d849bfedd595f 4,25-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ee66c2033840a5ed58548bc3d1543cca1719ee22",
+  "prompts": {},
+  "sessions": {
+    "s_8db7fc35d14233": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a215ce-24da-7591-890e-c407374c6ce4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

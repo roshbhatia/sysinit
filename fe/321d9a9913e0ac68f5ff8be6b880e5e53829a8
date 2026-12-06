@@ -1,0 +1,25 @@
+modules/home/programs/llm/runtime/agents/launch.nu
+  s_ce3bd8b44c9fed::t_188f045c25d659 7,45-48
+  s_ce3bd8b44c9fed::t_5c0d90aa1258fa 49-50
+checks/agents/agents.nu
+  s_ce3bd8b44c9fed::t_188f045c25d659 21,48-49,111-114
+  s_ce3bd8b44c9fed::t_8fd67f97b5a73a 115
+README.md
+  s_ce3bd8b44c9fed::t_188f045c25d659 117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fe321d9a9913e0ac68f5ff8be6b880e5e53829a8",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

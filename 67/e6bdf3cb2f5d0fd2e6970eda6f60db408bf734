@@ -1,0 +1,21 @@
+flake.lock
+  s_ce3bd8b44c9fed::t_1a745e00859ada 1592-1593,1596,1602
+flake.nix
+  s_ce3bd8b44c9fed::t_2e1e8114489b9b 145
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "67e6bdf3cb2f5d0fd2e6970eda6f60db408bf734",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

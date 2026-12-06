@@ -1,0 +1,35 @@
+checks/fixtures/wait-for-file.nu
+  s_a4a3eea4720821::t_0882ce62a4d0f6 1-7
+checks/git-ai-maintenance.nu
+  s_a4a3eea4720821::t_ac149d45ed348d 1-164
+modules/home/programs/git-ai/default.nix
+  s_796b0b41a96769::t_25232f83c56ecf 25-29
+modules/home/programs/git-ai/maintain-metrics.nu
+  s_a4a3eea4720821::t_f9576b3773e931 1-138
+checks/default.nix
+  s_a4a3eea4720821::t_2630dc2fef0bdf 170-177,179
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "34d9edfac419e4ee13acc333a3233a194a72c569",
+  "prompts": {},
+  "sessions": {
+    "s_796b0b41a96769": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e530-4adf-7a10-879b-2ed1876f1c1f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

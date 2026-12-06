@@ -1,0 +1,47 @@
+checks/nushell-completions.nix
+  s_a4a3eea4720821::t_e25eed535ebd8c 1-64
+flake.nix
+  s_a4a3eea4720821::t_efc9b770d95262 342
+modules/home/programs/nushell/completers.nu.tmpl
+  s_4541d03bc240df::t_4f9f5e0d43d394 62-63
+overlays/default.nix
+  s_a4a3eea4720821::t_514c001074f5b0 43
+overlays/fzf.nix
+  s_7028fc5da01072::t_2cd5d6e99c43df 1-12
+checks/default.nix
+  s_a4a3eea4720821::t_7a961af44f1517 266-269
+modules/home/programs/nushell/default.nix
+  s_a4a3eea4720821::t_ddbe1b1b762aa9 110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "79f9b87a63427b8b33c052cdd369777ebbdfd35f",
+  "prompts": {},
+  "sessions": {
+    "s_4541d03bc240df": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1bd09-f672-7982-8a4f-e1e208a96834",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_7028fc5da01072": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1d0ac-4380-7023-8b2f-a382ea7a16c4",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+checks/managed-file-cache.nix
+  s_796b0b41a96769::t_6a559640e50205 25-26
+checks/managed-file-cache.nu
+  s_a4a3eea4720821::t_00313968ea9314 1-70
+modules/home/programs/llm/lib/managed-file-cache.nu
+  s_a4a3eea4720821::t_bf0509e3c62d99 1-87
+modules/home/programs/llm/lib/managed-file.nix
+  s_796b0b41a96769::t_a7b156821b5660 94,101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f34f433116ce52d32f144a36721e5e020c6343f5",
+  "prompts": {},
+  "sessions": {
+    "s_796b0b41a96769": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e530-4adf-7a10-879b-2ed1876f1c1f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

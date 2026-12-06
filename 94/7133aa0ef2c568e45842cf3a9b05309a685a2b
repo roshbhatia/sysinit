@@ -1,0 +1,32 @@
+hack/fixtures/update-flakes-command.nu
+  s_ce3bd8b44c9fed::t_5ffc8c7df5dfa7 16
+.github/workflows/update-sources.yml
+  s_ce3bd8b44c9fed::t_944c62dc26cc85 37,42,90
+  s_ce3bd8b44c9fed::t_389d88e439a3eb 9,19-23,25-29,31,34-35,38-40,43,46,52,62,65,69,72,75,82,88,93,95-96,98-99,103,106,113
+  s_ce3bd8b44c9fed::t_ea95f2cb096fba 61
+hack/test-update-flakes.nu
+  s_ce3bd8b44c9fed::t_f8cf2c0ee82ffb 9,25-26,32-34,43
+  s_ce3bd8b44c9fed::t_5ffc8c7df5dfa7 68-106
+hack/update-flakes.nu
+  s_ce3bd8b44c9fed::t_7b03a916e7b1ee 60,68,120
+  s_ce3bd8b44c9fed::t_f8cf2c0ee82ffb 51-57
+  s_ce3bd8b44c9fed::t_ae672efc589abe 16-18,25-43,48-49,58-59,61-67,76-80
+flake/dev-shells.nix
+  s_ce3bd8b44c9fed::t_ae672efc589abe 7-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "947133aa0ef2c568e45842cf3a9b05309a685a2b",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+checks/agent-workspace.nu
+  s_a4a3eea4720821::t_7f232151322664 67-74,95-101,116
+checks/agents.nu
+  s_a4a3eea4720821::t_0d9b0a9e4bb5d7 1-87
+checks/native-output.nix
+  s_a4a3eea4720821::t_b5342083aa909e 32-37,42
+checks/ty.nu
+  s_a4a3eea4720821::t_ef321275a5134e 183-184,191,199-215
+docs/agent-workspaces.md
+  s_a4a3eea4720821::t_605358b6ac27a1 7-11,88-89
+docs/atuin.md
+  s_a4a3eea4720821::t_b71448c60b9031 63-64
+docs/repository-reference.md
+  s_a4a3eea4720821::t_efb7fdfbee4b14 13-23
+modules/home/programs/llm/default.nix
+  s_a4a3eea4720821::t_bb058c090b2baa 184,194,198-199
+modules/home/programs/llm/runtime/agents/launch.nu
+  s_a4a3eea4720821::t_80868dfa278924 1-73
+modules/home/programs/llm/runtime/workspace/workspace.nu
+  s_a4a3eea4720821::t_ea5ccabfda23db 1-2,121,182-188,467
+modules/home/programs/utils/dev/ty.nu
+  s_a4a3eea4720821::t_4d7a4a34092446 17-18,282-283,291,295,298-308,344
+checks/diff-pane.nu
+  s_a4a3eea4720821::t_6859bd1aac7a95 12-15,24,46-47,49,54,56,62,67-77
+flake.nix
+  s_a4a3eea4720821::t_7a1704e0559bf8 340-350,423-427,472-474
+modules/home/packages.nix
+  s_a4a3eea4720821::t_a8fd46f60a5236 4,11,149,151
+modules/home/programs/llm/harnesses/publish.nix
+  s_a4a3eea4720821::t_c41b33725dbc6d 1-6,81
+modules/home/programs/llm/options.nix
+  s_a4a3eea4720821::t_84c40ca9ea8402 5-7,11-28
+modules/home/programs/llm/runtime/agents/catalog.nu
+  s_a4a3eea4720821::t_3653879500c387 1-11
+modules/home/programs/llm/runtime/agents/default.nix
+  s_a4a3eea4720821::t_bdb8fe6d7528b1 1-7
+modules/home/programs/llm/runtime/diff/open.nu
+  s_a4a3eea4720821::t_c7d753035a2ea3 59,73-78,242-247,335-338,340-341,343,348,356,359
+modules/home/programs/llm/runtime/workspace/default.nix
+  s_a4a3eea4720821::t_d37ae7171e5af1 17
+overlays/sysinit-gotools.nix
+  s_a4a3eea4720821::t_f9f64ad9ca9ebe 122-125,136
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8476e6fb89b13deec6d1bb4e9a092b2ba9fd279b",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

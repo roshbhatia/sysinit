@@ -1,0 +1,105 @@
+checks/agents/native-output.nix
+  s_ce3bd8b44c9fed::t_0b93b2b7bd0dd3 47
+pkgs/task-board/view_test.go
+  s_ce3bd8b44c9fed::t_31652f1af1d7c5 14,20,73
+modules/home/programs/llm/skills/ty/SKILL.md
+  s_ce3bd8b44c9fed::t_e4bc6b557c380c 131,139-141
+  s_ce3bd8b44c9fed::t_01c63b164c7b54 142
+features/wezterm/ty.nix
+  s_ce3bd8b44c9fed::t_b52156ce5c1672 29-31
+checks/shell/nushell-utilities.nix
+  s_ce3bd8b44c9fed::t_0b93b2b7bd0dd3 20
+pkgs/task-board/view.go
+  s_ce3bd8b44c9fed::t_c6a4185b0dce7c 131,138,143-153,193
+  s_ce3bd8b44c9fed::t_836290204d6307 198-200,235,276
+overlays/sysinit-gotools.nix
+  s_ce3bd8b44c9fed::t_836290204d6307 86-88,90
+  s_ce3bd8b44c9fed::t_b5b9f52fdcdcc2 89
+modules/home/programs/llm/skills/taskwarrior/SKILL.md
+  s_ce3bd8b44c9fed::t_31652f1af1d7c5 65-68,73-75
+checks/workflows/tq.nu
+  s_ce3bd8b44c9fed::t_adb944e6a7f944 40-46
+features/wezterm/ty.nu
+  s_ce3bd8b44c9fed::t_982702f6bdebbd 20,609,714-739,747-750,757-760
+  s_ce3bd8b44c9fed::t_b52156ce5c1672 740-746,761-773
+  s_ce3bd8b44c9fed::t_0b93b2b7bd0dd3 6,751-756
+  s_ce3bd8b44c9fed::t_4b8bacbd914385 774-775
+modules/home/programs/llm/runtime/agent-sessions.jq
+  s_ce3bd8b44c9fed::t_b5b9f52fdcdcc2 40
+pkgs/task-board/main.go
+  s_ce3bd8b44c9fed::t_8634c2fcb618b3 315-318,321-328
+  s_ce3bd8b44c9fed::t_c6a4185b0dce7c 61
+README.md
+  s_ce3bd8b44c9fed::t_f78ecfc8527c94 114-143
+pkgs/task-board/data_test.go
+  s_ce3bd8b44c9fed::t_31652f1af1d7c5 4,17-18,37-38,48,52,94,102-125
+  s_ce3bd8b44c9fed::t_7d109de6e5ee28 83-93,95-101,126-128
+pkgs/task-board/data.go
+  s_ce3bd8b44c9fed::t_c6a4185b0dce7c 9,62,67-90,121,171
+  s_ce3bd8b44c9fed::t_5887e90511e0f3 54-57
+  s_ce3bd8b44c9fed::t_ab9c4c9ed73fce 120,129-131,178,310,330
+  s_ce3bd8b44c9fed::t_836290204d6307 12,29,180,203-242,329,332
+  s_ce3bd8b44c9fed::t_b5b9f52fdcdcc2 117,331
+features/taskwarrior/home.nix
+  s_ce3bd8b44c9fed::t_b5b9f52fdcdcc2 88-92,223-225
+  s_ce3bd8b44c9fed::t_836290204d6307 14,146,210-212
+  s_3631e26a5393f1::t_1b7d6cae7ae6bb 213
+checks/editor/diff-pane.nix
+  s_ce3bd8b44c9fed::t_0b93b2b7bd0dd3 15
+pkgs/task-board/center_data.go
+  s_ce3bd8b44c9fed::t_74f4053e622610 52-56,143,164-170
+  s_ce3bd8b44c9fed::t_30d110b2f49537 151-156
+  s_ce3bd8b44c9fed::t_795f6f4b84f2b0 146-150
+  s_ce3bd8b44c9fed::t_5887e90511e0f3 1-36,38-51,57-66,75-81,83-142,144-145,157-163,171-185,194,199-203,210-211,218,228-229,235-240,242-269,277-291
+  s_ce3bd8b44c9fed::t_357ffefd9bb92b 37,67-74,82,186-188,190-193,195,204,206-209,212-217,219-227,230-234,270-276
+  s_ce3bd8b44c9fed::t_e21b292c406175 189,196-198,205,241
+pkgs/task-board/center_test.go
+  s_ce3bd8b44c9fed::t_2c2ce028b1b46e 81
+  s_ce3bd8b44c9fed::t_953ab9dab53a92 4-80,82-94
+features/wezterm/ty-source.nix
+  s_ce3bd8b44c9fed::t_0b93b2b7bd0dd3 3,7
+features/wezterm/shortcuts.json
+  s_ce3bd8b44c9fed::t_982702f6bdebbd 3-8
+  s_92fd0f3961f64c::t_466efe6d840f8f 2
+pkgs/task-board/center.go
+  s_ce3bd8b44c9fed::t_8634c2fcb618b3 214-231,302,497,500,504,515-519,558-563
+  s_ce3bd8b44c9fed::t_e21b292c406175 81-88,97,115,193,197-205,275,375,506
+  s_ce3bd8b44c9fed::t_adb944e6a7f944 210-212
+  s_ce3bd8b44c9fed::t_b593643fe08af0 108-113,121
+  s_ce3bd8b44c9fed::t_e8faa1de64f54e 4-5
+  s_ce3bd8b44c9fed::t_ad9d3c6dd8bdf7 1-3,6-80,89-96,98-107,114,116-120,122-192,194-196,206-209,213,232-274,276-301,303-374,376-496,498-499,501-503,505,507-514,520-557,564-609
+checks/workflows/ty-shortcuts.nu
+  s_ce3bd8b44c9fed::t_0b93b2b7bd0dd3 15,43-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0b425c81d763a2c752c15ce024cf09cfa900062f",
+  "prompts": {},
+  "sessions": {
+    "s_3631e26a5393f1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a232a1-3ce1-7d10-aba0-a14ba70f35bc",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_92fd0f3961f64c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4f2-3b2d-7aa1-b866-d1bf837a48a5",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

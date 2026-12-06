@@ -1,0 +1,30 @@
+overlays/patches/nh-darwin-profile-target.patch
+  s_ce3bd8b44c9fed::t_2bacc402a1e5c5 1-8
+modules/home/programs/llm/skills/catalog.nix
+  s_ce3bd8b44c9fed::t_488ed576adfabb 29
+modules/home/programs/llm/default.nix
+  s_ce3bd8b44c9fed::t_488ed576adfabb 83-85
+  s_ce3bd8b44c9fed::t_afaaaf05830d97 82
+checks/agents/skill-routing-cases.json
+  s_ce3bd8b44c9fed::t_488ed576adfabb 3-6
+  s_ce3bd8b44c9fed::t_aabf77254bb3d1 2
+modules/home/programs/llm/skills/progress/SKILL.md
+  s_ce3bd8b44c9fed::t_488ed576adfabb 1-11,13-23
+  s_ce3bd8b44c9fed::t_a49f5201d19038 12,24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "56a7ed25ccc00cc022bef130dc8347eaa1bf58bb",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+flake.lock
+  s_a4a3eea4720821::t_6e5104e4a9e80d 295-309,525-540,584-601,616,637,819-863,973-999,1060-1061,1127-1141,1204,1464,1689,2056-2076
+flake.nix
+  s_a4a3eea4720821::t_644f8b6f12a6e0 67-72
+modules/darwin/codesign.nix
+  s_796b0b41a96769::t_379d059e7a423e 33-35,39-43
+modules/darwin/home/sketchybar/default.nix
+  s_62c4cb57de6538::t_7da9e0bb1c5601 18
+modules/darwin/keybindings.nix
+  s_00f0f53292bea7::t_41236772fed377 40-83,86,110-111
+modules/darwin/sketchybar.nix
+  s_796b0b41a96769::t_f97ebcb9a5c1d8 1-6,9-11,26,52
+overlays/default.nix
+  s_a4a3eea4720821::t_092e4df18fb07b 7-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5d23adf04eef44277734d9d139080b148575344f",
+  "prompts": {},
+  "sessions": {
+    "s_00f0f53292bea7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1933c-a6e8-7442-97c4-87ca5f511b94",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_62c4cb57de6538": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ec00-1de2-7bc2-a676-ca7ded8f2943",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_796b0b41a96769": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e530-4adf-7a10-879b-2ed1876f1c1f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

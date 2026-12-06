@@ -1,0 +1,38 @@
+lib/builders.nix
+  s_8db7fc35d14233::t_801007a65a677c 43,60,69,76-78
+README.md
+  s_8db7fc35d14233::t_89e6e5b8de9100 67-80,112-113
+hosts/default.nix
+  s_8db7fc35d14233::t_9c1798881a7b90 1,4
+features/default.nix
+  s_8db7fc35d14233::t_801007a65a677c 2
+features/screen-sharing/nixos.nix
+  s_8db7fc35d14233::t_2837fdb0cd7527 13-20
+features/screen-sharing/start-wayvnc.nu
+  s_8db7fc35d14233::t_2837fdb0cd7527 1-9
+hosts/arrakis/default.nix
+  s_8db7fc35d14233::t_9c1798881a7b90 1,35-36
+features/module-exports.nix
+  s_8db7fc35d14233::t_801007a65a677c 24-25,36
+features/screen-sharing/default.nix
+  s_8db7fc35d14233::t_801007a65a677c 1-3
+flake/default.nix
+  s_8db7fc35d14233::t_9c1798881a7b90 29
+  s_8db7fc35d14233::t_801007a65a677c 54,66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "94ca265bba13ca7b36538a1243515a270eb7b747",
+  "prompts": {},
+  "sessions": {
+    "s_8db7fc35d14233": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a215ce-24da-7591-890e-c407374c6ce4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

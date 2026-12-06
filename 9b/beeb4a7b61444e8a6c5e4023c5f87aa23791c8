@@ -1,0 +1,20 @@
+pkgs/task-board/center.go
+  s_ce3bd8b44c9fed::t_02bc56cc4e1c43 322,346-347,363-367,370,372-375,384-401,403,427,432-433,442-494
+  s_ce3bd8b44c9fed::t_2f0e3458031a55 371
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9bbeeb4a7b61444e8a6c5e4023c5f87aa23791c8",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

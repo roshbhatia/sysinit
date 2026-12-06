@@ -1,0 +1,25 @@
+checks/default.nix
+  s_a4a3eea4720821::t_c7f2b834676793 59
+flake.nix
+  s_a4a3eea4720821::t_c23e1ce5cd60b9 362
+modules/home/packages.nix
+  s_a4a3eea4720821::t_b74417b72e1177 153
+overlays/default.nix
+  s_a4a3eea4720821::t_9d63ee18ed46d8 63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "985b29881702f5b2bc683ae4dbdff3eab376feab",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "unknown"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

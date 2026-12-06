@@ -1,0 +1,23 @@
+flake.lock
+  s_a4a3eea4720821::t_d86d6f3cccf8a5 534-549,702,741,1058-1079,1124,1339,1532,1549,1643,1781,1809,1891-1905,1920,1966-1981,1996,2011,2027,2042,2213,2299-2321
+modules/home/programs/wezterm/default.nix
+  s_a4a3eea4720821::t_043f7712a8c9c9 128-139
+flake.nix
+  s_a4a3eea4720821::t_76a8f9498856cf 130-133
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "077c85e673ebf44520ee0686aa0f0bcae9f8cc08",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

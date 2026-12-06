@@ -1,0 +1,23 @@
+flake.lock
+  s_a4a3eea4720821::t_e8f24c26171d57 1119-1120,1123
+checks/default.nix
+  s_a4a3eea4720821::t_72cc508b04ff9f 264-276
+overlays/inputs.nix
+  s_a4a3eea4720821::t_373eba8b62861e 88,90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3980ea9bfe00b4d1af8168882c86e25abc8a429c",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

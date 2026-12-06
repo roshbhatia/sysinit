@@ -1,0 +1,21 @@
+checks/host/system-generation-prune.nu
+  s_ce3bd8b44c9fed::t_ef9b8ccee30de2 19,21-23,65-70,77-83,126-128
+modules/darwin/prune-system-generations.sh
+  s_ce3bd8b44c9fed::t_8af4e221563e13 11-12,31-32,78-81,86-90,93-94,97-100,107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c4869f84311c975210ae862f85c56c7bc5a22914",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

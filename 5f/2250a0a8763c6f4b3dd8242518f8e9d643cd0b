@@ -1,0 +1,35 @@
+checks/fixtures/output-rewrite-tools.nu
+  s_a4a3eea4720821::t_c1078ef684ea68 1-43
+checks/native-output.nix
+  s_a4a3eea4720821::t_b88f8d0ac9f4ab 7-8,16
+checks/output-rewrite.nu
+  s_a4a3eea4720821::t_8adbb0933b5d97 1-70
+modules/home/programs/llm/runtime/output-rewrite/default.nix
+  s_796b0b41a96769::t_fa2d2b907f4c2e 5,9
+modules/home/programs/llm/runtime/output-rewrite/rewrite.nu
+  s_a4a3eea4720821::t_3149987ea84bcd 1-124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5f2250a0a8763c6f4b3dd8242518f8e9d643cd0b",
+  "prompts": {},
+  "sessions": {
+    "s_796b0b41a96769": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e530-4adf-7a10-879b-2ed1876f1c1f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

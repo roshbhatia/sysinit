@@ -1,0 +1,31 @@
+checks/default.nix
+  s_a4a3eea4720821::t_dca9f875649030 292-311
+lib/builders/pkgs.nix
+  s_a4a3eea4720821::t_6ec59b93464dd2 40
+modules/darwin/home/default.nix
+  s_a4a3eea4720821::t_c384119e7a12c8 8
+modules/home/programs/llm/skills/agent-diff/SKILL.md
+  s_a4a3eea4720821::t_23c28a2f3c9c61 6-11,23-26
+modules/home/programs/wezterm/default.nix
+  s_a4a3eea4720821::t_04ea8fc2fc650b 93
+modules/shared/terminal-shell.nix
+  s_a4a3eea4720821::t_451572fe11067a 1-9
+modules/home/programs/llm/skills/default.nix
+  s_a4a3eea4720821::t_d7cc30bdec92c6 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0d3b811ad3201e3a8848664740e70bc3e909348c",
+  "prompts": {},
+  "sessions": {
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

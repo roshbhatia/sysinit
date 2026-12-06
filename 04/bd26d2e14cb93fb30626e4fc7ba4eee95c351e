@@ -1,0 +1,21 @@
+.github/workflows/build-cache.yml
+  s_ce3bd8b44c9fed::t_416db510a0bf87 60-71
+flake/packages.nix
+  s_ce3bd8b44c9fed::t_b374d849ee0a63 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "04bd26d2e14cb93fb30626e4fc7ba4eee95c351e",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

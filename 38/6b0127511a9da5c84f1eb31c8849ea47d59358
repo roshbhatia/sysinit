@@ -1,0 +1,19 @@
+checks/mail.el
+  s_b6baf4162ed3c9::t_3b5652fffbf8d1 55-72,219-222,264,270,276,282-301
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "386b0127511a9da5c84f1eb31c8849ea47d59358",
+  "prompts": {},
+  "sessions": {
+    "s_b6baf4162ed3c9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a19cf6-a9c0-7161-abce-266a87939179",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

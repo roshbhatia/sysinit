@@ -1,0 +1,73 @@
+.github/actions/build-disk-space/action.yml
+  s_ce3bd8b44c9fed::t_b10fd6975a0bd5 1-21
+.github/workflows/auto-merge-dependabot.yml
+  s_ce3bd8b44c9fed::t_79c2aeac11a113 4-6,12,18-21,30-32,34-41
+.github/workflows/build-cache.yml
+  s_ce3bd8b44c9fed::t_b829e2c8e92428 20,47
+.github/workflows/check.yml
+  s_ce3bd8b44c9fed::t_080794f30c07e1 94,104,107,110,124-129,176,182,184,196-199,203
+README.md
+  s_ce3bd8b44c9fed::t_a721a79cfa511a 83,142,144,155-164
+checks/agents/skill-routing-cases.json
+  s_ce3bd8b44c9fed::t_7e40628b9630a4 2-6
+checks/fixtures/nh-command.nu
+  s_ce3bd8b44c9fed::t_d33786b2817c93 12-13,35-36
+checks/host/nh.nu
+  s_ce3bd8b44c9fed::t_2a92d6647dca26 27-30,56
+features/shell/zoxide.nix
+  s_ce3bd8b44c9fed::t_84f567f22a5015 3-24
+features/wezterm/context-hook.nu
+  s_ce3bd8b44c9fed::t_317b820b81b5ca 13-14
+features/wezterm/home.nix
+  s_ce3bd8b44c9fed::t_9654758a84cfde 89,91
+features/wezterm/resize.lua
+  s_ce3bd8b44c9fed::t_a6e85ab87eb4a1 1-17
+features/wezterm/session-tree-export.lua
+  s_ce3bd8b44c9fed::t_35f41159c542c0 45-54,58
+flake.lock
+  s_ce3bd8b44c9fed::t_f049d1cacd9d0f 1570-1571,1574,1580,1965-1966,1969,1975,2054-2055,2058,2065
+flake.nix
+  s_ce3bd8b44c9fed::t_4c896e270f1806 109,137,140-143
+flake/default.nix
+  s_ce3bd8b44c9fed::t_033068cd550316 53,65
+modules/darwin/defaults-incremental.nix
+  s_ce3bd8b44c9fed::t_ee33727c925878 22,67
+modules/home/programs/llm/default.nix
+  s_ce3bd8b44c9fed::t_f07f08f7d994c5 82-85
+modules/home/programs/llm/runtime/agents/attention.nu
+  s_ce3bd8b44c9fed::t_0c705923cccae3 41
+modules/home/programs/llm/skills/catalog.nix
+  s_ce3bd8b44c9fed::t_43e787e4c18a70 29
+modules/home/programs/llm/skills/progress/SKILL.md
+  s_ce3bd8b44c9fed::t_9006bd37b5e583 1-24
+overlays/nh.nix
+  s_ce3bd8b44c9fed::t_269d18dcf9143e 1-6,9-13
+overlays/patches/nh-darwin-profile-target.patch
+  s_ce3bd8b44c9fed::t_d0f8ac1627321d 1-8
+pkgs/task-board/center.go
+  s_ce3bd8b44c9fed::t_c0509cce9f65ee 20-31,33-34,65,80,146-152,155,209,211,217,226-233,286,323-328,337-363,379-399,407,504,511-514,597,600-602
+pkgs/task-board/center_data.go
+  s_ce3bd8b44c9fed::t_75c8960adb65c6 32,197,317-331
+pkgs/task-board/center_test.go
+  s_ce3bd8b44c9fed::t_f7e63300e7dfb1 243,380-459
+pkgs/task-board/center_view.go
+  s_ce3bd8b44c9fed::t_850b2134723975 134-136,176-178,195-197,208,393-395,410-413,415,463,466-472
+pkgs/task-board/conversation.go
+  s_ce3bd8b44c9fed::t_ab78c4699b1e73 14,22-58,60-63,89,94-102,133-138,141-143,146-147,150,154-170,182-184,188-191,193-196,207-211,279-281,294-304,318-413,447-449,502-506,511,513,522-524,527,532-533
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "755864e0f15313a7e0162cfb6d96e18308bab61e",
+  "prompts": {},
+  "sessions": {
+    "s_ce3bd8b44c9fed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2285a-527a-7a83-aae1-8c4573a7fa22",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

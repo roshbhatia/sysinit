@@ -1,0 +1,31 @@
+flake.lock
+  s_a4a3eea4720821::t_7b77f1ac22f051 401-402,405,467-468,471,910-911,914,1071-1072,1075,1199-1200,1203,1237-1238,1241,1282-1283,1286,1651-1652,1655,1672-1673,1676,1681,1821-1822,1825
+templates/discrete/flake.lock
+  s_796b0b41a96769::t_9fa859b16a8267 54-55,58,414-415,418,483-484,487,913-914,917,1124-1125,1128,1229-1230,1233,1268-1269,1272,1590-1591,1594,1708-1709,1712,1717,1873-1874,1877,1926-1927,1930,2251-2252,2255
+flake.nix
+  s_a4a3eea4720821::t_3c132165e4220e 174
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ba655ff3a6c0f2623c5b3279d33a712c89c1060c",
+  "prompts": {},
+  "sessions": {
+    "s_796b0b41a96769": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e530-4adf-7a10-879b-2ed1876f1c1f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_a4a3eea4720821": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f4ef-68fa-7c11-b609-3f16bf1d9bf7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
