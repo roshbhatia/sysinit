@@ -63,11 +63,19 @@
           "com.apple.springing.delay" = 0.5;
           "com.apple.trackpad.forceClick" = 1;
         };
+        "com.apple.controlcenter".AutoHideMenuBarOption = 0;
         "com.apple.dock" = {
           "wvous-br-modifier" = 0;
         };
         "com.apple.finder" = {
           ShowSidebar = true;
+        };
+        "com.apple.WindowManager" = {
+          EnableStandardClickToShowDesktop = false;
+          HideDesktop = true;
+          StageManagerHideWidgets = true;
+          StandardHideDesktopIcons = true;
+          StandardHideWidgets = true;
         };
       };
     };
