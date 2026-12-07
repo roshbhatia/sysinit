@@ -135,7 +135,7 @@ local config = {
       providers = { "dash", "editor", "browser" },
       targets = {
         { name = "gh dash", detail = "Dashboard", command = dash },
-        { name = "Neovim", detail = "Atlas review", command = editor },
+        { name = "Neovim (Octo)", detail = "GitHub review", command = editor },
         { name = "Firefox", detail = "github.com", bundle = "org.mozilla.firefox" },
       },
     },
@@ -246,7 +246,7 @@ assert(#spec.rows == 4)
 assert(spec.rows[1].text == "gh dash" and spec.rows[1].detail == "Dashboard")
 assert(
   spec.rows[1].label == "Review"
-    and spec.rows[2].text == "Neovim"
+    and spec.rows[2].text == "Neovim (Octo)"
     and spec.rows[3].text == "Firefox"
 )
 

@@ -16,4 +16,4 @@ review workspace. Use `?` for its keymap. For staged comparisons use
 Use `:ChangesNote` from the saved file or `changes note --help` when a note
 needs to survive the editor. Keep notes with their original owner and
 comparison. Use `review-worktree-diff` for immediate Reviewr feedback to an
-agent and Atlas for GitHub review threads.
+agent and Octo for GitHub review threads.
