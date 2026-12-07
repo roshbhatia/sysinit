@@ -1,0 +1,19 @@
+modules/nixos/desktop/sway.nix
+  s_6228520ec92b19::t_1efd3b4ebf7792 74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "aa32165afaa2b0fdf7be1619fe6b1e702f322cc7",
+  "prompts": {},
+  "sessions": {
+    "s_6228520ec92b19": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2486d-4e05-7740-aecb-057853caeaed",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
