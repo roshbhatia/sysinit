@@ -1,6 +1,8 @@
 { values, ... }:
 
 {
+  programs.ssh.knownHosts = import ./known-hosts.nix;
+
   services.openssh = {
     enable = true;
     startWhenNeeded = false;

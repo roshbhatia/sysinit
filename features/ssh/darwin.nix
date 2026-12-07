@@ -9,18 +9,19 @@ let
   inherit (config.sysinit.user) username;
 in
 {
-  config = lib.mkIf cfg.enable {
-    services.openssh = {
+  config = lib.mkMerge [
+    { programs.ssh.knownHosts = import ./known-hosts.nix; }
+    (lib.mkIf cfg.enable {
+      services.openssh = {
+        enable = true;
+        extraConfig = ''
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          PermitRootLogin no
+        '';
+      };
 
-      enable = true;
-
-      extraConfig = ''
-        PasswordAuthentication no
-        KbdInteractiveAuthentication no
-        PermitRootLogin no
-      '';
-    };
-
-    users.users.${username}.openssh.authorizedKeys.keys = cfg.authorizedKeys;
-  };
+      users.users.${username}.openssh.authorizedKeys.keys = cfg.authorizedKeys;
+    })
+  ];
 }

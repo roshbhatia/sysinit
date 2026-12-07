@@ -13,11 +13,6 @@ in
     builders-use-substitutes = true;
   };
 
-  programs.ssh.knownHosts.arrakis-builder = {
-    hostNames = [ "arrakis.stork-eel.ts.net" ];
-    publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILFMJdjdiDn8ofDD+3z9w5SDoFdfzocrCxDXtvCemZrj";
-  };
-
   system.activationScripts.postActivation.text = lib.mkBefore ''
     /usr/bin/install -d -m 700 /var/root/.ssh
     if [ ! -f /var/root/.ssh/sysinit-builder ]; then
