@@ -1,0 +1,30 @@
+features/review/hook-event.nu
+  s_6228520ec92b19::t_59bd6b473a0bba 5-8
+checks/editor/review-links.nu
+  s_6228520ec92b19::t_1ca256df7a9d10 30-31,121-144
+  s_6228520ec92b19::t_59141394a95e68 145
+checks/agents/harness-settings.nix
+  s_6228520ec92b19::t_8456db25fac630 35,39-41
+features/review/review-link.nu
+  s_6228520ec92b19::t_2bd70f5207111e 27
+  s_6228520ec92b19::t_59bd6b473a0bba 10-26,28-43,188-191,193-197,199-207,292,294,305,318,352
+  s_6228520ec92b19::t_0107a4612823d0 286-288,299
+modules/home/programs/llm/lib/codex-hooks.nix
+  s_6228520ec92b19::t_59bd6b473a0bba 41-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "affa8f1ee2f6feb0c1dd4e1f462ac238aedf2556",
+  "prompts": {},
+  "sessions": {
+    "s_6228520ec92b19": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2486d-4e05-7740-aecb-057853caeaed",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
