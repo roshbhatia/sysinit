@@ -13,7 +13,6 @@
     home.packages = with pkgs; [
       colima
       qemu
-      _1password-gui
     ];
   };
 
