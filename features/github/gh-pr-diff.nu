@@ -61,7 +61,7 @@ def main [
     cd $directory
 
     if $tool == nvim and not $history {
-        ^nvim -n --cmd 'let g:sysinit_pr_review = v:true' -c $'Atlas review ($url)'
+        ^nvim -n --cmd 'let g:sysinit_pr_review = v:true' -c $'Octo ($url)'
 
         exit $env.LAST_EXIT_CODE
     }

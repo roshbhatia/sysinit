@@ -60,7 +60,7 @@ in
       keybindings.prs = [
         {
           key = "d";
-          name = "Review PR in Atlas";
+          name = "Review PR in Octo";
           command = ''${lib.getExe prDiff} "https://github.com/{{.RepoName}}/pull/{{.PrNumber}}"'';
         }
         {

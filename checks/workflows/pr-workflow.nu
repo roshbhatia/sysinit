@@ -91,7 +91,7 @@ def check [
 
     review $script $url [] | ignore
 
-    assert equal (open ($directory | path join editor.json)) [-n --cmd 'let g:sysinit_pr_review = v:true' -c $'Atlas review ($url)']
+    assert equal (open ($directory | path join editor.json)) [-n --cmd 'let g:sysinit_pr_review = v:true' -c $'Octo ($url)']
 
     assert (not ($root | path join gh-calls | path exists))
     assert equal (git-command $source status --porcelain) ''
@@ -106,7 +106,7 @@ def check [
         assert ($result.exit_code != 0)
     }
 
-    let retired = ^$nu.current-exe --no-config-file $script $url --tool octo | complete
+    let retired = ^$nu.current-exe --no-config-file $script $url --tool atlas | complete
 
     assert ($retired.exit_code != 0)
     assert ($retired.stderr | str contains 'Unknown review tool')
