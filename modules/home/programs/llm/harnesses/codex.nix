@@ -256,12 +256,12 @@ in
       features = {
         code_mode = true;
         hooks = true;
-        multi_agent = true;
         # The service owns startup; clients still reuse its running server.
         daemon_auto_start = false;
       };
 
       agents = {
+        enabled = true;
         max_threads = 6;
         max_depth = 1;
         explore = {
