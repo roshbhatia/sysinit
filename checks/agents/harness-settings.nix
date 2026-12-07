@@ -32,10 +32,13 @@ let
     &&
       builtins.length (
         lib.concatMap (group: group.hooks) (lib.concatLists (builtins.attrValues document.hooks))
-      ) == 10
+      ) == 11
     && lib.any (
       group: lib.any (hook: lib.hasSuffix "/bin/wezterm-agent-context" hook.command) group.hooks
     ) document.hooks.SessionStart
+    && builtins.any (
+      group: (group.matcher or "") == "^apply_patch$" && hasReviewLink "codex" [ group ]
+    ) document.hooks.PreToolUse
     && builtins.any (
       group: (group.matcher or "") == "^apply_patch$" && hasReviewLink "codex" [ group ]
     ) document.hooks.PostToolUse

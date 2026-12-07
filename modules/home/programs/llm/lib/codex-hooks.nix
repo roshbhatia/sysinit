@@ -38,7 +38,13 @@ in
         ];
       }
     ];
-    PreToolUse = [ { hooks = [ (commandHook "${profileBin}/codex-gate-hook") ]; } ];
+    PreToolUse = [
+      { hooks = [ (commandHook "${profileBin}/codex-gate-hook") ]; }
+      {
+        matcher = "^apply_patch$";
+        hooks = [ reviewHook ];
+      }
+    ];
     PostToolUse = [
       { hooks = [ (commandHook "${profileBin}/gate-hook-codex-posttooluse") ]; }
       {

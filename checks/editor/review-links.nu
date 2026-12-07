@@ -26,20 +26,9 @@ def main [
     with-env {WEZTERM_PANE: '42', XDG_STATE_HOME: ($root | path join state)} {
         let uri = ^$emitter $cwd | str trim
         let stop = $post | update hook_event_name Stop
-        let patch_notice = $patch | to json --raw | ^$emitter --hook | from json
-        assert equal ($patch_notice.systemMessage | lines | get 1) 'Review edit · ⌘-click below'
         assert equal ($patch | to json --raw | ^$emitter --hook | str trim) ''
-        let edit_notice = $edit | to json --raw | ^$emitter --hook | from json
-        assert equal $edit_notice.systemMessage $patch_notice.systemMessage
-        let codex = $stop | to json --raw | ^$emitter --hook | from json
-        let claude = $stop | update session_id $edit.session_id | to json --raw | ^$emitter --hook | from json
-        assert equal ($codex.systemMessage | lines) [
-            '----------------------------------------'
-            'Review turn edits · ⌘-click below'
-            $uri
-            '----------------------------------------'
-        ]
-        assert equal $claude.systemMessage $codex.systemMessage
+        assert equal ($edit | to json --raw | ^$emitter --hook | str trim) ''
+        assert equal ($stop | update session_id $edit.session_id | to json --raw | ^$emitter --hook | str trim) ''
         assert equal ($stop | to json --raw | ^$emitter --hook | str trim) ''
         assert equal ($failed | to json --raw | ^$emitter --hook | str trim) ''
         assert equal ($edit | update hook_event_name PostToolUseFailure | to json --raw | ^$emitter --hook | str trim) ''
@@ -62,11 +51,6 @@ def main [
     }
 
     with-env {WEZTERM_PANE: '', XDG_STATE_HOME: ($root | path join state)} {
-        let edit_notice = $edit | to json --raw | ^$emitter --hook | from json
-        assert equal ($edit_notice.systemMessage | lines | get 1) 'Review edit'
-        let notice = $edit | update hook_event_name Stop | to json --raw | ^$emitter --hook | from json
-        assert equal ($notice.systemMessage | lines | get 1) 'Review turn edits'
-
         let repo = $root | path join sysinit
         let nested = $repo | path join nested
         let worktree = $root | path join 'review links'
@@ -133,6 +117,31 @@ def main [
         assert equal ($stop | to json --raw | ^$emitter --hook | str trim) ''
 
         ^lua $probe $router $uri $repo $"file://($repo | url encode)" $id
+
+        let home_turn = $post | merge {cwd: $root, hook_event_name: UserPromptSubmit}
+        let cross_repo_patch = $patch | merge {
+            cwd: $root
+            tool_input: {
+                command: $"*** Begin Patch\n*** Add File: sysinit/nested/new/added.txt\n+added\n*** Add File: ($worktree)/second.txt\n+second\n*** End Patch"
+            }
+        }
+        $home_turn | to json --raw | ^$emitter --hook --harness codex
+        $cross_repo_patch | update hook_event_name PreToolUse | to json --raw | ^$emitter --hook --harness codex
+        mkdir ($nested | path join new)
+        'added' | save ($nested | path join new added.txt)
+        'second' | save ($worktree | path join second.txt)
+        let edit_notice = $cross_repo_patch | to json --raw | ^$emitter --hook --harness codex | from json
+        assert equal ($edit_notice.systemMessage | lines | where {|line| $line == 'Review edit · 1 file' } | length) 2
+        let home_stop = $home_turn | update hook_event_name Stop
+        let completed = $home_stop | to json --raw | ^$emitter --hook --harness codex | from json
+        let links = $completed.systemMessage | lines | where {|line| $line starts-with 'review://' }
+        let resolved = $links | each {|link| ^$emitter --resolve $link --json | from json }
+        assert equal ($resolved | get directory) [$repo $worktree]
+        for item in ($resolved | zip ['nested/new/added.txt' second.txt]) {
+            let revision = $'refs/worktree/sysinit/turn-reviews/($item.0.turn)'
+            assert equal (^git -C $item.0.directory diff --name-only $'($revision)/before' $'($revision)/after' -- | lines) [$item.1]
+        }
+        assert equal ($home_stop | to json --raw | ^$emitter --hook --harness codex | str trim) ''
 
         let bin = $root | path join bin
         let requested = $root | path join requested

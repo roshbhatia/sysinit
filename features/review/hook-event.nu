@@ -2,6 +2,10 @@ export def normalize [event: record, harness: string] {
     let phase = match $event.hook_event_name? {
         UserPromptSubmit => 'start'
         Stop => 'stop'
+        PreToolUse => {
+            if $harness != codex or $event.tool_name? != 'apply_patch' { return }
+            'before-edit'
+        }
         PostToolUse => {
             let tool = $event.tool_name?
 
