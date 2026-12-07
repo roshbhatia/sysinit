@@ -51,7 +51,7 @@ in
 
     meta = with final.lib; {
       description = "Terminal reader for PDFs, Markdown, web articles, and diffs";
-      homepage = "https://github.com/DeepanshuMishraa/leaf";
+      homepage = "https://github.com/roshbhatia/leaf";
       license = licenses.mit;
       mainProgram = "leaf";
       platforms = builtins.attrNames releases;

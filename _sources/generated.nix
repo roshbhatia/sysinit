@@ -233,34 +233,34 @@
   };
   leaf = {
     pname = "leaf";
-    version = "0.20.2-sysinit.3";
+    version = "0.20.5-sysinit.1";
     src = fetchurl {
-      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.2-sysinit.3/leaf-aarch64-apple-darwin.tar.gz";
-      sha256 = "sha256-CDTS7GIolJ8g/ppYRj+GGTKwEJ8chOFSRQAfE59rKI8=";
+      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.5-sysinit.1/leaf-aarch64-apple-darwin.tar.gz";
+      sha256 = "sha256-I7EqJNVh0f+Gfna0wm+cC105vd0OrdCc7ZRCWT+w/ls=";
     };
   };
   leaf-aarch64-linux = {
     pname = "leaf-aarch64-linux";
-    version = "0.20.2-sysinit.3";
+    version = "0.20.5-sysinit.1";
     src = fetchurl {
-      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.2-sysinit.3/leaf-aarch64-unknown-linux-gnu.tar.gz";
-      sha256 = "sha256-ivoWSLM5CjKTcle8ermi1oxhWdYmGlV1oKmOXtLCF+A=";
+      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.5-sysinit.1/leaf-aarch64-unknown-linux-gnu.tar.gz";
+      sha256 = "sha256-31BcknDEK7uqlo4h3heA1QoASB3RexiOU6qslNhRz7g=";
     };
   };
   leaf-x86_64-darwin = {
     pname = "leaf-x86_64-darwin";
-    version = "0.20.2-sysinit.3";
+    version = "0.20.5-sysinit.1";
     src = fetchurl {
-      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.2-sysinit.3/leaf-x86_64-apple-darwin.tar.gz";
-      sha256 = "sha256-T5CcyBbAsdhTmPgxrnukhu/uVYuxNLHupjPCr4aERZI=";
+      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.5-sysinit.1/leaf-x86_64-apple-darwin.tar.gz";
+      sha256 = "sha256-nZigdKcmOcGZf4E9VRclLzb48KcHcGLVCbRJqVKw0EA=";
     };
   };
   leaf-x86_64-linux = {
     pname = "leaf-x86_64-linux";
-    version = "0.20.2-sysinit.3";
+    version = "0.20.5-sysinit.1";
     src = fetchurl {
-      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.2-sysinit.3/leaf-x86_64-unknown-linux-gnu.tar.gz";
-      sha256 = "sha256-pL7jcjvmsPcF1B9Wkt79ZivtwcwAXha+1wHF5Hyaiz4=";
+      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.5-sysinit.1/leaf-x86_64-unknown-linux-gnu.tar.gz";
+      sha256 = "sha256-by8zdrlQy6nL2d1vz1VzECgQVstmYwmRG7z47n8cg2Q=";
     };
   };
   localias = {
