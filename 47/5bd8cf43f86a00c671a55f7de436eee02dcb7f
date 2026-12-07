@@ -1,0 +1,23 @@
+features/ssh/darwin.nix
+  s_6228520ec92b19::t_9e00b8859ce4a1 12-22,24-26
+features/ssh/known-hosts.nix
+  s_6228520ec92b19::t_748db2b6cb154b 1-15
+features/ssh/nixos.nix
+  s_6228520ec92b19::t_748db2b6cb154b 4-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "475bd8cf43f86a00c671a55f7de436eee02dcb7f",
+  "prompts": {},
+  "sessions": {
+    "s_6228520ec92b19": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2486d-4e05-7740-aecb-057853caeaed",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
