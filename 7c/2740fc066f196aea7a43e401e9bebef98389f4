@@ -1,0 +1,23 @@
+flake.nix
+  s_7ae5fca2c993c2::t_5c09a3626d5251 139
+features/wezterm/home.nix
+  s_7ae5fca2c993c2::t_90e1bad6b9a9d4 117-118
+flake.lock
+  s_7ae5fca2c993c2::t_be5645a5c91eeb 1716-1717,1720,1726
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7c2740fc066f196aea7a43e401e9bebef98389f4",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
