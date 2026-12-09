@@ -1,0 +1,65 @@
+checks/desktop/nixos-launcher.lua
+  s_7ae5fca2c993c2::t_bea8b2bb66e9df 50,52-56
+checks/desktop/nixos-launcher.nix
+  s_7ae5fca2c993c2::t_4679c3c7a07750 21
+checks/desktop/url-routing.lua
+  s_7ae5fca2c993c2::t_3c4a62083a5260 127,139,147,230,250
+features/github/home.nix
+  s_7ae5fca2c993c2::t_7579983c360738 85-86,110
+features/launcher/menus/tabs.lua
+  s_7ae5fca2c993c2::t_896b9a53675d69 1-24
+features/launcher/nixos.nix
+  s_7ae5fca2c993c2::t_0a6c8e2cb81b7b 15,66-70,90,102
+features/mail/README.md
+  s_7ae5fca2c993c2::t_32a5c8056b6c63 68,166,168
+features/mail/emacs/sysinit-mail-actions.el
+  s_7ae5fca2c993c2::t_0f20bb64917ec1 83,109-110,112,114-115,119
+features/mail/emacs/sysinit-mail-keys.el
+  s_7ae5fca2c993c2::t_332194e17d527e 105,142,161
+features/mail/home.nix
+  s_7ae5fca2c993c2::t_e2386148126279 121,127-128,131
+modules/darwin/default.nix
+  s_7ae5fca2c993c2::t_6988283401df3e 1-2,30-33
+modules/darwin/home/default.nix
+  s_7ae5fca2c993c2::t_d4c1b3512108a4 7
+modules/darwin/home/hammerspoon/default.nix
+  s_7ae5fca2c993c2::t_327a71e35dc0de 81-82,88
+modules/darwin/home/hammerspoon/lua/sysinit/pkg/url_routing.lua
+  s_7ae5fca2c993c2::t_e6693f4ae27884 234
+modules/darwin/home/hammerspoon/url-providers/default.nix
+  s_7ae5fca2c993c2::t_9b8e4861ea1b3e 15
+modules/darwin/home/hammerspoon/url-routing.nix
+  s_7ae5fca2c993c2::t_8ef8f65a12d837 90
+modules/darwin/home/neovim-file-opener.swift
+  s_7ae5fca2c993c2::t_16912956ef1c09 73-100
+modules/darwin/homebrew.nix
+  s_7ae5fca2c993c2::t_5e826e54f73920 82
+modules/home/programs/llm/computer-use.nix
+  s_7ae5fca2c993c2::t_b6d21167ab2e3f 44,54
+modules/home/programs/llm/mcp-servers.nix
+  s_7ae5fca2c993c2::t_36a1a92246ba48 38-43
+modules/home/programs/llm/skills/computer-use/SKILL.md
+  s_7ae5fca2c993c2::t_65048868ff6862 3,6,8-9,11,28-29,42-49,51
+modules/nixos/home-manager.nix
+  s_7ae5fca2c993c2::t_9f41d1ee02aef7 41
+overlays/default.nix
+  s_7ae5fca2c993c2::t_459d81028771a1 66
+overlays/opencode-browse.nix
+  s_7ae5fca2c993c2::t_e9fda13f312525 1-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "19005502a990cd6b1cc461970f26dca254149a04",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
