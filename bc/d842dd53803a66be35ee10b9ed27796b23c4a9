@@ -1,0 +1,19 @@
+features/brave/home.nix
+  s_7ae5fca2c993c2::t_35512c6f5aa9cb 11-37,39,41-42,44,47-50,84-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bcd842dd53803a66be35ee10b9ed27796b23c4a9",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
