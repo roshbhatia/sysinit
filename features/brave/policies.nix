@@ -1,6 +1,5 @@
 { config, lib }:
 let
-  theme = import ./theme.nix;
   updateUrl = "https://clients2.google.com/service/update2/crx";
   extensions = [
     "aeblfdkhhhdcdjpifhhbdiojplfjncoa" # 1Password
@@ -23,7 +22,6 @@ in
   BraveTalkDisabled = true;
   BraveVPNDisabled = true;
   BraveWalletDisabled = true;
-  BrowserThemeColor = theme.browserSeed;
   DefaultSearchProviderEnabled = true;
   DefaultSearchProviderName = "Google";
   DefaultSearchProviderSearchURL = "https://www.google.com/search?q={searchTerms}";

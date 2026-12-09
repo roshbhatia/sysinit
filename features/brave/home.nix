@@ -7,7 +7,13 @@
 let
   colors = (import ../theme/colors.nix { inherit lib; }).colorsOf config;
   searchEngines = import ./search-engines.nix;
-  theme = import ./theme.nix;
+  rgb =
+    name:
+    map (offset: lib.fromHexString (lib.substring offset 2 colors.${name})) [
+      0
+      2
+      4
+    ];
 in
 {
   options.sysinit.brave.extraExtensionIds = lib.mkOption {
@@ -38,14 +44,39 @@ in
               <title>New Tab</title>
               <style>
                 html {
-                  color-scheme: dark;
-                  background-color: ${theme.newTabBackground};
+                  color-scheme: ${config.sysinit.theme.appearance};
+                  background-color: #${colors.base00};
                 }
               </style>
             </head>
             <body></body>
           </html>
         '';
+
+        # Loaded once as an unpacked extension; the BrowserThemeColor policy would override it.
+        "brave/theme/manifest.json".text = builtins.toJSON {
+          manifest_version = 3;
+          name = "sysinit";
+          version = "1.0";
+          theme.colors = {
+            frame = rgb "base00";
+            frame_inactive = rgb "base00";
+            background_tab = rgb "base00";
+            background_tab_inactive = rgb "base00";
+            toolbar = rgb "base01";
+            toolbar_text = rgb "base05";
+            toolbar_button_icon = rgb "base05";
+            tab_text = rgb "base05";
+            tab_background_text = rgb "base04";
+            tab_background_text_inactive = rgb "base03";
+            bookmark_text = rgb "base05";
+            omnibox_background = rgb "base02";
+            omnibox_text = rgb "base05";
+            ntp_background = rgb "base00";
+            ntp_text = rgb "base05";
+            ntp_link = rgb "base0D";
+          };
+        };
 
         "brave/vimium-settings.json".text = builtins.toJSON {
           settingsVersion = "2.4.1";
