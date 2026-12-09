@@ -365,6 +365,66 @@
         },
         "version": "1.61.0"
     },
+    "grok-build": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "grok-build",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-B/mqC0BIwoh4iPVBm4CL18yBu2cjdyDzIIDKbtVu9BA=",
+            "type": "url",
+            "url": "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.15-macos-aarch64"
+        },
+        "version": "2.0.15"
+    },
+    "grok-build-aarch64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "grok-build-aarch64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-l6si1ET/OjDsesVN1RtS62r4vIZnkSLE1nC+SY79jrc=",
+            "type": "url",
+            "url": "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.15-linux-aarch64"
+        },
+        "version": "2.0.15"
+    },
+    "grok-build-x86_64-darwin": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "grok-build-x86_64-darwin",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-xeNXG1mKpdTEK5e+sVhHH5iITC6zYdx6/IMcwpIeFeo=",
+            "type": "url",
+            "url": "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.15-macos-x86_64"
+        },
+        "version": "2.0.15"
+    },
+    "grok-build-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "grok-build-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-IP/gzmdkLY4kCS7A5j164MMQjIqvgE+SkGamP1g8988=",
+            "type": "url",
+            "url": "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.15-linux-x86_64"
+        },
+        "version": "2.0.15"
+    },
     "hererocks": {
         "cargoLock": null,
         "date": null,

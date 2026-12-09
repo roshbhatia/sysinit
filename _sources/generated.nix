@@ -201,6 +201,38 @@
       sha256 = "sha256-niz35J+U3B29ot4iw7cZJl6saqjrzVJkfyegjbPhBYw=";
     };
   };
+  grok-build = {
+    pname = "grok-build";
+    version = "2.0.15";
+    src = fetchurl {
+      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.15-macos-aarch64";
+      sha256 = "sha256-B/mqC0BIwoh4iPVBm4CL18yBu2cjdyDzIIDKbtVu9BA=";
+    };
+  };
+  grok-build-aarch64-linux = {
+    pname = "grok-build-aarch64-linux";
+    version = "2.0.15";
+    src = fetchurl {
+      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.15-linux-aarch64";
+      sha256 = "sha256-l6si1ET/OjDsesVN1RtS62r4vIZnkSLE1nC+SY79jrc=";
+    };
+  };
+  grok-build-x86_64-darwin = {
+    pname = "grok-build-x86_64-darwin";
+    version = "2.0.15";
+    src = fetchurl {
+      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.15-macos-x86_64";
+      sha256 = "sha256-xeNXG1mKpdTEK5e+sVhHH5iITC6zYdx6/IMcwpIeFeo=";
+    };
+  };
+  grok-build-x86_64-linux = {
+    pname = "grok-build-x86_64-linux";
+    version = "2.0.15";
+    src = fetchurl {
+      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.15-linux-x86_64";
+      sha256 = "sha256-IP/gzmdkLY4kCS7A5j164MMQjIqvgE+SkGamP1g8988=";
+    };
+  };
   hererocks = {
     pname = "hererocks";
     version = "0.25.1";

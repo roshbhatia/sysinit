@@ -79,6 +79,7 @@ in
       "**/.gemini/"
       "**/.goose/"
       "**/.goosehints"
+      "**/.grok/"
       "**/.opencode/"
       "**/AGENTS.md"
       "**/CLAUDE.md"

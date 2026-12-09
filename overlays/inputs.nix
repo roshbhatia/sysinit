@@ -20,6 +20,7 @@ let
   askProviders =
     builtins.removeAttrs askExtras.providers [
       "crush"
+      "cursor"
       "fx"
     ]
     // {
