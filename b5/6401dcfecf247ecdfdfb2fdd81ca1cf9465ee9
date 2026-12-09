@@ -1,0 +1,55 @@
+checks/desktop/nixos-launcher.lua
+  s_6fa783500a0f11::t_15077cf75c19df 51
+checks/desktop/url-routing.lua
+  s_6fa783500a0f11::t_eedc204140fc81 15,128,140,148,231,251
+features/brave/home.nix
+  s_6fa783500a0f11::t_f59635f4b6ae59 1-107
+features/brave/policies.nix
+  s_6fa783500a0f11::t_e3e2a923dab629 1-46
+features/github/home.nix
+  s_6fa783500a0f11::t_35ca4226bb9d7b 9,86-87,111
+features/launcher/nixos.nix
+  s_6fa783500a0f11::t_05bf3e4d5a2743 95
+features/mail/README.md
+  s_6fa783500a0f11::t_09de57d59dbada 68,166,168
+features/mail/emacs/sysinit-mail-actions.el
+  s_6fa783500a0f11::t_f97f964fcbccc6 83,109-110,112,114-115,119
+features/mail/emacs/sysinit-mail-keys.el
+  s_6fa783500a0f11::t_2d0e7201972518 105,142,161
+features/mail/home.nix
+  s_6fa783500a0f11::t_7fab9962549f21 121,127-128,131
+modules/darwin/default.nix
+  s_6fa783500a0f11::t_673419bde4a8ab 1-15,43-50
+modules/darwin/home/default.nix
+  s_6fa783500a0f11::t_36da6afbfaa3e1 7
+modules/darwin/home/hammerspoon/default.nix
+  s_6fa783500a0f11::t_fbfb918f4cade8 86,132-136
+modules/darwin/home/hammerspoon/lua/sysinit/pkg/url_routing.lua
+  s_6fa783500a0f11::t_4b26d27a7d4e95 234
+modules/darwin/home/hammerspoon/url-providers/default.nix
+  s_6fa783500a0f11::t_43ab68d90d3b68 15
+modules/darwin/home/hammerspoon/url-routing.nix
+  s_6fa783500a0f11::t_9e2f8bb30b4153 90
+modules/home/programs/llm/computer-use.nix
+  s_6fa783500a0f11::t_a6c5eb3486fd62 44,53-56
+modules/home/programs/llm/skills/computer-use/SKILL.md
+  s_6fa783500a0f11::t_e4711ccfaa59f6 3,6,8-9,11,28-29,42-57
+modules/nixos/home-manager.nix
+  s_6fa783500a0f11::t_076050f50b678d 2,13-21,51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b56401dcfecf247ecdfdfb2fdd81ca1cf9465ee9",
+  "prompts": {},
+  "sessions": {
+    "s_6fa783500a0f11": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a257b8-1a3b-7423-b036-497e2c9691e6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
