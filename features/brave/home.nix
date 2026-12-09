@@ -7,6 +7,7 @@
 let
   colors = (import ../theme/colors.nix { inherit lib; }).colorsOf config;
   searchEngines = import ./search-engines.nix;
+  wallpaper = config.stylix.image or null;
   preferences =
     map
       (family: {
@@ -114,22 +115,13 @@ in
       };
 
       configFile = {
-        "brave/new-tab.html".text = ''
-          <!doctype html>
-          <html lang="en">
-            <head>
-              <meta charset="utf-8">
-              <title>New Tab</title>
-              <style>
-                html {
-                  color-scheme: ${config.sysinit.theme.appearance};
-                  background-color: #${colors.base00};
-                }
-              </style>
-            </head>
-            <body></body>
-          </html>
-        '';
+        "brave/new-tab.html".text = import ./new-tab.nix {
+          inherit colors searchEngines wallpaper;
+          inherit (config.sysinit.theme) appearance;
+          font = config.sysinit.theme.font.monospace;
+          defaultSearchUrl = (import ./policies.nix { inherit config lib; }).DefaultSearchProviderSearchURL;
+        };
+        "brave/new-tab-wallpaper" = lib.mkIf (wallpaper != null) { source = wallpaper; };
 
         # The BrowserThemeColor policy would block this theme.
         "brave/theme/manifest.json".text = builtins.toJSON {
