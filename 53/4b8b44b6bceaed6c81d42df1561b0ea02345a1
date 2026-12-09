@@ -1,0 +1,68 @@
+features/mail/emacs/sysinit-mail-actions.el
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 83,109-110,112,114-115,119
+modules/darwin/home/neovim-file-opener.swift
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 73-100
+checks/desktop/nixos-launcher.lua
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 50,52-56
+features/mail/README.md
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 68,166,168
+modules/home/programs/llm/computer-use.nix
+  s_7ae5fca2c993c2::t_e81e14520c5ac3 44,54
+modules/darwin/homebrew.nix
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 82
+modules/darwin/home/default.nix
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 7
+features/mail/home.nix
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 121,127-128,131
+features/launcher/nixos.nix
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 15,66-70,90,102
+checks/desktop/url-routing.lua
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 127,139,147,230,250
+features/launcher/menus/tabs.lua
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 1-24
+modules/darwin/home/hammerspoon/lua/sysinit/pkg/url_routing.lua
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 234
+modules/home/programs/llm/skills/computer-use/SKILL.md
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 6,8-9,11
+  s_7ae5fca2c993c2::t_e81e14520c5ac3 3,28-29,42-49,51
+modules/darwin/home/hammerspoon/default.nix
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 81-82,88
+features/mail/emacs/sysinit-mail-keys.el
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 105,142,161
+overlays/opencode-browse.nix
+  s_7ae5fca2c993c2::t_e81e14520c5ac3 1-50
+  s_7ae5fca2c993c2::t_afc72f4c585d72 51-53
+checks/desktop/nixos-launcher.nix
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 21
+overlays/default.nix
+  s_7ae5fca2c993c2::t_e81e14520c5ac3 66
+modules/darwin/home/hammerspoon/url-providers/default.nix
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 15
+modules/nixos/home-manager.nix
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 41
+modules/darwin/default.nix
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 1-2,30-33
+modules/darwin/home/hammerspoon/url-routing.nix
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 90
+features/github/home.nix
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 85-86,110
+modules/home/programs/llm/mcp-servers.nix
+  s_7ae5fca2c993c2::t_0e5c0d6aa79eec 42-43
+  s_7ae5fca2c993c2::t_e81e14520c5ac3 38-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "534b8b44b6bceaed6c81d42df1561b0ea02345a1",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
