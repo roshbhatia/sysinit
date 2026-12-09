@@ -1,0 +1,49 @@
+_sources/generated.json
+  s_7ae5fca2c993c2::t_ea37863d74d35a 368-427
+_sources/generated.nix
+  s_7ae5fca2c993c2::t_a84762e3e63c9a 204-235
+checks/agents/gate-config.nix
+  s_7ae5fca2c993c2::t_26ca6466d5af8e 52
+checks/agents/gate-config.nu
+  s_7ae5fca2c993c2::t_d06874e70fdbfd 18,56,61-63,67-78
+features/git/home.nix
+  s_7ae5fca2c993c2::t_529b9cf726aacf 82
+lib/builders/pkgs.nix
+  s_7ae5fca2c993c2::t_3344b5c74e42c4 33
+modules/home/programs/llm/harnesses/deck-patterns.nix
+  s_7ae5fca2c993c2::t_e236efa7d84951 54-58
+modules/home/programs/llm/harnesses/grok/default.nix
+  s_7ae5fca2c993c2::t_7d33c6a47bfad1 12,14-20,22-47,49-69,71-96,99-101,103-104
+modules/home/programs/llm/harnesses/grok/gate-hook.nu
+  s_7ae5fca2c993c2::t_e75c15a8c19b5b 1-38
+modules/home/programs/llm/harnesses/registry.nix
+  s_7ae5fca2c993c2::t_aa9f0a3f7d9e8a 218-248
+modules/home/programs/llm/lib/acp.nix
+  s_7ae5fca2c993c2::t_41fc5b79877134 45-50,52-53
+modules/home/programs/llm/skill-tools.nix
+  s_7ae5fca2c993c2::t_b2d5dc950520c7 31-32
+nvfetcher.toml
+  s_7ae5fca2c993c2::t_3ea179fe58e087 92-111
+overlays/default.nix
+  s_7ae5fca2c993c2::t_4904751dc5f0eb 52
+overlays/grok-build.nix
+  s_7ae5fca2c993c2::t_eead972a3f1309 1-34
+overlays/inputs.nix
+  s_7ae5fca2c993c2::t_282708cc5ea1a4 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "258969b74384fd5a984d890de4d5ad6a15c5a7b1",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
