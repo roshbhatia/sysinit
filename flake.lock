@@ -1713,17 +1713,17 @@
         "spawn": "spawn"
       },
       "locked": {
-        "lastModified": 1795827679,
-        "narHash": "sha256-1b/AwRq26uZwwufy2jAYeeb8J2lA8Zh15jSyeT0QwKs=",
+        "lastModified": 1796835011,
+        "narHash": "sha256-JinHfNCVwTsiJ2Tt5BCJhdiTz6wXrLzjOekYCb3UTiE=",
         "owner": "roshbhatia",
         "repo": "sysinit.wezterm",
-        "rev": "20250054ba9b6df25ce23441846250ea3801aea9",
+        "rev": "cb1f96771e5a5fe8154599db633c2e4eba74491f",
         "type": "github"
       },
       "original": {
         "owner": "roshbhatia",
         "repo": "sysinit.wezterm",
-        "rev": "20250054ba9b6df25ce23441846250ea3801aea9",
+        "rev": "cb1f96771e5a5fe8154599db633c2e4eba74491f",
         "type": "github"
       }
     },
