@@ -1,0 +1,21 @@
+features/brave/home.nix
+  s_6e20631e451ca2::t_c12408636c9421 47-48,56-79
+  s_6e20631e451ca2::t_e3ae7f37e7db1a 10-16
+  s_6e20631e451ca2::t_06e9eb19999eba 80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dcd9f475c0308db82dbbf82b0492f8802be4bbd3",
+  "prompts": {},
+  "sessions": {
+    "s_6e20631e451ca2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3674e701-835e-476c-bee1-cf5837feef2f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
