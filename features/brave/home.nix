@@ -83,9 +83,9 @@ in
   config = {
     programs.brave = {
       enable = true;
-      # Linux launches go through this wrapper; macOS Dock launches pass no flags, so the theme is loaded by hand there.
+      # Linux launches go through this wrapper; macOS Dock launches pass no flags, so both extensions are loaded by hand there.
       commandLineArgs = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [
-        "--load-extension=${config.xdg.configHome}/brave/theme"
+        "--load-extension=${config.xdg.configHome}/brave/theme,${config.xdg.configHome}/brave/new-tab"
       ];
     };
 
@@ -114,81 +114,84 @@ in
         ] (_: [ "brave-browser.desktop" ]);
       };
 
-      configFile = {
-        "brave/new-tab.html".text = import ./new-tab.nix {
-          inherit colors searchEngines wallpaper;
-          inherit (config.sysinit.theme) appearance;
-          font = config.sysinit.theme.font.monospace;
-          defaultSearchUrl = (import ./policies.nix { inherit config lib; }).DefaultSearchProviderSearchURL;
-        };
-        "brave/new-tab-wallpaper" = lib.mkIf (wallpaper != null) { source = wallpaper; };
+      configFile =
+        lib.mapAttrs' (name: text: lib.nameValuePair "brave/new-tab/${name}" { inherit text; }) (
+          import ./new-tab.nix {
+            inherit colors searchEngines wallpaper;
+            inherit (config.sysinit.theme) appearance;
+            font = config.sysinit.theme.font.monospace;
+            defaultSearchUrl = (import ./policies.nix { inherit config lib; }).DefaultSearchProviderSearchURL;
+          }
+        )
+        // {
+          "brave/new-tab/new-tab-wallpaper" = lib.mkIf (wallpaper != null) { source = wallpaper; };
 
-        # The BrowserThemeColor policy would block this theme.
-        "brave/theme/manifest.json".text = builtins.toJSON {
-          manifest_version = 3;
-          name = "sysinit";
-          version = "1.0";
-          theme.colors = {
-            frame = rgb "base00";
-            frame_inactive = rgb "base00";
-            background_tab = rgb "base00";
-            background_tab_inactive = rgb "base00";
-            toolbar = rgb "base01";
-            toolbar_text = rgb "base05";
-            toolbar_button_icon = rgb "base05";
-            tab_text = rgb "base05";
-            tab_background_text = rgb "base04";
-            tab_background_text_inactive = rgb "base03";
-            bookmark_text = rgb "base05";
-            omnibox_background = rgb "base02";
-            omnibox_text = rgb "base05";
-            ntp_background = rgb "base00";
-            ntp_text = rgb "base05";
-            ntp_link = rgb "base0D";
+          # The BrowserThemeColor policy would block this theme.
+          "brave/theme/manifest.json".text = builtins.toJSON {
+            manifest_version = 3;
+            name = "sysinit";
+            version = "1.0";
+            theme.colors = {
+              frame = rgb "base00";
+              frame_inactive = rgb "base00";
+              background_tab = rgb "base00";
+              background_tab_inactive = rgb "base00";
+              toolbar = rgb "base01";
+              toolbar_text = rgb "base05";
+              toolbar_button_icon = rgb "base05";
+              tab_text = rgb "base05";
+              tab_background_text = rgb "base04";
+              tab_background_text_inactive = rgb "base03";
+              bookmark_text = rgb "base05";
+              omnibox_background = rgb "base02";
+              omnibox_text = rgb "base05";
+              ntp_background = rgb "base00";
+              ntp_text = rgb "base05";
+              ntp_link = rgb "base0D";
+            };
+          };
+
+          "brave/vimium-settings.json".text = builtins.toJSON {
+            settingsVersion = "2.4.1";
+            newTabDestination = "browserNewTabPage";
+            keyMappings = ''
+              unmap <a-p>
+              unmap <a-m>
+              map d scrollPageDown
+              map u scrollPageUp
+              map <space><space> Vomnibar.activate
+              map <space>w removeTab
+              map <space>ff Vomnibar.activate
+              map <space>fs Vomnibar.activate
+              map <space>tn nextTab
+              map <space>tp previousTab
+              map <space>tt Vomnibar.activateInNewTab
+              map <space>tu restoreTab
+              map <space>td duplicateTab
+              map <space>ti togglePinTab
+              map <space>tm toggleMuteTab
+              map <space>v moveTabToNewWindow
+              map <space>? showHelp
+            '';
+            searchEngines = lib.concatMapStringsSep "\n" (
+              engine:
+              "${engine.shortcut}: ${lib.replaceStrings [ "{searchTerms}" ] [ "%s" ] engine.url} ${engine.name}"
+            ) searchEngines;
+            userDefinedLinkHintCss = ''
+              div > .vimiumHintMarker {
+                background: #${colors.base02};
+                border: 1px solid #${colors.base0D};
+              }
+              div > .vimiumHintMarker span {
+                color: #${colors.base05};
+                font-family: ${builtins.toJSON config.sysinit.theme.font.monospace}, monospace;
+              }
+              div > .vimiumHintMarker > .matchingCharacter {
+                color: #${colors.base0D};
+              }
+            '';
           };
         };
-
-        "brave/vimium-settings.json".text = builtins.toJSON {
-          settingsVersion = "2.4.1";
-          newTabDestination = "browserNewTabPage";
-          keyMappings = ''
-            unmap <a-p>
-            unmap <a-m>
-            map d scrollPageDown
-            map u scrollPageUp
-            map <space><space> Vomnibar.activate
-            map <space>w removeTab
-            map <space>ff Vomnibar.activate
-            map <space>fs Vomnibar.activate
-            map <space>tn nextTab
-            map <space>tp previousTab
-            map <space>tt Vomnibar.activateInNewTab
-            map <space>tu restoreTab
-            map <space>td duplicateTab
-            map <space>ti togglePinTab
-            map <space>tm toggleMuteTab
-            map <space>v moveTabToNewWindow
-            map <space>? showHelp
-          '';
-          searchEngines = lib.concatMapStringsSep "\n" (
-            engine:
-            "${engine.shortcut}: ${lib.replaceStrings [ "{searchTerms}" ] [ "%s" ] engine.url} ${engine.name}"
-          ) searchEngines;
-          userDefinedLinkHintCss = ''
-            div > .vimiumHintMarker {
-              background: #${colors.base02};
-              border: 1px solid #${colors.base0D};
-            }
-            div > .vimiumHintMarker span {
-              color: #${colors.base05};
-              font-family: ${builtins.toJSON config.sysinit.theme.font.monospace}, monospace;
-            }
-            div > .vimiumHintMarker > .matchingCharacter {
-              color: #${colors.base0D};
-            }
-          '';
-        };
-      };
     };
   };
 }

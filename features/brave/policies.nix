@@ -31,7 +31,6 @@ in
   DefaultSearchProviderEnabled = true;
   DefaultSearchProviderName = "Google";
   DefaultSearchProviderSearchURL = "https://www.google.com/search?q={searchTerms}";
-  NewTabPageLocation = "file://${config.xdg.configHome}/brave/new-tab.html";
   RestoreOnStartup = 1;
   SearchSuggestEnabled = false;
   ShowHomeButton = false;
