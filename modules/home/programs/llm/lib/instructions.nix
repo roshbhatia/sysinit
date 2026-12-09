@@ -4,10 +4,6 @@ let
   vocab = import ./vocab.nix { inherit lib; };
   outputStyle = import ./output-style.nix;
 
-  renderRule = item: "- ${item.rule} ${item.reason}";
-
-  renderRules = rules: builtins.concatStringsSep "\n" (map renderRule rules);
-
   formatSkillsBlock =
     skills:
     let
@@ -23,109 +19,16 @@ let
     lib.filterAttrs (_name: harness: !harness.skillLoader) registry
   );
 
-  contextRules = renderRules [
-    {
-      rule = "Read the applicable `AGENTS.md`, active changes, and relevant local lessons before editing.";
-      reason = "Search narrowly, then read the needed sections; repository facts have priority over general habits.";
-      bad = "Assume the build command from another repository.";
-      good = "Read `AGENTS.md`, then use the command it defines.";
-    }
-    {
-      rule = "Load a skill when its domain matches the task.";
-      reason = "Keep global instructions for shared decisions; load domain workflows and repository details only when needed.";
-      bad = "Carry every commit, review, and documentation rule in global context.";
-      good = "Load `git-write-commit` before you create a commit.";
-    }
-    {
-      rule = "Make the smallest complete change that meets the request, using existing patterns.";
-      reason = "Add abstractions, dependencies, and adjacent refactors only when the requested behavior needs them.";
-      bad = "Build a generic framework to fix one call site.";
-      good = "Fix the affected path and its callers; leave unrelated cleanup for its own task.";
-    }
-    {
-      rule = "Keep shared tools independently usable and compose them at the point of use.";
-      reason = "Use the native owner for state and actions. A UI, bridge, or wrapper earns its place when it improves a real workflow through the same callable interfaces.";
-      bad = "Make an editor or agent workspace the sole way to inspect a patch or resume work.";
-      good = "Pass an ordinary Git patch to a reader, and let the launcher find the checkout or pane.";
-    }
-    {
-      rule = "Use precise, professional names for files, directories, scripts, functions, variables, classes, commits, branches, and other artifacts.";
-      reason = "Describe the purpose or operation. Avoid slang, casual shorthand, cute or clever names, and chat-culture references. Follow established technical terms and repository naming conventions; leave unrelated existing names unchanged.";
-      bad = "Call a dashboard deployment script `yeet-dashboards.sh`.";
-      good = "Call the script `deploy-dashboards.sh`.";
-    }
-    {
-      rule = "Validate unknown input at its owning boundary; pass validated values inward.";
-      reason = "Do not repeat checks already guaranteed by schemas or types.";
-      bad = "Repeat property-existence checks in every internal function after schema validation.";
-      good = "Validate external input once, then pass the typed result to internal functions.";
-    }
-    {
-      rule = "Extract helpers when they enable reuse, isolate a complex boundary, or name a clear concept that improves readability.";
-      reason = "Do not extract single-use helpers preemptively.";
-      bad = "Split a simple expression into several single-use helpers.";
-      good = "Keep simple logic inline; extract a helper when it gives a complex operation a clear name.";
-    }
-    {
-      rule = "Test the actual implementation; do not reproduce its logic in tests.";
-      reason = "Prefer real components and dependencies when practical.";
-      bad = "Copy a routing algorithm into a test and check the copy.";
-      good = "Call the production router and assert its observable result.";
-    }
-    {
-      rule = "Use the repository's Nix shell for dependencies, and edit the Nix source for managed configuration.";
-      reason = "Global installs and generated files bypass the declared system.";
-      bad = "Install a missing linter globally or edit its store symlink.";
-      good = "Add the linter to the Nix shell and edit its source module.";
-    }
-    {
-      rule = "In sysinit and sysinit.laurel, use Nushell as the default for new and substantially changed scripts.";
-      reason = "Use structured data and Nix-pinned `nu --no-config-file`. Migrate Python; document and defer items needing a separate utility boundary instead of accepting permanent Python exceptions.";
-      bad = "Add a Python helper for CLI JSON orchestration.";
-      good = "Use a Nu script with explicit external-command exit checks.";
-    }
-    {
-      rule = "Preserve Git history and hooks.";
-      reason = "Bypass flags and destructive commands remove review and recovery paths.";
-      bad = "Use `--no-verify`, force-push, or `reset --hard` to finish faster.";
-      good = "Fix the hook failure and use a recoverable Git operation.";
-    }
-    {
-      rule = "Use a short code comment only when it explains a non-obvious invariant, constraint, or workaround.";
-      reason = "Let names and structure carry what the code does.";
-    }
-    {
-      rule = "Reuse the selected task worktree. Load `workspace-manage` before creating or cleaning worktrees.";
-      reason = "One lifecycle owner prevents duplicate checkouts and conflicting cleanup.";
-      bad = "Create another nested checkout inside a harness-owned worktree for the same task.";
-      good = "Use the selected checkout, isolate concurrent writers, and register external worktrees by reference when grouping them.";
-    }
-    {
-      rule = "On an unexpected error, preserve the evidence and investigate before the next dependent step.";
-      reason = "Change the approach when evidence changes; repeated retries or bypasses do not fix the cause.";
-      bad = "Retry with a bypass flag after an unknown build failure.";
-      good = "Read the failing log, fix the cause, then rerun the same check.";
-    }
-    {
-      rule = "Inspect the complete diff and verify the changed behavior with checks proportionate to its risk.";
-      reason = "Run required repository gates, then test the affected flow and relevant failure cases; report checks not run.";
-      bad = "Report success after the compiler exits zero.";
-      good = "Inspect the diff, run the suite, and test the changed command.";
-    }
-    {
-      rule = "Do not add type suppressions, emojis, or vendored upstream updates without explicit permission.";
-      reason = "These changes hide type failures or alter owner-managed content.";
-      bad = "Add `any` to silence a type error or refresh a vendor tree incidentally.";
-      good = "Fix the type and leave upstream vendor drift for its sync command.";
-    }
-    {
-      rule = "Distinguish observations, inferences, and unverified claims.";
-      reason = "Report evidence, material conditions, exceptions, and limits; never claim a test, deployment, or approval that did not happen.";
-      bad = "Call a deployment complete because its build passed.";
-      good = "State that the build passed and activation remains unverified.";
-    }
-  ];
-
+  contextRules = ''
+    - Work toward the requested outcome and its acceptance criteria. Choose the tools and sequence that fit the work. Preserve steps whose order affects correctness or approval.
+    - Read applicable repository guidance, active changes, and relevant lessons before editing. Load the skills that help with the task.
+    - Make the smallest complete change that fits the repository. Use the native owner for state and actions. Validate inputs at the owning boundary.
+    - Use the repository's Nix shell and edit managed sources. In sysinit and sysinit.laurel, use Nix-pinned Nushell for new or substantially changed scripts. Migrate Python, or document and defer a conversion that needs a separate utility.
+    - Preserve Git history and hooks. Reuse the task worktree and load `workspace-manage` before creating or cleaning worktrees. Get permission for type suppressions, emojis, and vendored upstream updates.
+    - Match the surrounding code's names and comment density. Explain non-obvious constraints where readers need them.
+    - Verify the finished work against the acceptance criteria. Run required repository checks and add targeted checks when they resolve a material uncertainty. Report observed results and limits.
+    - Investigate unexpected errors before retrying. Report the specific blocker when work cannot continue, including any timing or resource limit that affects the result.
+  '';
   autonomyRules = ''
     ## Decisions and approval
 
@@ -140,8 +43,8 @@ let
     Ask one decision at a time, give a recommendation, and use the harness's question tool when available.
     State a supported objection when the requested approach would cause a problem.
 
-    Keep approval valid for the work it covers; do not ask again at each step.
-    When delegating, include the user's exact authorization and its scope for the {{agent}}.
+    Keep approval valid for the work it covers.
+    Delegate when authorized and when separate context or execution helps. Give the {{agent}} the user's exact authorization and scope.
     Revisit approval only when new evidence changes the action, scope, or consequences; explain what changed.
     Investigate failed checks and fix them within the approved scope before proceeding.
   '';
@@ -180,10 +83,8 @@ let
 
         ## Skill selection
 
-        Prefer the managed skills at `${skillsRoot}` when another catalog has a
-        conflicting copy. Read skill descriptions first. Choose the workflow that owns the requested
-        outcome, then load supporting skills as needed; do not load the whole catalog.
-        A skill's existence or selection does not grant authorization.
+        Prefer managed skills at `${skillsRoot}` when catalogs conflict. Use the skill that owns
+        the outcome and load relevant supporting guidance. Skill selection does not grant authorization.
         ${lib.concatMapStringsSep "\n" (
           route: "- ${route.intent}: ${lib.concatStringsSep ", " (map (name: "`${name}`") route.skills)}."
         ) skillRoutes}
