@@ -1,0 +1,71 @@
+features/mail/emacs/sysinit-mail-actions.el
+  s_6fa783500a0f11::t_eb14a618561dd3 83,109-110,112,114-115,119
+checks/desktop/nixos-launcher.lua
+  s_6fa783500a0f11::t_5855b06447c25d 51
+modules/darwin/home/hammerspoon/default.nix
+  s_6fa783500a0f11::t_eb14a618561dd3 86
+  s_6fa783500a0f11::t_144278d333fa96 132-136
+checks/desktop/url-routing.lua
+  s_6fa783500a0f11::t_e5339b8302da6a 15,128
+modules/darwin/home/hammerspoon/lua/sysinit/pkg/url_routing.lua
+  s_6fa783500a0f11::t_e5339b8302da6a 234
+modules/darwin/home/default.nix
+  s_6fa783500a0f11::t_7b4e79298b6f00 7
+modules/home/programs/llm/skills/computer-use/SKILL.md
+  s_6fa783500a0f11::t_144278d333fa96 29
+  s_6fa783500a0f11::t_bd532cd1cf98ec 53-54
+  s_6fa783500a0f11::t_1a7e5a58106d25 49-50
+  s_6fa783500a0f11::t_92cb360fb02508 3,6,8-9,11,28,42-48,51-52,55-56
+  s_6fa783500a0f11::t_a5e676f2b3e8a9 57
+modules/nixos/home-manager.nix
+  s_6fa783500a0f11::t_7b4e79298b6f00 2,13-21,51
+features/mail/emacs/sysinit-mail-keys.el
+  s_6fa783500a0f11::t_eb14a618561dd3 105,142,161
+modules/darwin/home/hammerspoon/url-routing.nix
+  s_6fa783500a0f11::t_92cb360fb02508 90
+features/brave/policies.nix
+  s_6fa783500a0f11::t_55a93eb1b9fd6c 1-18,25-30,32-43
+  s_6fa783500a0f11::t_f83f5e9cde7a6f 19-24
+  s_6fa783500a0f11::t_eb14a618561dd3 31
+  s_6fa783500a0f11::t_aa5aaafc23239c 44-46
+modules/home/programs/llm/computer-use.nix
+  s_6fa783500a0f11::t_92cb360fb02508 44,53-56
+modules/darwin/home/hammerspoon/url-providers/default.nix
+  s_6fa783500a0f11::t_92cb360fb02508 15
+features/mail/README.md
+  s_6fa783500a0f11::t_864a1a9744b3a9 68,166,168
+modules/darwin/default.nix
+  s_6fa783500a0f11::t_74640ac39d1d6f 46
+  s_6fa783500a0f11::t_7b4e79298b6f00 1-6
+  s_6fa783500a0f11::t_18710cc863918f 7-15,43-45,47,49-50
+  s_6fa783500a0f11::t_0c29eee0a89e9a 48
+features/github/home.nix
+  s_6fa783500a0f11::t_92cb360fb02508 86
+  s_6fa783500a0f11::t_1a7e5a58106d25 9
+features/brave/home.nix
+  s_6fa783500a0f11::t_d385db1edba0d3 30-37,39-61,63-104
+  s_6fa783500a0f11::t_55a93eb1b9fd6c 1-8,10-11,24-26,62,105-107
+  s_6fa783500a0f11::t_aa5aaafc23239c 9,12-23,38
+  s_6fa783500a0f11::t_a24995c176546e 29
+  s_6fa783500a0f11::t_92cb360fb02508 27-28
+features/launcher/nixos.nix
+  s_6fa783500a0f11::t_144278d333fa96 95
+features/mail/home.nix
+  s_6fa783500a0f11::t_eb14a618561dd3 121,127-128,131
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "96f073a16a440004cd17a353302dc1bb399dbbf1",
+  "prompts": {},
+  "sessions": {
+    "s_6fa783500a0f11": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a257b8-1a3b-7423-b036-497e2c9691e6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
