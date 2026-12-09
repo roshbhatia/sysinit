@@ -1,6 +1,6 @@
 { config, lib }:
 let
-  colors = (import ../theme/colors.nix { inherit lib; }).colorsOf config;
+  theme = import ./theme.nix;
   updateUrl = "https://clients2.google.com/service/update2/crx";
   extensions = [
     "aeblfdkhhhdcdjpifhhbdiojplfjncoa" # 1Password
@@ -18,17 +18,20 @@ in
   BookmarkBarEnabled = false;
   BraveAIChatEnabled = false;
   BraveNewsDisabled = true;
+  BravePlaylistEnabled = false;
   BraveRewardsDisabled = true;
   BraveTalkDisabled = true;
   BraveVPNDisabled = true;
   BraveWalletDisabled = true;
-  BrowserThemeColor = "#${colors.base00}";
+  BrowserThemeColor = theme.browserSeed;
   DefaultSearchProviderEnabled = true;
   DefaultSearchProviderName = "Google";
   DefaultSearchProviderSearchURL = "https://www.google.com/search?q={searchTerms}";
+  NewTabPageLocation = "file://${config.xdg.configHome}/brave/new-tab.html";
   RestoreOnStartup = 1;
   SearchSuggestEnabled = false;
   ShowHomeButton = false;
+  SiteSearchSettings = import ./search-engines.nix;
 
   ExtensionSettings = lib.genAttrs extensions (
     id:
@@ -40,7 +43,4 @@ in
       toolbar_pin = "force_pinned";
     }
   );
-}
-// lib.optionalAttrs (config.sysinit.brave.newTabWallpaper != null) {
-  NewTabPageLocation = "file://${config.xdg.configHome}/brave/new-tab.html";
 }

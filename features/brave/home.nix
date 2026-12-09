@@ -6,21 +6,14 @@
 }:
 let
   colors = (import ../theme/colors.nix { inherit lib; }).colorsOf config;
-  wallpaper = config.sysinit.brave.newTabWallpaper;
+  searchEngines = import ./search-engines.nix;
+  theme = import ./theme.nix;
 in
 {
-  options.sysinit.brave = {
-    extraExtensionIds = lib.mkOption {
-      type = lib.types.listOf (lib.types.strMatching "[a-p]{32}");
-      default = [ ];
-      description = "Additional Chrome Web Store extension IDs for Brave.";
-    };
-
-    newTabWallpaper = lib.mkOption {
-      type = lib.types.nullOr (lib.types.strMatching "/.+");
-      default = null;
-      description = "Absolute path to the local wallpaper for Brave’s managed new tab page.";
-    };
+  options.sysinit.brave.extraExtensionIds = lib.mkOption {
+    type = lib.types.listOf (lib.types.strMatching "[a-p]{32}");
+    default = [ ];
+    description = "Additional Chrome Web Store extension IDs for Brave.";
   };
 
   config = {
@@ -37,28 +30,22 @@ in
       };
 
       configFile = {
-        "brave/new-tab.html" = lib.mkIf (wallpaper != null) {
-          text = ''
-            <!doctype html>
-            <html lang="en">
-              <head>
-                <meta charset="utf-8">
-                <title>New Tab</title>
-                <style>
-                  html {
-                    color-scheme: dark;
-                    background: #${colors.base00} center / cover no-repeat fixed;
-                    background-image: linear-gradient(#${colors.base00}80, #${colors.base00}80), url("new-tab-wallpaper");
-                  }
-                </style>
-              </head>
-              <body></body>
-            </html>
-          '';
-        };
-        "brave/new-tab-wallpaper" = lib.mkIf (wallpaper != null) {
-          source = config.lib.file.mkOutOfStoreSymlink wallpaper;
-        };
+        "brave/new-tab.html".text = ''
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>New Tab</title>
+              <style>
+                html {
+                  color-scheme: dark;
+                  background-color: ${theme.newTabBackground};
+                }
+              </style>
+            </head>
+            <body></body>
+          </html>
+        '';
 
         "brave/vimium-settings.json".text = builtins.toJSON {
           settingsVersion = "2.4.1";
@@ -82,11 +69,10 @@ in
             map <space>v moveTabToNewWindow
             map <space>? showHelp
           '';
-          searchEngines = ''
-            np: https://search.nixos.org/packages?type=packages&query=%s Nix Packages
-            no: https://search.nixos.org/options?channel=unstable&query=%s Nix Options
-            gh: https://github.com/search?q=%s GitHub
-          '';
+          searchEngines = lib.concatMapStringsSep "\n" (
+            engine:
+            "${engine.shortcut}: ${lib.replaceStrings [ "{searchTerms}" ] [ "%s" ] engine.url} ${engine.name}"
+          ) searchEngines;
           userDefinedLinkHintCss = ''
             div > .vimiumHintMarker {
               background: #${colors.base02};
