@@ -231,7 +231,7 @@ function M.setup(config)
         end
       end
     end
-    if sender and (sender == config.browser or browsers[sender]) then
+    if browsers[sender] then
       openBrowser(url, sender)
       return
     end

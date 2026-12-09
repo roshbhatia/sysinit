@@ -12,7 +12,6 @@ local apps = {
   [2] = "org.mozilla.firefox",
   [3] = "com.google.Chrome",
   [4] = "com.apple.Safari",
-  [5] = "com.brave.Browser",
 }
 local started = {
   pick = function(_, spec, callback)
@@ -125,7 +124,7 @@ local config = {
   enable = true,
   resolver = "/resolver",
   providerDirectory = "/providers",
-  browser = "com.brave.Browser",
+  browser = "org.mozilla.firefox",
   wezterm = "/nix/store/wezterm/bin/wezterm",
   wezspawn = "/nix/store/wezspawn/bin/wezspawn",
   weztermApp = "/nix/store/wezterm/Applications/WezTerm.app",
@@ -137,7 +136,7 @@ local config = {
       targets = {
         { name = "gh dash", detail = "Dashboard", command = dash },
         { name = "Neovim (Octo)", detail = "GitHub review", command = editor },
-        { name = "Browser", detail = "github.com", bundle = "com.brave.Browser" },
+        { name = "Firefox", detail = "github.com", bundle = "org.mozilla.firefox" },
       },
     },
     actions = {
@@ -145,7 +144,7 @@ local config = {
       providers = { "enhance", "browser" },
       targets = {
         { name = "gh enhance", detail = "Jobs and logs", command = enhance },
-        { name = "Browser", detail = "github.com", bundle = "com.brave.Browser" },
+        { name = "Firefox", detail = "github.com", bundle = "org.mozilla.firefox" },
       },
     },
   },
@@ -228,7 +227,7 @@ local function spawned(command, url)
   }, "\n")
 end
 
-for pid = 2, 5 do
+for pid = 2, 4 do
   click(pr .. "/files#diff-1", pid)
   assert(opened[#opened][1] == pr .. "/files#diff-1")
   assert(opened[#opened][2] == apps[pid])
@@ -248,7 +247,7 @@ assert(spec.rows[1].text == "gh dash" and spec.rows[1].detail == "Dashboard")
 assert(
   spec.rows[1].label == "Review"
     and spec.rows[2].text == "Neovim (Octo)"
-    and spec.rows[3].text == "Browser"
+    and spec.rows[3].text == "Firefox"
 )
 
 assert(spec.rows[4].text == "Copy to clipboard" and spec.rows[4].label == "Copy")

@@ -35,6 +35,12 @@
       description = "Browser automation and end-to-end testing via Playwright";
     };
 
+    browse = {
+      command = lib.getExe pkgs.opencode-browse;
+      args = [ "mcp" ];
+      description = "Use the shared Firefox profile for browser automation";
+    };
+
   };
 
 }

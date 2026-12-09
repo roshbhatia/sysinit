@@ -87,7 +87,7 @@ in
     };
     browser = lib.mkOption {
       type = lib.types.str;
-      default = "com.brave.Browser";
+      default = "org.mozilla.firefox";
       description = "Browser bundle identifier for other links and Dash browser actions.";
     };
     providers = lib.mkOption {

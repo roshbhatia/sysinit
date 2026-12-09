@@ -47,7 +47,12 @@ assert(#panes == 1 and panes[1].Value == "12")
 assert(context.Action:find("cli --no-auto-start activate-pane", 1, true))
 assert(commands[#commands]:find("cli --no-auto-start list", 1, true))
 
-output = "42\tEditor\teditor\n"
+output = "Documentation\thttps://example.com\n"
 loadMenu(arg[3])
+local tabs = context.GetEntries()
+assert(#tabs == 1 and tabs[1].Value == "https://example.com")
+
+output = "42\tEditor\teditor\n"
+loadMenu(arg[4])
 local windows = context.GetEntries()
 assert(#windows == 1 and windows[1].Value == "42")

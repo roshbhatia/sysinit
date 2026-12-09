@@ -63,6 +63,7 @@
   (import ./python-tools.nix { inherit inputs; })
   (import ./localias.nix)
   (import ./agent-desktop.nix)
+  (import ./opencode-browse.nix)
   (import ./screen-relay.nix)
   (import ./git-ai.nix)
   (import ./git-ai-gate.nix)

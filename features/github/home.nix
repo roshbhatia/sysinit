@@ -6,7 +6,6 @@
 }:
 
 let
-  browserBundle = config.sysinit.hammerspoon.urlRouting.browser or "com.brave.Browser";
   prState = pkgs.sysinit.writeShellApplication {
     name = "gh-pr-state";
     runtimeInputs = [
@@ -83,8 +82,8 @@ in
       ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
         {
           key = "o";
-          name = "Open PR in browser";
-          command = ''/usr/bin/open -b ${lib.escapeShellArg browserBundle} "https://github.com/{{.RepoName}}/pull/{{.PrNumber}}"'';
+          name = "Open PR in Firefox";
+          command = ''/usr/bin/open -b org.mozilla.firefox "https://github.com/{{.RepoName}}/pull/{{.PrNumber}}"'';
         }
       ];
       repoPaths = {
@@ -108,7 +107,7 @@ in
     settings = {
       git_protocol = "https";
       prompt = "enabled";
-      browser = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin "/usr/bin/open -b ${lib.escapeShellArg browserBundle}";
+      browser = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin "/usr/bin/open -b org.mozilla.firefox";
 
       aliases = {
         co = "pr checkout";

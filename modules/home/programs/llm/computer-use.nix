@@ -41,7 +41,7 @@ let
 in
 {
   home.packages = [
-    pkgs.agent-browser
+    pkgs.opencode-browse
     agentDesktop
     screenRelay
   ];
@@ -51,7 +51,7 @@ in
 
     llm.instructions.skillRoutes = [
       {
-        intent = "Inspect or interact with web pages in the shared Brave session using agent-browser";
+        intent = "Inspect or interact with web pages in the shared Firefox profile using Browse";
         skills = [ "computer-use" ];
       }
       {

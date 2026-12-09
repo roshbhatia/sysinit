@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   pkgs,
   values,
@@ -10,15 +9,6 @@
 }:
 
 {
-  environment.etc."brave/policies/managed/sysinit.json" = lib.mkIf values.isDesktop {
-    text = builtins.toJSON (
-      import ../../features/brave/policies.nix {
-        inherit lib;
-        config = config.home-manager.users.${values.user.username};
-      }
-    );
-  };
-
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
@@ -48,7 +38,7 @@
           ./home/desktop.nix
           ../../features/launcher/nixos.nix
           ./home/streaming.nix
-          ../../features/brave/home.nix
+          ../../features/firefox/home.nix
           ../../features/obsidian/home.nix
         ];
 
