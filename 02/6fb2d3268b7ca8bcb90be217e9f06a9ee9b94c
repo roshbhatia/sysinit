@@ -1,0 +1,25 @@
+checks/agents/gate-config.nu
+  s_7ae5fca2c993c2::t_c739686a8b5663 86-87
+modules/home/programs/llm/gate-defaults.nix
+  s_7ae5fca2c993c2::t_76c6f1825498b8 15
+modules/home/programs/llm/lib/instructions.nix
+  s_7ae5fca2c993c2::t_6032ddd4b7e4e0 22-31,46-47,86-87
+modules/home/programs/llm/lib/output-style.nix
+  s_7ae5fca2c993c2::t_3c8ff60b225bb5 4-8,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "026fb2d3268b7ca8bcb90be217e9f06a9ee9b94c",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
