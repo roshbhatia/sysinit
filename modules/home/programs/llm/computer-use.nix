@@ -41,6 +41,7 @@ let
 in
 {
   home.packages = [
+    pkgs.agent-browser
     agentDesktop
     screenRelay
   ];
@@ -49,6 +50,10 @@ in
     codesign.binaries = lib.mkIf signing.enable signed;
 
     llm.instructions.skillRoutes = [
+      {
+        intent = "Inspect or interact with web pages in the shared Brave session using agent-browser";
+        skills = [ "computer-use" ];
+      }
       {
         intent = "Desktop computer use, instead of a harness's built-in computer-use or screenshot tools";
         skills = [ "computer-use" ];

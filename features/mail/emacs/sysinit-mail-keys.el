@@ -102,7 +102,7 @@
     ("m s" "Sync now" sysinit-mail-sync)
     ("m l" "Sync log" sysinit-mail-sync-log)
     ("m i" "Image preview" sysinit-mail-preview-image)
-    ("m o" "Open in Firefox" sysinit-mail-open-firefox)
+    ("m o" "Open in browser" sysinit-mail-open-browser)
     ("m h" "HTML / plain text" sysinit-mail-toggle-html)
     ("v t" "Thread tree" sysinit-mail-tree)
     ("v l" "Thread list" sysinit-mail-list)
@@ -139,7 +139,7 @@
  _u_ unread       _j_ down _k_ up     _i_ image
  _T_ toggle       _s_ sync            _l_ sync log
  _c_ compose      _R_ reply           _A_ reply all
- _h_ HTML/text    _o_ Firefox         _?_ all bindings
+ _h_ HTML/text    _o_ Browser         _?_ all bindings
  _q_ close menu
 "
   ("a" sysinit-mail-archive)
@@ -158,7 +158,7 @@
   ("l" sysinit-mail-sync-log)
   ("i" sysinit-mail-preview-image)
   ("h" sysinit-mail-toggle-html)
-  ("o" sysinit-mail-open-firefox)
+  ("o" sysinit-mail-open-browser)
   ("c" notmuch-mua-new-mail)
   ("R" sysinit-mail-reply)
   ("A" sysinit-mail-reply-all)

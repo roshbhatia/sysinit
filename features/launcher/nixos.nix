@@ -12,7 +12,6 @@ let
   wezterm = "${pkgs.wezterm}/bin/wezterm";
   swaymsg = "${pkgs.sway}/bin/swaymsg";
   jq = "${pkgs.jq}/bin/jq";
-  fftabs = "${pkgs.sysinit-utils}/bin/firefox-tabs";
 
   sy = "/etc/profiles/per-user/${config.home.username}/bin/sy";
 
@@ -63,11 +62,6 @@ in
       "@ty@" = "${pkgs.sysinit-utils}/bin/ty";
     };
 
-    "elephant/menus/tabs.lua".text = renderMenu ./menus/tabs.lua {
-      "@firefox-tabs@" = fftabs;
-      "@jq@" = jq;
-    };
-
     "elephant/menus/windows.lua".text = renderMenu ./menus/windows.lua {
       "@head@" = "${pkgs.coreutils}/bin/head";
       "@jq@" = jq;
@@ -87,7 +81,6 @@ in
         "menus:windows",
         "menus:panes",
         "menus:sessions",
-        "menus:tabs",
         "calc",
       ]
       empty = [
@@ -99,7 +92,7 @@ in
       max_results = 50
 
       [placeholders]
-      "default" = { input = "Search apps, windows, panes, tabs, : for emoji, ! to run", list = "No results" }
+      "default" = { input = "Search apps, windows, panes, : for emoji, ! to run", list = "No results" }
       "symbols" = { input = "Search emoji by name", list = "No emoji" }
       "runner" = { input = "Run a command", list = "No command" }
       "files" = { input = "Search files and folders by path", list = "No paths" }

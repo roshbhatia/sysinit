@@ -118,17 +118,17 @@ let
     (setq user-mail-address (caar sysinit-mail-accounts)
       user-full-name "Roshan Bhatia"
       sysinit-mail-state-file ${builtins.toJSON "${config.xdg.stateHome}/email/account"}
-      sysinit-mail-firefox-command '(
+      sysinit-mail-browser-command '(
         ${
           lib.concatMapStringsSep " " builtins.toJSON (
             if pkgs.stdenv.hostPlatform.isDarwin then
               [
                 "/usr/bin/open"
-                "-a"
-                "Firefox"
+                "-b"
+                (config.sysinit.hammerspoon.urlRouting.browser or "com.brave.Browser")
               ]
             else
-              [ (lib.getExe pkgs.firefox) ]
+              [ (lib.getExe pkgs.brave) ]
           )
         })
       sysinit-mail-sync-command ${builtins.toJSON (lib.getExe sync)}
