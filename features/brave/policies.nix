@@ -16,12 +16,18 @@ in
 {
   BookmarkBarEnabled = false;
   BraveAIChatEnabled = false;
+  BraveLocalAIEnabled = false;
   BraveNewsDisabled = true;
+  BraveP3AEnabled = false;
   BravePlaylistEnabled = false;
   BraveRewardsDisabled = true;
+  BraveSpeedreaderEnabled = false;
+  BraveStatsPingEnabled = false;
   BraveTalkDisabled = true;
   BraveVPNDisabled = true;
   BraveWalletDisabled = true;
+  BraveWaybackMachineEnabled = false;
+  BraveWebDiscoveryEnabled = false;
   DefaultSearchProviderEnabled = true;
   DefaultSearchProviderName = "Google";
   DefaultSearchProviderSearchURL = "https://www.google.com/search?q={searchTerms}";
@@ -30,6 +36,7 @@ in
   SearchSuggestEnabled = false;
   ShowHomeButton = false;
   SiteSearchSettings = import ./search-engines.nix;
+  TorDisabled = true;
 
   ExtensionSettings = lib.genAttrs extensions (
     id:

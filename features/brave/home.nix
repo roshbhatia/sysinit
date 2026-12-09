@@ -7,11 +7,63 @@
 let
   colors = (import ../theme/colors.nix { inherit lib; }).colorsOf config;
   searchEngines = import ./search-engines.nix;
-  fontFamilies = [
-    "standard"
-    "sansserif"
-    "fixed"
-  ];
+  preferences =
+    map
+      (family: {
+        path = [
+          "webkit"
+          "webprefs"
+          "fonts"
+          family
+          "Zyyy"
+        ];
+        value = config.sysinit.theme.font.monospace;
+      })
+      [
+        "standard"
+        "sansserif"
+        "fixed"
+      ]
+    ++ [
+      {
+        path = [
+          "browser"
+          "theme"
+          "color_scheme2"
+        ];
+        # Chromium BrowserColorScheme: 1 is light, 2 is dark.
+        value = if config.sysinit.theme.appearance == "dark" then 2 else 1;
+      }
+      {
+        path = [
+          "brave"
+          "tabs"
+          "vertical_tabs_enabled"
+        ];
+        value = true;
+      }
+      {
+        path = [
+          "brave"
+          "location_bar_is_wide"
+        ];
+        value = true;
+      }
+    ]
+    ++
+      map
+        (button: {
+          path = [
+            "brave"
+            "show_${button}_button"
+          ];
+          value = false;
+        })
+        [
+          "bookmarks"
+          "side_panel"
+          "screenshot"
+        ];
   rgb =
     name:
     map (offset: lib.fromHexString (lib.substring offset 2 colors.${name})) [
@@ -28,7 +80,13 @@ in
   };
 
   config = {
-    programs.brave.enable = true;
+    programs.brave = {
+      enable = true;
+      # Linux launches go through this wrapper; macOS Dock launches pass no flags, so the theme is loaded by hand there.
+      commandLineArgs = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [
+        "--load-extension=${config.xdg.configHome}/brave/theme"
+      ];
+    };
 
     # Brave rewrites Preferences from memory on exit, so a switch made while it runs applies at the next one.
     sysinit.managedFiles.brave-preferences = {
@@ -39,16 +97,10 @@ in
           ".config/BraveSoftware/Brave-Browser/Default/Preferences";
       capture = false;
       createIfMissing = false;
-      content.webkit.webprefs.fonts = lib.genAttrs fontFamilies (_: {
-        Zyyy = config.sysinit.theme.font.monospace;
-      });
-      enforce = map (family: [
-        "webkit"
-        "webprefs"
-        "fonts"
-        family
-        "Zyyy"
-      ]) fontFamilies;
+      content = lib.foldl' lib.recursiveUpdate { } (
+        map (preference: lib.setAttrByPath preference.path preference.value) preferences
+      );
+      enforce = map (preference: preference.path) preferences;
     };
 
     xdg = {
@@ -79,7 +131,7 @@ in
           </html>
         '';
 
-        # Loaded once as an unpacked extension; the BrowserThemeColor policy would override it.
+        # The BrowserThemeColor policy would block this theme.
         "brave/theme/manifest.json".text = builtins.toJSON {
           manifest_version = 3;
           name = "sysinit";
