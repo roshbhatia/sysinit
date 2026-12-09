@@ -7,6 +7,11 @@
 let
   colors = (import ../theme/colors.nix { inherit lib; }).colorsOf config;
   searchEngines = import ./search-engines.nix;
+  fontFamilies = [
+    "standard"
+    "sansserif"
+    "fixed"
+  ];
   rgb =
     name:
     map (offset: lib.fromHexString (lib.substring offset 2 colors.${name})) [
@@ -24,6 +29,27 @@ in
 
   config = {
     programs.brave.enable = true;
+
+    # Brave rewrites Preferences from memory on exit, so a switch made while it runs applies at the next one.
+    sysinit.managedFiles.brave-preferences = {
+      path =
+        if pkgs.stdenv.hostPlatform.isDarwin then
+          "Library/Application Support/BraveSoftware/Brave-Browser/Default/Preferences"
+        else
+          ".config/BraveSoftware/Brave-Browser/Default/Preferences";
+      capture = false;
+      createIfMissing = false;
+      content.webkit.webprefs.fonts = lib.genAttrs fontFamilies (_: {
+        Zyyy = config.sysinit.theme.font.monospace;
+      });
+      enforce = map (family: [
+        "webkit"
+        "webprefs"
+        "fonts"
+        family
+        "Zyyy"
+      ]) fontFamilies;
+    };
 
     xdg = {
       mimeApps = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
