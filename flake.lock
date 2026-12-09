@@ -1567,17 +1567,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1796254648,
-        "narHash": "sha256-rYadk2vbG7RSoRlnEwglVPVkE8Wh8qKR3VpLUf43eAQ=",
+        "lastModified": 1796768543,
+        "narHash": "sha256-l1HLxVP+lwQSEdwt/paALS+GJ7IiH84Bb8cNBrWS2Ck=",
         "owner": "roshbhatia",
         "repo": "session-tree.wezterm",
-        "rev": "ba41ed9f2275a23cbe642a36503c1a7c2239564a",
+        "rev": "941feedc053ecba46cc30307b51dad08a47a0a60",
         "type": "github"
       },
       "original": {
         "owner": "roshbhatia",
         "repo": "session-tree.wezterm",
-        "rev": "ba41ed9f2275a23cbe642a36503c1a7c2239564a",
+        "rev": "941feedc053ecba46cc30307b51dad08a47a0a60",
         "type": "github"
       }
     },
@@ -2051,18 +2051,18 @@
       },
       "locked": {
         "dir": "nix",
-        "lastModified": 1796610087,
-        "narHash": "sha256-FY7O8SyNH3YqpLol0xs8Qmkq0Wg6OGTIoFZltgMymbU=",
+        "lastModified": 1796769318,
+        "narHash": "sha256-qFpzai8wls44j5wDPvmo+mxUX6CJ208qNPxkEGNPj6o=",
         "owner": "roshbhatia",
         "repo": "wezterm",
-        "rev": "b319a8d74cf511785ef80dfeb1776f08734222ca",
+        "rev": "75ab3a452987fc5639accbc935211e3a641bbdc4",
         "type": "github"
       },
       "original": {
         "dir": "nix",
         "owner": "roshbhatia",
         "repo": "wezterm",
-        "rev": "b319a8d74cf511785ef80dfeb1776f08734222ca",
+        "rev": "75ab3a452987fc5639accbc935211e3a641bbdc4",
         "type": "github"
       }
     },

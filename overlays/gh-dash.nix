@@ -1,7 +1,7 @@
 final: prev:
 let
-  revision = "15f86d17b1a3f7217d97817b008176df8d3b7968";
-  version = "4.26.1-roshbhatia-2026-10-15";
+  revision = "999d94648540700e0549699046b490808a0eb1de";
+  version = "4.27.0-roshbhatia-2026-12-08";
 in
 {
   sysinit-gh-dash = prev.gh-dash.overrideAttrs (old: {
@@ -10,10 +10,9 @@ in
       owner = "roshbhatia";
       repo = "gh-dash";
       rev = revision;
-      hash = "sha256-KN4AkWFdJQ7Q5/R22zlypnMhDhoR8LFa1NS8jkE8tYA=";
+      hash = "sha256-sPnoR9rgp3/RpDJej2rFA3ZFmggBNH0iSnjLJGplot0=";
     };
     vendorHash = "sha256-edFzZpM1DIwFnMLQlOuh5c8CFzYm3X2YheGFDgOLZ0I=";
-    patches = (old.patches or [ ]) ++ [ ./patches/gh-dash-4.26.1.patch ];
     ldflags = [
       "-s"
       "-w"
