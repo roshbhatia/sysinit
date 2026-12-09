@@ -146,40 +146,6 @@
     };
   };
 
-  cursor = {
-    shellAlias = {
-      name = "cur";
-    };
-    label = "Cursor";
-    module = ./cursor;
-    context = "~/.cursor/rules/always.mdc";
-    skillLoader = true;
-    ownIcon = true;
-    notify = "hook";
-    editBus = true;
-    bridge = null;
-    package = "cursor-cli";
-    glyph = "";
-    command = "cursor-agent";
-    skillRoot = ".claude/skills";
-    launch = {
-      modelFlag = "--model";
-      resumeArgs = [ "--resume" ];
-      # Runs without permission prompts; the shell aliases and session launchers use it.
-      fullAccess = {
-        args = [ "--yolo" ];
-        env = { };
-      };
-    };
-    acp = true;
-
-    guard = "both";
-    gate = "cursor";
-    projectDir = ".cursor/";
-    transcriptRoot = "~/.cursor/projects";
-    exitHook = true;
-  };
-
   devin = {
     shellAlias = {
       name = "dvn";
@@ -247,6 +213,37 @@
         env = { };
       };
     };
+  };
+
+  grok = {
+    shellAlias.name = "grk";
+    label = "Grok Build";
+    module = ./grok;
+    context = "~/.grok/AGENTS.md";
+    skillLoader = true;
+    ownIcon = false;
+    notify = "hook";
+    editBus = true;
+    bridge = null;
+    package = "grok-build";
+    glyph = "󰚩";
+    command = "grok";
+    skillRoot = ".claude/skills";
+    launch = {
+      modelFlag = "--model";
+      resumeArgs = [ "--resume" ];
+      fullAccess = {
+        args = [ "--always-approve" ];
+        env = { };
+      };
+    };
+    acp = true;
+
+    guard = "both";
+    gate = "exit-code";
+    projectDir = ".grok/";
+    transcriptRoot = null;
+    exitHook = true;
   };
 
   goose = {

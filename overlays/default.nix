@@ -49,6 +49,7 @@
   (import ./amp-cli.nix)
   (import ./amp-acp.nix)
   (import ./devin-cli.nix)
+  (import ./grok-build.nix)
   (import ./goose.nix)
   (import ./fzf.nix)
   (import ./nushell.nix)

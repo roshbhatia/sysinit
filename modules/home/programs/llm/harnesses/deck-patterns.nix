@@ -51,14 +51,11 @@
     status_patterns = { };
   };
 
-  cursor = {
-    patterns = [
-      "cursor%-agent"
-      "cursor"
-    ];
-    executable_patterns = [ "/cursor%-agent$" ];
-    argv_patterns = [ "cursor%-agent" ];
-    title_patterns = [ "cursor" ];
+  grok = {
+    patterns = [ "grok" ];
+    executable_patterns = [ "/grok$" ];
+    argv_patterns = [ "^grok%s*$" ];
+    title_patterns = [ "grok" ];
     status_patterns = { };
   };
 

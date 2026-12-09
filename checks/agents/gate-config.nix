@@ -49,6 +49,7 @@ in
     configFile
     reviewFile
     "${pkgs.git}/bin/git"
+    ../../modules/home/programs/llm/harnesses/grok/gate-hook.nu
   ];
   inputs = [
     pkgs.gate-cli

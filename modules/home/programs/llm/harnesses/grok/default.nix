@@ -1,0 +1,106 @@
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
+let
+  llmLib = import ../../lib { inherit lib; };
+  kit = llmLib.harnessKit.mkKit { inherit lib pkgs config; };
+  profileBin = "${config.home.profileDirectory}/bin";
+  worklogHook = llmLib.worklog.mkHook { inherit pkgs config; };
+  gateHook = "${lib.getExe pkgs.nushell} --no-config-file --stdin ${./gate-hook.nu} ${lib.getExe pkgs.gate-cli}";
+
+  mkHook = command: {
+    hooks = [
+      {
+        type = "command";
+        inherit command;
+      }
+    ];
+  };
+  hooks = {
+    UserPromptSubmit = [
+      (mkHook "${profileBin}/agent-state grok working submit")
+      (mkHook gateHook)
+    ];
+    PreToolUse = [
+      {
+        hooks = [
+          {
+            type = "command";
+            command = gateHook;
+            timeout = 10;
+            failClosed = true;
+          }
+        ];
+      }
+    ];
+    PostToolUse = [ (mkHook gateHook) ];
+    Stop = [
+      (mkHook ''${profileBin}/agent-notify grok done ${profileBin}/agent-focus "" "$PWD"'')
+      (mkHook ''${profileBin}/agent-state grok done "your move"'')
+    ];
+    SessionEnd = [
+      (mkHook "${profileBin}/agent-state grok exit")
+      (mkHook worklogHook)
+    ];
+  };
+in
+{
+  sysinit.managedFiles.grok = {
+    path = ".grok/config.toml";
+    format = "toml";
+    content = {
+      compat = {
+        claude = {
+          agents = false;
+          hooks = false;
+          mcps = false;
+        };
+        cursor = {
+          hooks = false;
+          mcps = false;
+          rules = false;
+        };
+      };
+      permission.deny = llmLib.allowlist.formatForClaude llmLib.allowlist.destructiveDenyGlobs;
+      mcp_servers = llmLib.mcp.formatForCursor (kit.mcpServers.serversFor "grok");
+      ui.vim_mode = true;
+    };
+    enforce = [
+      [
+        "compat"
+        "claude"
+        "hooks"
+      ]
+      [
+        "compat"
+        "claude"
+        "mcps"
+      ]
+      [
+        "compat"
+        "cursor"
+        "hooks"
+      ]
+      [
+        "compat"
+        "cursor"
+        "mcps"
+      ]
+      [
+        "permission"
+        "deny"
+      ]
+    ];
+  };
+
+  home.file.".grok/AGENTS.md".text = kit.mkInstructionsWithStyle {
+    harness = "grok";
+    skillsRoot = "~/.claude/skills";
+  };
+  home.file.".grok/hooks/sysinit.json".source = pkgs.sysinit.writeJSON "grok-hooks.json" {
+    inherit hooks;
+  };
+}

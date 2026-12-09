@@ -89,6 +89,26 @@ src.webpage = "https://static.devin.ai/cli/current/manifest.json"
 src.regex = '3000\.[0-9]+\.[0-9]+'
 fetch.url = "https://static.devin.ai/cli/$ver/devin-$ver-x86_64-unknown-linux.tar.gz"
 
+[grok-build]
+src.webpage = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/latest"
+src.regex = '([0-9]+[.][0-9]+[.][0-9]+)'
+fetch.url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-$ver-macos-aarch64"
+
+[grok-build-x86_64-darwin]
+src.webpage = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/latest"
+src.regex = '([0-9]+[.][0-9]+[.][0-9]+)'
+fetch.url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-$ver-macos-x86_64"
+
+[grok-build-aarch64-linux]
+src.webpage = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/latest"
+src.regex = '([0-9]+[.][0-9]+[.][0-9]+)'
+fetch.url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-$ver-linux-aarch64"
+
+[grok-build-x86_64-linux]
+src.webpage = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/latest"
+src.regex = '([0-9]+[.][0-9]+[.][0-9]+)'
+fetch.url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-$ver-linux-x86_64"
+
 # Binary release packages - localias (peterldowns/localias) Tags are
 # v3.0.0+commit.XXXXXXX; strip v prefix so $ver = 3.0.0+commit.XXXXXXX
 [localias]

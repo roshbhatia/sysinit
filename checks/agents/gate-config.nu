@@ -15,6 +15,7 @@ def main [
     configuration: path
     review_config: path
     git_binary: path
+    grok_hook: path
 ] {
     $env.HOME = $env.TMPDIR | path join home
 
@@ -52,14 +53,28 @@ def main [
         checked-command review policy | ignore
     }
 
-    let denied = hook PreToolUse {
+    let denied_input = {
         hook_event_name: PreToolUse
         tool_name: Bash
         tool_input: {command: 'git push --force'}
         cwd: '/'
-    } | from json
+    }
+
+    let denied = hook PreToolUse $denied_input | from json
 
     assert equal $denied.decision deny
+
+    let grok_payload = {
+        hookEventName: PreToolUse
+        toolName: bash
+        toolInput: $denied_input.tool_input
+        sessionId: grok-test
+        cwd: '/'
+    }
+    let grok_denied = $grok_payload | to json | ^nu --no-config-file --stdin $grok_hook (which gate | first | get path) | from json
+
+    assert equal $grok_denied.decision deny
+    assert equal $grok_denied.reason $denied.message
 
     "one\n" | save annotated.txt
 

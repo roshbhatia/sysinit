@@ -42,12 +42,15 @@ let
       };
     };
 
-    cursor = {
-      command = "cursor-agent";
-      args = [ "acp" ];
+    grok = {
+      command = "grok";
+      args = [
+        "agent"
+        "stdio"
+      ];
       gooseProvider = {
-        name = "cursor-agent";
-        model = "auto";
+        name = "grok-acp";
+        model = "current";
       };
     };
 
