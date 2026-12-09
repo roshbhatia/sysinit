@@ -1,0 +1,28 @@
+features/brave/search-engines.nix
+  s_6fa783500a0f11::t_a641b12d86b036 1-25
+features/brave/home.nix
+  s_6fa783500a0f11::t_a641b12d86b036 9-10,33,48,72-75
+  s_6fa783500a0f11::t_28ffaf11cc28f3 13-16
+  s_6fa783500a0f11::t_634adbb9fd9b35 34-47
+features/brave/policies.nix
+  s_6fa783500a0f11::t_a641b12d86b036 3,21,26,30,34
+features/brave/theme.nix
+  s_6fa783500a0f11::t_28ffaf11cc28f3 3-4
+  s_6fa783500a0f11::t_a641b12d86b036 1-2,5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a5285c6f851d03ba8500c5a9f90d269733284982",
+  "prompts": {},
+  "sessions": {
+    "s_6fa783500a0f11": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a257b8-1a3b-7423-b036-497e2c9691e6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
