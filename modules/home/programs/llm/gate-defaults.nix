@@ -12,16 +12,7 @@ let
 
     block_on = [ "Sysinit.CitationMarkup" ];
 
-    inherit (outputStyle) shape reminder;
-
-    session = ''
-      IMPORTANT: context is the budget that runs out first. YOU MUST spend it on purpose.
-
-        - Grep or Glob to find the lines. Read the range, not the file.
-        - Delegate a search that spans many files to a subagent, which reads in its own
-          window and reports back the conclusion.
-        - Never re-read a file to confirm an edit that Edit or Write already reported.
-    '';
+    inherit (outputStyle) shape;
   };
 in
 {
@@ -30,13 +21,6 @@ in
 
       { provider = "edit-event"; }
       { provider = "notes"; }
-      {
-        provider = "prose-gate";
-        args = {
-          mode = "remind";
-          inherit (prose) reminder;
-        };
-      }
       { provider = "review-gate"; }
     ];
     PreToolUse = [
@@ -83,22 +67,8 @@ in
         match = "^(Edit|Write|MultiEdit)$";
       }
       {
-        provider = "prose-gate";
-        match = "^(Agent|Task)$";
-        args.mode = "report";
-      }
-      {
         provider = "review-gate";
         match = "^(Agent|Task)$";
-      }
-    ];
-    SessionStart = [
-      {
-        provider = "prose-gate";
-        args = {
-          mode = "session";
-          inherit (prose) session;
-        };
       }
     ];
     SubagentStart = [ { provider = "review-gate"; } ];

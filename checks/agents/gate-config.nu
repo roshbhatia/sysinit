@@ -83,8 +83,8 @@ def main [
 
     let prompt = hook UserPromptSubmit {hook_event_name: UserPromptSubmit, session_id: s1, prompt: go}
 
-    assert ($prompt | str contains 'read like agent prose')
-    assert ($prompt | str contains 'sysinit-ste output style is active')
+    assert not ($prompt | str contains 'read like agent prose')
+    assert not ($prompt | str contains 'sysinit-ste output style is active')
 
     let work = $env.TMPDIR | path join work
 
