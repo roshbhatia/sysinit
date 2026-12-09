@@ -114,6 +114,8 @@ in
 
       # Saved in plain text under the 0700 recovery directory; history copies omit it.
       persistence = {
+        ensure_default_workspace = true;
+        agent_resume_require_process.codex = true;
         scrollback_lines = 10000;
         exclude_workspaces = lib.optional config.sysinit.queue.enable "task-queue";
       };

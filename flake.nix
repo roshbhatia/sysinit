@@ -136,7 +136,7 @@
     # Keep the fork's dependency lock so consumers match its CI cache paths.
     wezterm-fork.url = "github:roshbhatia/wezterm/75ab3a452987fc5639accbc935211e3a641bbdc4?dir=nix";
     sysinit-wezterm = {
-      url = "github:roshbhatia/sysinit.wezterm/20250054ba9b6df25ce23441846250ea3801aea9";
+      url = "github:roshbhatia/sysinit.wezterm/cb1f96771e5a5fe8154599db633c2e4eba74491f";
       inputs.session-tree = {
         url = "github:roshbhatia/session-tree.wezterm/941feedc053ecba46cc30307b51dad08a47a0a60";
         inputs.nixpkgs.follows = "nixpkgs";
