@@ -8,63 +8,46 @@ let
   colors = (import ../theme/colors.nix { inherit lib; }).colorsOf config;
   searchEngines = import ./search-engines.nix;
   wallpaper = config.stylix.image or null;
-  preferences =
+  preferences = [
+    {
+      path = [
+        "browser"
+        "theme"
+        "color_scheme2"
+      ];
+      # Chromium BrowserColorScheme: 1 is light, 2 is dark.
+      value = if config.sysinit.theme.appearance == "dark" then 2 else 1;
+    }
+    {
+      path = [
+        "brave"
+        "tabs"
+        "vertical_tabs_enabled"
+      ];
+      value = true;
+    }
+    {
+      path = [
+        "brave"
+        "location_bar_is_wide"
+      ];
+      value = true;
+    }
+  ]
+  ++
     map
-      (family: {
+      (button: {
         path = [
-          "webkit"
-          "webprefs"
-          "fonts"
-          family
-          "Zyyy"
+          "brave"
+          "show_${button}_button"
         ];
-        value = config.sysinit.theme.font.monospace;
+        value = false;
       })
       [
-        "standard"
-        "sansserif"
-        "fixed"
-      ]
-    ++ [
-      {
-        path = [
-          "browser"
-          "theme"
-          "color_scheme2"
-        ];
-        # Chromium BrowserColorScheme: 1 is light, 2 is dark.
-        value = if config.sysinit.theme.appearance == "dark" then 2 else 1;
-      }
-      {
-        path = [
-          "brave"
-          "tabs"
-          "vertical_tabs_enabled"
-        ];
-        value = true;
-      }
-      {
-        path = [
-          "brave"
-          "location_bar_is_wide"
-        ];
-        value = true;
-      }
-    ]
-    ++
-      map
-        (button: {
-          path = [
-            "brave"
-            "show_${button}_button"
-          ];
-          value = false;
-        })
-        [
-          "bookmarks"
-          "side_panel"
-          "screenshot"
-        ];
+        "bookmarks"
+        "side_panel"
+        "screenshot"
+      ];
   rgb =
     name:
     map (offset: lib.fromHexString (lib.substring offset 2 colors.${name})) [
@@ -98,6 +81,20 @@ in
           ".config/BraveSoftware/Brave-Browser/Default/Preferences";
       capture = false;
       createIfMissing = false;
+      retire =
+        map
+          (family: [
+            "webkit"
+            "webprefs"
+            "fonts"
+            family
+            "Zyyy"
+          ])
+          [
+            "standard"
+            "sansserif"
+            "fixed"
+          ];
       content = lib.foldl' lib.recursiveUpdate { } (
         map (preference: lib.setAttrByPath preference.path preference.value) preferences
       );
