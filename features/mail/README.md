@@ -65,7 +65,7 @@ Selections apply only to the current account and query. Escape cancels selection
 | `j`, `k`, Enter, `q` | Move, open, return |
 | `Space f g`, `s` | Search the selected account |
 | `Space m s`, `Space m l` | Sync, sync log |
-| `,o`, `Space m o` | Open selected message in Brave / Gmail |
+| `,o`, `Space m o` | Open selected message in Firefox / Gmail |
 | `gg`, `G`, `Ctrl-u`, `Ctrl-d` | First, last, half-page up/down |
 | `/`, `n`, `N` | Find text in the view |
 | `Space f b`, `Ctrl-h/j/k/l` | Buffer picker, window navigation |
@@ -163,9 +163,9 @@ uses libsixel where supported. ImageMagick handles format conversion. The
 Chafa attachment preview remains available through `,i`. Remote HTML images
 remain blocked.
 
-`,o` opens Brave with a Gmail Message-ID search for the selected account.
+`,o` opens Firefox with a Gmail Message-ID search for the selected account.
 It works from a message, thread list, or thread tree. Gmail may ask you to sign
-in to that account in Brave. No email content is written to a browser file.
+in to that account in Firefox. No email content is written to a browser file.
 
 ## Configuration structure
 

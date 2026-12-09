@@ -78,12 +78,14 @@ let
     emojiFile = "${home}/.local/state/sysinit/launcher_emoji.json";
     wezterm = "${pkgs.wezterm}/bin/wezterm";
     weztermStateDir = "${home}/.local/state/wezterm";
+    fftabs = "${pkgs.firefox-tabs}/bin/firefox-tabs";
+    firefoxProfileRoot = "${home}/Library/Application Support/Firefox/Profiles";
     bat = "${pkgs.bat}/bin/bat";
 
     emoji = "${emojiData}";
 
     shell = "${pkgs.nushell}/bin/nu";
-    browser = "${home}/${config.targets.darwin.copyApps.directory}/Brave Browser.app";
+    browser = "Firefox";
     searchURL = "https://www.google.com/search?q=%s";
     fzf = "${pkgs.fzf}/bin/fzf";
     fd = "${pkgs.fd}/bin/fd";
@@ -129,11 +131,6 @@ let
     ];
     appExcludes = config.sysinit.hammerspoon.appExcludes;
     commands = [
-      {
-        label = "Search Brave tabs";
-        about = "browser";
-        run = ''/opt/homebrew/bin/hs -c 'local app = hs.application.get("com.brave.Browser"); if app then app:activate(); app:selectMenuItem({"Tab", "Search Tabs…"}) end' '';
-      }
       {
         label = "Lock screen";
         about = "command";

@@ -70,6 +70,34 @@ if CommandLine.arguments.contains("--set-defaults") {
     }
   }
 
+  let mailtoHandler = LSCopyDefaultHandlerForURLScheme("mailto" as CFString)?
+    .takeRetainedValue() as String?
+  let mailtoStatus = mailtoHandler?.caseInsensitiveCompare("org.mozilla.firefox") == .orderedSame
+    ? noErr
+    : LSSetDefaultHandlerForURLScheme(
+    "mailto" as CFString,
+    "org.mozilla.firefox" as CFString
+  )
+  guard mailtoStatus == noErr else {
+    fputs("sysinit file opener: failed to set mailto to Firefox: \(mailtoStatus)\n", stderr)
+    exit(1)
+  }
+
+  let mailClient = LSCopyDefaultRoleHandlerForContentType(
+    "com.apple.default-app.mail-client" as CFString, LSRolesMask.all
+  )?.takeRetainedValue() as String?
+  let mailClientStatus = mailClient?.caseInsensitiveCompare("org.mozilla.firefox") == .orderedSame
+    ? noErr
+    : LSSetDefaultRoleHandlerForContentType(
+      "com.apple.default-app.mail-client" as CFString,
+      LSRolesMask.all,
+      "org.mozilla.firefox" as CFString
+    )
+  guard mailClientStatus == noErr else {
+    fputs("sysinit file opener: failed to set the default mail client: \(mailClientStatus)\n", stderr)
+    exit(1)
+  }
+
   exit(0)
 }
 

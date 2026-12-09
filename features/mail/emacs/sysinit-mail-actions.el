@@ -80,7 +80,7 @@
   (evil-visual-line)
   (goto-char (point-max)))
 
-(defvar sysinit-mail-browser-command nil)
+(defvar sysinit-mail-firefox-command nil)
 
 (defun sysinit-mail-gmail-url ()
   "Find the current message in Gmail using its account."
@@ -106,16 +106,16 @@
               (url-hexify-string (car account))
               "#search/" (url-hexify-string (concat "in:anywhere rfc822msgid:" id))))))
 
-(defun sysinit-mail-open-browser ()
-  "Open the selected message's Gmail search in the configured browser."
+(defun sysinit-mail-open-firefox ()
+  "Open the selected message's Gmail search in Firefox."
   (interactive)
-  (unless sysinit-mail-browser-command (user-error "Browser command is not configured"))
+  (unless sysinit-mail-firefox-command (user-error "Firefox command is not configured"))
   (make-process
-   :name "mail-browser" :buffer "*mail-browser-log*" :noquery t
-   :command (append sysinit-mail-browser-command (list (sysinit-mail-gmail-url)))
+   :name "mail-firefox" :buffer "*mail-browser-log*" :noquery t
+   :command (append sysinit-mail-firefox-command (list (sysinit-mail-gmail-url)))
    :sentinel (lambda (process _event)
                (when (and (memq (process-status process) '(exit signal))
                           (/= (process-exit-status process) 0))
-                 (message "Browser launch failed; see *mail-browser-log*")))))
+                 (message "Firefox launch failed; see *mail-browser-log*")))))
 
 (provide 'sysinit-mail-actions)
