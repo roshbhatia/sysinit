@@ -1,5 +1,18 @@
-{ pkgs, config, ... }:
-
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
+let
+  bravePolicyDirectory = "/Library/Managed Preferences";
+  bravePolicyPath = "${bravePolicyDirectory}/com.brave.Browser.plist";
+  bravePolicies = import ../../features/brave/policies.nix {
+    inherit lib;
+    config = config.home-manager.users.${config.sysinit.user.username};
+  };
+  bravePolicyFile = (pkgs.formats.plist { }).generate "brave-policies.plist" bravePolicies;
+in
 {
   imports = [
     ../shared/options/user.nix
@@ -27,10 +40,14 @@
     ../../features/tailscale/service.nix
   ];
 
-  sysinit.darwin.defaults.remove."org.mozilla.firefox" = [
-    "HomepageURL"
-    "NewTabURL"
-  ];
+  # Managed preferences require a plist on disk. `defaults write` does not create it.
+  system.activationScripts.postActivation.text = ''
+    if ! /usr/bin/cmp -s ${bravePolicyFile} ${lib.escapeShellArg bravePolicyPath}; then
+      /bin/mkdir -p ${lib.escapeShellArg bravePolicyDirectory}
+      /usr/bin/install -m 0644 -o root -g wheel ${bravePolicyFile} ${lib.escapeShellArg bravePolicyPath}
+      /usr/bin/killall -u ${lib.escapeShellArg config.system.primaryUser} cfprefsd || true
+    fi
+  '';
 
   system.build.applications = pkgs.buildEnv {
     name = "system-applications";

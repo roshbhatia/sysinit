@@ -4,7 +4,7 @@
     ./colima.nix
     ./desktop.nix
     ./default-apps.nix
-    ./firefox.nix
+    ../../../features/brave/home.nix
     ../../../features/obsidian/home.nix
   ];
 }

@@ -1,14 +1,14 @@
 ---
 name: computer-use
-description: Choose and run desktop computer use with agent-desktop (accessibility tree, MCP server) or screen-relay (screenshots, browser stream, disposable Linux desktops). Use for clicking, typing, reading UI state, menus, and windows in desktop apps, in place of any harness's built-in computer-use or screenshot tools. Use Playwright or Firefox DevTools for web pages instead.
+description: Use agent-browser for the shared Brave browser, agent-desktop for native app accessibility, or screen-relay for screen capture and coordinate input. Use for inspection and interaction in browsers and desktop apps.
 ---
 
-# Desktop computer use
+# Browser and desktop computer use
 
-Two tools are installed. Each binary carries guides that match its version;
-load them instead of relying on memory.
+Each tool carries guides that match its installed version. Load the relevant
+guide before interacting with the browser or desktop.
 
-Use these tools in every harness, in place of built-in computer use: Claude's
+For native desktop applications, use the desktop tools in every harness in place of built-in computer use such as Claude's
 computer-use tool, Codex's bundled computer-use plugin, Goose's
 computercontroller extension, or a harness's own screenshot capture. The owner
 configured permissions, signing, and approvals for agent-desktop and
@@ -25,7 +25,8 @@ screen-relay only.
 | UI with no accessibility tree: canvas, game, video, remote desktop | `screen-relay` screenshots and coordinate input |
 | The owner wants to watch the session live in a browser | `screen-relay` |
 | Work that must not touch the owner's desktop | `screen-relay` on Linux, which starts its own X11 desktop |
-| Web page DOM, network, or console | The Playwright or Firefox DevTools MCP servers |
+| Shared Brave tabs and web page interaction | `agent-browser` |
+| Task that specifically needs Playwright | The Playwright MCP server |
 
 Start with `agent-desktop` for a native app. Switch to `screen-relay` when a
 snapshot shows no usable refs for the element you need, not after a single
@@ -37,6 +38,22 @@ failed action.
 </example>
 
 ## First use in a session
+
+For web pages, run `agent-browser skills get core`. Connect a named session to
+the running Brave browser when browser access is authorized for the task:
+
+```sh
+agent-browser --session <task-name> --auto-connect tab list
+```
+
+Ask the owner to enable remote debugging at `brave://inspect/#remote-debugging`
+and approve the connection prompt if required. If multiple browsers have
+debugging enabled, use `--cdp <Brave endpoint>` instead of `--auto-connect` to
+select Brave explicitly. Keep debugging on the local machine and use a new tab
+for navigation unless the task refers to an existing tab. Run
+`agent-browser --session <task-name> close` to disconnect when finished.
+
+For desktop work, load the relevant guides:
 
 ```sh
 agent-desktop status

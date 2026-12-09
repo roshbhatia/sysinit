@@ -12,7 +12,7 @@ let
 in
 {
   browser = {
-    name = "Firefox";
+    name = "Browser";
     detail = "Open on github.com";
     bundle = browser;
     kinds = [
