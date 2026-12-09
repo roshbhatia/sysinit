@@ -77,7 +77,12 @@
   {
     "prompt": "Inspect a visible terminal pane",
     "expected": ["terminal-wezterm"],
-    "avoid": []
+    "avoid": ["browse"]
+  },
+  {
+    "prompt": "Open a background tab in my regular Firefox profile and read the page",
+    "expected": ["browse"],
+    "avoid": ["desktop-control"]
   },
   {
     "prompt": "Use the WezTerm CLI to put a Neovim diff beside this agent",

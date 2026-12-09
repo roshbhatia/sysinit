@@ -52,7 +52,7 @@ in
     llm.instructions.skillRoutes = [
       {
         intent = "Inspect or interact with web pages in the shared Firefox profile using Browse";
-        skills = [ "computer-use" ];
+        skills = [ "browse" ];
       }
       {
         intent = "Desktop computer use, instead of a harness's built-in computer-use or screenshot tools";

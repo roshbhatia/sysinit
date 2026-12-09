@@ -9,6 +9,7 @@
   names = {
     adversarial-review = "review-adversarial";
     agent-diff = "review-worktree-diff";
+    browse = "browse";
     calldiff = "review-call-graph";
     change-validation = "code-validate-change";
     citation-verification = "docs-verify-citations";

@@ -1,6 +1,6 @@
 ---
 name: computer-use
-description: Use Browse for web pages in the shared Firefox profile, agent-desktop for native app accessibility, or screen-relay for screenshots and coordinate input.
+description: Use agent-desktop for native app accessibility or screen-relay for screenshots and coordinate input.
 ---
 
 # Desktop computer use
@@ -25,7 +25,7 @@ screen-relay only.
 | UI with no accessibility tree: canvas, game, video, remote desktop | `screen-relay` screenshots and coordinate input |
 | The owner wants to watch the session live in a browser | `screen-relay` |
 | Work that must not touch the owner's desktop | `screen-relay` on Linux, which starts its own X11 desktop |
-| Shared Firefox tabs, web page interaction, network, or console | Browse MCP or its `browse` CLI |
+| Shared Firefox tabs and web page interaction | The `browse` skill |
 | Isolated tests that need Playwright | Playwright MCP |
 
 Start with `agent-desktop` for a native app. Switch to `screen-relay` when a
@@ -38,15 +38,6 @@ failed action.
 </example>
 
 ## First use in a session
-
-For an authorized web task, use Browse's status tool or `browse status` to check
-for Firefox. If Firefox is closed, `browse firefox` starts the existing profile.
-If Firefox is open without remote control, ask before `browse firefox --relaunch`
-because it restarts the browser and private windows do not restore.
-Open a task-owned tab unless the user lends an existing one. Use a dedicated
-profile with `browse firefox --dedicated` when the task needs isolation.
-Use the Nix-managed MCP entry and package. The upstream installer rewrites
-harness configuration.
 
 For desktop work, load the installed guides:
 
