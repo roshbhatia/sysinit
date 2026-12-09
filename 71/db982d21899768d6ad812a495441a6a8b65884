@@ -1,0 +1,32 @@
+overlays/gh-dash.nix
+  s_6fa783500a0f11::t_b0bae477126b67 3-4,13
+flake.nix
+  s_6fa783500a0f11::t_05df69acff01be 137
+  s_6fa783500a0f11::t_e7ea40de783a1e 141
+flake.lock
+  s_6c739e7099a8fd::t_0a422117564e53 1570-1571,1574,1580,2054-2055,2058,2065
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "71db982d21899768d6ad812a495441a6a8b65884",
+  "prompts": {},
+  "sessions": {
+    "s_6c739e7099a8fd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a251b6-2953-74b0-b343-a3b21a43d048",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_6fa783500a0f11": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a257b8-1a3b-7423-b036-497e2c9691e6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
