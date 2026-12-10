@@ -10,6 +10,11 @@
     "avoid": []
   },
   {
+    "prompt": "Open a filterable picker of this repository's PRs in a WezTerm split",
+    "expected": ["generative-tui"],
+    "avoid": ["desktop-control"]
+  },
+  {
     "prompt": "Diagnose this failing test",
     "expected": ["code-debug"],
     "avoid": []

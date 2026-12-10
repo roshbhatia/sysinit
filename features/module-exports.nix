@@ -30,6 +30,7 @@
   ./tailscale
   ./taskwarrior
   ./telemetry
+  ./terminal-ui
   ./tether
   ./theme
   ./wezterm

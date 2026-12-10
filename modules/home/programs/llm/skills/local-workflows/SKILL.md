@@ -16,6 +16,7 @@ coordinator without taking over the task or creating a duplicate task.
 | Explicit queued attempt | `task-queue`; read Taskwarrior's queue reference |
 | Owner-requested visible pane operation | `ty` or `worker`; load `terminal-wezterm` |
 | PR head, CI, and unresolved conversations | `gh-pr-state URL`; to follow closure or merge, use `gh-pr-state watch URL --until closed` |
+| Select a PR for review in WezTerm | The PR picker in `generative-tui` |
 | Changes since a review checkpoint | `review-checkpoint diff`; pipe to `hunk patch` for an interactive patch reader |
 | Preview a normal remote shell | `tsh --dry-run HOST` |
 | Preview a native WezTerm mux attach | `tether attach --dry-run HOST` |

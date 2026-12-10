@@ -13,6 +13,9 @@ Use aligned ASCII in a fenced text block by default. Use Mermaid when the surfac
 
 Use **Done** for a met acceptance condition, **Active** for work actually underway, and **Next** for agreed work yet to start. Use **Blocked** when a specific obstacle prevents progress and **Unknown** when the evidence is missing. A queued job is waiting, a merged PR can still await rollout, and an untested connection stays unverified. Avoid percentages calculated from counts of unequal components.
 
+For a requested interactive terminal view, use `generative-tui` with the
+same status evidence and next milestone. Open it in a separate pane.
+
 For example, if two components have passed their checks and the integration test is running:
 
 ```text

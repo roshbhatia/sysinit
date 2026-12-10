@@ -37,6 +37,8 @@ in
 
   strands = pkgs.strands-cli;
 
+  inherit (pkgs) terminal-ui;
+
   opencode = import ./opencode.nix { inherit pkgs; };
 
   agent-sessions = import ./agent-sessions.nix { inherit pkgs; };

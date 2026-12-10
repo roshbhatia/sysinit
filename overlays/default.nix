@@ -44,6 +44,10 @@
   (import ./nh.nix)
   (import ./mermaid-ascii.nix)
   (import ./pretty-mermaid.nix)
+  (final: _prev: {
+    terminal-ui = final.callPackage ../features/terminal-ui/package.nix { };
+    terminal-ui-present = final.callPackage ../features/terminal-ui/present.nix { };
+  })
   (import ./hererocks.nix)
   (import ./pi-coding-agent.nix)
   (import ./amp-cli.nix)

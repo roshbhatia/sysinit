@@ -165,6 +165,7 @@ in
     ./computer-use.nix
     ./harnesses
     ../../../../features/review/home.nix
+    ../../../../features/terminal-ui/home.nix
     ../../../../features/workspace/home.nix
   ];
 
