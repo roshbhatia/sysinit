@@ -15,8 +15,7 @@ With a PR number, the CLI uses the current checkout or the one given by
 
 `--projection ci` compares a changed GitHub Actions workflow against the PR merge base with GitHub Next Projections. If several workflows changed, select the relevant one with `--workflow PATH`. It generates a
 comparison JSON file, standalone HTML, and a PNG when a compatible browser
-can render it. Open the HTML in a browser or display a PNG in WezTerm with
-`wezterm imgcat /path/to/ci.png`. Set `PROJECTIONS_BROWSER` to a browser
+can render it. The interactive CLI displays the graph in the current terminal. Set `PROJECTIONS_BROWSER` to a browser
 executable if automatic detection fails.
 
 ## Agent context
@@ -41,8 +40,7 @@ and save a private context file with the reviewed `head` and a `breakdown`.
 
 Run `pr-review TARGET --context FILE` or
 `ty shortcut review pr -- TARGET --context FILE`. Use the arrow keys to
-switch sections and press Enter to open the full HTML breakdown in the
-default browser. The breakdown can also contain `findings` with the same
+switch sections and press Enter to read the full breakdown in the terminal pager. The breakdown can also contain `findings` with the same
 `{title, body}` shape as `steps`. Add a `view` from the
 `terminal-ui catalog` to supply a custom terminal layout. The CLI populates
 `state.review` with fresh data and rejects the context if the head changed.
@@ -56,6 +54,7 @@ evidence for each edge. Unmarked edges give the surrounding context.
 {
   "visual": {
     "title": "Where the resolver falls back",
+    "nodes": {"findAlpha": {"status": "added", "detail": "Returns a matching alpha release."}},
     "edges": [
       {"from": "install", "relation": "calls", "to": "resolve"},
       {"from": "resolve", "relation": "tries after a stable miss", "to": "findAlpha", "status": "added", "file": "src/resolve.ts", "line": 55}
@@ -69,15 +68,17 @@ Mark changes with `added` or `removed` and provide the changed file. Supply a
 head-side diff line when available. A removed edge can link to its file. A
 supplied `visual.image` PNG and older `visual.branches` contexts also work.
 
-`pr-review TARGET --context FILE --open` opens the HTML breakdown in the default
-browser. Use `--artifacts` to print a JSON record containing the breakdown,
-terminal spec, optional graph image and working directory. Either runs from a
-shell or agent without a terminal multiplexer.
+`pr-review TARGET --context FILE` uses the current terminal. WezTerm displays
+the graph image. Text-only terminals show the directed edges. Press Enter to
+move into the walkthrough. Inside it, Enter reads the complete breakdown in
+the pager, g returns to the graph, 1–9 open linked hunks, d opens the selected
+file in Hunk, and v opens the PR in Neovim Diffview. Quitting a diff returns to
+the walkthrough in the same terminal. Press b on the graph or in the walkthrough
+to browse that projection explicitly, or run `pr-review TARGET --projection ci
+--browser`. On macOS this runs Leaf Browser in the terminal. On graphical Linux
+it uses the desktop browser; a headless host prints the exported file path.
 
-`ty shortcut review pr -- TARGET --context FILE` opens one pane below the
-caller. A graph gets the whole pane. Enter opens the breakdown, t opens the
-interactive walkthrough, and q closes the preview. Without an image the
-shortcut opens the walkthrough directly. In the walkthrough, number keys 1–9
-open linked hunks, d opens a selected file patch, and v opens the PR diff.
-The shortcut uses Hunk and Neovim Diffview. The standalone TUI opens links
-in the default browser.
+From an agent use `ty shortcut review pr -- TARGET --context FILE` to open a
+dedicated review tab in the originating window. The origin keeps its layout.
+For scripts, `--json` prints evidence and `--artifacts` prints paths to the
+graph, terminal spec, text breakdown, and HTML export.

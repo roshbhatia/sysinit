@@ -1,7 +1,4 @@
-use ./pr-visual.nu diff-link
-def escape [value: string] {
-    $value | str replace --all '&' '&amp;' | str replace --all '<' '&lt;' | str replace --all '>' '&gt;' | str replace --all '"' '&quot;'
-}
+use ./pr-visual.nu [diff-link escape]
 
 def section [title: string, body: string] {
     if $body != '' { $'<section><h2>($title)</h2>($body)</section>' } else { '' }

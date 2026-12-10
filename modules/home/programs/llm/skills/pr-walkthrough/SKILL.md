@@ -26,9 +26,9 @@ description: Review or walk through a pull request using changed entry points, o
    concrete issue and its effect in each finding. Put the same content
    in the breakdown when using `generative-tui` for an optional custom
    `view`. The CLI supplies fresh evidence under `state.review` and opens
-   the full breakdown in the default browser on Enter. Run
+   the full breakdown in the terminal pager on Enter. Run
    `pr-review URL --context FILE` or
-   `ty shortcut review pr -- URL --context FILE` for a split. Verify the
+   `ty shortcut review pr -- URL --context FILE` for a dedicated terminal tab. Verify the
    view and keep its artifacts outside publishing flows.
 4. Finish with a brief `progress` check-in covering what was reviewed, remaining
    verification, and the next action if one remains. Reuse the same check-in
@@ -44,5 +44,7 @@ changes and attach the changed `file` and optional right-side diff `line`. Use
 `--projection ci` for workflow job topology. Keep outcome comparisons, metrics,
 and goal or impact in the walkthrough text. Run `pr-review URL --context FILE
 --artifacts` to inspect the image and its hunk links. For a shared terminal
-demonstration, the optional `ty shortcut review pr` opens the graph below the
-conversation. Enter opens the breakdown and t opens the file and diff controls.
+demonstration, open the graph in a dedicated tab with `ty shortcut review pr`.
+Enter moves into the walkthrough, g returns to the graph, and evidence opens
+in a terminal diff viewer in that same tab. Use b when the reviewer wants the
+interactive browser projection. On macOS it opens in Leaf Browser.

@@ -105,7 +105,7 @@ cat "$3"
         }
         let rendered = render $script $url $checkout
         assert equal $rendered.elements.tabs.children [files checks]
-        assert ($rendered.state.breakdownHint | str contains 'Enter  Open breakdown')
+        assert ($rendered.state.breakdownHint | str contains 'Enter  Read breakdown')
         assert ($rendered.html | str contains 'Add a feature')
         assert equal $rendered.state.review $external
 
@@ -138,15 +138,20 @@ cat "$3"
             {from: router, relation: calls, to: new, status: added, file: README.md, line: 12}
             {from: router, relation: calls, to: old, status: removed, file: README.md}
         ]
-        let graph = $breakdown | insert visual {title: 'Changed dispatch', edges: $edges}
+        let graph = $breakdown | insert visual {title: 'Changed dispatch', edges: $edges, nodes: {new: {status: added, detail: 'Writes <answer> & exits'}}}
         {head: $head, breakdown: $graph} | to json | save --force $context
         let diagram = render $script $url $checkout "--context" $context
         let svg = open --raw ($diagram.image | path dirname | path join decision.svg)
         assert ($svg | str contains 'router&#45;&gt;new')
         assert ($svg | str contains 'router&#45;&gt;old')
         assert ($svg | str contains 'stroke-dasharray')
+        assert ($svg | str contains 'Writes &lt;answer&gt; &amp; exits')
+        assert ($svg | str contains '+ Added')
         assert ($svg | str contains '#diff-')
         assert ($diagram.html | str contains 'R12')
+        let text = open --raw ($diagram.image | path dirname | path join graph.txt)
+        assert ($text | str contains '+ router ── calls → new')
+        assert ($text | str contains '− router ── calls → old')
         assert equal (open --raw $diagram.image | bytes at 0..<8) 0x[89 50 4e 47 0d 0a 1a 0a]
         let broken = $graph | update visual.edges [{from: entry, relation: calls, to: new, status: added}]
         {head: $head, breakdown: $broken} | to json | save --force $context

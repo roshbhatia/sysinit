@@ -17,6 +17,11 @@ qualifying a name with its module when needed. Mark edges introduced at the head
 as added and edges that existed only at the base as removed. Include common
 edges when they explain a fork or join. Link changed relationships to the patch.
 When a relationship is uncertain, inspect the implementation before drawing it.
+For a graph with several paths, add `visual.nodes` keyed by symbol. Each card
+has a `detail` stating what the caller reads, returns, or waits for. Mark a
+new or deleted symbol with `status`. Use the same name on the card and in the
+diff. “Returns a matching alpha” tells the reviewer what to check. “Improves
+version resolution” leaves that work to the reader.
 
 For actions/setup-node#1674, the action input `allow-alpha` supplies
 `nodeInfo.allowAlpha`. In `OfficialBuilds.evaluateVersions`, an opt-in after a

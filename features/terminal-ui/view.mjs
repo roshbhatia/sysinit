@@ -126,7 +126,7 @@ const usage = `Usage:
   terminal-ui catalog
   terminal-ui check SPEC.json
   terminal-ui view SPEC.json [RESULT.json]
-  terminal-ui review SPEC.json BREAKDOWN.html [RESULT.json]
+  terminal-ui review SPEC.json BREAKDOWN.md [RESULT.json]
   terminal-ui picker TITLE ITEMS.json
   terminal-ui mcp`;
 
@@ -141,7 +141,7 @@ export function reviewKeys(openBreakdown, inspect) {
       openBreakdown();
       return true;
     }
-    if (name === "char" && /^[1-9dv]$/.test(text) && inspect)
+    if (name === "char" && /^[1-9dvgb]$/.test(text) && inspect)
       return inspect(text);
     return false;
   };
@@ -207,75 +207,90 @@ async function main([command, first, second, third, ...extra]) {
       const manifest = breakdown && join(dirname(breakdown), "targets.json");
       const targets =
         manifest && existsSync(manifest) ? readJson(manifest) : null;
+      let pending;
+      let app;
+      function launch(command) {
+        pending = command;
+        app.stop();
+        return true;
+      }
       function inspect(key) {
         if (!targets) return false;
+        const cli = process.env.SYSINIT_PR_REVIEW_CLI || "pr-review";
+        if (key === "b")
+          return targets.page ? launch([cli, "browse", targets.page]) : false;
+        if (key === "g")
+          return targets.graph
+            ? launch([
+                cli,
+                "graph",
+                targets.graph,
+                ...(targets.image ? ["--image", targets.image] : []),
+                ...(targets.page ? ["--page", targets.page] : []),
+              ])
+            : false;
+        if (key === "v")
+          return launch(["gh-pr-diff", targets.url, "--tool", "diffview"]);
         const file = key === "d" ? app.session.getValue("/file") : undefined;
         const branch = targets.branches[Number(key) - 1];
         const path = file ?? branch?.file;
-        if (key !== "v" && (!path || !Object.hasOwn(targets.files, path)))
-          return false;
-        const link = branch?.url ?? targets.files[path] ?? targets.url;
-        const launcher = process.env.SYSINIT_PR_REVIEW_LAUNCHER;
-        const command =
-          key === "v"
-            ? ["gh-pr-diff", targets.url, "--tool", "diffview"]
-            : [
-                process.env.SYSINIT_PR_REVIEW_CLI || "pr-review",
-                "patch",
-                targets.url,
-                targets.base,
-                targets.head,
-                path,
-                ...(branch?.line ? [String(branch.line)] : []),
-              ];
-        const opened = launcher
-          ? spawnSync(launcher, command, { stdio: "ignore" })
-          : spawnSync(process.env.SYSINIT_TERMINAL_UI_OPEN, [link], {
-              stdio: "ignore",
-            });
-        if (opened.status !== 0)
-          app.session.setValue(
-            "/breakdownHint",
-            "Could not open diff: " + link,
-          );
-        return true;
+        if (!path || !Object.hasOwn(targets.files, path)) return false;
+        return launch([
+          cli,
+          "patch",
+          targets.url,
+          targets.base,
+          targets.head,
+          path,
+          ...(branch?.line ? [String(branch.line)] : []),
+        ]);
       }
       const keys = breakdown
-        ? reviewKeys(() => {
-            const opener = process.env.SYSINIT_TERMINAL_UI_OPEN;
-            const opened =
-              opener &&
-              spawnSync(opener, [breakdown], {
-                stdio: "ignore",
-                timeout: 5000,
-              });
-            if (!opened || opened.status !== 0) {
-              app.session.setValue(
-                "/breakdownHint",
-                `Could not open the breakdown. File at ${breakdown}`,
-              );
-            }
-          }, inspect)
+        ? reviewKeys(
+            () =>
+              launch([
+                process.env.SYSINIT_REVIEW_PAGER || "less",
+                "-R",
+                "-+F",
+                "--",
+                breakdown,
+              ]),
+            inspect,
+          )
         : undefined;
-      const app = runTui({
-        spec,
-        actions,
-        agent: agentServer({ name, allow: allowAgent(spec) }),
-        keys,
-        components: targets
-          ? {
-              Table: (context) => {
-                if (
-                  context.node.key === "files" &&
-                  context.node.props.columns?.[1]?.label === "Added"
-                )
-                  fileTable(context, keys);
-                else standardComponents.Table(context);
-              },
-            }
-          : undefined,
-      });
-      const { exitCode, result } = await app.done();
+      let outcome;
+      do {
+        pending = null;
+        app = runTui({
+          spec,
+          actions,
+          agent: agentServer({ name, allow: allowAgent(spec) }),
+          keys,
+          components: targets
+            ? {
+                Table: (context) => {
+                  if (
+                    context.node.key === "files" &&
+                    context.node.props.columns?.[1]?.label === "Added"
+                  )
+                    fileTable(context, keys);
+                  else standardComponents.Table(context);
+                },
+              }
+            : undefined,
+        });
+        outcome = await app.done();
+        if (pending) {
+          spec.state = { ...app.session.state };
+          const [executable, ...args] = pending;
+          const child = spawnSync(executable, args, { stdio: "inherit" });
+          if (child.status !== 0)
+            spec.state.breakdownHint =
+              child.error?.message ??
+              `${executable} exited with ${child.status ?? child.signal}`;
+        }
+      } while (pending);
+      const { exitCode, result } = outcome;
       if (resultPath) {
         const pending = resultPath + ".pending";
         writeFileSync(

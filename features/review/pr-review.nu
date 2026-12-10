@@ -83,10 +83,8 @@ def notes-list [heading: string, rows: list<any>] {
     ([$"## ($heading)"] ++ ($rows | each {|row| $"**($row.title)**\n\n($row.body)" })) | str join "\n\n"
 }
 
-def review-view [report: record, notes: record, custom] {
-    let passed = $report.checks | where state == SUCCESS | length
-    let status = $"($report.state) · ($report.changed_files) files · ($passed) checks passed · ($report.unresolved_threads) open threads"
-    let overview = [
+def walkthrough-notes [notes: record] {
+    [
         $notes.summary
         (if $notes.visual? != null {
             ([$"## ($notes.visual.title)"] ++ ($notes.visual.branches | each {|b| $"**($b.key) · ($b.when)** → ($b.then)" })) | str join "\n\n"
@@ -95,7 +93,17 @@ def review-view [report: record, notes: record, custom] {
         (notes-list 'Findings' $notes.findings)
         (notes-list 'Reading order' $notes.steps)
     ] | compact | where {|line| $line != '' } | str join "\n\n"
+}
 
+def review-view [
+    report: record
+    notes: record
+    custom
+    graph_text
+] {
+    let passed = $report.checks | where state == SUCCESS | length
+    let status = $"($report.state) · ($report.changed_files) files · ($passed) checks passed · ($report.unresolved_threads) open threads"
+    let overview = walkthrough-notes $notes
     let walkthrough = if $overview == '' {
         []
     } else {
@@ -115,7 +123,7 @@ def review-view [report: record, notes: record, custom] {
             content: (check-lines $report)
         }
     ] ++ (if $report.projection != null {
-        [{value: projection, label: 'CI graph', content: (projection-lines $report.projection)}]
+        [{value: projection, label: 'CI graph', content: ($graph_text | default (projection-lines $report.projection))}]
     } else { [] })
 
     let content = if $custom != null {
@@ -157,7 +165,7 @@ def review-view [report: record, notes: record, custom] {
             | default {}
             | upsert review $report
             | upsert file ($report.files | get 0.path?)
-            | upsert breakdownHint ('Enter  Open breakdown · d File · v PR' + (if not ($notes.visual.branches? | is-empty) { $' · 1–([9 ($notes.visual.branches | length)] | math min) Diff' } else { '' }))
+            | upsert breakdownHint ('Enter  Read breakdown · d File · v PR' + (if $notes.visual? != null or $report.projection.status? == ready { ' · g Graph · b Browse' } else { '' }) + (if not ($notes.visual.branches? | is-empty) { $' · 1–([9 ($notes.visual.branches | length)] | math min) Diff' } else { '' }))
         )
         elements: ($content.elements | merge {
             __review_frame: {
@@ -183,15 +191,16 @@ def main [
     --json # Print machine-readable PR evidence.
     --tui # Open the default interactive review in the current terminal.
     --artifacts # Print paths to the rendered walkthrough, graph and terminal spec as JSON.
-    --open # Open the walkthrough in the default browser.
+    --browser # Open the projection explicitly in Leaf Browser on macOS or the desktop browser on Linux.
+    --open # Open the interactive review in this terminal (alias for --tui).
 ] {
     if $workflow != null and $projection != ci { error make {msg: '--workflow requires --projection ci'} }
     if $projection != null and $projection != ci {
         error make {msg: 'The supported projection is ci'}
     }
-    if ([$json $tui $artifacts $open] | where {|flag| $flag } | length) > 1 or ($json and $context != null) {
+    if ([$json $tui $artifacts $open $browser] | where {|flag| $flag } | length) > 1 or ($json and $context != null) {
         error make {
-            msg: 'Choose one output: --json, --artifacts, --open, or --tui. Context applies to rendered output.'
+            msg: 'Choose one output: --json, --artifacts, --browser, or --tui. Context applies to rendered output.'
         }
     }
     let directory = ($repo | default $env.PWD) | path expand --strict
@@ -219,7 +228,7 @@ def main [
         repository: ($target.url | str replace --regex '^https://github\.com/' '' | str replace --regex '/pull/[0-9]+$' '')
         diff_url: $"($target.url)/files"
     }
-    let render = $tui or $artifacts or $open or $extra != null
+    let render = $tui or $artifacts or $open or $browser or $extra != null or (not $json and (is-terminal --stdin) and (is-terminal --stdout))
     let output = if $projection != null or $render {
         ^mktemp -d | str trim
     }
@@ -253,33 +262,88 @@ def main [
         }
         let notes = $input | merge {visual: $visual, enrichments: $enrichments}
         let targets = $report.files | reduce --fold {} {|file, acc| $acc | upsert ([$file.path] | into cell-path) (diff-link $report $file.path) }
+        let preview = if $visual != null {
+            $output | path join decision.png
+        } else {
+            $result.png?
+        }
+        let graph_text = if $input.visual?.edges? != null {
+            let arrows = $input.visual.edges | each {|edge|
+                let mark = match ($edge.status? | default context) { added => '+ ', removed => '− ', _ => '  ' }
+                $"($mark)($edge.from) ── ($edge.relation) → ($edge.to)"
+            } | str join (char nl)
+            let nodes = $input.visual.nodes? | default {} | transpose symbol node | each {|entry| $"($entry.symbol) · ($entry.node.detail)" }
+            [
+                $arrows
+                ($nodes | str join (char nl))
+            ] | where {|part| $part != '' } | str join "\n\n"
+        } else if $result.status? == ready {
+            let comparison = open $result.data
+            let before = $comparison.before.extraction.relationships
+            let after = $comparison.after.extraction.relationships
+            let old_ids = $before | get -o id | default []
+            let new_ids = $after | get -o id | default []
+            ($before | where {|edge| $edge.id not-in $new_ids }) ++ $after | each {|edge|
+                let mark = if $edge.id not-in $new_ids { '− ' } else if $edge.id not-in $old_ids { '+ ' } else { '  ' }
+                $"($mark)($edge.from) ── ($edge.kind) → ($edge.to)"
+            } | str join (char nl)
+        } else if $visual != null {
+            $visual.branches | each {|branch| $"($branch.when) → ($branch.then)" } | str join (char nl)
+        }
+        let graph_file = if $graph_text != null {
+            let path = $output | path join graph.txt
+            [$visual.title? $result.workflow? $graph_text] | compact | str join (char nl) | save $path
+            $path
+        }
+        let page = if $visual != null {
+            if $visual.image? == true {
+                $preview
+            } else {
+                $output | path join decision.svg
+            }
+        } else {
+            $result.html?
+        }
         {
             url: $report.url
             base: $report.base
             head: $report.head
             files: $targets
             branches: ($visual.branches? | default [])
+            page: $page
+            graph: $graph_file
+            image: $preview
         } | to json | save ($output | path join targets.json)
         let breakdown = $output | path join breakdown.html
         breakdown-html $report $notes | save $breakdown
+        let text = $output | path join breakdown.md
+        [
+            (summary $report)
+            (walkthrough-notes $notes)
+            $graph_text
+            "## Changed files"
+            (file-lines $report)
+            "## Checks"
+            (check-lines $report)
+        ] | compact | str join "\n\n" | save $text
         let spec = $output | path join review.json
-        review-view $report $notes $extra.view? | to json | save $spec
-        let preview = if $visual != null {
-            $output | path join decision.png
-        } else {
-            $result.png?
-        }
+        review-view $report $notes $extra.view? $graph_text | to json | save $spec
         if $artifacts {
             {
                 breakdown: $breakdown
+                text: $text
                 spec: $spec
                 image: $preview
+                page: $page
+                graph: $graph_file
                 directory: $target.directory
             } | to json --raw | print
-        } else if $open {
-            ^$env.SYSINIT_PR_REVIEW_OPEN $breakdown
+        } else if $browser {
+            if $page == null { error make {msg: 'Select a CI projection or supply a graph in the walkthrough context'} }
+            browse-projection $page
         } else {
-            ^terminal-ui review $spec $breakdown
+            if $graph_file != null and not (graph-screen $graph_file $preview $page) { return }
+            ^terminal-ui review $spec $text
         }
     } else {
         print (summary $report)
@@ -289,6 +353,47 @@ def main [
         print $"Leaf · leaf pr ($report.url)"
         if $result != null { print (projection-lines $result) }
     }
+}
+
+def browse-projection [file: path] {
+    let path = $file | path expand --strict
+    if $nu.os-info.name == macos {
+        ^leaf browser $path
+    } else if $env.DISPLAY? != null or $env.WAYLAND_DISPLAY? != null {
+        ^xdg-open $path
+    } else {
+        print $"No graphical browser session on this host. Projection: ($path)"
+    }
+}
+
+def 'main browse' [file: path] { browse-projection $file }
+
+# Display in the caller's terminal. Use the edge list on text-only terminals.
+def graph-screen [text: path, image, page] {
+    let size = term size
+    if $image != null and ($env.TERM_PROGRAM? in [WezTerm iTerm.app] or $env.WEZTERM_PANE? != null) and not (which wezterm | is-empty) {
+        ^wezterm imgcat --width $size.columns --height ([
+            1
+            ($size.rows - 3)
+        ] | math max) $image
+    } else {
+        print (open --raw $text)
+    }
+    print 'Enter  Walkthrough    b  Browse projection    q  Close'
+    loop {
+        let key = input listen --types [key]
+        match $key.code {
+            b => {
+                if $page != null { browse-projection $page }
+            }
+            enter => { return true }
+            q | esc => { return false }
+        }
+    }
+}
+
+def 'main graph' [text: path, --image: path, --page: path] {
+    graph-screen $text $image $page | ignore
 }
 
 # Open the changed hunk at an immutable comparison in Hunk.
@@ -303,7 +408,7 @@ def 'main patch' [
     if ([$base $head] | any {|rev| $rev !~ '^[0-9a-f]{40}$'}) { error make {msg: 'Expected full Git revisions'} }
     let data = github ((date now) + 20sec) api $"repos/($target.0)/($target.1)/compare/($base)...($head)" | from json
     let entry = $data.files | where filename == $file | get 0?
-    if $entry.patch? == null { error make {msg: $"GitHub has no text patch for ($file). Open the browser diff from the breakdown."} }
+    if $entry.patch? == null { error make {msg: $"GitHub has no text patch for ($file). Use v for the full PR diff."} }
     let groups = $entry.patch | split row "\n@@ " | enumerate | each {|g| (if $g.index == 0 { $g.item } else { $"@@ ($g.item)" }) | lines }
     let matched = if $line != null {
         $groups | where {|group|
