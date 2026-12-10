@@ -69,13 +69,13 @@ head-side diff line when available. A removed edge can link to its file. A
 supplied `visual.image` PNG and older `visual.branches` contexts also work.
 
 `pr-review TARGET --context FILE` uses the current terminal. WezTerm displays
-the graph image. Text-only terminals show the directed edges. Press Enter to
+the graph image fitted to the current pane and redraws it on resize. Text-only terminals show the directed edges. Press Enter to
 move into the walkthrough. Inside it, Enter reads the complete breakdown in
 the pager, g returns to the graph, 1–9 open linked hunks, d opens the selected
 file in Hunk, and v opens the PR in Neovim Diffview. Quitting a diff returns to
 the walkthrough in the same terminal. Press b on the graph or in the walkthrough
 to browse that projection explicitly, or run `pr-review TARGET --projection ci
---browser`. On macOS this runs Leaf Browser in the terminal. On graphical Linux
+--browser`. On macOS this runs Leaf Browser in the terminal. In the CI viewer, **Fit to view** sits between the zoom buttons. Ctrl+Q returns to the review. On graphical Linux
 it uses the desktop browser; a headless host prints the exported file path.
 
 From an agent use `ty shortcut review pr -- TARGET --context FILE` to open a

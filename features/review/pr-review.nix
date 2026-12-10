@@ -12,6 +12,7 @@
   nushell,
   stdenv,
   terminal-ui,
+  timg,
   writeShellApplication,
 }:
 let
@@ -37,6 +38,7 @@ writeShellApplication {
     graphviz
     hunk
     terminal-ui
+    timg
   ]
   ++ lib.optionals stdenv.hostPlatform.isDarwin [ leaf-reader ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [

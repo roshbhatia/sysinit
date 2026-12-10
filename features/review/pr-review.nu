@@ -131,7 +131,11 @@ def review-view [
     } else {
         {
             root: tabs
-            state: {section: $sections.0.value}
+            state: {
+                section: (
+                    if $overview == '' and $report.projection.status? == ready { 'projection' } else { $sections.0.value }
+                )
+            }
             elements: ({
                 tabs: {
                     type: Tabs
@@ -151,7 +155,7 @@ def review-view [
                 }
                 $elements | insert $section.value {
                     type: ScrollArea
-                    props: {mode: markdown, content: $section.content}
+                    props: {mode: (if $section.value == projection { 'plain' } else { 'markdown' }), content: $section.content}
                     children: []
                 }
             }))
@@ -368,26 +372,69 @@ def browse-projection [file: path] {
 
 def 'main browse' [file: path] { browse-projection $file }
 
-# Display in the caller's terminal. Use the edge list on text-only terminals.
-def graph-screen [text: path, image, page] {
-    let size = term size
-    if $image != null and ($env.TERM_PROGRAM? in [WezTerm iTerm.app] or $env.WEZTERM_PANE? != null) and not (which wezterm | is-empty) {
-        ^wezterm imgcat --width $size.columns --height ([
-            1
-            ($size.rows - 3)
-        ] | math max) $image
-    } else {
-        print (open --raw $text)
-    }
-    print 'Enter  Walkthrough    b  Browse projection    q  Close'
-    loop {
-        let key = input listen --types [key]
-        match $key.code {
-            b => {
-                if $page != null { browse-projection $page }
+# Leave the alternate screen before handing the terminal to another viewer.
+def graph-action [
+    text: path
+    image
+    page
+    notice: string
+] {
+    let graphical = $image != null and ($env.TERM_PROGRAM? in [WezTerm iTerm.app] or $env.WEZTERM_PANE? != null)
+    print --no-newline (ansi -e '?1049h')
+    try {
+        loop {
+            let size = term size
+            print --no-newline $"(ansi cls)(ansi home)"
+            let rows = [
+                1
+                ($size.rows - 3)
+            ] | math max
+            if $graphical {
+                ^timg -pi -U -g $"($size.columns)x($rows)" $image
+            } else {
+                print (
+                    open --raw $text
+                    | lines
+                    | first $rows
+                    | str join (char nl)
+                )
             }
-            enter => { return true }
-            q | esc => { return false }
+            let browse = if $page == null { '' } else if $nu.os-info.name == macos { '    b  Leaf Browser (Ctrl+Q returns)' } else { '    b  Browse projection' }
+            let footer = [
+                1
+                ($size.rows - 1)
+            ] | math max
+            print --no-newline $"(ansi -e $'($footer);1H')Enter  Review($browse)    q  Back"
+            if $notice != '' { print --no-newline $"(ansi -e $'($size.rows);1H')($notice)" }
+            loop {
+                # Key and resize events have different record fields.
+                let event = input listen --types [key resize] | select --optional type key_type code modifiers
+                if $event.type == resize { break }
+                if $event.key_type == release or not ($event.modifiers | is-empty) { continue }
+                match $event.code {
+                    b => {
+                        if $page != null { return 'browse' }
+                    }
+                    enter => { return 'review' }
+                    q | esc => { return 'back' }
+                }
+            }
+        }
+    } finally {
+        print --no-newline (ansi -e '?1049l')
+    }
+}
+
+def graph-screen [text: path, image, page] {
+    mut notice = ''
+    loop {
+        let action = graph-action $text $image $page $notice
+        if $action != 'browse' { return ($action == 'review') }
+        $notice = try {
+            browse-projection $page
+            ''
+        } catch {|err|
+            $err.msg
         }
     }
 }
