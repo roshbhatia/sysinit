@@ -10,6 +10,7 @@
           github-projections
           leaf-pane
           pr-review
+          pr-review-pane
           ;
       };
     };

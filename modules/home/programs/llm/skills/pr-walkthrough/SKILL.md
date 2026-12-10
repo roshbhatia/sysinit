@@ -38,9 +38,11 @@ description: Review or walk through a pull request using changed entry points, o
 
 Adapted from [Warp's PR walkthrough](https://github.com/warpdotdev/common-skills/blob/8792394ff1b655e0af451b8fabb68ef0cfcbd208/.agents/skills/pr-walkthrough/SKILL.md).
 
-Choose a visual that explains this PR's behavior. For a decision, add
-`breakdown.visual` with a short `title` and `branches` of
-`{when, then, file, line, changed?}`. Check each file and right-side line
-against the actual diff. Use `--projection ci` when changed workflow topology explains the PR.
-Include whichever of `breakdown.enrichments.{goal,change,why,impact}`
-can be supported. Exercise a branch shortcut in the rendered walkthrough.
+For a graph, put inspected relationships in `breakdown.visual.edges`. Give each
+edge a `from`, `relation`, and `to`. Set `status` to `added` or `removed` for
+changes and attach the changed `file` and optional right-side diff `line`. Use
+`--projection ci` for workflow job topology. Keep outcome comparisons, metrics,
+and goal or impact in the walkthrough text. Run `pr-review URL --context FILE
+--artifacts` to inspect the image and its hunk links. For a shared terminal
+demonstration, the optional `ty shortcut review pr` opens the graph below the
+conversation. Enter opens the breakdown and t opens the file and diff controls.

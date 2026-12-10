@@ -1,5 +1,5 @@
 use ../github/gh-pr-state.nu [github inspect]
-use ./pr-visual.nu [decision-visual diff-link]
+use ./pr-visual.nu [review-visual diff-link]
 use ./pr-breakdown.nu breakdown-html
 use ./pr-projection.nu ci-projection
 
@@ -182,36 +182,19 @@ def main [
     --context: path # Render agent walkthrough notes and an optional JSON Render view.
     --json # Print machine-readable PR evidence.
     --tui # Open the default interactive review in the current terminal.
-    --beside # Open the review in a WezTerm split.
-    --pane: string # Open the review beside this WezTerm pane.
-    --cwd: path # Use this directory as the pane's working directory.
-    --fullscreen # Open a floating pane when presenting in full screen.
+    --artifacts # Print paths to the rendered walkthrough, graph and terminal spec as JSON.
+    --open # Open the walkthrough in the default browser.
 ] {
     if $workflow != null and $projection != ci { error make {msg: '--workflow requires --projection ci'} }
     if $projection != null and $projection != ci {
         error make {msg: 'The supported projection is ci'}
     }
-    if $json and ($tui or $beside or $pane != null or $context != null) {
-        error make {msg: '--json is for evidence. Use --context, --tui, or --pane to render it.'}
+    if ([$json $tui $artifacts $open] | where {|flag| $flag } | length) > 1 or ($json and $context != null) {
+        error make {
+            msg: 'Choose one output: --json, --artifacts, --open, or --tui. Context applies to rendered output.'
+        }
     }
-
-    let target_pane = if $beside {
-        $pane | default $env.WEZTERM_PANE?
-    } else {
-        $pane
-    }
-    if $beside and $target_pane == null {
-        error make {msg: 'Pass --pane or run this command in a WezTerm pane'}
-    }
-    let pane_directory = if $repo == null and $cwd == null and $pane != null {
-        ^ty pane context $pane | from json --strict | get pane.cwd | url parse | get path | url decode
-    }
-    let directory = (
-        $repo
-        | default $cwd
-        | default $pane_directory
-        | default $env.PWD
-    ) | path expand --strict
+    let directory = ($repo | default $env.PWD) | path expand --strict
     let target = review-target ($selector | default '') $directory
     let pr = inspect $target.url ((date now) + 40sec) --details
     if ([$pr.base $pr.head] | any {|sha| $sha !~ '^[0-9a-f]{40}$'}) {
@@ -236,7 +219,7 @@ def main [
         repository: ($target.url | str replace --regex '^https://github\.com/' '' | str replace --regex '/pull/[0-9]+$' '')
         diff_url: $"($target.url)/files"
     }
-    let render = $tui or $target_pane != null or $extra != null
+    let render = $tui or $artifacts or $open or $extra != null
     let output = if $projection != null or $render {
         ^mktemp -d | str trim
     }
@@ -258,7 +241,7 @@ def main [
             findings: []
             steps: []
         } | merge ($extra.breakdown? | default {})
-        let visual = if $input.visual? != null { decision-visual $report $input.visual $output ($context | path expand | path dirname) }
+        let visual = if $input.visual? != null { review-visual $report $input.visual $output ($context | path expand | path dirname) }
         let enrichments = {
             goal: Goal
             change: Change
@@ -286,20 +269,16 @@ def main [
         } else {
             $result.png?
         }
-        if $target_pane != null {
-            let layout = if $fullscreen { [--fullscreen] } else { [] }
-            let opened = ^terminal-ui-present --pane $target_pane --cwd $target.directory --breakdown $breakdown ...$layout -- $spec
-            if $preview != null {
-                let panel = $opened | from json | get pane_id
-                ^ty pane spawn $panel --direction right --percent 45 -- wezterm imgcat --hold --width 98% $preview | ignore
-                ^ty pane focus $panel | ignore
-            }
-            print $opened
+        if $artifacts {
+            {
+                breakdown: $breakdown
+                spec: $spec
+                image: $preview
+                directory: $target.directory
+            } | to json --raw | print
+        } else if $open {
+            ^$env.SYSINIT_PR_REVIEW_OPEN $breakdown
         } else {
-            if $preview != null and $env.WEZTERM_PANE? != null {
-                ^ty pane spawn $env.WEZTERM_PANE --direction right --percent 45 -- wezterm imgcat --hold --width 98% $preview | ignore
-                ^ty pane focus $env.WEZTERM_PANE | ignore
-            }
             ^terminal-ui review $spec $breakdown
         }
     } else {

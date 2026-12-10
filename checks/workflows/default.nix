@@ -80,6 +80,7 @@ in
     inputs = [
       pkgs.git
       pkgs.jq
+      pkgs.graphviz
       pkgs.terminal-ui
     ];
   };
