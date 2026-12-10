@@ -1,7 +1,6 @@
 ---
 name: pr-walkthrough
-description: Walk a reviewer through a pull request or branch using the changed entry points, ownership boundaries, data flow, and a suggested reading order. Use when explicitly asked for a PR walkthrough or an orientation map.
-metadata: {"sysinit-claude-disable-model-invocation":"true"}
+description: Review or walk through a pull request using changed entry points, ownership boundaries, and data flow. Lead with findings for a review and with the reading order for a walkthrough.
 ---
 
 # PR walkthrough
@@ -15,12 +14,15 @@ metadata: {"sysinit-claude-disable-model-invocation":"true"}
    govern execution, and data dependencies. Use a small slice around the
    change. Include the smallest reading order that helps a
    reviewer understand the change. Tie important claims to the inspected head
-   and focus on verification points. Use existing review comments as context
-   and route a request for new findings to the review workflow.
-3. Return the walkthrough in the conversation. For an interactive WezTerm
-   walkthrough, use `generative-tui` to show the reading order and let the
-   user switch sections. Verify the rendered view offline. Keep local
-   artifacts outside tracked files and publishing flows.
+   and focus on verification points. Use existing review comments as context.
+   For a review, lead with actionable findings and file references, then include
+   the orientation in the same result. For a walkthrough, lead with the reading order.
+3. Return one review or walkthrough. If an interactive WezTerm view was
+   requested, use `generative-tui` to show its sections and verify it offline.
+   Keep local artifacts outside tracked files and publishing flows.
+4. Finish with a brief `progress` check-in covering what was reviewed, remaining
+   verification, and the next action if one remains. Reuse the same check-in
+   when the review is part of reporting a verified merge.
 
 <!-- include: local-planning.md -->
 

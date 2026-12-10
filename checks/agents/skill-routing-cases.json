@@ -10,6 +10,16 @@
     "avoid": []
   },
   {
+    "prompt": "PR 42 just merged. Check what landed and what is still pending.",
+    "expected": ["workflow-route-local", "progress"],
+    "avoid": []
+  },
+  {
+    "prompt": "Review this PR and walk me through the main code paths.",
+    "expected": ["pr-walkthrough", "progress"],
+    "avoid": []
+  },
+  {
     "prompt": "Open a filterable picker of this repository's PRs in a WezTerm split",
     "expected": ["generative-tui"],
     "avoid": ["desktop-control"]

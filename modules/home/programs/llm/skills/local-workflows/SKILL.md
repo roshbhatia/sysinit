@@ -30,6 +30,12 @@ through the workspace owner's lifecycle, and verify integrated results.
 Queue a command for durable PR observation. Use an agent when its independent
 judgment or execution adds something to the result.
 
+When GitHub confirms a PR in the active task has just merged, run a
+`progress` check-in before closing the task or moving to the next PR. Name
+what landed, what is verified, and the next remaining action. Include a
+short `pr-walkthrough` of the change if this head has not been covered.
+For a stack, account for each merged PR and the work that still depends on it.
+
 For harness-specific work, verify the current session's tools and
 permissions. Use a native helper for authorized independent reading when
 that keeps unrelated context out of the main session. Use a direct
