@@ -9,9 +9,8 @@
   lib,
   nushell,
   stdenv,
-  sysinit-ty,
   terminal-ui,
-  terminal-ui-present,
+  xdg-utils,
   writeShellApplication,
 }:
 let
@@ -36,12 +35,13 @@ writeShellApplication {
     github-projections
     graphviz
     hunk
-    sysinit-ty
     terminal-ui
-    terminal-ui-present
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [ chromium ];
   text = ''
+    export SYSINIT_PR_REVIEW_OPEN=${
+      if stdenv.hostPlatform.isDarwin then "/usr/bin/open" else "${xdg-utils}/bin/xdg-open"
+    }
     export SYSINIT_PR_REVIEW_CLI="$0"
     exec ${lib.getExe nushell} --no-config-file ${source}/review/pr-review.nu "$@"
   '';

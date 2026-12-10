@@ -215,7 +215,7 @@ async function main([command, first, second, third, ...extra]) {
         if (key !== "v" && (!path || !Object.hasOwn(targets.files, path)))
           return false;
         const link = branch?.url ?? targets.files[path] ?? targets.url;
-        const pane = process.env.WEZTERM_PANE;
+        const launcher = process.env.SYSINIT_PR_REVIEW_LAUNCHER;
         const command =
           key === "v"
             ? ["gh-pr-diff", targets.url, "--tool", "diffview"]
@@ -228,22 +228,8 @@ async function main([command, first, second, third, ...extra]) {
                 path,
                 ...(branch?.line ? [String(branch.line)] : []),
               ];
-        const opened = pane
-          ? spawnSync(
-              "ty",
-              [
-                "pane",
-                "spawn",
-                pane,
-                "--direction",
-                "right",
-                "--percent",
-                "60",
-                "--",
-                ...command,
-              ],
-              { stdio: "ignore" },
-            )
+        const opened = launcher
+          ? spawnSync(launcher, command, { stdio: "ignore" })
           : spawnSync(process.env.SYSINIT_TERMINAL_UI_OPEN, [link], {
               stdio: "ignore",
             });

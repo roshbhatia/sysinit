@@ -24,7 +24,7 @@ def main [ty: path, focus: path, probe: path] {
     let bin = mktemp --directory | path expand --strict
     for command in [
         leaf-pane
-        pr-review
+        pr-review-pane
         terminal-ui-present
         agent-diff
         ty
@@ -41,7 +41,7 @@ def main [ty: path, focus: path, probe: path] {
         assert equal (^$ty shortcut leaf pr --pane=42 -- 123 | lines) [pr --pane=42 -- "123"]
         let pr_url = 'https://github.com/example/another-repo/pull/123'
         assert equal (^$ty shortcut review pr --pane=42 -- $pr_url --context $plan | lines) [
-            --beside --pane=42 $pr_url --context $plan
+            --pane=42 -- $pr_url --context $plan
         ]
         assert equal (^$ty shortcut tui open --pane=42 -- '/tmp/view spec.json' | lines) [--pane=42 -- '/tmp/view spec.json']
         let result = ^$ty shortcut leaf plan --pane=42 -- $plan | lines

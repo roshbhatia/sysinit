@@ -1,5 +1,16 @@
 use std/assert
 
+def render [
+    script: path
+    url: string
+    checkout: path
+    ...options: string
+] {
+    let bundle = ^nu --no-config-file $script $url --repo $checkout --artifacts ...$options | from json --strict
+    ^terminal-ui check $bundle.spec
+    open $bundle.spec | insert html (open --raw $bundle.breakdown) | insert image $bundle.image
+}
+
 def main [script: path] {
     let work = mktemp --directory | path expand --strict
     let bin = $work | path join bin
@@ -63,20 +74,6 @@ esac
 cat "$3"
 ' | save ($bin | path join hunk)
     chmod +x ($bin | path join hunk)
-    let present = $bin | path join terminal-ui-present
-    '#!/bin/sh
-while [ "$#" -gt 0 ]; do
-    case "$1" in
-        --breakdown) shift; breakdown="$1" ;;
-        --) shift; break ;;
-    esac
-    shift
-done
-terminal-ui check "$1" && jq -n --slurpfile spec "$1" --rawfile html "$breakdown" \
-    "\$spec[0] + {html: \$html}"
-' | save $present
-    chmod +x $present
-
     with-env {PATH: ($env.PATH | prepend $bin), REVIEW_URL: $url, REVIEW_DATA: $data, REVIEW_CHECKOUT: $checkout} {
         let patch = ^nu --no-config-file $script patch $url $base $head README.md 12
         assert ($patch | str contains '@@ -12 +12 @@')
@@ -106,7 +103,7 @@ terminal-ui check "$1" && jq -n --slurpfile spec "$1" --rawfile html "$breakdown
             let invalid = ^nu --no-config-file $script $url --json --projection ci --workflow README.md | complete
             assert ($invalid.exit_code != 0)
         }
-        let rendered = ^nu --no-config-file $script $url --pane 42 --cwd $checkout | from json --strict
+        let rendered = render $script $url $checkout
         assert equal $rendered.elements.tabs.children [files checks]
         assert ($rendered.state.breakdownHint | str contains 'Enter  Open breakdown')
         assert ($rendered.html | str contains 'Add a feature')
@@ -121,7 +118,7 @@ terminal-ui check "$1" && jq -n --slurpfile spec "$1" --rawfile html "$breakdown
             }
         }
         {head: $head, view: $view} | to json | save $context
-        let dynamic = ^nu --no-config-file $script $url --pane 42 --cwd $checkout --context $context | from json --strict
+        let dynamic = render $script $url $checkout "--context" $context
         assert equal $dynamic.state.finding $view.state.finding
         assert equal $dynamic.state.review $external
         assert equal $dynamic.elements.heading $view.elements.heading
@@ -131,11 +128,30 @@ terminal-ui check "$1" && jq -n --slurpfile spec "$1" --rawfile html "$breakdown
             steps: [{title: 'Start in README.md', body: 'Read the example.'}]
         }
         {head: $head, breakdown: $breakdown} | to json | save --force $context
-        let guided = ^nu --no-config-file $script $url --pane 42 --cwd $checkout --context $context | from json --strict
+        let guided = render $script $url $checkout "--context" $context
         assert ($guided.elements.walkthrough.props.content | str contains 'Start in README.md')
         assert ($guided.html | str contains 'Renders &lt;script&gt; as text')
         assert ($guided.html | str contains 'Start in README.md')
 
+        let edges = [
+            {from: entry, relation: calls, to: router}
+            {from: router, relation: calls, to: new, status: added, file: README.md, line: 12}
+            {from: router, relation: calls, to: old, status: removed, file: README.md}
+        ]
+        let graph = $breakdown | insert visual {title: 'Changed dispatch', edges: $edges}
+        {head: $head, breakdown: $graph} | to json | save --force $context
+        let diagram = render $script $url $checkout "--context" $context
+        let svg = open --raw ($diagram.image | path dirname | path join decision.svg)
+        assert ($svg | str contains 'router&#45;&gt;new')
+        assert ($svg | str contains 'router&#45;&gt;old')
+        assert ($svg | str contains 'stroke-dasharray')
+        assert ($svg | str contains '#diff-')
+        assert ($diagram.html | str contains 'R12')
+        assert equal (open --raw $diagram.image | bytes at 0..<8) 0x[89 50 4e 47 0d 0a 1a 0a]
+        let broken = $graph | update visual.edges [{from: entry, relation: calls, to: new, status: added}]
+        {head: $head, breakdown: $broken} | to json | save --force $context
+        let refused = ^nu --no-config-file $script $url --artifacts --context $context | complete
+        assert ($refused.stderr | str contains 'needs a file')
         let stale = ^nu --no-config-file $script $url --expect-head $base --json | complete
         assert ($stale.exit_code != 0)
         assert ($stale.stderr | str contains 'PR head changed')
@@ -143,7 +159,7 @@ terminal-ui check "$1" && jq -n --slurpfile spec "$1" --rawfile html "$breakdown
         let changed = $work | path join changed.json
         $payload | update headRefOid $merge | to json | save $changed
         let refreshed = with-env {REVIEW_FRESH: $changed} {
-            ^nu --no-config-file $script $url --pane 42 --cwd $checkout --context $context | complete
+            ^nu --no-config-file $script $url --artifacts --repo $checkout --context $context | complete
         }
         assert ($refreshed.exit_code != 0)
         assert ($refreshed.stderr | str contains 'PR revisions changed while preparing the review')
