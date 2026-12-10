@@ -25,6 +25,8 @@ let
         ) config.programs.firefox.profiles
       );
 
+  profilesIni = "${config.programs.firefox.configPath}/profiles.ini";
+
   firefoxWrapper =
     pkgs.runCommand "firefox-homebrew-wrapper"
       {
@@ -49,15 +51,29 @@ in
     override = _args: firefoxWrapper;
   };
 
-  # Firefox's content sandbox can read the profile copy of the stylesheet.
-  home.file = lib.listToAttrs (
-    map (style: lib.nameValuePair style.target { enable = false; }) contentStyles
-  );
+  # Firefox's content sandbox can read a profile copy of userContent.css, and Firefox
+  # rewrites profiles.ini at startup, reporting "Changes not saved" when it is read-only.
+  home = {
+    file =
+      lib.listToAttrs (map (style: lib.nameValuePair style.target { enable = false; }) contentStyles)
+      // {
+        ${profilesIni}.enable = false;
+      };
 
-  home.activation.installFirefoxContentStyles = lib.hm.dag.entryAfter [ "linkGeneration" ] (
-    lib.concatMapStringsSep "\n" (style: ''
-      run /bin/mkdir -p ${lib.escapeShellArg "${config.home.homeDirectory}/${style.directory}"}
-      run /usr/bin/install -m 644 ${style.source} ${lib.escapeShellArg "${config.home.homeDirectory}/${style.target}"}
-    '') contentStyles
-  );
+    activation = {
+      installFirefoxProfilesIni = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        run /bin/rm -f ${lib.escapeShellArg "${config.home.homeDirectory}/${profilesIni}"}
+        run /usr/bin/install -m 644 ${
+          config.home.file.${profilesIni}.source
+        } ${lib.escapeShellArg "${config.home.homeDirectory}/${profilesIni}"}
+      '';
+
+      installFirefoxContentStyles = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+        lib.concatMapStringsSep "\n" (style: ''
+          run /bin/mkdir -p ${lib.escapeShellArg "${config.home.homeDirectory}/${style.directory}"}
+          run /usr/bin/install -m 644 ${style.source} ${lib.escapeShellArg "${config.home.homeDirectory}/${style.target}"}
+        '') contentStyles
+      );
+    };
+  };
 }
