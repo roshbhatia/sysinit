@@ -1,0 +1,31 @@
+modules/home/programs/llm/skills/pr-walkthrough/references/projections.md
+  s_7ae5fca2c993c2::t_61692993dfeeba 1-11,13-29
+  s_7ae5fca2c993c2::t_3fbbdf9f50a53e 12,30-40
+features/review/README.md
+  s_7ae5fca2c993c2::t_61692993dfeeba 16
+features/review/pr-review.nu
+  s_7ae5fca2c993c2::t_61692993dfeeba 181,190,243
+modules/home/programs/llm/skills/pr-walkthrough/SKILL.md
+  s_7ae5fca2c993c2::t_61692993dfeeba 9-10,44
+checks/workflows/pr-review.nu
+  s_7ae5fca2c993c2::t_182abfdf7d93b3 99-108
+features/review/pr-projection.nu
+  s_7ae5fca2c993c2::t_182abfdf7d93b3 10-14
+  s_7ae5fca2c993c2::t_61692993dfeeba 3-4,8-9,15-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c7829a6418fbb052f2247c76fcaf15b5b6611782",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
