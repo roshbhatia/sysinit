@@ -1,0 +1,21 @@
+flake.nix
+  s_174c1d348aa137::t_27d822bb3990f0 141
+flake.lock
+  s_174c1d348aa137::t_3927d2daa46ea7 1570-1571,1574,1580
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "48145f5eafc9c6aea4aa9c8d0a46b33040a49c5e",
+  "prompts": {},
+  "sessions": {
+    "s_174c1d348aa137": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6ae4e00f-e990-4c54-8416-9feff9128b30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
