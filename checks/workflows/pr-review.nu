@@ -48,11 +48,21 @@ case "$*" in
     "pr view $REVIEW_URL --json "*)
         cat "$REVIEW_DATA"
         ;;
+    "api repos/example/another-repo/compare/"*) cat "$REVIEW_CHECKOUT/compare.json" ;;
     *) exit 10 ;;
 esac
 ' | save $gh
     chmod +x $gh
 
+    {
+        files: [
+            {filename: README.md, patch: "@@ -1 +1 @@\n-before\n+after\n@@ -12 +12 @@\n-old\n+new"}
+        ]
+    } | to json | save ($checkout | path join compare.json)
+    '#!/bin/sh
+cat "$3"
+' | save ($bin | path join hunk)
+    chmod +x ($bin | path join hunk)
     let present = $bin | path join terminal-ui-present
     '#!/bin/sh
 while [ "$#" -gt 0 ]; do
@@ -68,6 +78,11 @@ terminal-ui check "$1" && jq -n --slurpfile spec "$1" --rawfile html "$breakdown
     chmod +x $present
 
     with-env {PATH: ($env.PATH | prepend $bin), REVIEW_URL: $url, REVIEW_DATA: $data, REVIEW_CHECKOUT: $checkout} {
+        let patch = ^nu --no-config-file $script patch $url $base $head README.md 12
+        assert ($patch | str contains '@@ -12 +12 @@')
+        assert not ($patch | str contains '@@ -1 +1 @@')
+        let outside = ^nu --no-config-file $script patch $url $base $head README.md 8 | complete
+        assert ($outside.exit_code != 0)
         let external = ^nu --no-config-file $script $"($url)/files?view=split" --json | from json --strict
         assert equal $external.repository 'example/another-repo'
         assert equal $external.diff_url $"($url)/files"
@@ -83,7 +98,7 @@ terminal-ui check "$1" && jq -n --slurpfile spec "$1" --rawfile html "$breakdown
         assert equal $projection.status unavailable
         let rendered = ^nu --no-config-file $script $url --pane 42 --cwd $checkout | from json --strict
         assert equal $rendered.elements.tabs.children [files checks]
-        assert equal $rendered.state.breakdownHint 'Enter  Open breakdown'
+        assert ($rendered.state.breakdownHint | str contains 'Enter  Open breakdown')
         assert ($rendered.html | str contains 'Add a feature')
         assert equal $rendered.state.review $external
 

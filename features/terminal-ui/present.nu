@@ -44,7 +44,12 @@ def --wrapped main [
             $result
         ]
     }
-    let opened = ^ty pane spawn $context.address --cwd $workspace ...$layout -- $renderer ...$view | from json --strict
+    let environment = if $breakdown != null and $env.SYSINIT_PR_REVIEW_CLI? != null {
+        [env $"SYSINIT_PR_REVIEW_CLI=($env.SYSINIT_PR_REVIEW_CLI)"]
+    } else {
+        []
+    }
+    let opened = ^ty pane spawn $context.address --cwd $workspace ...$layout -- ...$environment $renderer ...$view | from json --strict
     let response = {pane_id: $opened.pane_id, source_pane: $context.address, result: $result}
 
     if $wait == null { return ($response | to json --raw) }
