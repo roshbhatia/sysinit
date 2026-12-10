@@ -39,14 +39,7 @@ let
       cmd = "${pkgs.goose-cli}/bin/goose";
     };
 
-  localExtensions = {
-    codex-mcp = {
-      enabled = true;
-      description = "Codex CLI as MCP server, to delegate a coding task to Codex";
-      cmd = "${lib.getExe pkgs.codex}";
-      args = [ "mcp-server" ];
-    };
-  };
+  localExtensions = { };
 
   gooseName = name: (lib.toUpper (builtins.substring 0 1 name)) + builtins.substring 1 (-1) name;
 
@@ -84,6 +77,7 @@ let
 
   retiredExtensions = [
     "cocoindex"
+    "codex-mcp"
     "figma"
     "incident-io"
     "launchdarkly-ai-configs"
@@ -106,11 +100,16 @@ let
 
   gooseSettings = {
     EDIT_MODE = "vi";
-    GOOSE_CLI_MIN_PRIORITY = 0.2;
+    GOOSE_CLI_BELL = true;
+    GOOSE_CLI_MIN_PRIORITY = 0.0;
     GOOSE_CLI_THEME = "ansi";
+    GOOSE_SHOW_FULL_OUTPUT = true;
+    # Setting an editor opens it for every prompt unless ALWAYS is false; /edit opens it on demand.
+    GOOSE_PROMPT_EDITOR = "nvim";
+    GOOSE_PROMPT_EDITOR_ALWAYS = false;
     GOOSE_SEARCH_PATHS = llmLib.commandPath.entriesFor pkgs.stdenv.hostPlatform.isDarwin "${config.home.profileDirectory}/bin";
     GOOSE_MODE = "auto";
-    active_provider = "codex-acp";
+    active_provider = "claude-acp";
 
     providers = llmLib.acp.gooseProviders // {
       ollama = {
@@ -186,7 +185,9 @@ in
 
       enforce = [
         "GOOSE_MODE"
+        "GOOSE_CLI_MIN_PRIORITY"
         "GOOSE_CLI_THEME"
+        "GOOSE_SHOW_FULL_OUTPUT"
         "active_provider"
       ]
       ++ map (name: [
@@ -208,8 +209,13 @@ in
         "enabled"
       ]) (builtins.attrNames gooseMcpServers ++ builtins.attrNames platformExtensions);
       retire = [
+        "CLAUDE_CODE_COMMAND"
         "GOOSE_PROVIDER"
         "GOOSE_MODEL"
+        [
+          "providers"
+          "claude-code"
+        ]
       ]
       ++
         map
