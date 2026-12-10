@@ -90,6 +90,21 @@ in
     local config = require("sysinit.pkg.bootstrap").build({ palette_entries = review })
     dofile("${./resize.lua}")(config)
     config.visual_bell_on_copy = true
+    -- Goose's line editor sees neither modifier on Enter; Ctrl+J is its newline key.
+    for _, mods in ipairs({ "SHIFT", "CTRL" }) do
+      table.insert(config.keys, {
+        key = "Enter",
+        mods = mods,
+        action = wezterm.action_callback(function(window, pane)
+          local agent = select(4, require("sysinit.pkg.ui.panes").agent_state(pane))
+          if agent == "goose" then
+            window:perform_action(wezterm.action.SendString("\n"), pane)
+          else
+            window:perform_action(wezterm.action.SendKey({ key = "Enter", mods = mods }), pane)
+          end
+        end),
+      })
+    end
     links.configure_mouse(config)
     links.configure_hyperlinks(config)
     ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
