@@ -134,8 +134,46 @@ function readJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
-export function reviewKeys(openBreakdown, inspect) {
-  return ({ name, text, ctrl, alt, shift, alone, event }) => {
+export function reviewKeys(openBreakdown, inspect, sections = []) {
+  const motion = { h: "left", j: "down", k: "up", l: "right" };
+  return (key, frame) => {
+    const { name, text, ctrl, alt, shift, alone, event } = key;
+    if (
+      name === "char" &&
+      !ctrl &&
+      !alt &&
+      !shift &&
+      event !== "release" &&
+      sections.length &&
+      frame
+    ) {
+      const tabs = frame.focusables.find(({ id }) => id === "tabs/list");
+      const body = frame.focusables.find(({ id }) =>
+        sections.some(
+          (section) =>
+            id === section + "/content" || id === section + "/viewport",
+        ),
+      );
+      if (
+        tabs &&
+        body &&
+        (frame.focused === tabs.id || frame.focused === body.id)
+      ) {
+        if (text === "q" && alone && event === "press")
+          return inspect?.("q") ?? false;
+        if (Object.hasOwn(motion, text)) {
+          const target = text === "h" || text === "l" ? tabs : body;
+          frame.focused = target.id;
+          target.keys({
+            ...key,
+            name: motion[text],
+            base: motion[text],
+            text: "",
+          });
+          return true;
+        }
+      }
+    }
     if (ctrl || alt || shift || !alone || event !== "press") return false;
     if (name === "enter") {
       openBreakdown();
@@ -149,13 +187,20 @@ export function reviewKeys(openBreakdown, inspect) {
 
 // Keep the native table's scrolling, selection and mouse behaviour. Tint the
 // two fixed-width diffstat columns and reserve the review's navigation keys.
-function fileTable(context, keys) {
+export function reviewTable(context, keys) {
+  if (
+    context.node.key !== "files" ||
+    context.node.props.columns?.[1]?.label !== "Added"
+  ) {
+    standardComponents.Table(context);
+    return;
+  }
   const { frame, rect } = context;
   const offset = frame.focusables.length;
   standardComponents.Table(context);
   for (const focus of frame.focusables.slice(offset)) {
     const original = focus.keys;
-    focus.keys = (key) => keys(key) || original(key);
+    focus.keys = (key) => keys(key, frame) || original(key);
   }
   const [added, removed] = context.node.props.columns.slice(-2);
   const right = rect.x + rect.columns;
@@ -215,6 +260,10 @@ async function main([command, first, second, third, ...extra]) {
         return true;
       }
       function inspect(key) {
+        if (key === "q") {
+          app.stop();
+          return true;
+        }
         if (!targets) return false;
         const cli = process.env.SYSINIT_PR_REVIEW_CLI || "pr-review";
         if (key === "b")
@@ -256,6 +305,9 @@ async function main([command, first, second, third, ...extra]) {
                 breakdown,
               ]),
             inspect,
+            spec.elements.tabs?.props.value?.$bindState === "/section"
+              ? spec.elements.tabs.children
+              : [],
           )
         : undefined;
       let outcome;
@@ -268,14 +320,7 @@ async function main([command, first, second, third, ...extra]) {
           keys,
           components: targets
             ? {
-                Table: (context) => {
-                  if (
-                    context.node.key === "files" &&
-                    context.node.props.columns?.[1]?.label === "Added"
-                  )
-                    fileTable(context, keys);
-                  else standardComponents.Table(context);
-                },
+                Table: (context) => reviewTable(context, keys),
               }
             : undefined,
         });

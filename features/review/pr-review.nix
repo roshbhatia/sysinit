@@ -6,6 +6,7 @@
   github-projections,
   graphviz,
   hunk,
+  imagemagick,
   leaf-reader,
   xdg-utils,
   lib,
@@ -37,6 +38,7 @@ writeShellApplication {
     github-projections
     graphviz
     hunk
+    imagemagick
     terminal-ui
     timg
   ]

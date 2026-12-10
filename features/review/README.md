@@ -69,8 +69,14 @@ head-side diff line when available. A removed edge can link to its file. A
 supplied `visual.image` PNG and older `visual.branches` contexts also work.
 
 `pr-review TARGET --context FILE` uses the current terminal. WezTerm displays
-the graph image fitted to the current pane and redraws it on resize. Text-only terminals show the directed edges. Press Enter to
-move into the walkthrough. Inside it, Enter reads the complete breakdown in
+the whole graph and redraws it on resize. Press h, j, k, or l to zoom toward the
+left, bottom, top, or right. Keep using those keys or the arrows to pan. Press z
+to toggle between a centered detail and the whole graph, or 0 to fit. In a
+text-only terminal the same directions scroll the edge list.
+
+Press Enter to open the walkthrough. Use h/l to change tabs and j/k to select
+a file or scroll the current section. You can move straight from changing a tab
+to selecting a file. Press q to quit. Enter reads the complete breakdown in
 the pager, g returns to the graph, 1–9 open linked hunks, d opens the selected
 file in Hunk, and v opens the PR in Neovim Diffview. Quitting a diff returns to
 the walkthrough in the same terminal. Press b on the graph or in the walkthrough

@@ -169,7 +169,7 @@ def review-view [
             | default {}
             | upsert review $report
             | upsert file ($report.files | get 0.path?)
-            | upsert breakdownHint ('Enter  Read breakdown · d File · v PR' + (if $notes.visual? != null or $report.projection.status? == ready { ' · g Graph · b Browse' } else { '' }) + (if not ($notes.visual.branches? | is-empty) { $' · 1–([9 ($notes.visual.branches | length)] | math min) Diff' } else { '' }))
+            | upsert breakdownHint (((if $custom == null { 'h/l Tabs · j/k Move · q Quit · ' } else { '' }) + 'Enter  Read breakdown · d File · v PR') + (if $notes.visual? != null or $report.projection.status? == ready { ' · g Graph · b Browse' } else { '' }) + (if not ($notes.visual.branches? | is-empty) { $' · 1–([9 ($notes.visual.branches | length)] | math min) Diff' } else { '' }))
         )
         elements: ($content.elements | merge {
             __review_frame: {
@@ -372,70 +372,111 @@ def browse-projection [file: path] {
 
 def 'main browse' [file: path] { browse-projection $file }
 
-# Leave the alternate screen before handing the terminal to another viewer.
-def graph-action [
-    text: path
-    image
-    page
-    notice: string
-] {
+def bounded-offset [position: int, maximum: int] {
+    if $maximum <= 0 or $position < 0 { 0 } else if $position > $maximum { $maximum } else { $position }
+}
+
+# The cropped views overlap so adjacent jobs stay visible while moving.
+def graph-screen [text: path, image, page] {
     let graphical = $image != null and ($env.TERM_PROGRAM? in [WezTerm iTerm.app] or $env.WEZTERM_PANE? != null)
+    let lines = if $graphical {
+        []
+    } else {
+        open --raw $text | lines
+    }
+    let longest = $lines | each { str length } | append 0 | math max
+    let anchors = [
+        [NorthWest North NorthEast]
+        [West Center East]
+        [SouthWest South SouthEast]
+    ]
+    mut x = if $graphical { 1 } else { 0 }
+    mut y = $x
+    mut detail = false
+    mut notice = ''
     print --no-newline (ansi -e '?1049h')
     try {
         loop {
             let size = term size
-            print --no-newline $"(ansi cls)(ansi home)"
             let rows = [
                 1
                 ($size.rows - 3)
             ] | math max
+            let geometry = $"($size.columns)x($rows)"
+            $x = bounded-offset $x (if $graphical { 2 } else { $longest - $size.columns })
+            $y = bounded-offset $y (if $graphical { 2 } else { ($lines | length) - $rows })
+            print --no-newline $"(ansi cls)(ansi home)"
             if $graphical {
-                ^timg -pi -U -g $"($size.columns)x($rows)" $image
+                if $detail {
+                    let anchor = $anchors | get $y | get $x
+                    ^magick $image -gravity $anchor -crop '50%x50%+0+0' +repage png:- | ^timg -pi -U -g $geometry -
+                } else {
+                    ^timg -pi -U -g $geometry $image
+                }
             } else {
+                let start = $x
                 print (
-                    open --raw $text
-                    | lines
+                    $lines
+                    | skip $y
                     | first $rows
+                    | each {|line| $line | str substring ($start..<($start + $size.columns)) }
                     | str join (char nl)
                 )
             }
-            let browse = if $page == null { '' } else if $nu.os-info.name == macos { '    b  Leaf Browser (Ctrl+Q returns)' } else { '    b  Browse projection' }
+            let move = if not $graphical { 'hjkl Scroll' } else if $detail { 'hjkl Pan  z Fit' } else { 'hjkl Inspect  z Zoom' }
+            let browse = if $page == null { '' } else if $nu.os-info.name == macos { '  b Leaf (Ctrl+Q returns)' } else { '  b Browse' }
             let footer = [
                 1
                 ($size.rows - 1)
             ] | math max
-            print --no-newline $"(ansi -e $'($footer);1H')Enter  Review($browse)    q  Back"
+            let hint = $"($move)  Enter Review($browse)  q Back"
+            print --no-newline $"(ansi -e $'($footer);1H')($hint | str substring 0..<$size.columns)"
             if $notice != '' { print --no-newline $"(ansi -e $'($size.rows);1H')($notice)" }
             loop {
-                # Key and resize events have different record fields.
                 let event = input listen --types [key resize] | select --optional type key_type code modifiers
                 if $event.type == resize { break }
                 if $event.key_type == release or not ($event.modifiers | is-empty) { continue }
                 match $event.code {
+                    enter => { return true }
+                    q | esc => { return false }
                     b => {
-                        if $page != null { return 'browse' }
+                        if $page == null { continue }
+                        print --no-newline (ansi -e '?1049l')
+                        $notice = try {
+                            browse-projection $page
+                            ''
+                        } catch {|err|
+                            $err.msg
+                        }
+                        print --no-newline (ansi -e '?1049h')
                     }
-                    enter => { return 'review' }
-                    q | esc => { return 'back' }
+                    z | '0' => {
+                        $detail = $graphical and $event.code == z and not $detail
+                        $x = if $graphical { 1 } else { 0 }
+                        $y = $x
+                    }
+                    h | j | k | l | left | down | up | right => {
+                        let dx = match $event.code {
+                            h | left => -1
+                            l | right => 1
+                            _ => 0
+                        }
+                        let dy = match $event.code {
+                            k | up => -1
+                            j | down => 1
+                            _ => 0
+                        }
+                        $x += $dx * (if $graphical { 1 } else { 8 })
+                        $y += $dy
+                        $detail = $graphical
+                    }
+                    _ => { continue }
                 }
+                break
             }
         }
     } finally {
         print --no-newline (ansi -e '?1049l')
-    }
-}
-
-def graph-screen [text: path, image, page] {
-    mut notice = ''
-    loop {
-        let action = graph-action $text $image $page $notice
-        if $action != 'browse' { return ($action == 'review') }
-        $notice = try {
-            browse-projection $page
-            ''
-        } catch {|err|
-            $err.msg
-        }
     }
 }
 
