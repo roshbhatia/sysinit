@@ -6,8 +6,8 @@ description: Review or walk through a pull request using changed entry points, o
 # PR walkthrough
 
 1. Run `pr-review TARGET --json` with a PR URL, number, or checkout path for
-   the evidence and exact base and head. Add `--projection ci` when the PR
-   changes a GitHub Actions workflow. Use the matching checkout, then load
+   the evidence and exact base and head. Choose the review question and evidence using
+   [Choosing a PR projection](references/projections.md). Use the matching checkout, then load
    `review-change-groups` and read the changed code, callers, and downstream
    owners. Use `review-call-graph` when call edges matter.
 2. Explain the affected behavior, the entry point, who owns state and decisions,
@@ -41,6 +41,6 @@ Adapted from [Warp's PR walkthrough](https://github.com/warpdotdev/common-skills
 Choose a visual that explains this PR's behavior. For a decision, add
 `breakdown.visual` with a short `title` and `branches` of
 `{when, then, file, line, changed?}`. Check each file and right-side line
-against the actual diff. Use `--projection ci` for workflow topology.
+against the actual diff. Use `--projection ci` when changed workflow topology explains the PR.
 Include whichever of `breakdown.enrichments.{goal,change,why,impact}`
 can be supported. Exercise a branch shortcut in the rendered walkthrough.

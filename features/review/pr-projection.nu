@@ -1,12 +1,19 @@
 use ../github/gh-pr-state.nu github
 
-export def ci-projection [report: record, output: path] {
-    let workflow = $report.files
+export def ci-projection [report: record, output: path, selected?: string] {
+    let workflows = $report.files
     | get path
     | where {|path| $path =~ '^\.github/workflows/[^/]+\.ya?ml$' }
     | sort
-    | first 1
-    | get 0?
+    if $selected != null and $selected not-in $workflows { error make {msg: 'Select a changed GitHub Actions workflow'} }
+    if $selected == null and ($workflows | length) > 1 {
+        return {
+            status: unavailable
+            reason: $"Select the workflow with --workflow: ($workflows | str join ', ')"
+            workflows: $workflows
+        }
+    }
+    let workflow = $selected | default ($workflows | get 0?)
 
     if $workflow == null {
         return {status: unavailable, reason: 'No changed GitHub Actions workflow'}

@@ -178,6 +178,7 @@ def main [
     --repo: path # Checkout to resolve a PR number or current branch against.
     --expect-head: string # Reject the review if the GitHub head SHA changed.
     --projection: string # Render a comparison of a changed workflow with ci.
+    --workflow: string # Select the changed workflow for a CI comparison.
     --context: path # Render agent walkthrough notes and an optional JSON Render view.
     --json # Print machine-readable PR evidence.
     --tui # Open the default interactive review in the current terminal.
@@ -186,6 +187,7 @@ def main [
     --cwd: path # Use this directory as the pane's working directory.
     --fullscreen # Open a floating pane when presenting in full screen.
 ] {
+    if $workflow != null and $projection != ci { error make {msg: '--workflow requires --projection ci'} }
     if $projection != null and $projection != ci {
         error make {msg: 'The supported projection is ci'}
     }
@@ -238,7 +240,7 @@ def main [
     let output = if $projection != null or $render {
         ^mktemp -d | str trim
     }
-    let result = if $projection == ci { ci-projection $evidence $output }
+    let result = if $projection == ci { ci-projection $evidence $output $workflow }
     let report = $evidence | insert projection $result
 
     if $projection != null or $extra != null {
