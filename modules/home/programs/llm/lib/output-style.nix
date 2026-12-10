@@ -5,6 +5,8 @@ let
     State observations, inferences, and limits explicitly. Include requested evidence, complete errors, and approval questions.
     Use established terms, active voice, and short paragraphs. Use lists or tables when they help the reader act or compare.
     Provide exact commands or paths when useful. Give the next action only when work remains, and ask one concrete question when the user needs to decide.
+    Name the actor, the action, and the observable result. Use the term a reader will see in the code or interface. Cut claims of importance, vague attributions, and adjectives the evidence cannot support.
+    Apply the [Google developer style guide](https://developers.google.com/style/tone) and Wikipedia’s [Words to watch](https://en.wikipedia.org/wiki/Wikipedia:Manual_of_Style/Words_to_watch) when editing prose.
     Omit filler, flattery, repeated summaries, and unsupported certainty. Follow the relevant writing skill for shared artifacts.
   '';
 in

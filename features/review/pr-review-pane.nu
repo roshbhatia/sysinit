@@ -1,10 +1,5 @@
-# The shortcut owns pane discovery and placement. The CLI returns portable artifacts.
-def --wrapped main [
-    --pane: string
-    --cwd: path
-    --fullscreen
-    ...arguments: string
-] {
+# The agent's terminal remains available while the review occupies its own tab.
+def --wrapped main [--pane: string, --cwd: path, ...arguments: string] {
     let target = $pane | default $env.WEZTERM_PANE?
     if $target == null { error make {msg: 'Select a WezTerm pane with --pane'} }
     let context = ^ty pane context $target | from json
@@ -19,34 +14,7 @@ def --wrapped main [
     } else {
         $arguments
     }
-    let bundle = do {
-        cd $directory
-        ^pr-review ...$args --artifacts
-    } | from json
-    let layout = if $fullscreen {
-        [--direction float]
-    } else {
-        [--direction down --percent 60]
-    }
-    ^ty pane spawn $context.address --cwd $bundle.directory ...$layout -- $env.SYSINIT_PR_REVIEW_PANE show $bundle.spec $bundle.breakdown ...([$bundle.image] | compact)
-}
-
-def 'main show' [spec: path, breakdown: path, image?: path] {
-    if $image != null {
-        let size = term size
-        ^wezterm imgcat --width $size.columns --height ([
-            1
-            ($size.rows - 3)
-        ] | math max) $image
-        print 'Enter  Open breakdown    t  Walkthrough and diffs    q  Close'
-        loop {
-            let event = input listen --types [key]
-            match $event.code {
-                enter => { ^$env.SYSINIT_PR_REVIEW_OPEN $breakdown }
-                t => { break }
-                q | esc => { return }
-            }
-        }
-    }
-    ^terminal-ui review $spec $breakdown
+    let executable = which pr-review | first | get path
+    let id = ^wezterm cli spawn --pane-id $context.pane.pane_id --cwd $directory -- $executable --tui ...$args | str trim
+    {pane_id: $id, source_pane: $context.address} | to json --raw
 }

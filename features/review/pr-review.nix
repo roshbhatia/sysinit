@@ -6,11 +6,12 @@
   github-projections,
   graphviz,
   hunk,
+  leaf-reader,
+  xdg-utils,
   lib,
   nushell,
   stdenv,
   terminal-ui,
-  xdg-utils,
   writeShellApplication,
 }:
 let
@@ -37,11 +38,12 @@ writeShellApplication {
     hunk
     terminal-ui
   ]
-  ++ lib.optionals stdenv.hostPlatform.isLinux [ chromium ];
+  ++ lib.optionals stdenv.hostPlatform.isDarwin [ leaf-reader ]
+  ++ lib.optionals stdenv.hostPlatform.isLinux [
+    chromium
+    xdg-utils
+  ];
   text = ''
-    export SYSINIT_PR_REVIEW_OPEN=${
-      if stdenv.hostPlatform.isDarwin then "/usr/bin/open" else "${xdg-utils}/bin/xdg-open"
-    }
     export SYSINIT_PR_REVIEW_CLI="$0"
     exec ${lib.getExe nushell} --no-config-file ${source}/review/pr-review.nu "$@"
   '';

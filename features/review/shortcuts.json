@@ -4,6 +4,7 @@
     "name": "pr",
     "title": "Open Pull Request Review",
     "command": ["pr-review-pane"],
+    "fullscreen": false,
     "paneFlag": "--pane",
     "palette": false
   },
