@@ -37,3 +37,10 @@ description: Review or walk through a pull request using changed entry points, o
 <!-- include: local-planning.md -->
 
 Adapted from [Warp's PR walkthrough](https://github.com/warpdotdev/common-skills/blob/8792394ff1b655e0af451b8fabb68ef0cfcbd208/.agents/skills/pr-walkthrough/SKILL.md).
+
+Choose a visual that explains this PR's behavior. For a decision, add
+`breakdown.visual` with a short `title` and `branches` of
+`{when, then, file, line, changed?}`. Check each file and right-side line
+against the actual diff. Use `--projection ci` for workflow topology.
+Include whichever of `breakdown.enrichments.{goal,change,why,impact}`
+can be supported. Exercise a branch shortcut in the rendered walkthrough.

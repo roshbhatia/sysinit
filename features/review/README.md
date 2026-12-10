@@ -48,3 +48,30 @@ default browser. The breakdown can also contain `findings` with the same
 `terminal-ui catalog` to supply a custom terminal layout. The CLI populates
 `state.review` with fresh data and rejects the context if the head changed.
 Use `--expect-head SHA` when fetching evidence for a specific revision.
+
+A head-bound breakdown can include `enrichments` with any of `goal`, `change`,
+`why`, or `impact`. Use `visual` for a decision whose outcomes a reviewer can
+verify. The diagram is rendered as a PNG beside the walkthrough in WezTerm
+and as a linked SVG in the browser. A CI projection also displays its PNG.
+
+```json
+{
+  "visual": {
+    "title": "Resolve requested version",
+    "branches": [
+      {"when": "Stable release matches", "then": "Install stable", "file": "src/resolve.ts", "line": 42},
+      {"when": "Only alpha matches", "then": "Try the opt-in fallback", "file": "src/resolve.ts", "line": 55, "changed": true}
+    ]
+  },
+  "enrichments": {"impact": "Existing callers keep stable-first resolution."}
+}
+```
+
+Use a changed file and a right-side diff line for each branch. Press its number
+(1–9) to open that hunk in Hunk. In Files, focus the table with Tab, choose a
+file with the arrow keys and press `d` to inspect its patch. Press `v` for the
+full PR in Neovim Diffview. Outside WezTerm the shortcuts use the browser.
+
+For screenshots or other generated visuals, supply `visual.image` as a local
+PNG path relative to the context file, with a descriptive `title`. Optional
+branches provide the same evidence shortcuts beside the image.

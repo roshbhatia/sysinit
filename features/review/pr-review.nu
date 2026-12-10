@@ -1,4 +1,5 @@
 use ../github/gh-pr-state.nu [github inspect]
+use ./pr-visual.nu [decision-visual diff-link]
 use ./pr-breakdown.nu breakdown-html
 use ./pr-projection.nu ci-projection
 
@@ -87,9 +88,13 @@ def review-view [report: record, notes: record, custom] {
     let status = $"($report.state) · ($report.changed_files) files · ($passed) checks passed · ($report.unresolved_threads) open threads"
     let overview = [
         $notes.summary
+        (if $notes.visual? != null {
+            ([$"## ($notes.visual.title)"] ++ ($notes.visual.branches | each {|b| $"**($b.key) · ($b.when)** → ($b.then)" })) | str join "\n\n"
+        })
+        (notes-list 'Context' $notes.enrichments)
         (notes-list 'Findings' $notes.findings)
         (notes-list 'Reading order' $notes.steps)
-    ] | where {|line| $line != '' } | str join "\n\n"
+    ] | compact | where {|line| $line != '' } | str join "\n\n"
 
     let walkthrough = if $overview == '' {
         []
@@ -126,6 +131,16 @@ def review-view [report: record, notes: record, custom] {
                     children: ($sections | get value)
                 }
             } | merge ($sections | reduce --fold {} {|section, elements|
+                if $section.value == files and not ($report.files | is-empty) {
+                    let rows = $report.files | each {|file|
+                        {value: $file.path, cells: [$file.path $"+($file.additions)" $"−($file.deletions)"]}
+                    }
+                    return ($elements | insert files {type: Table, props: {
+                        columns: [{label: Path} {label: Added, width: 8} {label: Removed, width: 8}]
+                        rows: $rows
+                        highlighted: {'$bindState': /file}
+                    }, children: []})
+                }
                 $elements | insert $section.value {
                     type: ScrollArea
                     props: {mode: markdown, content: $section.content}
@@ -141,7 +156,8 @@ def review-view [report: record, notes: record, custom] {
             $content.state?
             | default {}
             | upsert review $report
-            | upsert breakdownHint 'Enter  Open breakdown'
+            | upsert file ($report.files | get 0.path?)
+            | upsert breakdownHint ('Enter  Open breakdown · d File · v PR' + (if not ($notes.visual.branches? | is-empty) { $' · 1–([9 ($notes.visual.branches | length)] | math min) Diff' } else { '' }))
         )
         elements: ($content.elements | merge {
             __review_frame: {
@@ -235,19 +251,53 @@ def main [
     if $json {
         $report | to json --raw | print
     } else if $render {
-        let notes = {
+        let input = {
             summary: ''
             findings: []
             steps: []
         } | merge ($extra.breakdown? | default {})
+        let visual = if $input.visual? != null { decision-visual $report $input.visual $output ($context | path expand | path dirname) }
+        let enrichments = {
+            goal: Goal
+            change: Change
+            why: Rationale
+            impact: Impact
+        } | transpose key title | each {|field|
+            let body = $input.enrichments? | default {} | get -o $field.key
+            if $body != null and $body != '' { {title: $field.title, body: $body} }
+        }
+        let notes = $input | merge {visual: $visual, enrichments: $enrichments}
+        let targets = $report.files | reduce --fold {} {|file, acc| $acc | upsert ([$file.path] | into cell-path) (diff-link $report $file.path) }
+        {
+            url: $report.url
+            base: $report.base
+            head: $report.head
+            files: $targets
+            branches: ($visual.branches? | default [])
+        } | to json | save ($output | path join targets.json)
         let breakdown = $output | path join breakdown.html
         breakdown-html $report $notes | save $breakdown
         let spec = $output | path join review.json
         review-view $report $notes $extra.view? | to json | save $spec
+        let preview = if $visual != null {
+            $output | path join decision.png
+        } else {
+            $result.png?
+        }
         if $target_pane != null {
             let layout = if $fullscreen { [--fullscreen] } else { [] }
-            ^terminal-ui-present --pane $target_pane --cwd $target.directory --breakdown $breakdown ...$layout -- $spec
+            let opened = ^terminal-ui-present --pane $target_pane --cwd $target.directory --breakdown $breakdown ...$layout -- $spec
+            if $preview != null {
+                let panel = $opened | from json | get pane_id
+                ^ty pane spawn $panel --direction right --percent 45 -- wezterm imgcat --hold --width 98% $preview | ignore
+                ^ty pane focus $panel | ignore
+            }
+            print $opened
         } else {
+            if $preview != null and $env.WEZTERM_PANE? != null {
+                ^ty pane spawn $env.WEZTERM_PANE --direction right --percent 45 -- wezterm imgcat --hold --width 98% $preview | ignore
+                ^ty pane focus $env.WEZTERM_PANE | ignore
+            }
             ^terminal-ui review $spec $breakdown
         }
     } else {
@@ -258,4 +308,38 @@ def main [
         print $"Leaf · leaf pr ($report.url)"
         if $result != null { print (projection-lines $result) }
     }
+}
+
+# Open the changed hunk at an immutable comparison in Hunk.
+def 'main patch' [
+    url: string
+    base: string
+    head: string
+    file: string
+    line?: int
+] {
+    let target = canonical-url $url | url parse | get path | split row '/' | skip 1
+    if ([$base $head] | any {|rev| $rev !~ '^[0-9a-f]{40}$'}) { error make {msg: 'Expected full Git revisions'} }
+    let data = github ((date now) + 20sec) api $"repos/($target.0)/($target.1)/compare/($base)...($head)" | from json
+    let entry = $data.files | where filename == $file | get 0?
+    if $entry.patch? == null { error make {msg: $"GitHub has no text patch for ($file). Open the browser diff from the breakdown."} }
+    let groups = $entry.patch | split row "\n@@ " | enumerate | each {|g| (if $g.index == 0 { $g.item } else { $"@@ ($g.item)" }) | lines }
+    let matched = if $line != null {
+        $groups | where {|group|
+            let range = $group.0 | parse --regex '\+(?<start>\d+)(?:,(?<count>\d+))? @@' | get 0?
+            if $range == null { return false }
+            let start = $range.start | into int
+            let count = if ($range.count | is-empty) { 1 } else { $range.count | into int }
+            $line >= $start and $line < $start + $count
+        }
+    } else {
+        $groups
+    }
+    if ($matched | is-empty) { error make {msg: $"Line ($line) is outside the changed hunks in ($file)"} }
+    let before = $entry.previous_filename? | default $file
+    let patch = [$"diff --git a/($before) b/($file)" $"--- a/($before)" $"+++ b/($file)"] ++ ($matched | flatten)
+    let temp = ^mktemp -d | str trim
+    let path = $temp | path join review.patch
+    $patch | str join (char nl) | save $path
+    ^hunk patch --no-watch $path
 }

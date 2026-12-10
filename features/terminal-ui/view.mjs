@@ -1,9 +1,9 @@
 import console from "node:console";
 import { spawnSync } from "node:child_process";
-import { readFileSync, renameSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { defineCatalog, validateSpec } from "@json-render/core";
-import { runTui } from "@json-render/tui";
+import { runTui, standardComponents } from "@json-render/tui";
 import { standardComponentDefinitions as components } from "@json-render/tui/catalog";
 import { schema } from "@json-render/tui/schema";
 import { agentServer } from "tui/agent";
@@ -134,13 +134,40 @@ function readJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
-export function reviewKeys(openBreakdown) {
-  return ({ name, ctrl, alt, shift, alone, event }) => {
-    if (name !== "enter" || ctrl || alt || shift || !alone || event !== "press")
-      return false;
-    openBreakdown();
-    return true;
+export function reviewKeys(openBreakdown, inspect) {
+  return ({ name, text, ctrl, alt, shift, alone, event }) => {
+    if (ctrl || alt || shift || !alone || event !== "press") return false;
+    if (name === "enter") {
+      openBreakdown();
+      return true;
+    }
+    if (name === "char" && /^[1-9dv]$/.test(text) && inspect)
+      return inspect(text);
+    return false;
   };
+}
+
+// Keep the native table's scrolling, selection and mouse behaviour. Tint the
+// two fixed-width diffstat columns and reserve the review's navigation keys.
+function fileTable(context, keys) {
+  const { frame, rect } = context;
+  const offset = frame.focusables.length;
+  standardComponents.Table(context);
+  for (const focus of frame.focusables.slice(offset)) {
+    const original = focus.keys;
+    focus.keys = (key) => keys(key) || original(key);
+  }
+  const [added, removed] = context.node.props.columns.slice(-2);
+  const right = rect.x + rect.columns;
+  const split = right - removed.width;
+  const plus = frame.styles.style(frame.theme.success);
+  const minus = frame.styles.style(frame.theme.destructive);
+  for (let y = rect.y + 1; y < rect.y + rect.rows; y++) {
+    for (let x = Math.max(rect.x, split - 1 - added.width); x < right; x++) {
+      const at = y * frame.cells.columns + x;
+      frame.cells.styles[at] = x < split ? plus : minus;
+    }
+  }
 }
 
 async function main([command, first, second, third, ...extra]) {
@@ -177,26 +204,89 @@ async function main([command, first, second, third, ...extra]) {
       const breakdown = command === "review" && second ? resolve(second) : null;
       if (command === "review" && !breakdown) throw new Error(usage);
       const resultPath = breakdown ? third : second;
+      const manifest = breakdown && join(dirname(breakdown), "targets.json");
+      const targets =
+        manifest && existsSync(manifest) ? readJson(manifest) : null;
+      function inspect(key) {
+        if (!targets) return false;
+        const file = key === "d" ? app.session.getValue("/file") : undefined;
+        const branch = targets.branches[Number(key) - 1];
+        const path = file ?? branch?.file;
+        if (key !== "v" && (!path || !Object.hasOwn(targets.files, path)))
+          return false;
+        const link = branch?.url ?? targets.files[path] ?? targets.url;
+        const pane = process.env.WEZTERM_PANE;
+        const command =
+          key === "v"
+            ? ["gh-pr-diff", targets.url, "--tool", "diffview"]
+            : [
+                process.env.SYSINIT_PR_REVIEW_CLI || "pr-review",
+                "patch",
+                targets.url,
+                targets.base,
+                targets.head,
+                path,
+                ...(branch?.line ? [String(branch.line)] : []),
+              ];
+        const opened = pane
+          ? spawnSync(
+              "ty",
+              [
+                "pane",
+                "spawn",
+                pane,
+                "--direction",
+                "right",
+                "--percent",
+                "60",
+                "--",
+                ...command,
+              ],
+              { stdio: "ignore" },
+            )
+          : spawnSync(process.env.SYSINIT_TERMINAL_UI_OPEN, [link], {
+              stdio: "ignore",
+            });
+        if (opened.status !== 0)
+          app.session.setValue(
+            "/breakdownHint",
+            "Could not open diff: " + link,
+          );
+        return true;
+      }
+      const keys = breakdown
+        ? reviewKeys(() => {
+            const opener = process.env.SYSINIT_TERMINAL_UI_OPEN;
+            const opened =
+              opener &&
+              spawnSync(opener, [breakdown], {
+                stdio: "ignore",
+                timeout: 5000,
+              });
+            if (!opened || opened.status !== 0) {
+              app.session.setValue(
+                "/breakdownHint",
+                `Could not open the breakdown. File at ${breakdown}`,
+              );
+            }
+          }, inspect)
+        : undefined;
       const app = runTui({
         spec,
         actions,
         agent: agentServer({ name, allow: allowAgent(spec) }),
-        keys: breakdown
-          ? reviewKeys(() => {
-              const opener = process.env.SYSINIT_TERMINAL_UI_OPEN;
-              const opened =
-                opener &&
-                spawnSync(opener, [breakdown], {
-                  stdio: "ignore",
-                  timeout: 5000,
-                });
-              if (!opened || opened.status !== 0) {
-                app.session.setValue(
-                  "/breakdownHint",
-                  `Could not open the breakdown. File at ${breakdown}`,
-                );
-              }
-            })
+        keys,
+        components: targets
+          ? {
+              Table: (context) => {
+                if (
+                  context.node.key === "files" &&
+                  context.node.props.columns?.[1]?.label === "Added"
+                )
+                  fileTable(context, keys);
+                else standardComponents.Table(context);
+              },
+            }
           : undefined,
       });
       const { exitCode, result } = await app.done();
