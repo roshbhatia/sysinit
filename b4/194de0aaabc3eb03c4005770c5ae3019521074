@@ -1,0 +1,19 @@
+modules/home/programs/llm/harnesses/goose.nix
+  s_0d0aab2c3e0d0c::t_4209748259266a 106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b4194de0aaabc3eb03c4005770c5ae3019521074",
+  "prompts": {},
+  "sessions": {
+    "s_0d0aab2c3e0d0c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a4c1d201-1819-4159-96ba-1894cc8424d4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
