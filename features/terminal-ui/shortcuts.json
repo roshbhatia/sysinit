@@ -1,0 +1,10 @@
+[
+  {
+    "provider": "tui",
+    "name": "open",
+    "title": "Open Terminal UI",
+    "command": ["terminal-ui-present"],
+    "paneFlag": "--pane",
+    "pathPrompt": "Path to the terminal UI JSON spec"
+  }
+]

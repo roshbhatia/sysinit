@@ -17,9 +17,10 @@ metadata: {"sysinit-claude-disable-model-invocation":"true"}
    reviewer understand the change. Tie important claims to the inspected head
    and focus on verification points. Use existing review comments as context
    and route a request for new findings to the review workflow.
-3. Return the walkthrough in the conversation. If an interactive view is
-   requested, use the available local rendering workflow and verify the result
-   offline. Keep local artifacts outside tracked files and publishing flows.
+3. Return the walkthrough in the conversation. For an interactive WezTerm
+   walkthrough, use `generative-tui` to show the reading order and let the
+   user switch sections. Verify the rendered view offline. Keep local
+   artifacts outside tracked files and publishing flows.
 
 <!-- include: local-planning.md -->
 
