@@ -20,7 +20,7 @@ let
       args = [ ];
       gooseProvider = {
         name = "claude-acp";
-        model = "default";
+        model = "current";
       };
     };
 
