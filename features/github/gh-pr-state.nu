@@ -1,4 +1,5 @@
 const fields = 'url,state,isDraft,headRefOid,reviewDecision,mergeStateStatus,statusCheckRollup'
+const detail_fields = 'number,title,baseRefOid,changedFiles,files,mergedAt,mergeCommit'
 
 const threads_query = 'query($owner: String!, $repo: String!, $number: Int!, $endCursor: String) {
     repository(owner: $owner, name: $repo) {
@@ -11,7 +12,7 @@ const threads_query = 'query($owner: String!, $repo: String!, $number: Int!, $en
     }
 }'
 
-def --wrapped github [deadline: datetime, ...arguments: string] {
+export def --wrapped github [deadline: datetime, ...arguments: string] {
     let remaining = ([
         20sec
         ($deadline - (date now))
@@ -41,12 +42,13 @@ def parse-url [url: string] {
     | first
 }
 
-def inspect [url: string, deadline: datetime] {
+export def inspect [url: string, deadline: datetime, --details] {
     let target = parse-url $url
 
     if $target == null { error make {msg: 'Expected a canonical GitHub pull request URL'} }
 
-    let pr = github $deadline pr view $url --json $fields | from json
+    let requested_fields = if $details { $"($fields),($detail_fields)" } else { $fields }
+    let pr = github $deadline pr view $url --json $requested_fields | from json
 
     let unresolved = if $pr.state == OPEN {
         (github
@@ -92,7 +94,19 @@ def inspect [url: string, deadline: datetime] {
         ready: (
             $pr.state == OPEN and not $pr.isDraft and $pr.reviewDecision == APPROVED and $pr.mergeStateStatus == CLEAN and $unresolved == 0
         )
-    }
+    } | merge (if $details {
+        {
+            number: $pr.number
+            title: $pr.title
+            base: $pr.baseRefOid
+            changed_files: $pr.changedFiles
+            files: $pr.files
+            merged_at: $pr.mergedAt
+            merge_commit: $pr.mergeCommit?.oid?
+        }
+    } else {
+        {}
+    })
 }
 
 def snapshot [urls: list<string>, deadline?: datetime] {

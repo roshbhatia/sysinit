@@ -3,6 +3,7 @@ def --wrapped main [
     --cwd: path
     --fullscreen
     --wait: duration
+    --breakdown: path
     ...paths: string
 ] {
     let files = if $paths.0? == '--' {
@@ -33,7 +34,17 @@ def --wrapped main [
     }
     let result = ^mktemp -d | str trim | path join result.json
     let renderer = which terminal-ui | where type == external | first | get path
-    let opened = ^ty pane spawn $context.address --cwd $workspace ...$layout -- $renderer view $spec $result | from json --strict
+    let view = if $breakdown == null {
+        [view $spec $result]
+    } else {
+        [
+            review
+            $spec
+            ($breakdown | path expand --strict)
+            $result
+        ]
+    }
+    let opened = ^ty pane spawn $context.address --cwd $workspace ...$layout -- $renderer ...$view | from json --strict
     let response = {pane_id: $opened.pane_id, source_pane: $context.address, result: $result}
 
     if $wait == null { return ($response | to json --raw) }

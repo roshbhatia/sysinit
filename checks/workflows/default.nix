@@ -73,6 +73,17 @@ in
 
   pr-workflow = import ./pr-workflow.nix { inherit pkgs nuFunctions; };
 
+  pr-review = nuCheck {
+    name = "pr-review-test";
+    script = ./pr-review.nu;
+    arguments = [ pkgs.pr-review.src ];
+    inputs = [
+      pkgs.git
+      pkgs.jq
+      pkgs.terminal-ui
+    ];
+  };
+
   gh-dash-pr = nuCheck {
     name = "gh-dash-pr-test";
     script = ../lib/command-contracts.nu;
