@@ -1,0 +1,46 @@
+modules/home/programs/llm/skills/pr-walkthrough/SKILL.md
+  s_7ae5fca2c993c2::t_207426398b30e7 40-46
+features/review/pr-visual.nu
+  s_7ae5fca2c993c2::t_704e3a7226a717 1-8,11-13,16-41
+features/review/pr-breakdown.nu
+  s_7ae5fca2c993c2::t_207426398b30e7 26,28-29,31-41,64-66,72-82
+features/review/pr-review.nu
+  s_7ae5fca2c993c2::t_704e3a7226a717 2,91-94,97,134-143,159,254,266-269,289-292,294-295
+  s_7ae5fca2c993c2::t_207426398b30e7 260-265,271-277,282-286,293,297-300,314-320,335-337
+  s_7ae5fca2c993c2::t_f9ebc753163e6e 270,312-313,321-325,327-334,338-344
+features/review/README.md
+  s_7ae5fca2c993c2::t_207426398b30e7 51-73
+features/review/pr-review.nix
+  s_7ae5fca2c993c2::t_f9ebc753163e6e 8,38,45
+  s_7ae5fca2c993c2::t_704e3a7226a717 7,24,37
+checks/workflows/pr-review.nu
+  s_7ae5fca2c993c2::t_3e4706915a01b2 51,57-65,81-85,101
+features/terminal-ui/present.nu
+  s_baa22e76734483::t_8b4c1a81dd56a6 47-52
+features/terminal-ui/view.mjs
+  s_7ae5fca2c993c2::t_de29345881767c 3-4,6,137-146,150-172,207-273,278-289
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9e94263724ce220eb7b810b4240e6350b1301847",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_baa22e76734483": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2526f-fa26-7ff0-9610-3f103ecc90cf",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
