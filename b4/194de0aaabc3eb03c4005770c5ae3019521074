@@ -1,5 +1,6 @@
 modules/home/programs/llm/harnesses/goose.nix
   s_0d0aab2c3e0d0c::t_4209748259266a 106
+  s_0d0aab2c3e0d0c::t_4e1e3de4cf1c7a 106
 ---
 {
   "schema_version": "authorship/3.0.0",
