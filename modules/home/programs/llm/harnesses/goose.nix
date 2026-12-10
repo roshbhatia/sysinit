@@ -103,7 +103,7 @@ let
     GOOSE_CLI_BELL = true;
     GOOSE_CLI_MIN_PRIORITY = 0.0;
     GOOSE_CLI_THEME = "ansi";
-    GOOSE_SHOW_FULL_OUTPUT = true;
+    GOOSE_SHOW_FULL_OUTPUT = false;
     # Setting an editor opens it for every prompt unless ALWAYS is false; /edit opens it on demand.
     GOOSE_PROMPT_EDITOR = "nvim";
     GOOSE_PROMPT_EDITOR_ALWAYS = false;
