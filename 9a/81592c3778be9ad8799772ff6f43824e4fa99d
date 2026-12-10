@@ -1,0 +1,21 @@
+modules/darwin/home/firefox.nix
+  s_6e20631e451ca2::t_865f7976ad40c4 28-29,62
+  s_6e20631e451ca2::t_0e5c10c99a09fb 54-61,63-65,69,71-78
+  s_6e20631e451ca2::t_9f95bc2590cb10 66-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9a81592c3778be9ad8799772ff6f43824e4fa99d",
+  "prompts": {},
+  "sessions": {
+    "s_6e20631e451ca2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3674e701-835e-476c-bee1-cf5837feef2f",
+        "model": "unknown"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
