@@ -1,0 +1,32 @@
+modules/home/programs/llm/harnesses/goose.nix
+  s_174c1d348aa137::t_04d36f351a42bd 103,107-109
+  s_8ec85528d14857::t_8e858ecbfd535a 42,80,112,212,215-218
+  s_174c1d348aa137::t_53f268dda20263 104,106
+  s_174c1d348aa137::t_6d9540a41fdc3d 188,190
+modules/home/programs/llm/lib/acp.nix
+  s_8ec85528d14857::t_8e858ecbfd535a 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8eaee4e55f5d54af49be87faeaf72bb88da23683",
+  "prompts": {},
+  "sessions": {
+    "s_174c1d348aa137": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6ae4e00f-e990-4c54-8416-9feff9128b30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_8ec85528d14857": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c32a1617-c6b6-45d0-8c15-684e5161e710",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
