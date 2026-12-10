@@ -3,6 +3,8 @@
   lib,
   makeWrapper,
   nodejs_24,
+  stdenv,
+  xdg-utils,
 }:
 buildNpmPackage {
   pname = "sysinit-terminal-ui";
@@ -34,6 +36,9 @@ buildNpmPackage {
     mkdir -p "$out/lib/terminal-ui"
     cp -r node_modules view.mjs "$out/lib/terminal-ui/"
     makeWrapper ${lib.getExe nodejs_24} "$out/bin/terminal-ui" \
+      --set SYSINIT_TERMINAL_UI_OPEN ${
+        if stdenv.hostPlatform.isDarwin then "/usr/bin/open" else "${xdg-utils}/bin/xdg-open"
+      } \
       --add-flags "$out/lib/terminal-ui/view.mjs"
     runHook postInstall
   '';

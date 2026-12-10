@@ -10,6 +10,7 @@ def main [ty: path, focus: path, probe: path] {
         [leaf plan]
         [leaf review]
         [leaf branch]
+        [review pr]
         [tui open]
         [nvim review]
         [nvim last-turn]
@@ -21,7 +22,14 @@ def main [ty: path, focus: path, probe: path] {
     }
 
     let bin = mktemp --directory | path expand --strict
-    for command in [leaf-pane terminal-ui-present agent-diff ty ere] {
+    for command in [
+        leaf-pane
+        pr-review
+        terminal-ui-present
+        agent-diff
+        ty
+        ere
+    ] {
         let fixture = $bin | path join $command
         "#!/bin/sh\nprintf '%s\\n' \"$@\"\nexit \"${SHORTCUT_EXIT_CODE:-0}\"\n" | save $fixture
         chmod +x $fixture
@@ -31,6 +39,10 @@ def main [ty: path, focus: path, probe: path] {
         let plan = '/tmp/a plan $(literal).md'
         assert equal (^$ty shortcut leaf open --pane=42 -- $plan | lines) [open --pane=42 -- $plan]
         assert equal (^$ty shortcut leaf pr --pane=42 -- 123 | lines) [pr --pane=42 -- "123"]
+        let pr_url = 'https://github.com/example/another-repo/pull/123'
+        assert equal (^$ty shortcut review pr --pane=42 -- $pr_url --context $plan | lines) [
+            --beside --pane=42 $pr_url --context $plan
+        ]
         assert equal (^$ty shortcut tui open --pane=42 -- '/tmp/view spec.json' | lines) [--pane=42 -- '/tmp/view spec.json']
         let result = ^$ty shortcut leaf plan --pane=42 -- $plan | lines
         assert equal $result [plan --pane=42 -- $plan]

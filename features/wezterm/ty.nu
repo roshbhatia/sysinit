@@ -105,12 +105,20 @@ def shortcut [args: list<string>] {
         error make {msg: $"Shortcut ($provider) ($name) requires ($command) on PATH"}
     }
     let native = $args | skip 2
-    let invocation = if $native.0? == '--context' {
+    let arguments = if $native.0? == '--context' {
         if $native.1? == null { usage-error '--context requires a hex-encoded JSON object' }
         let context = $native.1 | decode hex | decode utf-8 | from json --strict
         (shortcut-context $entry $context) ++ ($native | skip 2)
     } else {
         $native
+    }
+    let separator = if $entry.forwardSeparator? == false {
+        $arguments | enumerate | where item == '--' | get 0.index?
+    }
+    let invocation = if $separator != null {
+        ($arguments | take $separator) ++ ($arguments | skip ($separator + 1))
+    } else {
+        $arguments
     }
     let pane_command = $entry.paneCommand?
     let payload = if $pane_command == null {

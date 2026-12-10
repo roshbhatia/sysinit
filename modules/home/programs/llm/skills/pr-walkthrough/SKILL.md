@@ -5,10 +5,11 @@ description: Review or walk through a pull request using changed entry points, o
 
 # PR walkthrough
 
-1. Resolve the exact base and head from Git or PR metadata. Use the matching
-   checkout, then load `review-change-groups` and read the changed code plus the
-   relevant callers and downstream owners. Use `review-call-graph` for a
-   supported language when call edges matter.
+1. Run `pr-review TARGET --json` with a PR URL, number, or checkout path for
+   the evidence and exact base and head. Add `--projection ci` when the PR
+   changes a GitHub Actions workflow. Use the matching checkout, then load
+   `review-change-groups` and read the changed code, callers, and downstream
+   owners. Use `review-call-graph` when call edges matter.
 2. Explain the affected behavior, the entry point, who owns state and decisions,
    and where the flow ends. When a graph helps, label calls, decisions that
    govern execution, and data dependencies. Use a small slice around the
@@ -17,9 +18,18 @@ description: Review or walk through a pull request using changed entry points, o
    and focus on verification points. Use existing review comments as context.
    For a review, lead with actionable findings and file references, then include
    the orientation in the same result. For a walkthrough, lead with the reading order.
-3. Return one review or walkthrough. If an interactive WezTerm view was
-   requested, use `generative-tui` to show its sections and verify it offline.
-   Keep local artifacts outside tracked files and publishing flows.
+3. Return one review or walkthrough. For a terminal view, write a private
+   JSON file with the reviewed `head` and a `breakdown` containing a
+   `summary` and optional `findings` and `steps` arrays of `{title, body}`.
+   Describe the behavior and where to verify it. Use steps to give the
+   reader a short reading order with file or symbol names. Include the
+   concrete issue and its effect in each finding. Put the same content
+   in the breakdown when using `generative-tui` for an optional custom
+   `view`. The CLI supplies fresh evidence under `state.review` and opens
+   the full breakdown in the default browser on Enter. Run
+   `pr-review URL --context FILE` or
+   `ty shortcut review pr -- URL --context FILE` for a split. Verify the
+   view and keep its artifacts outside publishing flows.
 4. Finish with a brief `progress` check-in covering what was reviewed, remaining
    verification, and the next action if one remains. Reuse the same check-in
    when the review is part of reporting a verified merge.

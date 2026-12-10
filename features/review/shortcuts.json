@@ -1,5 +1,14 @@
 [
   {
+    "provider": "review",
+    "name": "pr",
+    "title": "Open Pull Request Review",
+    "command": ["pr-review", "--beside"],
+    "paneFlag": "--pane",
+    "forwardSeparator": false,
+    "palette": false
+  },
+  {
     "provider": "leaf",
     "name": "open",
     "title": "Open Document in Leaf",

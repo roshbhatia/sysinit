@@ -206,6 +206,8 @@ in
     agent-sessions = (final.callPackage ../modules/home/programs/llm/runtime { }).sessionsScript;
   };
   agent-review-link = final.callPackage ../features/review/review-link.nix { };
+  github-projections = final.callPackage ../features/review/projections.nix { };
+  pr-review = final.callPackage ../features/review/pr-review.nix { };
   agent-workspace = final.callPackage ../features/workspace/package.nix { };
   sysinit-ty = final.callPackage ../features/wezterm/ty.nix { };
 

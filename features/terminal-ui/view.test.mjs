@@ -1,7 +1,30 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createTestTui } from "@json-render/tui";
-import { actions, allowAgent, picker, validate } from "./view.mjs";
+import { actions, allowAgent, picker, reviewKeys, validate } from "./view.mjs";
+
+test("Enter opens the configured breakdown while the review stays open", () => {
+  const spec = validate({
+    root: "sections",
+    elements: {
+      sections: {
+        type: "Tabs",
+        props: { items: [{ value: "notes", label: "Walkthrough" }] },
+        children: ["notes"],
+      },
+      notes: {
+        type: "ScrollArea",
+        props: { mode: "markdown", content: "Read the workflow." },
+        children: [],
+      },
+    },
+  });
+  let opens = 0;
+  const app = createTestTui({ spec, keys: reviewKeys(() => opens++) });
+  app.press("enter");
+  assert.equal(opens, 1);
+  assert.equal(app.session.outcome, null);
+});
 
 test("an agent filters a picker and a person selects the result", () => {
   const spec = validate(

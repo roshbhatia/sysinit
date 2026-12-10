@@ -1,5 +1,7 @@
 import console from "node:console";
+import { spawnSync } from "node:child_process";
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { defineCatalog, validateSpec } from "@json-render/core";
 import { runTui } from "@json-render/tui";
 import { standardComponentDefinitions as components } from "@json-render/tui/catalog";
@@ -124,6 +126,7 @@ const usage = `Usage:
   terminal-ui catalog
   terminal-ui check SPEC.json
   terminal-ui view SPEC.json [RESULT.json]
+  terminal-ui review SPEC.json BREAKDOWN.html [RESULT.json]
   terminal-ui picker TITLE ITEMS.json
   terminal-ui mcp`;
 
@@ -131,8 +134,18 @@ function readJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
-async function main([command, first, second, ...extra]) {
-  if (extra.length > 0) throw new Error(usage);
+export function reviewKeys(openBreakdown) {
+  return ({ name, ctrl, alt, shift, alone, event }) => {
+    if (name !== "enter" || ctrl || alt || shift || !alone || event !== "press")
+      return false;
+    openBreakdown();
+    return true;
+  };
+}
+
+async function main([command, first, second, third, ...extra]) {
+  if (extra.length > 0 || (third && command !== "review"))
+    throw new Error(usage);
   // The launcher and MCP process must resolve the same short Unix socket path.
   process.env.TMPDIR = "/tmp";
   const name = "sysinit-terminal-ui";
@@ -154,20 +167,41 @@ async function main([command, first, second, ...extra]) {
       if (!first || second) throw new Error(usage);
       validate(readJson(first));
       return;
-    case "view": {
+    case "view":
+    case "review": {
       if (!first) throw new Error(usage);
       const spec = validate(readJson(first));
       if (!process.stdin.isTTY || !process.stdout.isTTY) {
         throw new Error("Open this view in a terminal pane");
       }
+      const breakdown = command === "review" && second ? resolve(second) : null;
+      if (command === "review" && !breakdown) throw new Error(usage);
+      const resultPath = breakdown ? third : second;
       const app = runTui({
         spec,
         actions,
         agent: agentServer({ name, allow: allowAgent(spec) }),
+        keys: breakdown
+          ? reviewKeys(() => {
+              const opener = process.env.SYSINIT_TERMINAL_UI_OPEN;
+              const opened =
+                opener &&
+                spawnSync(opener, [breakdown], {
+                  stdio: "ignore",
+                  timeout: 5000,
+                });
+              if (!opened || opened.status !== 0) {
+                app.session.setValue(
+                  "/breakdownHint",
+                  `Could not open the breakdown. File at ${breakdown}`,
+                );
+              }
+            })
+          : undefined,
       });
       const { exitCode, result } = await app.done();
-      if (second) {
-        const pending = second + ".pending";
+      if (resultPath) {
+        const pending = resultPath + ".pending";
         writeFileSync(
           pending,
           JSON.stringify({ exitCode, result: result ?? null }) + "\n",
@@ -176,7 +210,7 @@ async function main([command, first, second, ...extra]) {
             flag: "wx",
           },
         );
-        renameSync(pending, second);
+        renameSync(pending, resultPath);
       }
       process.exit(exitCode);
       break;
