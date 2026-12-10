@@ -7,6 +7,10 @@ description: Show a visual status of the current task or named project. Use when
 
 Use the task already in the conversation or the supplied task ID. Anchor the view to the agreed outcome. Check the relevant evidence available now, such as a test result, PR head, deployed revision, or linked Taskwarrior record. A progress request is a read-only snapshot. If the user asks during ongoing work, show the snapshot and continue that work.
 
+After a verified PR merge or a completed PR walkthrough or review, use the
+same check-in to record the milestone, remaining validation or rollout, and
+the next action if work remains.
+
 Draw the smallest diagram that explains what can proceed. Name nodes after the actual components or handoffs. Give independent branches their own rows and join them at their real dependency. Label a required integration or rollout separately when its status differs from the components it connects. For a simple task, a single line is enough.
 
 Use aligned ASCII in a fenced text block by default. Use Mermaid when the surface renders it and a branching graph is easier to follow there. Put the status in words inside each node so the diagram works in monochrome. An arrow means the next item depends on the previous one. In a narrow pane, stack the stages vertically so lines do not wrap. For a large system, show the milestones on one screen and expand the active or blocked branch. Keep the same names, positions, and direction across updates where possible.

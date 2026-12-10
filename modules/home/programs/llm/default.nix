@@ -80,7 +80,7 @@ in
 {
   sysinit.llm.instructions.skillRoutes = lib.mkBefore [
     {
-      intent = "Show visual progress on the current task, its components, and the dependencies between them";
+      intent = "Show task progress or check in after a verified PR merge, walkthrough, or review";
       skills = [ "progress" ];
     }
     {
@@ -135,7 +135,7 @@ in
       skills = [ "resolve-merge-conflicts" ];
     }
     {
-      intent = "Walk a reviewer through a PR when requested";
+      intent = "Review or walk a reviewer through a pull request";
       skills = [ "pr-walkthrough" ];
     }
     {
