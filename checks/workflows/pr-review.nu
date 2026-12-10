@@ -96,6 +96,16 @@ terminal-ui check "$1" && jq -n --slurpfile spec "$1" --rawfile html "$breakdown
 
         let projection = ^nu --no-config-file $script $url --json --projection ci | from json --strict | get projection
         assert equal $projection.status unavailable
+        let multiple = $work | path join workflows.json
+        let workflows = ['.github/workflows/build.yml' '.github/workflows/deploy.yml']
+        $payload | update files ($workflows | each {|path| {path: $path, additions: 1, deletions: 0} }) | to json | save $multiple
+        with-env {REVIEW_DATA: $multiple} {
+            let ambiguous = ^nu --no-config-file $script $url --json --projection ci | from json | get projection
+            assert equal $ambiguous.status unavailable
+            assert equal $ambiguous.workflows $workflows
+            let invalid = ^nu --no-config-file $script $url --json --projection ci --workflow README.md | complete
+            assert ($invalid.exit_code != 0)
+        }
         let rendered = ^nu --no-config-file $script $url --pane 42 --cwd $checkout | from json --strict
         assert equal $rendered.elements.tabs.children [files checks]
         assert ($rendered.state.breakdownHint | str contains 'Enter  Open breakdown')

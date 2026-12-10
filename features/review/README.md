@@ -13,8 +13,7 @@ Files or Commits tab. A checkout path selects the PR for its current branch.
 With a PR number, the CLI uses the current checkout or the one given by
 `--repo`. GitHub CLI authentication supplies access to private repositories.
 
-`--projection ci` compares the first changed GitHub Actions workflow in path
-order against the PR merge base with GitHub Next Projections. It generates a
+`--projection ci` compares a changed GitHub Actions workflow against the PR merge base with GitHub Next Projections. If several workflows changed, select the relevant one with `--workflow PATH`. It generates a
 comparison JSON file, standalone HTML, and a PNG when a compatible browser
 can render it. Open the HTML in a browser or display a PNG in WezTerm with
 `wezterm imgcat /path/to/ci.png`. Set `PROJECTIONS_BROWSER` to a browser
