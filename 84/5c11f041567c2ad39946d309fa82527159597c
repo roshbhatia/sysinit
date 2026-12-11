@@ -1,0 +1,35 @@
+checks/desktop/url-routing.lua
+  s_7ae5fca2c993c2::t_45c9ea66ae062b 138,249
+checks/workflows/pr-workflow.nu
+  s_7ae5fca2c993c2::t_82d8f34d00caff 94,109
+features/github/gh-pr-diff.nu
+  s_7ae5fca2c993c2::t_f4c97e9178a088 64
+features/github/home.nix
+  s_7ae5fca2c993c2::t_8aa7191d4e91dc 63
+flake.lock
+  s_7ae5fca2c993c2::t_843a0eb7b803a7 1693-1694,1697
+modules/darwin/home/hammerspoon/url-providers/default.nix
+  s_7ae5fca2c993c2::t_1f1c31b6cb9b18 40
+modules/darwin/home/hammerspoon/url-routing.nix
+  s_7ae5fca2c993c2::t_deb04ffef0f01b 166
+modules/home/programs/llm/skills/local-workflows/references/pull-requests.md
+  s_7ae5fca2c993c2::t_ff6baecd778e4d 12
+modules/home/programs/llm/skills/review-change-groups/SKILL.md
+  s_7ae5fca2c993c2::t_c3402a0d8f7d72 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "845c11f041567c2ad39946d309fa82527159597c",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
