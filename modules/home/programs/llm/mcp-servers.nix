@@ -38,7 +38,7 @@
     browse = {
       command = lib.getExe pkgs.opencode-browse;
       args = [ "mcp" ];
-      description = "Use the shared Firefox profile for browser automation";
+      description = "Automate Firefox with Browse in a dedicated or user-selected profile";
     };
 
   };
