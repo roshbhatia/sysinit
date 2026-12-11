@@ -51,7 +51,7 @@ in
 
     llm.instructions.skillRoutes = [
       {
-        intent = "Inspect or interact with web pages in the shared Firefox profile using Browse";
+        intent = "Inspect or interact with web pages using Browse in Firefox";
         skills = [ "browse" ];
       }
       {
