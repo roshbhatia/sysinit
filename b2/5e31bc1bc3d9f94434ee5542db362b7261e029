@@ -1,0 +1,33 @@
+modules/home/programs/llm/computer-use.nix
+  s_7ae5fca2c993c2::t_bd8cfe1ca72f8d 54
+modules/home/programs/llm/mcp-servers.nix
+  s_7ae5fca2c993c2::t_bd8cfe1ca72f8d 41
+modules/home/programs/llm/skills/browse/SKILL.md
+  s_7ae5fca2c993c2::t_bd8cfe1ca72f8d 8-16,19,31-33,38-39
+  s_7ae5fca2c993c2::t_19b8b4b49f9b8f 35-37
+  s_69e4ab91cf70d4::t_3bab625e03ea23 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b25e31bc1bc3d9f94434ee5542db362b7261e029",
+  "prompts": {},
+  "sessions": {
+    "s_69e4ab91cf70d4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25295-0593-7470-b711-4bf8a0895b09",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
