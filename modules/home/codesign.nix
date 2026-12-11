@@ -26,6 +26,7 @@ let
         "@certFile@"
         "@signedBinDir@"
         "@identity@"
+        "@openssl@"
         "@stageCommands@"
       ]
       [
@@ -34,6 +35,7 @@ let
         (lib.escapeShellArg certFile)
         (lib.escapeShellArg signedBinDir)
         (lib.escapeShellArg paths.identity)
+        (lib.getExe pkgs.openssl)
         stageCommands
       ]
       (builtins.readFile ./codesign.sh.tmpl);
