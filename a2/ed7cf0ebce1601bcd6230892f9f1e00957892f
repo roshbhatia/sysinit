@@ -1,0 +1,35 @@
+checks/workflows/gh-pr-state.nu
+  s_7ae5fca2c993c2::t_83e94375041652 32,34,53-56
+features/github/gh-pr-state.nu
+  s_7ae5fca2c993c2::t_83e94375041652 7-10,12,57,74,76-86,88,97-98,100
+modules/home/programs/llm/skills/gh-stack/SKILL.md
+  s_6c739e7099a8fd::t_1ecaee13c03519 67-69
+modules/home/programs/llm/skills/local-workflows/references/pull-requests.md
+  s_6c739e7099a8fd::t_2418808677610e 16-33,36,39-50
+modules/home/programs/llm/skills/writing-pr-description/SKILL.md
+  s_6c739e7099a8fd::t_8dcaae13625d65 121-130
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a2ed7cf0ebce1601bcd6230892f9f1e00957892f",
+  "prompts": {},
+  "sessions": {
+    "s_6c739e7099a8fd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a251b6-2953-74b0-b343-a3b21a43d048",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
