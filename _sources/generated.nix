@@ -8,26 +8,26 @@
 {
   agent-desktop = {
     pname = "agent-desktop";
-    version = "1.3.1";
+    version = "1.4.1";
     src = fetchurl {
-      url = "https://github.com/vercel-labs/agent-desktop/releases/download/v1.3.1/agent-desktop-v1.3.1-aarch64-apple-darwin.tar.gz";
-      sha256 = "sha256-m3t8/HSJLqtGwshdbLfcSGO/jasKIiz8+4rkYExpyGw=";
+      url = "https://github.com/vercel-labs/agent-desktop/releases/download/v1.4.1/agent-desktop-v1.4.1-aarch64-apple-darwin.tar.gz";
+      sha256 = "sha256-KVTDnpXJCRCS86dCK+PJlssnICLcxOG75OuyJj9hwDg=";
     };
   };
   agent-desktop-aarch64-linux = {
     pname = "agent-desktop-aarch64-linux";
-    version = "1.3.1";
+    version = "1.4.1";
     src = fetchurl {
-      url = "https://github.com/vercel-labs/agent-desktop/releases/download/v1.3.1/agent-desktop-v1.3.1-aarch64-unknown-linux-gnu.tar.gz";
-      sha256 = "sha256-Q4mQpwP76xl3VZbDQcNwFDXoCtv6Gy9kuC/xdWfVVzs=";
+      url = "https://github.com/vercel-labs/agent-desktop/releases/download/v1.4.1/agent-desktop-v1.4.1-aarch64-unknown-linux-gnu.tar.gz";
+      sha256 = "sha256-8kn5/g7UAY7KUYA7ENWal9r5GHwYyG1rfTlbOffa3AY=";
     };
   };
   agent-desktop-x86_64-linux = {
     pname = "agent-desktop-x86_64-linux";
-    version = "1.3.1";
+    version = "1.4.1";
     src = fetchurl {
-      url = "https://github.com/vercel-labs/agent-desktop/releases/download/v1.3.1/agent-desktop-v1.3.1-x86_64-unknown-linux-gnu.tar.gz";
-      sha256 = "sha256-yne2t1A07rEuU33YwKTyo0JBGSU/OLfmvXm6DS/vEmQ=";
+      url = "https://github.com/vercel-labs/agent-desktop/releases/download/v1.4.1/agent-desktop-v1.4.1-x86_64-unknown-linux-gnu.tar.gz";
+      sha256 = "sha256-wj/k5LzFncN3VIKmI8c8eYTGKy+N0P/ewKkua+v/ZgU=";
     };
   };
   amp-acp = {
@@ -40,106 +40,106 @@
   };
   amp-cli = {
     pname = "amp-cli";
-    version = "0.0.1795968032-gdb44de";
+    version = "0.0.1797264054-g4f961c";
     src = fetchurl {
-      url = "https://static.ampcode.com/cli/0.0.1795968032-gdb44de/amp-darwin-arm64.gz";
-      sha256 = "sha256-amdcbY9GdeOVUN+s9+xkaXgvCZulbNzi8X7Zz1XNjNY=";
+      url = "https://static.ampcode.com/cli/0.0.1797264054-g4f961c/amp-darwin-arm64.gz";
+      sha256 = "sha256-XSLxz0t1z2X90AwoB0jiFsliCaH3sJCs6C9t01figTM=";
     };
   };
   amp-cli-aarch64-linux = {
     pname = "amp-cli-aarch64-linux";
-    version = "0.0.1795968032-gdb44de";
+    version = "0.0.1797264054-g4f961c";
     src = fetchurl {
-      url = "https://static.ampcode.com/cli/0.0.1795968032-gdb44de/amp-linux-arm64.gz";
-      sha256 = "sha256-XdP3yU/FqapBbOf2YAEbKHEZtLr9q3oFNvu6A77yLBU=";
+      url = "https://static.ampcode.com/cli/0.0.1797264054-g4f961c/amp-linux-arm64.gz";
+      sha256 = "sha256-oJUU03GVw03xYR6ez/FfI4WcK0A5dtEefU/aHiKgtK4=";
     };
   };
   amp-cli-x86_64-linux = {
     pname = "amp-cli-x86_64-linux";
-    version = "0.0.1795968032-gdb44de";
+    version = "0.0.1797264054-g4f961c";
     src = fetchurl {
-      url = "https://static.ampcode.com/cli/0.0.1795968032-gdb44de/amp-linux-x64-baseline.gz";
-      sha256 = "sha256-XuVl4W7JvYe7lmjoxMOYoPdYa4nOvZa9/74a0xiGuoM=";
+      url = "https://static.ampcode.com/cli/0.0.1797264054-g4f961c/amp-linux-x64-baseline.gz";
+      sha256 = "sha256-WvQGkXD9Yb/IHbrOriwICj26isTxKD6Oro4QMwl82EI=";
     };
   };
   devin-cli = {
     pname = "devin-cli";
-    version = "3000.14.30821";
+    version = "3000.17.16";
     src = fetchurl {
-      url = "https://static.devin.ai/cli/3000.14.30821/devin-3000.14.30821-aarch64-apple-darwin.tar.gz";
-      sha256 = "sha256-Ru8addi9hRZlF54Ta345rVl9PXkTuV1n/SuI6civAGE=";
+      url = "https://static.devin.ai/cli/3000.17.16/devin-3000.17.16-aarch64-apple-darwin.tar.gz";
+      sha256 = "sha256-CrqJJBNqXH7V64i36olh4QQzBhpOi0qmv4z526LKpU8=";
     };
   };
   devin-cli-aarch64-linux = {
     pname = "devin-cli-aarch64-linux";
-    version = "3000.14.30821";
+    version = "3000.17.16";
     src = fetchurl {
-      url = "https://static.devin.ai/cli/3000.14.30821/devin-3000.14.30821-aarch64-unknown-linux.tar.gz";
-      sha256 = "sha256-PeuK9rAmBg6XXtNxk24TmBgCDl3Fq7y6B83gOfRzpaU=";
+      url = "https://static.devin.ai/cli/3000.17.16/devin-3000.17.16-aarch64-unknown-linux.tar.gz";
+      sha256 = "sha256-HnnKXz7LfRIscB0m1d/WH6Q9HV6DHoPGcmxeKg+ZfN4=";
     };
   };
   devin-cli-x86_64-linux = {
     pname = "devin-cli-x86_64-linux";
-    version = "3000.14.30821";
+    version = "3000.17.16";
     src = fetchurl {
-      url = "https://static.devin.ai/cli/3000.14.30821/devin-3000.14.30821-x86_64-unknown-linux.tar.gz";
-      sha256 = "sha256-TcQ+PkOIus5g/iqoAQy7OZQC5ySJLXF1hFsc3vAOfds=";
+      url = "https://static.devin.ai/cli/3000.17.16/devin-3000.17.16-x86_64-unknown-linux.tar.gz";
+      sha256 = "sha256-XLoMLYBJSe+GT8aTPv1h/d/QtBP7xNZujJqWaJX2ufE=";
     };
   };
   git-ai = {
     pname = "git-ai";
-    version = "1.7.6";
+    version = "1.7.7";
     src = fetchurl {
-      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.6/git-ai-macos-arm64";
-      sha256 = "sha256-HUTES1SqxxcI6fzmOAR1UVhzJNjVitFYQb1Rdgl0hmc=";
+      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.7/git-ai-macos-arm64";
+      sha256 = "sha256-gy5H6hmftU991EnxmRtQF25nEFXAMEbjylJ+e7e+wmQ=";
     };
   };
   git-ai-aarch64-linux = {
     pname = "git-ai-aarch64-linux";
-    version = "1.7.6";
+    version = "1.7.7";
     src = fetchurl {
-      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.6/git-ai-linux-arm64";
-      sha256 = "sha256-Eyar1VR2Nua2spetea/JVeV+gjYe+sMg1PhgFHuVqHo=";
+      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.7/git-ai-linux-arm64";
+      sha256 = "sha256-fjODGDDmq99fBdAtOK6Y+uyZCrTZO39g3ZbHZNCyBRQ=";
     };
   };
   git-ai-x86_64-darwin = {
     pname = "git-ai-x86_64-darwin";
-    version = "1.7.6";
+    version = "1.7.7";
     src = fetchurl {
-      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.6/git-ai-macos-x64";
-      sha256 = "sha256-vBpQTpq7JZUZMTlUsPV8XKW3GSuMEREoLWtdld/hlVg=";
+      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.7/git-ai-macos-x64";
+      sha256 = "sha256-IQqcQtyvLi8UIFfVloEKjJ0A6ptVpnAPbwPd/nFHpnE=";
     };
   };
   git-ai-x86_64-linux = {
     pname = "git-ai-x86_64-linux";
-    version = "1.7.6";
+    version = "1.7.7";
     src = fetchurl {
-      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.6/git-ai-linux-x64";
-      sha256 = "sha256-9s2gy0PByaPWjn7+LXlXdoDqbzgsMb82ohYpBvk/bBw=";
+      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.7/git-ai-linux-x64";
+      sha256 = "sha256-0ksU5rTLJV6XnDAXRkvcxELK+eYdjuxAhbp4UJmcBwc=";
     };
   };
   github-copilot-cli-aarch64-darwin = {
     pname = "github-copilot-cli-aarch64-darwin";
-    version = "1.0.115";
+    version = "1.0.126";
     src = fetchurl {
-      url = "https://github.com/github/copilot-cli/releases/download/v1.0.115/github-copilot-1.0.115-darwin-arm64.tgz";
-      sha256 = "sha256-ft8Y7B3g/CFaXMbV6lGor6q+pWK5BgOOdl3NUkICcNM=";
+      url = "https://github.com/github/copilot-cli/releases/download/v1.0.126/github-copilot-1.0.126-darwin-arm64.tgz";
+      sha256 = "sha256-/2SHWuKcAZ3nuQQnyhAtTFVfDB+QZ700M46lSnn9VLc=";
     };
   };
   github-copilot-cli-aarch64-linux = {
     pname = "github-copilot-cli-aarch64-linux";
-    version = "1.0.115";
+    version = "1.0.126";
     src = fetchurl {
-      url = "https://github.com/github/copilot-cli/releases/download/v1.0.115/github-copilot-1.0.115-linux-arm64.tgz";
-      sha256 = "sha256-QQ2b3F0tZX+n5keVw+RpTSBpm31lC4tnsFotFdMr70M=";
+      url = "https://github.com/github/copilot-cli/releases/download/v1.0.126/github-copilot-1.0.126-linux-arm64.tgz";
+      sha256 = "sha256-QhHZ8JbsjXKPz5RloxE2a78s4vyL778hSW01iW7HsXg=";
     };
   };
   github-copilot-cli-x86_64-linux = {
     pname = "github-copilot-cli-x86_64-linux";
-    version = "1.0.115";
+    version = "1.0.126";
     src = fetchurl {
-      url = "https://github.com/github/copilot-cli/releases/download/v1.0.115/github-copilot-1.0.115-linux-x64.tgz";
-      sha256 = "sha256-5BhfqVgXdLlHkkFYOiXdv9MOkSlPSNI3knncBMC2Mmc=";
+      url = "https://github.com/github/copilot-cli/releases/download/v1.0.126/github-copilot-1.0.126-linux-x64.tgz";
+      sha256 = "sha256-eIidDl9ZmhjBSfmIRoA/9+0cV0bFlRFCgbw0OXwzLS8=";
     };
   };
   gomvp = {
@@ -155,82 +155,82 @@
   };
   goose-cli-bin = {
     pname = "goose-cli-bin";
-    version = "1.61.0";
+    version = "1.63.0";
     src = fetchurl {
-      url = "https://github.com/block/goose/releases/download/v1.61.0/goose-aarch64-apple-darwin.tar.gz";
-      sha256 = "sha256-2YzExi2tpciHgwVSvzmtwo2HmU2xqN1/nKe9YEQfOno=";
+      url = "https://github.com/block/goose/releases/download/v1.63.0/goose-aarch64-apple-darwin.tar.gz";
+      sha256 = "sha256-hTMTAkrLlDBiAyG53wErtN5/0R1iYU4blQEqhv5VY8o=";
     };
   };
   goose-cli-bin-aarch64-linux = {
     pname = "goose-cli-bin-aarch64-linux";
-    version = "1.61.0";
+    version = "1.63.0";
     src = fetchurl {
-      url = "https://github.com/block/goose/releases/download/v1.61.0/goose-aarch64-unknown-linux-gnu.tar.gz";
-      sha256 = "sha256-7Ay8tmdtzE0Tj6Eq1Lr+/buYnZdzTWKnvpFiHsh50/k=";
+      url = "https://github.com/block/goose/releases/download/v1.63.0/goose-aarch64-unknown-linux-gnu.tar.gz";
+      sha256 = "sha256-e4ZVUgVVK9kcF9XifFet/1tCAriBlKF3UAq1fF02OVg=";
     };
   };
   goose-cli-bin-x86_64-darwin = {
     pname = "goose-cli-bin-x86_64-darwin";
-    version = "1.61.0";
+    version = "1.63.0";
     src = fetchurl {
-      url = "https://github.com/block/goose/releases/download/v1.61.0/goose-x86_64-apple-darwin.tar.gz";
-      sha256 = "sha256-LxcP666htVPFglxvnsCKKfa0sjjTyBsL4yMdzk8iYDA=";
+      url = "https://github.com/block/goose/releases/download/v1.63.0/goose-x86_64-apple-darwin.tar.gz";
+      sha256 = "sha256-Yhk0LiZBQFeFBdjX5HWO0xC7Gi3NT+qAI+RFrCQqBfU=";
     };
   };
   goose-cli-bin-x86_64-linux = {
     pname = "goose-cli-bin-x86_64-linux";
-    version = "1.61.0";
+    version = "1.63.0";
     src = fetchurl {
-      url = "https://github.com/block/goose/releases/download/v1.61.0/goose-x86_64-unknown-linux-gnu.tar.gz";
-      sha256 = "sha256-RCvHzleeEvAbyXJSlURb/ErFDuSaATMaMYhKvW5Z97c=";
+      url = "https://github.com/block/goose/releases/download/v1.63.0/goose-x86_64-unknown-linux-gnu.tar.gz";
+      sha256 = "sha256-jRk+SOu13rn+jx8VG0kSfQTHz6jRdL65CEqwx+fwhC4=";
     };
   };
   goose-desktop = {
     pname = "goose-desktop";
-    version = "1.61.0";
+    version = "1.63.0";
     src = fetchurl {
-      url = "https://github.com/block/goose/releases/download/v1.61.0/Goose-darwin-arm64.zip";
-      sha256 = "sha256-uoixaRiAfr7EJIIoQupJjDkf+DBExFiH9YkDuSMrDSk=";
+      url = "https://github.com/block/goose/releases/download/v1.63.0/Goose-darwin-arm64.zip";
+      sha256 = "sha256-vwCi7ytL4uQoXJur6ohfyUNE3Sx2H9ru9l/7G1nhDNU=";
     };
   };
   goose-desktop-x86_64-darwin = {
     pname = "goose-desktop-x86_64-darwin";
-    version = "1.61.0";
+    version = "1.63.0";
     src = fetchurl {
-      url = "https://github.com/block/goose/releases/download/v1.61.0/Goose-darwin-x64.zip";
-      sha256 = "sha256-niz35J+U3B29ot4iw7cZJl6saqjrzVJkfyegjbPhBYw=";
+      url = "https://github.com/block/goose/releases/download/v1.63.0/Goose-darwin-x64.zip";
+      sha256 = "sha256-wfCxuOSKbZ49/yUbSn6eT156AZd9vHa/sZahYPpP1+U=";
     };
   };
   grok-build = {
     pname = "grok-build";
-    version = "2.0.15";
+    version = "2.0.21";
     src = fetchurl {
-      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.15-macos-aarch64";
-      sha256 = "sha256-B/mqC0BIwoh4iPVBm4CL18yBu2cjdyDzIIDKbtVu9BA=";
+      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.21-macos-aarch64";
+      sha256 = "sha256-xPkGiWlknysWJT79I3NI2T803QbU9CNCLnVvFJqGYuk=";
     };
   };
   grok-build-aarch64-linux = {
     pname = "grok-build-aarch64-linux";
-    version = "2.0.15";
+    version = "2.0.21";
     src = fetchurl {
-      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.15-linux-aarch64";
-      sha256 = "sha256-l6si1ET/OjDsesVN1RtS62r4vIZnkSLE1nC+SY79jrc=";
+      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.21-linux-aarch64";
+      sha256 = "sha256-jy8Ib/pwf3eA+GM/DvJSV9lj5B81OnaKDweXCRgNyCU=";
     };
   };
   grok-build-x86_64-darwin = {
     pname = "grok-build-x86_64-darwin";
-    version = "2.0.15";
+    version = "2.0.21";
     src = fetchurl {
-      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.15-macos-x86_64";
-      sha256 = "sha256-xeNXG1mKpdTEK5e+sVhHH5iITC6zYdx6/IMcwpIeFeo=";
+      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.21-macos-x86_64";
+      sha256 = "sha256-5Ww7eitR2Py/hYANWl2W0lVxj/Luq8u1i0guZD9iIAo=";
     };
   };
   grok-build-x86_64-linux = {
     pname = "grok-build-x86_64-linux";
-    version = "2.0.15";
+    version = "2.0.21";
     src = fetchurl {
-      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.15-linux-x86_64";
-      sha256 = "sha256-IP/gzmdkLY4kCS7A5j164MMQjIqvgE+SkGamP1g8988=";
+      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.21-linux-x86_64";
+      sha256 = "sha256-wuHg6bL9xz4iynULc5Zh6TfyNa5YE90sRUnDUPVbwIo=";
     };
   };
   hererocks = {
@@ -254,13 +254,13 @@
   };
   kubernetes-zeitgeist = {
     pname = "kubernetes-zeitgeist";
-    version = "v0.9.0";
+    version = "v0.11.0";
     src = fetchFromGitHub {
       owner = "kubernetes-sigs";
       repo = "zeitgeist";
-      rev = "v0.9.0";
+      rev = "v0.11.0";
       fetchSubmodules = false;
-      sha256 = "sha256-0OttcMgXb8dKyJUhROlGgyASXOzZ4+tyFxOHFCWuqtg=";
+      sha256 = "sha256-T13htmkTRNFMmhPAHcI82ZrqK5r4E/BmK5IySKHKC0M=";
     };
   };
   leaf = {
@@ -329,45 +329,45 @@
   };
   mermaid-ascii = {
     pname = "mermaid-ascii";
-    version = "1.6.1";
+    version = "1.6.2";
     src = fetchFromGitHub {
       owner = "AlexanderGrooff";
       repo = "mermaid-ascii";
-      rev = "1.6.1";
+      rev = "1.6.2";
       fetchSubmodules = false;
-      sha256 = "sha256-KYCJIgLwjJR5RM1AdGrV47UhFgpLqwro42E54pzhYWE=";
+      sha256 = "sha256-yZVQoQ9ynCIgHxRuG4FagdWkOtuxkRcF3/1NaMvQzvo=";
     };
   };
   pi-coding-agent = {
     pname = "pi-coding-agent";
-    version = "1.6.0";
+    version = "1.10.0";
     src = fetchurl {
-      url = "https://github.com/earendil-works/pi/releases/download/v1.6.0/pi-darwin-arm64.tar.gz";
-      sha256 = "sha256-ZCkoe3rpjXJuxXeBXRT9aA58WH6J7MUVO0oUXcStujM=";
+      url = "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-darwin-arm64.tar.gz";
+      sha256 = "sha256-9ismfD9aR7XPLFYPiDtZn1ML4XKeWjO030dp6bMrH48=";
     };
   };
   pi-coding-agent-aarch64-linux = {
     pname = "pi-coding-agent-aarch64-linux";
-    version = "1.6.0";
+    version = "1.10.0";
     src = fetchurl {
-      url = "https://github.com/earendil-works/pi/releases/download/v1.6.0/pi-linux-arm64.tar.gz";
-      sha256 = "sha256-VARUe5c5vlltUK5xQsUlNYmejn3Tenus6b5ZPgNVtGg=";
+      url = "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-linux-arm64.tar.gz";
+      sha256 = "sha256-ikgbOhZ/hEKBPiJjsfYCWplICsObHQL4QbRieosqqro=";
     };
   };
   pi-coding-agent-x86_64-darwin = {
     pname = "pi-coding-agent-x86_64-darwin";
-    version = "1.6.0";
+    version = "1.10.0";
     src = fetchurl {
-      url = "https://github.com/earendil-works/pi/releases/download/v1.6.0/pi-darwin-x64.tar.gz";
-      sha256 = "sha256-W2nNh8OwDnTM4tFJnfO3oexzYy8Rq/ZGltEQ8PTcQZI=";
+      url = "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-darwin-x64.tar.gz";
+      sha256 = "sha256-7wAhK7Y0f4HJwKsf3k0HupWP+yYHjgfmxiAqsZB/5OY=";
     };
   };
   pi-coding-agent-x86_64-linux = {
     pname = "pi-coding-agent-x86_64-linux";
-    version = "1.6.0";
+    version = "1.10.0";
     src = fetchurl {
-      url = "https://github.com/earendil-works/pi/releases/download/v1.6.0/pi-linux-x64.tar.gz";
-      sha256 = "sha256-73fb5DebO960JaHhuGL6PJFcJVAA3+SWXJju6WpXZdE=";
+      url = "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-linux-x64.tar.gz";
+      sha256 = "sha256-nTq2PIj5l0t0UmsgZZL1Cy725YWKUBbRdKAjSyimvYI=";
     };
   };
 }

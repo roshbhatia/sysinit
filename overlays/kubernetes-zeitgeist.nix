@@ -10,7 +10,7 @@ in
 
     inherit (sources) src;
 
-    vendorHash = "sha256-i+W21BGDh0GnbhgVwt38yryRpuPKonxUsgFSW/SSXVY=";
+    vendorHash = "sha256-qiv9Vb+rp2/HpI2/nnroA5HSiwngiWBsnjb7PD11Omc=";
 
     subPackages = [ "." ];
 
