@@ -62,10 +62,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    swayfx = {
-      url = "github:WillPower3309/swayfx";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # SwayFX's pinned libinput matches the scroll methods its IPC supports.
+    swayfx.url = "github:WillPower3309/swayfx";
 
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
