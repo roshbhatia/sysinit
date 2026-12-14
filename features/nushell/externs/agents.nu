@@ -1,12 +1,12 @@
 # Use the same catalog as the launcher, including registered harnesses absent from PATH.
 def agent-harnesses [] {
-  try {
-    ^agents list --all | complete | get stdout | from json --strict | each {|harness|
+    try {
+        ^agents list --all | complete | get stdout | from json --strict | each {|harness|
       {value: $harness.name, description: $harness.label}
     }
-  } catch {
-    []
-  }
+    } catch {
+        []
+    }
 }
 
 # Launch a harness, forwarding arguments unchanged.
@@ -56,11 +56,18 @@ export extern threads [
 ]
 
 def thread-output-styles [] {
-  [auto plain pretty json ndjson]
+    [auto plain pretty json ndjson]
 }
 
 def thread-search-harnesses [] {
-  [claude-code codex copilot opencode pi omp]
+    [
+        claude-code
+        codex
+        copilot
+        opencode
+        pi
+        omp
+    ]
 }
 
 # List captured threads; piping returns thread records.

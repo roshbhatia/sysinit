@@ -5,7 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     tailscale-nixpkgs.url = "github:NixOS/nixpkgs/d8b8a6de1fab544cd5e31a8b01558aff71cba89b";
     flake-parts = {
-      url = "github:hercules-ci/flake-parts/57928607ea566b5db3ad13af0e57e921e6b12381";
+      url = "github:hercules-ci/flake-parts/63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
     comin = {
@@ -14,7 +14,7 @@
     };
 
     theme-schemes = {
-      url = "github:tinted-theming/schemes/43dd14f6466a782bd57419fdfb5f398c74d6ac53";
+      url = "github:tinted-theming/schemes/6f92e2d42f1ecff784a7a7b2e1dc9da00a97b8b6";
       flake = false;
     };
 
@@ -78,7 +78,7 @@
     };
 
     ask = {
-      url = "github:roshbhatia/ask/cb859b1eb08f253e916106fda4fa92a68a941d75";
+      url = "github:roshbhatia/ask/f21aa596de6a592b66952a36661084bda73fbe9e";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -106,7 +106,7 @@
     };
 
     traces = {
-      url = "github:roshbhatia/traces/58abca561373a125f75a1e13ed34d2dd5568caad";
+      url = "github:roshbhatia/traces/84de868ec4ad38bf5c2cd812b56244e971ed3afa";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";

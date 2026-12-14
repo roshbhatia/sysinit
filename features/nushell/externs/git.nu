@@ -1,34 +1,36 @@
 def decode-status [] {
-  let entries = ($in | split row (char nul))
-  mut rows = []
-  mut offset = 0
-  while $offset < ($entries | length) {
-    let entry = $entries | get $offset
-    $offset += 1
-    if $entry == '' or ($entry | str starts-with '#') { continue }
-    let status = $entry | str substring 0..<2
-    let original = if ($status | str contains 'R') or ($status | str contains 'C') {
-      let source = $entries | get $offset
-      $offset += 1
-      $source
-    } else { null }
-    $rows = $rows | append {
+    let entries = $in | split row (char nul)
+    mut rows = []
+    mut offset = 0
+    while $offset < ($entries | length) {
+        let entry = $entries | get $offset
+        $offset += 1
+        if $entry == '' or ($entry | str starts-with '#') { continue }
+        let status = $entry | str substring 0..<2
+        let original = if ($status | str contains 'R') or ($status | str contains 'C') {
+            let source = $entries | get $offset
+            $offset += 1
+            $source
+        } else {
+            null
+        }
+        $rows = $rows | append {
       status: $status
       file: ($entry | str substring 3..)
       original_file: $original
     }
-  }
-  $rows
+    }
+    $rows
 }
 
 def decode-log [] {
-  let output = $in
-  if $output == '' { return [] }
-  $output
-  | split row (char nul)
-  | drop 1
-  | chunks 5
-  | each {|fields|
+    let output = $in
+    if $output == '' { return [] }
+    $output
+    | split row (char nul)
+    | drop 1
+    | chunks 5
+    | each {|fields|
     {
       hash: ($fields | get 0)
       short_hash: ($fields | get 1)
