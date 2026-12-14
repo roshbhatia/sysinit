@@ -1,0 +1,26 @@
+hack/test-update-flakes.nu
+  s_7ae5fca2c993c2::t_d404deea0e7982 106
+  s_7ae5fca2c993c2::t_c2cf0b7848d5c9 107-113
+hack/update-flakes.nu
+  s_7ae5fca2c993c2::t_c2cf0b7848d5c9 110-117,120
+flake/dev-shells.nix
+  s_7ae5fca2c993c2::t_dd90acdbb4f9cc 12,15
+hack/fixtures/update-flakes-command.nu
+  s_7ae5fca2c993c2::t_c2cf0b7848d5c9 39-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ac9a9421c9d4e9f2852cca2d9e02b82179167d83",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
