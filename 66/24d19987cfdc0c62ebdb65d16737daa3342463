@@ -1,0 +1,19 @@
+flake.nix
+  s_6c739e7099a8fd::t_04b2b269ac69db 135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6624d19987cfdc0c62ebdb65d16737daa3342463",
+  "prompts": {},
+  "sessions": {
+    "s_6c739e7099a8fd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a251b6-2953-74b0-b343-a3b21a43d048",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
