@@ -107,9 +107,17 @@ def main [--root: path, --group: string = all] {
                 $cache = $cache | upsert $key $replacement
             }
 
+            let candidate = $cache | get $key
+            if $kind == sha and $candidate != $pinned {
+                let comparison = github $'repos/($repository)/compare/($pinned)...($candidate)?per_page=1'
+                if $comparison.status != ahead {
+                    print --stderr $'Keeping ($repository) at ($pinned): default branch is ($comparison.status).'
+                    continue
+                }
+            }
             let query = $reference.query? | default ''
 
-            $text = $text | str replace --all $'github:($repository)/($pinned)($query)"' $'github:($repository)/($cache | get $key)($query)"'
+            $text = $text | str replace --all $'github:($repository)/($pinned)($query)"' $'github:($repository)/($candidate)($query)"'
         }
 
         $text | save --force $path

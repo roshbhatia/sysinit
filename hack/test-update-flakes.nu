@@ -103,6 +103,14 @@ def main [script: path, fixture: path] {
             assert equal (open --raw $outer) $'($core) "github:owner/tool/($updated)"'
             let calls = open --raw $log | lines | each { from json }
             assert equal ($calls | where command == nix | last 2 | get arguments) [[flake update nixpkgs] [flake update]]
+
+            for status in [behind diverged] {
+                $"($core) ($source)" | save --force $outer
+                with-env {UPDATE_FIXTURE_COMPARISON: $status} {
+                    ^$nu.current-exe --no-config-file $script --root $root --group sources
+                    assert equal (open --raw $outer) $'($core) ($source)'
+                }
+            }
         }
     } catch {|failure|
         rm --recursive --force $root

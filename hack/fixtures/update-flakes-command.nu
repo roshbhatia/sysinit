@@ -36,6 +36,10 @@ def --wrapped main [...arguments: string] {
             {name: v3.0.0-rc1}
             {name: v2.1.0}
         ]
+    } else if ($endpoint | str contains '/compare/') {
+        {
+            status: ($env.UPDATE_FIXTURE_COMPARISON? | default ahead)
+        }
     } else if ($endpoint | str ends-with '/commits/main') {
         {
             sha: ('b' | fill --width 40 --character b)

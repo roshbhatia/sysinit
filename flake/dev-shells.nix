@@ -9,8 +9,10 @@ in
     packages = [
       pkgs.gh
       pkgs.git
+      pkgs.nodejs_24
       pkgs.nushell
       pkgs.nvfetcher
+      pkgs.prefetch-npm-deps
     ];
   };
 
