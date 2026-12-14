@@ -118,6 +118,16 @@ reviewers, and submits. Never use these by default: `--draft`, `--fill` /
 `--web`. Never auto-submit (draft or ready) unless the user authorized submission within the current task scope.
 Keep that authorization valid across implementation and verification turns.
 
+## After submission
+
+Once GitHub returns a PR URL, run `gh-pr-state subscribe URL` and keep the
+subscription ID and expiry with the URL. For a web submission, confirm that the
+PR exists first. Skip this step for a body draft, an unopened web form, or a
+request to opt out. A subscription error leaves the submitted PR intact. Report
+the error and offer GitHub notifications or a status snapshot. A subscription
+alone starts no listener. Follow the pull request reference in
+`workflow-route-local` for live updates, review attribution, and merge blockers.
+
 ## Top-line: issue URL alone on line 1
 
 ```

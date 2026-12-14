@@ -13,33 +13,41 @@
 
 ## Observe a pull request
 
-Use `gh-pr-state URL...` for a fresh JSON snapshot. It reads GitHub PR state,
-checks and unresolved review conversations. Inspect each record's errors before
-using it as evidence. The ready flag is a conservative observation.
+Use `gh-pr-state URL...` for a fresh snapshot. For an open PR it includes the
+head, GitHub's review decision, each reviewer's latest opinion and reviewed
+commit, unresolved thread links, check rollup, and merge state. If
+`reviewers_complete` is false, verify a missing reviewer using the paginated
+review history. A review on an earlier commit may still count under branch
+protection. Give the reviewed commit when it differs from the current head.
+
+When asked why a PR cannot merge, identify the specific remaining work. Link
+the open conversation or requested changes. Inspect `gh pr checks URL --required`
+for gating CI. Report conflicts (`DIRTY`), a stale base (`BEHIND`), drafts, or
+an outstanding approval when GitHub reports them. For `BLOCKED` or `UNKNOWN`
+with no identified reason, say which requirement you could not verify. The
+local `ready` flag applies a conservative approval policy.
+
+After submission, `gh-pr-state subscribe URL` registers review, head, state,
+conflict, and completed check-suite events. GitHub reuses a matching subscription
+and expires it after 24 hours. Keep its ID when handing the PR to another session.
+For a requested live wait, run:
 
 ```sh
-gh-pr-state https://github.com/OWNER/REPO/pull/123
-gh-pr-state watch https://github.com/OWNER/REPO/pull/123 --until ready
-gh-pr-state watch https://github.com/OWNER/REPO/pull/123 --until closed --interval 1min --timeout 30min
+gh event listen --subscription ID --follow --timeout 30m
 ```
 
-Hand off the canonical URL and the requested outcome. Use the snapshot for
-an immediate answer, `watch --until ready` for readiness, or
-`watch --until closed` for a merge or closure. The watcher emits one
-newline-delimited JSON record per change and exits 8 when the deadline elapses.
-Report the final observed state and head, including whether a closed PR merged.
-Use a Taskwarrior
-UUID for the outcome and an explicit queued attempt if the wait must survive the
-session. Use `task-queue status` and the corresponding Pueue job log on resume.
+Read a snapshot when the listener attaches, on reconnect, and on relevant events.
+Events missed while disconnected are lost. Thread resolution alone emits none of
+these events. Refresh on a status request and before a merge. Finish the
+requested wait when its condition occurs or its deadline expires. Subscription
+registration by itself does not wake a closed agent session.
 
-```sh
-task-queue submit --task UUID -- gh-pr-state watch https://github.com/OWNER/REPO/pull/123
-```
-
-To follow only required CI, use `gh pr checks --required --watch`. When
-`gh event` is available and the account has preview access, its events can
-trigger a snapshot. Read current state when attaching or reconnecting, since
-missed events are not replayed.
+If this GitHub CLI or account cannot receive events, return the snapshot and
+the reason. GitHub participation notifications follow the user's notification
+settings. Use `gh-pr-state watch URL --until ready --timeout 30min` only when
+the user requests a bounded polling fallback. For a merge or closure use
+`--until closed`. Exit 8 means the deadline elapsed. A wait that must survive
+the session belongs to an explicitly requested queued task.
 
 Before an authorized merge, verify the head, required checks, any named
 reviewer's approval, unresolved conversations, and repository policy. Use

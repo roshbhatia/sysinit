@@ -64,6 +64,9 @@ Prepare the stack, show `gh stack view`, and let the owner submit. Same for
 Each layer's body is written with the `github-write-pr` skill. The bottom
 layer carries the issue URL; a layer above it does not repeat it.
 
+After submission, follow the post-submission step in `github-write-pr` for each
+new PR URL. Keep review and merge status per layer.
+
 ## Ordering a stack
 
 Bottom to top, each layer must stand on its own:

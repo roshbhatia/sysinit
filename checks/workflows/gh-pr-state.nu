@@ -23,8 +23,16 @@ def --wrapped main [...args: string] {
             } | to json --raw
         }
         api => {
-            [{data: {repository: {pullRequest: {reviewThreads: {
-                nodes: [{isResolved: ($env.GH_FIXTURE_RESOLVED? == "yes")} {isResolved: true}]
+            if "event-subscriptions" in $args {
+                if ($args | take 6) != [api --hostname github.com --method POST event-subscriptions] { exit 2 }
+                if ($args | where {|arg| $arg =~ "^event_types"} | uniq | length) != 5 { exit 3 }
+                {id: sample, resource_url: ($args.7 | str replace "resource_url=" ""), expires_at: tomorrow} | to json --raw | print
+                return
+            }
+            [{data: {repository: {pullRequest: {
+                latestOpinionatedReviews: {totalCount: 1, nodes: [{author: {login: reviewer}, state: APPROVED, commit: {oid: previous}, url: "https://example.org/review"}]}
+                reviewThreads: {
+                nodes: [{isResolved: ($env.GH_FIXTURE_RESOLVED? == "yes"), path: app.nu, comments: {nodes: [{url: "https://example.org/thread"}]}} {isResolved: true}]
             }}}}}] | to json --raw
         }
     }
@@ -33,11 +41,19 @@ def --wrapped main [...args: string] {
         ^chmod +x $gh
         let url = 'https://github.com/owner/repo/pull/1'
         with-env {PATH: ($env.PATH | prepend $root)} {
+            let subscription = ^$nu.current-exe --no-config-file $script subscribe $url | from json
+            assert equal $subscription.resource_url $url
+            assert equal $subscription.id sample
             let rows = ^$nu.current-exe --no-config-file $script $url invalid $url | from json
             assert equal ($rows | length) 2
+            assert ($rows.0.error? == null) ($rows.0.error? | default "")
             assert equal $rows.0.head abc123
             assert equal $rows.0.unresolved_threads 1
             assert equal $rows.0.ready false
+            assert equal $rows.0.reviewers.0.login reviewer
+            assert equal $rows.0.reviewers.0.commit previous
+            assert equal $rows.0.reviewers_complete true
+            assert equal $rows.0.conversations.0.url https://example.org/thread
             assert equal $rows.0.checks.0.state SUCCESS
             assert ($rows.1.error | str contains canonical)
 

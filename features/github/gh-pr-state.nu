@@ -4,8 +4,12 @@ const detail_fields = 'number,title,baseRefOid,changedFiles,files,mergedAt,merge
 const threads_query = 'query($owner: String!, $repo: String!, $number: Int!, $endCursor: String) {
     repository(owner: $owner, name: $repo) {
         pullRequest(number: $number) {
+            latestOpinionatedReviews(first: 100) {
+                nodes { author { login } state commit { oid } url }
+                totalCount
+            }
             reviewThreads(first: 100, after: $endCursor) {
-                nodes { isResolved }
+                nodes { isResolved path comments(first: 1) { nodes { url } } }
                 pageInfo { hasNextPage endCursor }
             }
         }
@@ -50,7 +54,7 @@ export def inspect [url: string, deadline: datetime, --details] {
     let requested_fields = if $details { $"($fields),($detail_fields)" } else { $fields }
     let pr = github $deadline pr view $url --json $requested_fields | from json
 
-    let unresolved = if $pr.state == OPEN {
+    let pages = if $pr.state == OPEN {
         (github
             $deadline
             api
@@ -67,11 +71,21 @@ export def inspect [url: string, deadline: datetime, --details] {
             $'number=($target.number)'
         )
         | from json
-        | each {|page| $page.data.repository.pullRequest.reviewThreads.nodes | where isResolved == false | length}
-        | math sum
+        | get data.repository.pullRequest
     } else {
-        0
+        []
     }
+    let threads = $pages | each {|page| $page.reviewThreads.nodes} | flatten | where isResolved == false
+    let opinions = $pages.0?.latestOpinionatedReviews?
+    let reviewers = $opinions.nodes? | default [] | each {|review|
+        {
+            login: $review.author?.login?
+            state: $review.state
+            commit: $review.commit?.oid?
+            url: $review.url
+        }
+    }
+    let unresolved = $threads | length
 
     {
         url: $pr.url
@@ -80,7 +94,10 @@ export def inspect [url: string, deadline: datetime, --details] {
         draft: $pr.isDraft
         review: $pr.reviewDecision
         merge_state: $pr.mergeStateStatus
+        reviewers: $reviewers
+        reviewers_complete: ($opinions != null and ($reviewers | length) == $opinions.totalCount?)
         unresolved_threads: $unresolved
+        conversations: ($threads | each {|thread| {path: $thread.path?, url: $thread.comments?.nodes?.0?.url?}})
         checks: ($pr.statusCheckRollup | each {|check|
             {
                 name: ($check.name? | default $check.context? | default '')
@@ -123,6 +140,31 @@ def main [...urls: string] {
     if ($urls | is-empty) { error make {msg: 'Pass one or more canonical GitHub PR URLs'} }
 
     snapshot $urls | to json --raw | print
+}
+
+# GitHub returns the existing subscription for the same PR and event types.
+def 'main subscribe' [url: string] {
+    if (parse-url $url) == null { error make {msg: 'Expected a canonical GitHub pull request URL'} }
+
+    let events = [review.submitted state.changed head.changed merge_conflict check_suite.status.changed]
+    | each {|kind| [--raw-field $'event_types[]=com.github.pull_request.($kind).v1']}
+    | flatten
+    (github
+        ((date now) + 20sec)
+        api
+        --hostname
+        github.com
+        --method
+        POST
+        event-subscriptions
+        --raw-field
+        $'resource_url=($url)'
+        ...$events
+    )
+    | from json
+    | select id resource_url expires_at
+    | to json --raw
+    | print
 }
 
 def 'main watch' [
