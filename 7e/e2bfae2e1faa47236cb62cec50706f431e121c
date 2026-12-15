@@ -1,0 +1,37 @@
+features/system-upgrade/common.nix
+  s_7ae5fca2c993c2::t_6bb5ba54a957b0 5
+_sources/generated.json
+  s_6c739e7099a8fd::t_9f2914bb28a707 71,73,75,86,88,90,101,103,105,116,118,120,131,133,135,146,148,150,161,163,165,176,178,180,191,193,195,206,208,210,221,223,225,236,238,240,251,253,255
+_sources/generated.nix
+  s_6c739e7099a8fd::t_c2e81a2dc8a782 43,45-46,51,53-54,59,61-62,67,69-70,75,77-78,83,85-86,91,93-94,99,101-102,107,109-110,115,117-118,123,125-126,131,133-134,139,141-142
+flake.lock
+  s_6c739e7099a8fd::t_907ce2f8960050 269-270,273,278,310-311,314,384-385,388,427-428,431,830-831,834,853-854,857,991-992,995,1014-1015,1018,1135-1136,1139,1189-1190,1193
+flake.nix
+  s_7ae5fca2c993c2::t_e958d7828c6713 12
+features/system-upgrade/comin-last-completed-deployment.patch
+  s_7ae5fca2c993c2::t_1c1957a6842f2b 3-6,12,18-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7ee2bfae2e1faa47236cb62cec50706f431e121c",
+  "prompts": {},
+  "sessions": {
+    "s_6c739e7099a8fd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a251b6-2953-74b0-b343-a3b21a43d048",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
