@@ -9,7 +9,7 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
     comin = {
-      url = "github:nlewo/comin/v0.14.0";
+      url = "github:nlewo/comin/v0.15.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

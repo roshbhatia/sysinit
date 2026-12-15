@@ -40,106 +40,106 @@
   };
   amp-cli = {
     pname = "amp-cli";
-    version = "0.0.1797264054-g4f961c";
+    version = "0.0.1797350443-g96fc4e";
     src = fetchurl {
-      url = "https://static.ampcode.com/cli/0.0.1797264054-g4f961c/amp-darwin-arm64.gz";
-      sha256 = "sha256-XSLxz0t1z2X90AwoB0jiFsliCaH3sJCs6C9t01figTM=";
+      url = "https://static.ampcode.com/cli/0.0.1797350443-g96fc4e/amp-darwin-arm64.gz";
+      sha256 = "sha256-l+7i1pDJnIbabkK8Rt0Wa9N2Y/nykZ/lNaPrT9IQH5E=";
     };
   };
   amp-cli-aarch64-linux = {
     pname = "amp-cli-aarch64-linux";
-    version = "0.0.1797264054-g4f961c";
+    version = "0.0.1797350443-g96fc4e";
     src = fetchurl {
-      url = "https://static.ampcode.com/cli/0.0.1797264054-g4f961c/amp-linux-arm64.gz";
-      sha256 = "sha256-oJUU03GVw03xYR6ez/FfI4WcK0A5dtEefU/aHiKgtK4=";
+      url = "https://static.ampcode.com/cli/0.0.1797350443-g96fc4e/amp-linux-arm64.gz";
+      sha256 = "sha256-vndcXqmfiAhCWgLJatoxsQhWVr8Ko8PsCbeAyr1eFMw=";
     };
   };
   amp-cli-x86_64-linux = {
     pname = "amp-cli-x86_64-linux";
-    version = "0.0.1797264054-g4f961c";
+    version = "0.0.1797350443-g96fc4e";
     src = fetchurl {
-      url = "https://static.ampcode.com/cli/0.0.1797264054-g4f961c/amp-linux-x64-baseline.gz";
-      sha256 = "sha256-WvQGkXD9Yb/IHbrOriwICj26isTxKD6Oro4QMwl82EI=";
+      url = "https://static.ampcode.com/cli/0.0.1797350443-g96fc4e/amp-linux-x64-baseline.gz";
+      sha256 = "sha256-U+RWYt6tKw6m2TrYuvjs4+eJriveACAXvB5U9h3ndpw=";
     };
   };
   devin-cli = {
     pname = "devin-cli";
-    version = "3000.17.16";
+    version = "3000.17.20";
     src = fetchurl {
-      url = "https://static.devin.ai/cli/3000.17.16/devin-3000.17.16-aarch64-apple-darwin.tar.gz";
-      sha256 = "sha256-CrqJJBNqXH7V64i36olh4QQzBhpOi0qmv4z526LKpU8=";
+      url = "https://static.devin.ai/cli/3000.17.20/devin-3000.17.20-aarch64-apple-darwin.tar.gz";
+      sha256 = "sha256-PT1eMfEj6qMfhWzU7u+k6/kkZCzMWK0Zm6LcOdgze84=";
     };
   };
   devin-cli-aarch64-linux = {
     pname = "devin-cli-aarch64-linux";
-    version = "3000.17.16";
+    version = "3000.17.20";
     src = fetchurl {
-      url = "https://static.devin.ai/cli/3000.17.16/devin-3000.17.16-aarch64-unknown-linux.tar.gz";
-      sha256 = "sha256-HnnKXz7LfRIscB0m1d/WH6Q9HV6DHoPGcmxeKg+ZfN4=";
+      url = "https://static.devin.ai/cli/3000.17.20/devin-3000.17.20-aarch64-unknown-linux.tar.gz";
+      sha256 = "sha256-XQKcZroSyHswD7O1sWNZWaGv3kIfLnkl0oV893CmMSU=";
     };
   };
   devin-cli-x86_64-linux = {
     pname = "devin-cli-x86_64-linux";
-    version = "3000.17.16";
+    version = "3000.17.20";
     src = fetchurl {
-      url = "https://static.devin.ai/cli/3000.17.16/devin-3000.17.16-x86_64-unknown-linux.tar.gz";
-      sha256 = "sha256-XLoMLYBJSe+GT8aTPv1h/d/QtBP7xNZujJqWaJX2ufE=";
+      url = "https://static.devin.ai/cli/3000.17.20/devin-3000.17.20-x86_64-unknown-linux.tar.gz";
+      sha256 = "sha256-p4dDoUaRkvTXR6a9pLIHgbhtHHggpPhQEuzLDhHt7Bg=";
     };
   };
   git-ai = {
     pname = "git-ai";
-    version = "1.7.7";
+    version = "1.7.8";
     src = fetchurl {
-      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.7/git-ai-macos-arm64";
-      sha256 = "sha256-gy5H6hmftU991EnxmRtQF25nEFXAMEbjylJ+e7e+wmQ=";
+      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.8/git-ai-macos-arm64";
+      sha256 = "sha256-sPeC4kMX0Mqf9BylNT4fx03wDp1yUGgBeLlXSi1Gaug=";
     };
   };
   git-ai-aarch64-linux = {
     pname = "git-ai-aarch64-linux";
-    version = "1.7.7";
+    version = "1.7.8";
     src = fetchurl {
-      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.7/git-ai-linux-arm64";
-      sha256 = "sha256-fjODGDDmq99fBdAtOK6Y+uyZCrTZO39g3ZbHZNCyBRQ=";
+      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.8/git-ai-linux-arm64";
+      sha256 = "sha256-7PrMGcd6+3WmIopc8eXacbYlEBYK1qp6+ZAWKSDZjfo=";
     };
   };
   git-ai-x86_64-darwin = {
     pname = "git-ai-x86_64-darwin";
-    version = "1.7.7";
+    version = "1.7.8";
     src = fetchurl {
-      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.7/git-ai-macos-x64";
-      sha256 = "sha256-IQqcQtyvLi8UIFfVloEKjJ0A6ptVpnAPbwPd/nFHpnE=";
+      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.8/git-ai-macos-x64";
+      sha256 = "sha256-MUBZpn6zmHs7DDQF0ryONt/VoqjnhL4rjGyuhKkZEGs=";
     };
   };
   git-ai-x86_64-linux = {
     pname = "git-ai-x86_64-linux";
-    version = "1.7.7";
+    version = "1.7.8";
     src = fetchurl {
-      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.7/git-ai-linux-x64";
-      sha256 = "sha256-0ksU5rTLJV6XnDAXRkvcxELK+eYdjuxAhbp4UJmcBwc=";
+      url = "https://github.com/git-ai-project/git-ai/releases/download/v1.7.8/git-ai-linux-x64";
+      sha256 = "sha256-20Q/7ZhcW+ZCftKrfT3CUYpEqg8p+V4/9vgvp5NgYdg=";
     };
   };
   github-copilot-cli-aarch64-darwin = {
     pname = "github-copilot-cli-aarch64-darwin";
-    version = "1.0.126";
+    version = "1.0.127";
     src = fetchurl {
-      url = "https://github.com/github/copilot-cli/releases/download/v1.0.126/github-copilot-1.0.126-darwin-arm64.tgz";
-      sha256 = "sha256-/2SHWuKcAZ3nuQQnyhAtTFVfDB+QZ700M46lSnn9VLc=";
+      url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/github-copilot-1.0.127-darwin-arm64.tgz";
+      sha256 = "sha256-nxjaw3A3eQf2LxlnCBEhItM/CWpYf/K7IL857RyAZzA=";
     };
   };
   github-copilot-cli-aarch64-linux = {
     pname = "github-copilot-cli-aarch64-linux";
-    version = "1.0.126";
+    version = "1.0.127";
     src = fetchurl {
-      url = "https://github.com/github/copilot-cli/releases/download/v1.0.126/github-copilot-1.0.126-linux-arm64.tgz";
-      sha256 = "sha256-QhHZ8JbsjXKPz5RloxE2a78s4vyL778hSW01iW7HsXg=";
+      url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/github-copilot-1.0.127-linux-arm64.tgz";
+      sha256 = "sha256-PUBnvmd0D+RKF3FheXKqxBswgn6vdjkV5xqEO6Yj2uM=";
     };
   };
   github-copilot-cli-x86_64-linux = {
     pname = "github-copilot-cli-x86_64-linux";
-    version = "1.0.126";
+    version = "1.0.127";
     src = fetchurl {
-      url = "https://github.com/github/copilot-cli/releases/download/v1.0.126/github-copilot-1.0.126-linux-x64.tgz";
-      sha256 = "sha256-eIidDl9ZmhjBSfmIRoA/9+0cV0bFlRFCgbw0OXwzLS8=";
+      url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/github-copilot-1.0.127-linux-x64.tgz";
+      sha256 = "sha256-3s/4uxmbFBXI33/48ycSz5tmBhUJIUTxZ54gsd9ngrI=";
     };
   };
   gomvp = {

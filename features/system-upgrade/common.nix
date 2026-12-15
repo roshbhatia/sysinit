@@ -2,7 +2,7 @@
 
 {
   services.comin = {
-    # Comin 0.14.0 can mistake a revert for a duplicate of the penultimate deployment.
+    # Only a completed, successful deployment can suppress a later request.
     package = inputs.comin.packages.${pkgs.stdenv.hostPlatform.system}.comin.overrideAttrs (old: {
       patches = (old.patches or [ ]) ++ [ ./comin-last-completed-deployment.patch ];
     });
