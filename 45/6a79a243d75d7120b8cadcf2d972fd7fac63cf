@@ -1,0 +1,35 @@
+modules/darwin/keybindings.nix
+  s_7ae5fca2c993c2::t_67374fa0364762 28,33,85
+  s_7ae5fca2c993c2::t_7850d6662e7a27 86-91
+checks/agents/harness-settings.nix
+  s_7ae5fca2c993c2::t_67374fa0364762 12-15,72-77
+features/hex/home.nix
+  s_7ae5fca2c993c2::t_67374fa0364762 1-38
+features/hex/settings.nix
+  s_7ae5fca2c993c2::t_67374fa0364762 1,5-8
+  s_7ae5fca2c993c2::t_7850d6662e7a27 2-4
+features/hex/shortcuts.nix
+  s_7ae5fca2c993c2::t_26e342885b35fa 2-3
+modules/home/programs/default.nix
+  s_7ae5fca2c993c2::t_26e342885b35fa 72
+features/module-exports.nix
+  s_7ae5fca2c993c2::t_26e342885b35fa 15
+features/hex/default.nix
+  s_7ae5fca2c993c2::t_26e342885b35fa 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "456a79a243d75d7120b8cadcf2d972fd7fac63cf",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
