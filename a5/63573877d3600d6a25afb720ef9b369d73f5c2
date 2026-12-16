@@ -1,0 +1,66 @@
+features/wezterm/devbox/provider.nu
+  s_7ae5fca2c993c2::t_9d9fc180533981 24-28,46,61,72
+overlays/namespace-devbox.nix
+  s_7ae5fca2c993c2::t_a626283821d93c 1-48
+checks/workflows/devbox-picker.nu
+  s_7ae5fca2c993c2::t_1e81b10231304b 1-10,12-32,35-40,44-47
+  s_7ae5fca2c993c2::t_9d9fc180533981 11,33-34,41-43
+features/wezterm/devbox/default.nix
+  s_7ae5fca2c993c2::t_59939ac655ecc0 6-9
+checks/workflows/default.nix
+  s_7ae5fca2c993c2::t_1e81b10231304b 19-24
+checks/editor/diff-pane.nu
+  s_7ae5fca2c993c2::t_4552e13416ff95 134,174,199-200,204,212
+checks/fixtures/review-tools.nu
+  s_7ae5fca2c993c2::t_4dac15c741c6c2 100,110
+features/cli/ere.nix
+  s_7ae5fca2c993c2::t_fb5143767bb9e3 206
+features/review/pr-review-pane.nu
+  s_7ae5fca2c993c2::t_516e44f29f8add 1,18
+features/ssh/client.nix
+  s_7ae5fca2c993c2::t_3fd50b06f56cad 4
+features/terminal-ui/present.nu
+  s_7ae5fca2c993c2::t_9f3921e66543a6 47
+features/wezterm/ty.nu
+  s_7ae5fca2c993c2::t_084aea079419af 447,482-497,499,779
+flake.nix
+  s_7ae5fca2c993c2::t_eaa95975bc1202 102,135,137
+flake/packages.nix
+  s_7ae5fca2c993c2::t_044b6cb0b981f5 13
+modules/home/programs/llm/skills/ere-runner/SKILL.md
+  s_7ae5fca2c993c2::t_30869092fc1e77 56-65
+overlays/default.nix
+  s_7ae5fca2c993c2::t_2d06bf1335a6b2 71
+overlays/sysinit-gotools.nix
+  s_7ae5fca2c993c2::t_18d643f3736ee1 26-28
+pkgs/task-board/center.go
+  s_7ae5fca2c993c2::t_c74489fd04b7cf 629-633,690,710,728-731,734,739,741,752-754
+pkgs/task-board/center_test.go
+  s_7ae5fca2c993c2::t_93c6c8d5131f4f 26,31-34,37,39,463-499
+pkgs/task-board/center_view.go
+  s_7ae5fca2c993c2::t_53faeb5e8f3b54 125,213-217,383,388-389
+checks/workflows/ty.nu
+  s_7ae5fca2c993c2::t_b54074b75b7572 31,276,304-310
+features/review/open.nu
+  s_7ae5fca2c993c2::t_9339434d3ed7ce 337,556-561,592-593,595,605,615,629
+features/wezterm/home.nix
+  s_7ae5fca2c993c2::t_9041d5b6497839 92,134-136,215-219
+flake.lock
+  s_7ae5fca2c993c2::t_fb88460aea26e4 405-406,409,415,1730-1731,1734,1740,2068-2069,2072,2079
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a563573877d3600d6a25afb720ef9b369d73f5c2",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
