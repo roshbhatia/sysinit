@@ -1,0 +1,37 @@
+flake.nix
+  s_58a95a8abf8598::t_6e5c93a85c6bf6 101
+checks/agents/skill-routing-cases.json
+  s_58a95a8abf8598::t_a754ad47255245 2-16
+flake.lock
+  s_58a95a8abf8598::t_3cb1c6a4c2cab0 1552-1553,1556,1562
+modules/home/programs/llm/computer-use.nix
+  s_58a95a8abf8598::t_7b9837e8bc7760 59
+modules/home/programs/llm/lib/instructions.nix
+  s_58a95a8abf8598::t_bd1d29f13d30ca 105
+modules/home/programs/llm/skills/calldiff/SKILL.md
+  s_58a95a8abf8598::t_046563bbfbb916 3,141-142
+modules/home/programs/llm/skills/conductor/SKILL.md
+  s_58a95a8abf8598::t_821cd612fdb9cf 3
+modules/home/programs/llm/skills/inspect-agent-traces/SKILL.md
+  s_58a95a8abf8598::t_d0e7a44b269818 3
+modules/home/programs/llm/skills/local-workflows/SKILL.md
+  s_58a95a8abf8598::t_d508e224894a25 28
+modules/home/programs/llm/workflow-tools.nix
+  s_58a95a8abf8598::t_cdf7c0636180ed 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "11c3120334c574da678e9264c491a9b2b25ed094",
+  "prompts": {},
+  "sessions": {
+    "s_58a95a8abf8598": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28039-1ab6-7880-bdd0-4286aa3cea2f",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
