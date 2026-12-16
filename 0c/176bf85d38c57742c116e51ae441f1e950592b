@@ -1,0 +1,27 @@
+modules/darwin/home/hammerspoon/default.nix
+  s_ed0ade9c1bbadf::t_7b9d08a15f777e 79
+modules/darwin/home/hammerspoon/lua/sysinit/pkg/url_routing.lua
+  s_ed0ade9c1bbadf::t_7b9d08a15f777e 118,120,129,133-169,172-177
+modules/darwin/home/hammerspoon/url-routing.nix
+  s_ed0ade9c1bbadf::t_7b9d08a15f777e 221
+checks/desktop/url-routing.lua
+  s_ed0ade9c1bbadf::t_d5a919843a99cf 9-26,48-50,76-78,117-118,235,238-245,249-254,258,298,301,321,344,353,372-405,445
+modules/darwin/home/hammerspoon/command-palette-terminal-source.patch
+  s_ed0ade9c1bbadf::t_955527318ea1c6 11-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0c176bf85d38c57742c116e51ae441f1e950592b",
+  "prompts": {},
+  "sessions": {
+    "s_ed0ade9c1bbadf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28114-5cf9-7bd2-bf3f-9797b1cf020c",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
