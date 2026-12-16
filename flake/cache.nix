@@ -54,7 +54,6 @@ let
     "amp-cli"
     "amp-acp"
     "acp-amp"
-    "conductor-cli"
     "git-ai-gate"
     "agent-notes"
     "seshy-picker"

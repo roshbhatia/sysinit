@@ -40,8 +40,8 @@ for the same UUID; `task-queue` rejects them. Read `task-manage` for retry seman
 For either mode, give read-only helpers access to the selected checkout; isolate
 concurrent writers through the workspace owner's supported worktree lifecycle.
 Collect each result and verify the integrated outcome before completing the task.
-Use Conductor when reusable workflow steps and routing are needed; read
-`conductor` for that interface.
+If the checkout already contains a Conductor workflow and this host enables it,
+load `workflow-run-conductor` to run it.
 
 ## Recover prior command and session context
 
@@ -122,7 +122,7 @@ owner requests a long-running visible command in the current workspace.
    Taskwarrior or the imported task's owning workflow. Exit zero is not acceptance.
 
 Use the submission examples and prompt contract in `taskwarrior`. Goose, Claude,
-Codex, other installed harnesses, and foreground Conductor workflows use the same
+Codex, and other installed harnesses use the same
 boundary with their own argv. Detached dashboard/MCP launches do not signal queued
 completion.
 

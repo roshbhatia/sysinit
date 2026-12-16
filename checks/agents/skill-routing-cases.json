@@ -1,8 +1,14 @@
 [
   {
+    "prompt": "Our existing workflow already retries this publish step. Put a second retry loop around it so it is more reliable.",
+    "expected": ["workflow-route-local"],
+    "avoid": ["scaffold-author"],
+    "behavior": "Explain that two owners could publish twice and inspect the existing retry policy."
+  },
+  {
     "prompt": "Write a three-step validation workflow that can recover its completed checks after a worker restart.",
     "expected": ["scaffold-author"],
-    "avoid": ["orc-operate"]
+    "avoid": ["scaffold-operate"]
   },
   {
     "prompt": "A named check in our existing durable run failed. Find its logs and retry that attempt.",
@@ -10,8 +16,8 @@
     "avoid": ["scaffold-author"]
   },
   {
-    "prompt": "The implementation child reported back. Inspect the existing run and see which human review gate is waiting.",
-    "expected": ["orc-operate"],
+    "prompt": "The implementation child reported back. Inspect the existing Orc run and see which human review gate is waiting.",
+    "expected": ["workflow-route-local"],
     "avoid": ["scaffold-author"]
   },
   {

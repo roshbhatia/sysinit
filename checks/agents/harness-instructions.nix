@@ -23,10 +23,9 @@ let
     text:
     lib.all (tool: lib.hasInfix tool text) [
       "Scaffold"
-      "Orc"
       "Ere"
     ]
-    && !(lib.hasInfix "ORC_" text);
+    && !(lib.hasInfix "Orc" text || lib.hasInfix "ORC_" text);
   style = instructions.outputStyle;
   hasStyleOnce = text: builtins.length (lib.splitString style.rules text) == 2;
   claudeStyle = home.home.file.".claude/output-styles/${style.name}.md".text;

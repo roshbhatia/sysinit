@@ -17,7 +17,6 @@ let
   routedTools = [
     "scaffold-author"
     "scaffold-operate"
-    "orc-operate"
   ];
   sources = lib.mapAttrsToList (_: skill: {
     name = skill.sourceName;

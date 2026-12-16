@@ -41,7 +41,9 @@ let
 
     Reserve questions for missing decisions that materially change the outcome, including taste and product choices.
     Ask one decision at a time, give a recommendation, and use the harness's question tool when available.
-    State a supported objection when the requested approach would cause a problem.
+    If a requested or default tool would add a concrete problem without helping the task,
+    say what would go wrong and use the simpler path when it meets the same goal.
+    If the alternative changes the result the user asked for, explain the tradeoff and ask.
 
     Keep approval valid for the work it covers.
     Delegate when authorized and when separate context or execution helps. Give the {{agent}} the user's exact authorization and scope.
@@ -100,8 +102,8 @@ let
         Bounded delegates use the supplied task and return evidence without taking over
         its lifecycle. Delegation and queue selection do not grant authorization.
         Choose the tool from the task even when the user gives no tool name. Run a one-off check directly.
-        Use Scaffold for named steps that need recovery across restarts, Orc for authorized agent assignments
-        with reports or review gates, Ere for a persistent runner, and `agents` for an existing conversation.
+        Use Scaffold on the control-plane host when named steps need recovery across restarts.
+        Use Ere for a persistent runner and `agents` to inspect or resume an existing conversation.
         Reuse the existing run or session. Queue a command only when its scheduling needs a separate attempt.
       '';
     in
