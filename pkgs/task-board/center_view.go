@@ -385,8 +385,8 @@ func (m center) View() string {
 			}
 		}
 		footer = "↑↓ Scroll    ? Keys"
-	} else if row := m.selected(); row != nil && row.attachable() {
-		primary = "Enter Attach  ·  d Details"
+	} else if row := m.selected(); row != nil && row.primaryTerminal() != "" {
+		primary = "Enter " + row.primaryTerminal() + "  ·  d Details"
 	} else if row := m.selected(); row != nil {
 		if actions := m.actions(*row, m.data.findTask(row.TaskID)); len(actions) > 0 {
 			primary += "  ·  " + actions[0].key + " " + actions[0].title

@@ -214,6 +214,7 @@ in
         providers = [
           {
             name = "devbox";
+            key = "^";
             palette_title = "Namespace: browse terminals";
             manifest = toString (import ./devbox { inherit pkgs lib; });
           }

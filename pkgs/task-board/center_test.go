@@ -187,6 +187,34 @@ func TestCenterHandoffRequiresExactTurn(t *testing.T) {
 	}
 }
 
+func TestProviderTerminalSelection(t *testing.T) {
+	manifest := provider.Manifest{
+		Version: provider.Version, Name: "test", Description: "Terminal test",
+		Command: []string{"/bin/sh", "-c", `
+			IFS= read -r request
+			case "$request" in *'"id":"box-one/attach"'*) ;; *) exit 7 ;; esac
+			printf '%s\n' '{"version":"provider/v1","kind":"result","requestId":"agent-center","status":"ok","output":["/bin/echo","two words"]}'
+		`},
+		Actions: map[string]provider.Action{"agent-center.terminal": {Description: "Open terminal"}},
+	}
+	row := centerRow{ID: "one", Status: "saved", Host: "demo", source: &manifest}
+	row.Terminal.Attach, row.Terminal.Resume = "box-one/attach", "box-one/resume"
+	m := newCenter("", "", false)
+	m.data.rows = []centerRow{row}
+	_, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	if cmd == nil {
+		t.Fatal("Enter did not resolve the selected provider target")
+	}
+	if args, ok := cmd().(centerTerminal); !ok || !slices.Equal(args, []string{"/bin/echo", "two words"}) {
+		t.Fatalf("unexpected provider terminal argv: %v", args)
+	}
+	m.data.rows[0].Terminal.Attach = ""
+	next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	if cmd != nil || !next.(center).detail {
+		t.Fatal("Enter on a stopped box should open details")
+	}
+}
+
 func TestCenterUsesProviderProtocol(t *testing.T) {
 	manifest := provider.Manifest{
 		Version: provider.Version, Name: "fixture", Description: "Fixture transcript provider",

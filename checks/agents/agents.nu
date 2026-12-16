@@ -37,7 +37,7 @@ def --wrapped main [...args: string] {
     {args: $args, cwd: $env.PWD} | to json --raw
 }'
 
-        for command in [fixture-pi fixture-codex threads task-board] {
+        for command in [fixture-pi fixture-codex threads task-board ere] {
             $fixture | str replace NU $nu.current-exe | save ($bin | path join $command)
 
             chmod +x ($bin | path join $command)
@@ -156,6 +156,9 @@ def --wrapped main [...args: string] {
 
             let center = ^$nu.current-exe --no-config-file $script center | from json --strict
             assert equal $center.args [--center]
+            assert equal (^$nu.current-exe -n $script | from json).args [--center]
+            assert equal (^$nu.current-exe -n $script devbox | from json).args [devbox attach]
+            assert equal (^$nu.current-exe -n $script devbox resume demo codex abc | from json).args [devbox resume demo codex abc]
             assert equal $center.cwd $worktree
             let remote_center = ^$nu.current-exe --no-config-file $script center --host arrakis | from json --strict
             assert equal $remote_center.args [--center --host arrakis]

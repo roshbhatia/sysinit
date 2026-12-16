@@ -8,9 +8,11 @@ const usage = 'Usage: agents [HARNESS [ARGS...]]
        agents info [HARNESS] [--json]
        agents attention [--json | --focus ADDRESS] [HOST...]
        agents center [--host HOST]
+       agents launch
+       agents devbox [ERE DEVBOX ARGS...]
        agents threads [ARGS...]
 
-Run without arguments to choose an installed harness or a captured conversation.
+Run without arguments to review sessions. Use agents launch to choose a harness.
 Harness arguments pass through unchanged. Use info --json for scripts.'
 
 def launch-choices [--all] {
@@ -88,6 +90,23 @@ def "main center" [--host: string] {
     exec task-board --center ...$target
 }
 
+def --wrapped "main devbox" [...args: string] {
+    if ($args | is-empty) { exec ere devbox attach }
+    exec ere devbox ...$args
+}
+
+def "main launch" [] {
+    let installed = launch-choices | select label command
+    let entries = if (which threads | where type == external | is-not-empty) {
+        $installed | append {label: 'Captured conversations', command: threads}
+    } else {
+        $installed
+    }
+    if ($entries | is-empty) { error make {msg: 'No registered agent commands or threads command are on PATH.'} }
+    let agent = $entries | input list --fuzzy --display label 'Choose an agent or conversation:'
+    if $agent != null { exec $agent.command }
+}
+
 def --wrapped main [name?: string, ...args: string] {
     if $name in [help -h --help] {
         print $usage
@@ -95,29 +114,8 @@ def --wrapped main [name?: string, ...args: string] {
         return
     }
 
-    let choices = launch-choices --all
-
-    let agent = if $name == null {
-        let installed = $choices | where available | select label command
-
-        let entries = if (which threads | where type == external | is-not-empty) {
-            $installed | append {label: 'Captured conversations', command: threads}
-        } else {
-            $installed
-        }
-
-        if ($entries | is-empty) { error make {msg: 'No registered agent commands or threads command are on PATH.'} }
-
-        $entries | input list --fuzzy --display label 'Choose an agent or conversation:'
-    } else {
-        let selected = select-harness $choices $name
-
-        if not $selected.available { error make {msg: $"Agent command ($selected.command) is unavailable on PATH."} }
-
-        $selected
-    }
-
-    if $agent != null {
-        exec $agent.command ...$args
-    }
+    if $name == null { exec task-board --center }
+    let selected = select-harness (launch-choices --all) $name
+    if not $selected.available { error make {msg: $"Agent command ($selected.command) is unavailable on PATH."} }
+    exec $selected.command ...$args
 }

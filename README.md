@@ -105,8 +105,12 @@ uses its working-directory session list. Use `--json` for scripts and
 `threads` and `agents threads` open the same picker for the current folder
 and its subfolders. Add `--all` to include sessions from other folders.
 
-Run `agents center` in the current terminal to see sessions from this machine
-and the configured WezTerm hosts. Use `agents center --host arrakis` to start
+Run `agents` or `agents center` in the current terminal to see local sessions,
+configured WezTerm hosts, and Namespace Devboxes. Use `agents launch` for the
+harness chooser or `agents HARNESS` to start one directly.
+In the WezTerm session switcher (Cmd+S), press `^` for Namespace or `$` for
+Seshy worktrees. In a shell, `agents devbox` opens Namespace's terminal picker
+and `agents devbox list` lists boxes. Use `agents center --host arrakis` to start
 on one machine and `@` to change the machine filter. To open it beside the
 originating pane, use **Open Agent Command Center** in the WezTerm palette
 or run `ty shortcut agents center`. Both views use the current session as
@@ -120,7 +124,10 @@ context. Leaf and Reviewr use the shared preview placement rules.
 - `Tab` cycles through All, Work, Personal, and Unclassified. Use `r` for a
   fresh snapshot. Drag the divider to resize the preview. In narrow panes
   the preview sits below the list, and the divider moves up and down.
-- `Enter` opens details for the selected row and `Esc` returns to the list.
+- `Enter` attaches to a live pane, opens a provider terminal, or shows details
+  for a saved session. Use `d` for details and `Esc` to return to the list.
+  A Namespace row reports the VM state. Attach requires a running box.
+  Press `s` on a saved agent thread to explicitly resume it on its owning box.
   The preview shows the request, latest reply, and latest tool from the current
   turn. A session waiting for input puts its question or permission request first. Press `?` for keys
   and actions available on that session. Details show recent messages
@@ -163,6 +170,12 @@ Providers that accept replies declare `agent-center.send`, which receives
 `session_id` and `text` and acknowledges delivery with an OK result.
 The UI supports the statuses `waiting`, `working`, `done`, `saved`, and
 `offline`.
+
+A terminal provider may return a `terminal` record with opaque action IDs for
+`attach`, `resume`, or `browse`. The center sends the selected ID to
+`agent-center.terminal`. The provider checks the current target and returns an
+argument vector. The center runs it in the foreground and regains the terminal
+when it exits.
 
 ## Ere on Arrakis
 

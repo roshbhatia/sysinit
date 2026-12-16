@@ -9,7 +9,7 @@ def agent-harnesses [] {
     }
 }
 
-# Launch a harness, forwarding arguments unchanged.
+# Review sessions or launch a named harness.
 export extern agents [
   harness?: string@agent-harnesses
   --help(-h)
@@ -45,6 +45,13 @@ export extern "agents center" [
   --host: string                  # Start with sessions from one configured machine
   --help(-h)
 ]
+
+# Choose an installed harness or a captured conversation.
+export extern "agents launch" []
+
+# Browse Namespace terminals or pass arguments to Ere's Devbox CLI.
+@complete external
+export extern "agents devbox" [...args: string]
 
 # Pick a captured thread in the current folder, then resume, fork, or inspect it.
 @complete external

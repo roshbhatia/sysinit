@@ -18,7 +18,15 @@ pkgs.writeText "devbox-picker.json" (
     command = [ (lib.getExe command) ];
     defaults.timeout = "15s";
     actions =
-      lib.genAttrs [ "provider.validate" "picker.describe" "picker.list" "picker.open" ]
+      lib.genAttrs
+        [
+          "provider.validate"
+          "picker.describe"
+          "picker.list"
+          "picker.open"
+          "agent-center.discover"
+          "agent-center.terminal"
+        ]
         (description: {
           inherit description;
         });

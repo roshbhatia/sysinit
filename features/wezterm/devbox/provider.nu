@@ -28,15 +28,34 @@ def respond [request: record, ere: path] {
         }
         let state = $boxes | where {|box| $box.name == $target.box or $box.id == $target.box } | get -o 0.state | default unknown
         let attach = if ($target.thread? | is-empty) { [devbox attach -- $target.box $target.session] } else { [devbox attach --agent $target.agent -- $target.box $target.thread] }
-        let items = [{id: $'attach-($key)', label: $label, title: $'Attach · ($label) · ($state)', state: $state, args: $attach}]
+        let items = [{id: $'attach-($key)', label: $label, title: $'Attach · ($label) · ($state)', state: $state, args: $attach, host: $target.box, agent: ($target.agent? | default ''), thread: ($target.thread? | default ''), resume: (if ($target.thread? | is-not-empty) { $'resume-($key)' } else { '' })}]
         if ($target.thread? | is-empty) { return $items }
         $items | append {id: $'resume-($key)', label: $label, title: $'Resume ($target.agent) · ($label)', state: resume, args: [devbox resume -- $target.box $target.agent $target.thread]}
     } | flatten
     let choices = $choices ++ ($boxes | each {|box|
-        {id: $'box-($box.id)', label: $box.name, title: $'($box.name) · ($box.state)', state: $box.state, args: [devbox attach -- $box.id]}
+        {id: $'box-($box.id)', label: $box.name, title: $'($box.name) · ($box.state)', state: $box.state, host: $box.name, args: [devbox attach -- $box.id]}
     })
     let choices = $choices | append {id: browse, label: 'Browse Devboxes', title: 'Browse Namespace terminals', state: browse, args: [devbox attach]}
     match $request.capability {
+        agent-center.discover => {
+            $choices | where state != resume | each {|choice|
+                {
+                    id: $choice.id
+                    title: (if $choice.state == browse { $choice.title } else { $choice.label })
+                    host: ($choice.host? | default 'Namespace')
+                    workspace: ($choice.host? | default '')
+                    agent: ($choice.agent? | default '')
+                    session_id: ($choice.thread? | default '')
+                    status: (if $choice.state == browse { 'available' } else { 'saved' })
+                    reason: (if $choice.state == browse { 'Select a Namespace terminal' } else { $'Devbox ($choice.state)' })
+                    terminal: {
+                        attach: (if $choice.state == running { $choice.id } else { '' })
+                        browse: (if $choice.state == browse { $choice.id } else { '' })
+                        resume: ($choice.resume? | default '')
+                    }
+                }
+            }
+        }
         picker.list => {
             {
                 items: ($choices | each {|choice|
@@ -44,13 +63,14 @@ def respond [request: record, ere: path] {
             })
             }
         }
-        picker.open => {
+        picker.open | agent-center.terminal => {
             let choice = $choices | where id == $request.input.id | first
-            if $choice.state == stopped {
+            if $choice.state in [stopped unknown] {
                 error make {
-                    msg: 'This Devbox is stopped. Select Resume for a saved agent or start the box explicitly.'
+                    msg: $'Devbox state: ($choice.state). Select Resume for a saved agent or start the box explicitly.'
                 }
             }
+            if $request.capability == 'agent-center.terminal' { return ([$ere] ++ $choice.args) }
             {
                 kind: spawn
                 label: $'Namespace · ($choice.label)'

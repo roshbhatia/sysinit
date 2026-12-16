@@ -46,12 +46,17 @@ type centerRow struct {
 	SessionID    string `json:"session_id"`
 	Review       string `json:"review_url"`
 	Plan         string `json:"plan"`
-	remote       bool
-	messages     int
-	capture      string
-	lastReply    string
-	saved        string
-	source       *provider.Manifest
+	Terminal     struct {
+		Attach string `json:"attach"`
+		Browse string `json:"browse"`
+		Resume string `json:"resume"`
+	} `json:"terminal"`
+	remote    bool
+	messages  int
+	capture   string
+	lastReply string
+	saved     string
+	source    *provider.Manifest
 }
 
 type centerHost struct {

@@ -35,9 +35,18 @@ def main [script: path] {
         assert ($attach.search | str ends-with stopped)
         assert equal (do $request picker.open $attach.id).status error
         assert equal (do $request picker.open stale).status error
+        let rows = (do $request agent-center.discover '').output
+        let thread = $rows | where session_id == abc | first
+        assert equal $thread.terminal.attach ''
+        assert equal $thread.reason 'Devbox stopped'
+        assert equal (do $request agent-center.terminal $thread.terminal.resume).output [$ere devbox resume -- demo codex abc]
+        assert equal (do $request agent-center.terminal $attach.id).status error
+        assert equal (do $request agent-center.terminal browse).output [$ere devbox attach]
         with-env {INSTANCES: '[{"labels":{"devbox.id":"vm1"}}]'} {
             let item = (do $request picker.open $attach.id).output
             assert equal $item.command [$ere devbox attach --agent codex -- demo abc]
+            let live = (do $request agent-center.discover '').output | where session_id == abc | first
+            assert equal (do $request agent-center.terminal $live.terminal.attach).output $item.command
             let terminal = (do $request picker.open ($attachments | last).id).output
             assert equal $terminal.command [$ere devbox attach -- demo codex-abc]
             assert ($terminal.label != $item.label)

@@ -1,5 +1,6 @@
 {
   config,
+  options,
   lib,
   pkgs,
   ...
@@ -105,6 +106,9 @@ in
   };
   config = lib.mkMerge [
     {
+      sysinit.tasks.commandCenter.providers = lib.optionalAttrs (options.sysinit ? ere) {
+        "devbox.json" = import ../wezterm/devbox { inherit lib pkgs; };
+      };
       home.packages = [
         pkgs.taskwarrior-tui-private
         pkgs.task-board

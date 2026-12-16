@@ -68,6 +68,7 @@ type center struct {
 
 type centerLoaded centerData
 type centerMessage struct{ text string }
+type centerTerminal []string
 
 var centerScopes = []string{"all", "work", "personal", "unclassified"}
 
@@ -210,7 +211,7 @@ func centerRank(status string) int {
 		return 0
 	case "working", "queued":
 		return 1
-	case "Review":
+	case "Review", "available":
 		return 2
 	case "done":
 		return 3
@@ -436,6 +437,8 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.SetWindowTitle(m.title)
 		}
 		return m, nil
+	case centerTerminal:
+		return m, tea.ExecProcess(exec.Command(msg[0], msg[1:]...), centerProcessResult)
 	case centerDocument:
 		file, err := os.CreateTemp("", "agent-center-*.md")
 		if err != nil {
@@ -628,7 +631,7 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 				m.updateInspector()
 			case "enter", "d":
 				if row := m.selected(); row != nil {
-					if msg.String() == "enter" && row.attachable() {
+					if msg.String() == "enter" && row.primaryTerminal() != "" {
 						return m.activate("l")
 					}
 					m.detail = true
@@ -729,6 +732,38 @@ func (row centerRow) attachable() bool {
 	return row.Status != "offline" && row.Status != "saved" && paneAddress.MatchString(row.Address) && (row.Host == "local" || hostAlias.MatchString(row.Host))
 }
 
+func (row centerRow) hasTerminalProvider() bool {
+	if row.source == nil {
+		return false
+	}
+	_, ok := row.source.Actions["agent-center.terminal"]
+	return ok
+}
+
+func (row centerRow) primaryTerminal() string {
+	if row.attachable() || (row.hasTerminalProvider() && row.Terminal.Attach != "") {
+		return "Attach"
+	}
+	if row.hasTerminalProvider() && row.Terminal.Browse != "" {
+		return "Browse"
+	}
+	return ""
+}
+
+func (row centerRow) openTerminal(id string) tea.Cmd {
+	return func() tea.Msg {
+		data, err := invokeCenterProvider(*row.source, "terminal", map[string]string{"id": id})
+		if err != nil {
+			return centerMessage{err.Error()}
+		}
+		var argv centerTerminal
+		if err := json.Unmarshal(data, &argv); err != nil || len(argv) == 0 || argv[0] == "" {
+			return centerMessage{"Provider returned an invalid terminal command."}
+		}
+		return argv
+	}
+}
+
 func (m center) actions(row centerRow, c *card) []centerAction {
 	var actions []centerAction
 	if row.attachable() {
@@ -737,6 +772,15 @@ func (m center) actions(row centerRow, c *card) []centerAction {
 			args = append(args, row.Host)
 		}
 		actions = append(actions, centerAction{"l", "Attach", execCenter("agents", args...)})
+	} else if row.hasTerminalProvider() {
+		if row.Terminal.Attach != "" {
+			actions = append(actions, centerAction{"l", "Attach", row.openTerminal(row.Terminal.Attach)})
+		} else if row.Terminal.Browse != "" {
+			actions = append(actions, centerAction{"l", "Browse", row.openTerminal(row.Terminal.Browse)})
+		}
+		if row.Terminal.Resume != "" {
+			actions = append(actions, centerAction{"s", "Resume saved session", row.openTerminal(row.Terminal.Resume)})
+		}
 	}
 	if !row.attachable() && row.saved != "" {
 		actions = append(actions, centerAction{"s", "Resume saved session", execCenter("agent-workspace", "resume", row.saved)})
