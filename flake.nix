@@ -98,7 +98,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    scaffold.url = "github:roshbhatia/scaffold/7825c10029cd5ef637e7ce2e484a0fc64100d800";
+    scaffold.url = "github:roshbhatia/scaffold/06ae3aa705616dbfa86735126c820b1baab9b031";
 
     ere = {
       url = "github:roshbhatia/ere/dd96a384b736ac20665aa54f53330e71b764b0c4";
