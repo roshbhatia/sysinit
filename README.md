@@ -150,8 +150,8 @@ Run `agents` or `agents center` in the current terminal to see local sessions,
 configured WezTerm hosts, and Namespace Devboxes. Use `agents launch` for the
 harness chooser or `agents HARNESS` to start one directly.
 In the WezTerm session switcher (Cmd+S), press `^` for Namespace or `$` for
-Seshy worktrees. In a shell, `agents devbox` opens Namespace's terminal picker
-and `agents devbox list` lists boxes. Run `agents providers` to check which
+Seshy worktrees. In a shell, `ere devbox attach` opens Namespace's terminal picker
+and `ere devbox list` lists boxes. Run `agents providers` to check which
 provider manifests the center can read and which actions each supports.
 Use `agents center --host arrakis` to start
 on one machine and `@` to change the machine filter. To open it beside the

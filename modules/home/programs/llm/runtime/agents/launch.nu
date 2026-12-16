@@ -20,7 +20,6 @@ const usage = 'Usage: agents [HARNESS [ARGS...]]
        agents control HARNESS ACTION [--preview] [--allow-host-control]
        agents launch
        agents providers
-       agents devbox [ERE DEVBOX ARGS...]
        agents threads [ARGS...]
 
 Run without arguments to review sessions. Use agents launch to choose a harness.
