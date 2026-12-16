@@ -35,6 +35,9 @@ def --wrapped main [...args: string] {
         print "fixture-pi 1.2.3"
         return
     }
+    if "session.list" in $args {
+        return ({data: [{id: untitled, location: {directory: $env.PWD}, time: {updated: 1764601200000}}]} | to json --raw)
+    }
     if "session.get" in $args {
         return ({data: {id: session-1, title: "Fixture session", location: {directory: $env.PWD}, time: {updated: 1764601200000}}} | to json --raw)
     }
@@ -254,6 +257,10 @@ def --wrapped main [...args: string] {
                 assert ($ambiguous.exit_code != 0)
                 assert ($ambiguous.stderr | str contains 'existing session')
             }
+
+            let inventory = ^$nu.current-exe -n $script native-index --harness pi | from json
+            assert equal $inventory.errors []
+            assert equal $inventory.sessions.0.title untitled
 
             let exact = ^$nu.current-exe -n $script native-index --harness pi --id session-1 | from json
             assert equal ($exact.sessions | get id) [session-1]

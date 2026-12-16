@@ -3,6 +3,15 @@ def remote-mux [host: string, command: string] {
     ^timeout 8s ssh -o BatchMode=yes -o ConnectTimeout=3 -- $host $"sh -c '($command)'" | complete
 }
 
+# Headless callers have no pane socket. Use the same managed mux for
+# discovery, address generation and any subsequent pane operation.
+def --env select-local-mux [] {
+    let socket = $env.HOME | path join .local state wezterm mux.sock
+    if ($env.WEZTERM_UNIX_SOCKET? | is-empty) and ($socket | path type) == socket {
+        $env.WEZTERM_UNIX_SOCKET = $socket
+    }
+}
+
 def snapshot [host: string] {
     let outputs = if $host == local {
         let report = try { (^agent-sessions | complete).stdout } catch { '' }
@@ -60,6 +69,7 @@ def current-pane [selected: record, checkout?: string] {
 }
 
 def use-pane [selected: record, checkout?: string, --read] {
+    select-local-mux
     let address = $selected.address?
     if $address == null or $address !~ '^pane:[0-9a-f]{64}:\d+$' {
         error make {msg: 'That agent pane has no live mux address.'}
@@ -97,6 +107,7 @@ def use-pane [selected: record, checkout?: string, --read] {
 }
 
 export def report [...hosts: string] {
+    select-local-mux
     let snapshots = [local] ++ $hosts | uniq | par-each {|host| snapshot $host }
 
     let agents = $snapshots | each {|snapshot|

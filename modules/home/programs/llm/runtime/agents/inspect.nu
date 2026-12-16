@@ -152,7 +152,7 @@ export def inspect-sessions [harness: record, --all-checkouts, --id: string] {
                 sessions: ($records | each {|session|
                     {
                         id: $session.id
-                        title: $session.title
+                        title: ($session.title? | default $session.id)
                         cwd: $session.location.directory
                         updated: (($session.time.updated * 1_000_000 | into datetime) | format date "%+")
                     }
@@ -162,7 +162,7 @@ export def inspect-sessions [harness: record, --all-checkouts, --id: string] {
                 sessions: ($payload | each {|session|
                     {
                         id: $session.id
-                        title: $session.title
+                        title: ($session.title? | default $session.id)
                         cwd: ($session.directory? | default $env.PWD)
                         updated: (($session.updated * 1_000_000 | into datetime) | format date "%+")
                     }
