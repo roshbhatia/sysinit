@@ -17,7 +17,7 @@ const usage = 'Usage: agents [HARNESS [ARGS...]]
        agents handoffs [--json]
        agents new HARNESS [--host HOST] [--repo PATH]
        agents cloud HARNESS [--session ID | --environment ID] [--prompt TEXT] [--preview]
-       agents control HARNESS ACTION [--preview]
+       agents control HARNESS ACTION [--preview] [--allow-host-control]
        agents launch
        agents providers
        agents devbox [ERE DEVBOX ARGS...]
@@ -94,11 +94,13 @@ def --wrapped "main threads" [...args: string] {
 def "main attention" [
     --json
     --focus: string
+    --read: string
+    --checkout: string
     --harness: string
     --session-id: string
     ...hosts: string
 ] {
-    attention --json=$json --focus=$focus --harness=$harness --session-id=$session_id ...$hosts
+    attention --json=$json --focus=$focus --read=$read --checkout=$checkout --harness=$harness --session-id=$session_id ...$hosts
 }
 
 # Run the Agent Command Center in the current terminal.
@@ -220,6 +222,12 @@ def "main cloud" [
             }
         }
     } else if $prompt != null {
+        let description = $prompt | str trim
+        if $cloud.attachURLPattern? != null and ($description =~ $cloud.sessionPattern or $description =~ $cloud.attachURLPattern) {
+            error make {
+                msg: 'The provider treats this description as an existing session. Use --session ID or describe the new task.'
+            }
+        }
         if $environment == null or $environment !~ '^[A-Za-z0-9][A-Za-z0-9_.-]*$' { error make {msg: 'Choose a hosted environment with --environment ID.'} }
         $cloud.submit | each {|arg|
             match $arg {
@@ -241,8 +249,14 @@ def "main cloud" [
 }
 
 # Run one native remote-control operation. Codex stop affects its host daemon.
-def "main control" [harness: string, action: string, --preview] {
-    let agent = select-harness (launch-choices --all) $harness
+def "main control" [
+    harness: string
+    action: string
+    --preview
+    --allow-host-control
+] {
+    let catalog = agent-catalog
+    let agent = select-harness $catalog.agents $harness
     let actions = $agent.launch.remoteControl? | default {}
     let args = $actions | get --optional $action
     if $args == null {
@@ -250,7 +264,29 @@ def "main control" [harness: string, action: string, --preview] {
             msg: $"Unsupported remote-control action for ($agent.label). Available: ($actions | columns | str join ', ')."
         }
     }
-    runtime-command $agent $args $preview ($action != stop)
+    let scope = $agent.launch.remoteControlScope
+    let protected = $catalog.localOnlyRepositories? | default [] | is-not-empty
+    let host_control = $scope == 'host' and $action != 'stop' and $protected
+    if $preview {
+        return ({
+            command: $agent.command
+            args: $args
+            cwd: $env.PWD
+            scope: $scope
+            requires_allow_host_control: $host_control
+        } | to json --raw)
+    }
+    if $host_control and not $allow_host_control {
+        error make {
+            msg: 'This action controls the host daemon. To enable it on this machine with local-only repositories, use --allow-host-control from a permitted personal checkout.'
+        }
+    }
+    (runtime-command
+        $agent
+        $args
+        false
+        ($action != 'stop' and ($scope == 'session' or $protected))
+    )
 }
 
 def --wrapped "main devbox" [...args: string] {

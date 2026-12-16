@@ -23,6 +23,10 @@ def main [script: path] {
 
         let fixture = '#!NU --no-config-file
 def --wrapped main [...args: string] {
+    if $args == [session check-transfer] and ($env.FIXTURE_PROTECTED_CHECKOUT? | default false) == "yes" {
+        print --stderr "fixture protected checkout"
+        exit 1
+    }
     if $args == [--version] {
         if ($env.CURRENT_FILE | path basename) == "fixture-codex" {
             print --stderr "version probe failed"
@@ -30,6 +34,9 @@ def --wrapped main [...args: string] {
         }
         print "fixture-pi 1.2.3"
         return
+    }
+    if "session.get" in $args {
+        return ({data: {id: session-1, title: "Fixture session", location: {directory: $env.PWD}, time: {updated: 1764601200000}}} | to json --raw)
     }
     if $args == [--standalone session list --format json --max-count "5"] {
         return ([{id: session-1, title: "Fixture session", updated: 1764601200000}] | to json --raw)
@@ -50,11 +57,15 @@ def --wrapped main [...args: string] {
     let local_pane = {pane_id: 7, tty_name: "/dev/pts/7", address: $env.LOCAL_ADDRESS, workspace: project}
     let remote_pane = {pane_id: 7, tty_name: "/dev/pts/8", address: $env.REMOTE_ADDRESS, workspace: "remote workspace"}
     let report = {|pane, agent, status, workspace|
-        {discovery_state: fresh, agents: [($pane | select pane_id | merge {agent: $agent, status: $status, session_id: fixture-thread, tty: $pane.tty_name, workspace: $workspace})]}
+        let checkout = if $env.FIXTURE_PANE_SWITCH? != null and ($env.FIXTURE_PANE_SWITCH | path exists) { "/other" } else { "/selected" }
+        {discovery_state: fresh, agents: [($pane | select pane_id | merge {agent: $agent, status: $status, repo: $checkout, session_id: fixture-thread, tty: $pane.tty_name, workspace: $workspace})]}
         | to json --raw | print
     }
     if ($args | is-empty) {
         do $report $local_pane pi done project
+    } else if $args == [pane read $env.LOCAL_ADDRESS] {
+        if $env.FIXTURE_PANE_SWITCH? != null { touch $env.FIXTURE_PANE_SWITCH }
+        print "synthetic terminal capture"
     } else if $args == [panes --addresses] {
         {panes: [$local_pane]} | to json --raw | print
     } else if $args.1? == present or (($args | last) | str contains "ty pane focus") {
@@ -75,6 +86,7 @@ def --wrapped main [...args: string] {
 
         {
             favorites: [missing codex]
+            localOnlyRepositories: [org/work]
             agents: [
                 {
                     name: pi
@@ -105,9 +117,12 @@ def --wrapped main [...args: string] {
                             ]
                             environment: '--env'
                             sessionPattern: '^session-[0-9]+$'
+                            attachURLPattern: '(?i)^(https?://)?claude[.]ai/code([/?#][^[:space:]]*)?$'
                         }
+                        remoteControlScope: host
                         remoteControl: {
                             pair: [remote-control pair]
+                            stop: [remote-control stop]
                         }
                     }
                 }
@@ -217,6 +232,41 @@ def --wrapped main [...args: string] {
             assert ($invalid_id.exit_code != 0)
             let pairing = ^$nu.current-exe -n $script control pi pair --preview | from json
             assert equal $pairing.args [remote-control pair]
+            assert equal $pairing.scope host
+            assert $pairing.requires_allow_host_control
+            let unconfirmed = ^$nu.current-exe -n $script control pi pair | complete
+            assert ($unconfirmed.exit_code != 0)
+            assert ($unconfirmed.stderr | str contains '--allow-host-control')
+            let confirmed = ^$nu.current-exe -n $script control pi pair --allow-host-control | from json
+            assert equal $confirmed.args [remote-control pair]
+            with-env {FIXTURE_PROTECTED_CHECKOUT: yes} {
+                let blocked = ^$nu.current-exe -n $script control pi pair --allow-host-control | complete
+                assert ($blocked.exit_code != 0)
+                assert ($blocked.stderr | str contains 'fixture protected checkout')
+                let stopped = ^$nu.current-exe -n $script control pi stop | from json
+                assert equal $stopped.args [remote-control stop]
+            }
+            for description in [session-42 'https://claude.ai/code/session_42'] {
+                let ambiguous = ^$nu.current-exe -n $script cloud pi --environment dev --prompt $description --preview | complete
+                assert ($ambiguous.exit_code != 0)
+                assert ($ambiguous.stderr | str contains 'existing session')
+            }
+
+            let exact = ^$nu.current-exe -n $script native-index --harness pi --id session-1 | from json
+            assert equal ($exact.sessions | get id) [session-1]
+            assert equal $exact.sessions.0.cwd $worktree
+
+            let pane = ^$nu.current-exe -n $script attention --read $local_address --harness pi --session-id fixture-thread --checkout /selected
+            assert equal ($pane | str trim) 'synthetic terminal capture'
+            let wrong_host = ^$nu.current-exe -n $script attention --focus $local_address --harness pi --session-id fixture-thread arrakis | complete
+            assert ($wrong_host.exit_code != 0)
+            let wrong_checkout = ^$nu.current-exe -n $script attention --focus $local_address --harness pi --session-id fixture-thread --checkout /other | complete
+            assert ($wrong_checkout.exit_code != 0)
+            with-env {FIXTURE_PANE_SWITCH: ($root | path join switched)} {
+                let stale_read = ^$nu.current-exe -n $script attention --read $local_address --harness pi --session-id fixture-thread --checkout /selected | complete
+                assert ($stale_read.exit_code != 0)
+                assert equal $stale_read.stdout ''
+            }
 
             let attention = ^$nu.current-exe --no-config-file $script attention --json arrakis offline | from json --strict
             assert equal ($attention.agents | get host) [arrakis local]

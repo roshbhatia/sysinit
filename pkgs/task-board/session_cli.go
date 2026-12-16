@@ -133,7 +133,13 @@ func runSessionCLI(args []string) error {
 			return errors.New("choose a destination with --to HOST --harness HARNESS")
 		}
 	}
-	row, err := resolveSessionRef(ref)
+	var row centerRow
+	var err error
+	if action == "handoff" {
+		row, err = handoffSourceRef(ref, host)
+	} else {
+		row, err = resolveSessionRef(ref)
+	}
 	if err != nil {
 		return err
 	}
@@ -152,7 +158,8 @@ func runSessionCLI(args []string) error {
 			if h.Digest != expect {
 				return errors.New("handoff changed since preview. Preview it again before applying")
 			}
-			h, err = applyHandoffPreview(row, h)
+			// h was just refreshed from its owner and matches the user's digest.
+			h, err = dispatchHandoff(h)
 		}
 		if err != nil {
 			return err

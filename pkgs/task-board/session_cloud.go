@@ -37,27 +37,25 @@ func cloudReceiptDirectory() (string, error) {
 	return filepath.Join(state, "sysinit", "agents", "hosted"), err
 }
 
-func saveCloudReceipt(r cloudReceipt) error {
+func prepareCloudReceipt() (*os.File, error) {
 	dir, err := cloudReceiptDirectory()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if err = os.MkdirAll(dir, 0700); err != nil {
+		return nil, err
+	}
+	return os.CreateTemp(dir, ".receipt-*")
+}
+
+func (r cloudReceipt) save(f *os.File) error {
+	if err := json.NewEncoder(f).Encode(r); err != nil {
 		return err
 	}
-	f, err := os.CreateTemp(dir, ".receipt-*")
-	if err != nil {
+	if err := f.Close(); err != nil {
 		return err
 	}
-	defer func() { _ = os.Remove(f.Name()) }()
-	if err = json.NewEncoder(f).Encode(r); err != nil {
-		_ = f.Close()
-		return err
-	}
-	if err = f.Close(); err != nil {
-		return err
-	}
-	return os.Rename(f.Name(), filepath.Join(dir, r.key()+".json"))
+	return os.Rename(f.Name(), filepath.Join(filepath.Dir(f.Name()), r.key()+".json"))
 }
 
 func readCloudReceipt(dir, key string) (cloudReceipt, error) {
@@ -111,17 +109,19 @@ func cloudProviderOutput(req provider.Request) (any, error) {
 		if err != nil {
 			return nil, err
 		}
+		var failures []error
 		for _, entry := range entries {
 			if entry.IsDir() || filepath.Ext(entry.Name()) != ".json" {
 				continue
 			}
 			r, err := readCloudReceipt(dir, strings.TrimSuffix(entry.Name(), ".json"))
 			if err != nil {
-				return nil, err
+				failures = append(failures, fmt.Errorf("skipped hosted receipt %q: %w", entry.Name(), err))
+				continue
 			}
 			rows = append(rows, r.row())
 		}
-		return rows, nil
+		return rows, errors.Join(failures...)
 	case "agent-center.terminal":
 		var input struct{ ID string }
 		if err = json.Unmarshal(req.Input, &input); err != nil {
@@ -148,8 +148,14 @@ func cloudProvider(in io.Reader, out io.Writer) error {
 	}
 	value, err := cloudProviderOutput(req)
 	if err != nil {
-		result.Status, result.Message = provider.ResultError, err.Error()
-	} else {
+		result.Message = err.Error()
+		if value == nil {
+			result.Status = provider.ResultError
+		} else {
+			result.Metadata = map[string]string{"partial": "true"}
+		}
+	}
+	if value != nil {
 		result.Output, err = json.Marshal(value)
 		if err != nil {
 			return err
@@ -159,10 +165,11 @@ func cloudProvider(in io.Reader, out io.Writer) error {
 }
 
 type cloudLaunch struct {
-	Command string
-	Submit  []string
-	Format  string
-	ID      *regexp.Regexp
+	Command   string
+	Submit    []string
+	Format    string
+	ID        *regexp.Regexp
+	AttachURL *regexp.Regexp
 }
 
 func lookupCloudLaunch(name string) (cloudLaunch, error) {
@@ -171,8 +178,8 @@ func lookupCloudLaunch(name string) (cloudLaunch, error) {
 			Name, Command string
 			Launch        struct {
 				Cloud struct {
-					Submit                          []string
-					SessionPattern, Acknowledgement string
+					Submit                                            []string
+					SessionPattern, Acknowledgement, AttachURLPattern string
 				}
 			}
 		}
@@ -193,7 +200,11 @@ func lookupCloudLaunch(name string) (cloudLaunch, error) {
 			return cloudLaunch{}, errors.New("unsupported hosted acknowledgement format")
 		}
 		pattern, err := regexp.Compile(c.SessionPattern)
-		return cloudLaunch{Command: agent.Command, Submit: c.Submit, Format: c.Acknowledgement, ID: pattern}, err
+		launch := cloudLaunch{Command: agent.Command, Submit: c.Submit, Format: c.Acknowledgement, ID: pattern}
+		if err == nil && c.AttachURLPattern != "" {
+			launch.AttachURL, err = regexp.Compile(c.AttachURLPattern)
+		}
+		return launch, err
 	}
 	return cloudLaunch{}, fmt.Errorf("no cloud submission registered for %q", name)
 }
@@ -258,7 +269,11 @@ func runCloudSubmission(args []string) error {
 	for i, word := range launch.Submit {
 		switch word {
 		case "{prompt}":
-			if strings.TrimSpace(argv[i]) != "" && !strings.HasPrefix(argv[i], "-") {
+			prompt := strings.TrimSpace(argv[i])
+			if launch.AttachURL != nil && (launch.ID.MatchString(prompt) || launch.AttachURL.MatchString(prompt)) {
+				return errors.New("the provider treats this description as an existing session; use --session ID or describe the new task")
+			}
+			if prompt != "" && !strings.HasPrefix(argv[i], "-") {
 				continue
 			}
 		case "{environment}":
@@ -285,6 +300,11 @@ func runCloudSubmission(args []string) error {
 	}
 	rev, _, _ := runAt("local", "git", "rev-parse", "--verify", "HEAD")
 	receipt := cloudReceipt{Harness: harness, Environment: environment, Repository: strings.TrimSpace(string(dir)), Revision: strings.TrimSpace(string(rev))}
+	file, err := prepareCloudReceipt()
+	if err != nil {
+		return fmt.Errorf("prepare local receipt before submitting: %w", err)
+	}
+	defer func() { _ = file.Close(); _ = os.Remove(file.Name()) }()
 	cmd := exec.Command(launch.Command, argv...)
 	cmd.Stdin, cmd.Stderr = os.Stdin, os.Stderr
 	stdout, err := cmd.StdoutPipe()
@@ -296,7 +316,10 @@ func runCloudSubmission(args []string) error {
 	}
 	captureErr := captureCloudAcknowledgement(stdout, os.Stdout, launch, func(id string) error {
 		receipt.SessionID, receipt.Observed = id, time.Now().UTC()
-		return saveCloudReceipt(receipt)
+		if err := receipt.save(file); err != nil {
+			return fmt.Errorf("provider acknowledged the session but its local receipt failed; reopen with agents cloud %s --session %s: %w", harness, id, err)
+		}
+		return nil
 	})
 	_ = stdout.Close()
 	return errors.Join(cmd.Wait(), captureErr)

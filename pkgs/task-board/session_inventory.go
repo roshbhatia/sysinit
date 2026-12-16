@@ -287,10 +287,10 @@ func discoverProviderSessions(name string) ([]centerRow, []string) {
 }
 
 func readProviderSessions(manifest provider.Manifest) ([]centerRow, []string) {
-	body, err := centerProviderAction(manifest, "discover", "")
+	frame, err := centerProviderResult(manifest, "discover", map[string]string{"session_id": ""})
 	var rows []centerRow
 	if err == nil {
-		err = json.Unmarshal(body, &rows)
+		err = json.Unmarshal(frame.Output, &rows)
 	}
 	if err != nil {
 		return nil, []string{manifest.Name + ": " + err.Error()}
@@ -306,6 +306,9 @@ func readProviderSessions(manifest provider.Manifest) ([]centerRow, []string) {
 		row.source = &manifest
 		row.Area = "unclassified"
 		result = append(result, row)
+	}
+	if frame.Metadata["partial"] == "true" && frame.Message != "" {
+		return result, []string{manifest.Name + ": " + clean(frame.Message)}
 	}
 	return result, nil
 }

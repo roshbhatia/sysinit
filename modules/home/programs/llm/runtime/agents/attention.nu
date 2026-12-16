@@ -43,18 +43,45 @@ def snapshot [host: string] {
     {host: $host, state: fresh, agents: $agents}
 }
 
-def focus-agent [selected: record] {
+def agent-checkout [row: record] {
+    let dir = [$row.worktree? $row.repo?] | compact | where {|value| $value != '' } | get 0?
+    if $dir != null and ($dir | str starts-with '/') {
+        $dir | path expand --no-symlink
+    }
+}
+
+def current-pane [selected: record, checkout?: string] {
+    let live = snapshot $selected.host
+    let matches = $live.agents | where {|row|
+        $row.address == $selected.address and $row.tty? == $selected.tty? and $row.agent == $selected.agent and $row.session_id? == $selected.session_id? and ($checkout == null or (agent-checkout $row) == $checkout)
+    }
+    if ($matches | length) != 1 { error make {msg: 'That agent pane is no longer available.'} }
+    $matches.0
+}
+
+def use-pane [selected: record, checkout?: string, --read] {
     let address = $selected.address?
     if $address == null or $address !~ '^pane:[0-9a-f]{64}:\d+$' {
         error make {msg: 'That agent pane has no live mux address.'}
     }
 
-    let live = snapshot $selected.host
-    let pane = $live.agents | where {|row|
-        $row.address == $address and $row.tty? == $selected.tty? and $row.agent == $selected.agent and $row.session_id? == $selected.session_id?
-    } | first 1 | get 0?
-    if $pane == null { error make {msg: 'That agent pane is no longer available.'} }
+    if $read {
+        let result = if $selected.host == local {
+            ^ty pane read $address | complete
+        } else {
+            remote-mux $selected.host $'export WEZTERM_UNIX_SOCKET="$HOME/.local/state/wezterm/mux.sock"; ty pane read ($address)'
+        }
+        if $result.exit_code != 0 {
+            error make {
+                msg: ($result.stderr | str trim)
+            }
+        }
+        # Discard the captured bytes if another process took over during the read.
+        current-pane $selected $checkout | ignore
+        return $result.stdout
+    }
 
+    let pane = current-pane $selected $checkout
     if $selected.host == local {
         ^ty pane focus $address | ignore
     } else {
@@ -93,22 +120,27 @@ export def report [...hosts: string] {
 export def main [
     --json
     --focus: string
+    --read: string
+    --checkout: string
     --harness: string
     --session-id: string
     ...hosts: string
 ] {
-    if $focus == null and ($harness != null or $session_id != null) { error make {msg: 'A harness or session ID requires --focus.'} }
+    let address = $focus | default $read
+    if $address == null and ($harness != null or $session_id != null or $checkout != null) { error make {msg: 'Choose a pane with --focus or --read.'} }
+    if $focus != null and $read != null { error make {msg: 'Choose --focus or --read.'} }
     let report = report ...$hosts
     let agents = $report.agents
 
-    if $focus != null {
-        if $json { error make {msg: 'Use either --json or --focus.'} }
-        let matching = $agents | where address == $focus
+    if $address != null {
+        if $json { error make {msg: 'Use --json to list agents, or select a pane action.'} }
+        let owners = if ($hosts | is-empty) { [local] } else { $hosts }
+        let matching = $agents | where {|row| $row.address == $address and $row.host in $owners }
         if ($matching | length) != 1 { error make {msg: 'Expected one live agent at that mux address.'} }
-        if ($harness != null and $matching.0.agent != $harness) or ($session_id != null and $matching.0.session_id? != $session_id) {
+        if ($harness != null and $matching.0.agent != $harness) or ($session_id != null and ($matching.0.session_id? | default '') != $session_id) or ($checkout != null and (agent-checkout $matching.0) != $checkout) {
             error make {msg: 'The pane now belongs to another conversation. Refresh the session list.'}
         }
-        return (focus-agent $matching.0)
+        return (use-pane $matching.0 $checkout --read=($read != null))
     }
 
     if $json {
@@ -133,5 +165,5 @@ export def main [
 
     if $selected == null { return }
 
-    focus-agent $selected
+    use-pane $selected (agent-checkout $selected)
 }

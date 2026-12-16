@@ -62,8 +62,11 @@ Use `agents cloud HARNESS --session ID` for a known hosted session. Run
 `agents cloud HARNESS --environment ID --prompt TEXT --preview` to inspect
 a proposed hosted submission. The selected environment owns its checkout.
 Use the task's delegation and data-sharing scope before submitting a prompt
-or enabling remote control. A Codex pairing code grants access to its host
-daemon. `agents control codex stop` affects connections to that daemon.
+or enabling remote control. `agents control codex pair` requests a pairing
+code from the host daemon. On a machine with local-only repositories, start or
+pair requires explicit authorization for host-wide control. Pass
+`--allow-host-control` from a permitted personal checkout when authorized.
+`agents control codex stop` affects connections to the daemon.
 
 Atuin keeps shell history and captured agent Threads local to this machine;
 automatic sync is disabled. Use the Atuin MCP history/thread search tools for

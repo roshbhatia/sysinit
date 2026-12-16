@@ -74,6 +74,18 @@ func (row centerRow) canResumeSession() bool {
 	return row.Status == "saved" && row.Agent != "" && nativeSessionID.MatchString(row.SessionID) && filepath.IsAbs(row.checkout())
 }
 
+// Both reading and focusing must resolve the same live address and owner.
+func sessionPaneArgs(row centerRow, action string) []string {
+	args := []string{"attention", action, row.Address, "--harness", row.Agent, "--session-id", row.SessionID}
+	if checkoutScopedHarness(row.Agent) && filepath.IsAbs(row.checkout()) {
+		args = append(args, "--checkout", filepath.Clean(row.checkout()))
+	}
+	if row.Host != "local" {
+		args = append(args, row.Host)
+	}
+	return args
+}
+
 func attachSessionCommand(row centerRow, resume bool) (*exec.Cmd, error) {
 	if resume && !row.canResumeSession() {
 		return nil, errors.New("resume requires a saved session with an exact native ID and checkout")
@@ -86,7 +98,7 @@ func attachSessionCommand(row centerRow, resume bool) (*exec.Cmd, error) {
 		if resume {
 			id = row.Terminal.Resume
 			if !row.hasTerminalProvider() || id == "" {
-				_, err := centerProviderAction(*row.source, "resume", row.SessionID)
+				_, err := invokeSessionProvider(row, "resume", nil)
 				return nil, err // This provider owns the running process.
 			}
 		}
@@ -104,14 +116,7 @@ func attachSessionCommand(row centerRow, resume bool) (*exec.Cmd, error) {
 		return nil, fmt.Errorf("unknown session host %q", row.Host)
 	}
 	if !resume {
-		args := []string{"attention", "--focus", row.Address, "--harness", row.Agent}
-		if row.SessionID != "" {
-			args = append(args, "--session-id", row.SessionID)
-		}
-		if row.Host != "local" {
-			args = append(args, row.Host)
-		}
-		return exec.Command("agents", args...), nil
+		return exec.Command("agents", sessionPaneArgs(row, "--focus")...), nil
 	}
 	harness, err := findSessionHarness(row.Host, row.Agent)
 	if err != nil {

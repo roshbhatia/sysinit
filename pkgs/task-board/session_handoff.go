@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -18,6 +19,9 @@ import (
 )
 
 type sessionHandoff struct {
+	SourceMachine           string          `json:"source_machine,omitempty"`
+	SourceCheckout          string          `json:"source_checkout,omitempty"`
+	DestinationRevision     string          `json:"destination_revision,omitempty"`
 	TargetMachine           string          `json:"target_machine"`
 	DestinationCheckout     string          `json:"destination_checkout"`
 	ContinueCommand         []string        `json:"continue_command,omitempty"`
@@ -48,6 +52,9 @@ type sessionHandoff struct {
 func (h sessionHandoff) String() string {
 	if h.Completed != "" {
 		result := fmt.Sprintf("%s → %s on %s\nBrief: %s", h.Source, h.Harness, h.Target, h.PacketPath)
+		if h.SourceMachine != "" {
+			result += "\nSource machine: " + clean(h.SourceMachine)
+		}
 		if h.ResultRef != "" {
 			result += "\nImported conversation: " + h.ResultRef
 		}
@@ -64,13 +71,19 @@ func (h sessionHandoff) String() string {
 	fmt.Fprintf(&b, "Destination machine: %s\nDestination checkout: %s\n", clean(h.TargetMachine), clean(h.DestinationCheckout))
 	if h.Repository != "" {
 		fmt.Fprintln(&b, "Repository: "+h.Repository)
+		fmt.Fprintln(&b, "Source machine: "+clean(h.SourceMachine))
+		fmt.Fprintln(&b, "Destination revision: "+clean(h.DestinationRevision))
 	}
 	if h.Mode == "goose-import" {
 		fmt.Fprintln(&b, "Goose will import the visible messages below into a new conversation.")
 	} else {
 		fmt.Fprintln(&b, "Apply saves a Markdown brief for this harness. Open it when starting the destination conversation.")
 	}
-	fmt.Fprintf(&b, "\nEvidence: %s\nCheckout: %s\nRevision: %s\n", clean(h.Evidence), clean(h.Checkout), clean(h.Revision))
+	sourceCheckout := h.SourceCheckout
+	if sourceCheckout == "" {
+		sourceCheckout = h.Checkout
+	}
+	fmt.Fprintf(&b, "\nEvidence: %s\nSource checkout: %s\nSource revision: %s\n", clean(h.Evidence), clean(sourceCheckout), clean(h.Revision))
 	fmt.Fprintln(&b, "\nWorking tree at review time")
 	if h.ChangesUnavailable != "" {
 		fmt.Fprintln(&b, h.ChangesUnavailable)
@@ -141,6 +154,7 @@ type handoffDestinationInfo struct {
 	Machine  string `json:"machine"`
 	Checkout string `json:"checkout"`
 	Engine   string `json:"engine"`
+	Revision string `json:"revision,omitempty"`
 }
 
 func probeLocalHandoff(p handoffProbe) (handoffDestinationInfo, error) {
@@ -197,7 +211,20 @@ func probeLocalHandoff(p handoffProbe) (handoffDestinationInfo, error) {
 	if err != nil {
 		return result, err
 	}
-	return handoffDestinationInfo{Machine: host, Checkout: dir, Engine: a.SessionProvider}, nil
+	result = handoffDestinationInfo{Machine: host, Checkout: dir, Engine: a.SessionProvider}
+	if p.Repository != "" {
+		rev, _, err := runCommand("git", "-C", dir, "rev-parse", "--verify", "HEAD")
+		if err != nil {
+			branch, _, headErr := runCommand("git", "-C", dir, "symbolic-ref", "--quiet", "HEAD")
+			if headErr != nil || !strings.HasPrefix(string(branch), "refs/heads/") {
+				return result, errors.New("destination checkout has no readable HEAD revision")
+			}
+			result.Revision = "unborn " + strings.TrimSpace(string(branch))
+		} else {
+			result.Revision = strings.TrimSpace(string(rev))
+		}
+	}
+	return result, nil
 }
 
 // Only destination metadata crosses SSH during preview.
@@ -217,6 +244,9 @@ func handoffDestination(machine string, h sessionHandoff) (handoffDestinationInf
 	}
 	if result.Machine == "" || !filepath.IsAbs(result.Checkout) {
 		return result, errors.New("unexpected destination identity")
+	}
+	if h.Repository != "" && result.Revision == "" {
+		return result, errors.New("update task-board on the destination to verify its checkout revision")
 	}
 	return result, nil
 }
@@ -282,29 +312,52 @@ func handoffSession(row centerRow, target, harness string, apply bool) (sessionH
 	}
 	var err error
 	controller, _ := os.Hostname()
-	h = sessionHandoff{Controller: controller, Source: sessionRefFor(row), Target: target, Harness: harness, Mode: "brief", Checkout: row.checkout(), Next: "Read the latest exchange and confirm the remaining work before continuing."}
-	if h.Source == "" {
+	ref := sessionRefFor(row)
+	if ref == "" {
 		return h, errors.New("choose an identified source session")
 	}
-	if row.Host != target {
+	if row.Host != "local" || target != "local" {
 		if apply {
 			return h, errors.New("apply a cross-host handoff with the digest of its reviewed preview (--apply --expect DIGEST)")
 		}
 		// Check data ownership before reading a transcript or contacting its destination.
-		h.Repository, h.Checkout, err = handoffPersonalRepository(row)
+		h, err = transferableSource(row)
 		if err != nil {
 			return h, err
 		}
+	} else {
+		h.Checkout = row.checkout()
+		r, e := reviewSession(row)
+		if e != nil {
+			return h, e
+		}
+		h.addReview(r)
 	}
+	h.Controller, h.Source, h.Target, h.Harness, h.Mode = controller, ref, target, harness, "brief"
 	destination, err := handoffDestination(target, h)
 	if err != nil {
 		return h, err
 	}
 	h.TargetMachine, h.DestinationCheckout = destination.Machine, destination.Checkout
-	r, err := reviewSession(row)
-	if err != nil {
-		return h, err
+	if row.Host == target && target != "local" && h.SourceMachine != h.TargetMachine {
+		return h, errors.New("the source and destination reported different machine identities for the same host")
 	}
+	h.DestinationRevision = destination.Revision
+	if destination.Engine == "goose-cli" && len(h.Messages) > 0 {
+		h.Mode = "goose-import"
+	}
+	if h.Repository != "" && h.Mode == "goose-import" {
+		h.Next = "Open the imported conversation in the destination checkout and confirm the remaining work."
+	}
+	h.Digest = handoffDigest(h)
+	if apply {
+		return dispatchHandoff(h)
+	}
+	return h, nil
+}
+
+func (h *sessionHandoff) addReview(r sessionReview) {
+	h.Next = "Read the latest exchange and confirm the remaining work before continuing."
 	h.Evidence = r.Source
 	h.Revision = r.Revision
 	h.Changes = r.WorkingTree.Files
@@ -319,20 +372,12 @@ func handoffSession(row centerRow, target, harness string, apply bool) (sessionH
 			h.Messages = append(h.Messages, m)
 		}
 	}
+	if len(h.Messages) == 0 && h.ConversationUnavailable == "" {
+		h.ConversationUnavailable = "No user or assistant messages are available for handoff."
+	}
 	if len(h.Messages) > 0 && h.Messages[len(h.Messages)-1].Role == "user" {
 		h.Next = "Continue from the last user request shown above."
 	}
-	if destination.Engine == "goose-cli" && len(h.Messages) > 0 {
-		h.Mode = "goose-import"
-	}
-	if h.Repository != "" && h.Mode == "goose-import" {
-		h.Next = "Open the imported conversation in the destination checkout and confirm the remaining work."
-	}
-	h.Digest = handoffDigest(h)
-	if apply {
-		return dispatchHandoff(h)
-	}
-	return h, nil
 }
 
 func handoffDigest(h sessionHandoff) string {
@@ -394,6 +439,32 @@ func listHandoffs() ([]sessionHandoff, error) {
 		}
 		seen[h.Digest] = true
 		if i >= len(paths) {
+			// Source references are originally relative to the controller. An
+			// inbound receipt must never make its controller's "local" ID refer
+			// to a different conversation in the receiver's native store.
+			if parts, err := parseSessionRef(h.Source); err == nil && parts[0] == "session" {
+				machine := h.SourceMachine
+				if machine == "" && parts[1] == "local" {
+					machine = h.Controller
+				}
+				switch {
+				case machine != "" && strings.EqualFold(machine, h.TargetMachine), parts[1] == h.Target:
+					parts[1] = "local"
+				case machine != "":
+					parts[1] = machine
+					for _, alias := range centerHosts() {
+						short, _, _ := strings.Cut(machine, ".")
+						if strings.EqualFold(alias, machine) || strings.EqualFold(alias, short) {
+							parts[1] = alias
+							break
+						}
+					}
+				}
+				for i := range parts {
+					parts[i] = url.PathEscape(parts[i])
+				}
+				h.Source = strings.Join(parts, "/")
+			}
 			h.Target = "local"
 			if h.DestinationID != "" {
 				h.ResultRef = sessionRefFor(centerRow{Host: "local", Agent: h.Harness, SessionID: h.DestinationID})
@@ -436,7 +507,7 @@ func writeHandoffReceipt(path string, h sessionHandoff) error {
 
 func (h sessionHandoff) acceptReceipt(result sessionHandoff) (sessionHandoff, error) {
 	_, timestampErr := time.Parse(time.RFC3339Nano, result.Completed)
-	valid := result.Digest == h.Digest && timestampErr == nil && result.Target == h.Target && result.TargetMachine == h.TargetMachine && result.DestinationCheckout == h.DestinationCheckout && result.Harness == h.Harness && result.Controller == h.Controller && result.Source == h.Source && result.Mode == h.Mode
+	valid := result.Digest == h.Digest && timestampErr == nil && result.Target == h.Target && result.TargetMachine == h.TargetMachine && result.DestinationCheckout == h.DestinationCheckout && result.Harness == h.Harness && result.Controller == h.Controller && result.Source == h.Source && result.Mode == h.Mode && result.SourceMachine == h.SourceMachine && result.DestinationRevision == h.DestinationRevision
 	packet := filepath.Join(h.Digest, "brief.md")
 	valid = valid && filepath.IsAbs(result.PacketPath) && strings.HasSuffix(result.PacketPath, string(filepath.Separator)+packet)
 	if h.Mode == "goose-import" {
@@ -504,6 +575,17 @@ func receiveSessionHandoffCLI() error {
 	if err = json.Unmarshal(b, &probe); err != nil {
 		return err
 	}
+	if probe.Operation == "preview-source" {
+		var p handoffSourceRequest
+		if err := json.Unmarshal(b, &p); err != nil {
+			return err
+		}
+		h, err := reviewTransferableSource(p)
+		if err != nil {
+			return err
+		}
+		return json.NewEncoder(os.Stdout).Encode(h)
+	}
 	if probe.Operation == "inspect" {
 		result, err := probeLocalHandoff(probe)
 		if err != nil {
@@ -537,7 +619,7 @@ func receiveHandoff(h sessionHandoff) (sessionHandoff, error) {
 	if parts[0] == "provider" {
 		sourceHost = parts[2]
 	}
-	if !hostAlias.MatchString(h.Target) || h.Controller == "" || (sourceHost != h.Target && h.Repository == "") {
+	if !hostAlias.MatchString(h.Target) || h.Controller == "" || ((sourceHost != "local" || h.Target != "local" || h.Controller != localHost) && (h.Repository == "" || h.SourceMachine == "" || h.DestinationRevision == "")) {
 		return h, errors.New("invalid source or destination for handoff")
 	}
 	root, err := handoffStateDir()
@@ -559,8 +641,8 @@ func receiveHandoff(h sessionHandoff) (sessionHandoff, error) {
 		return h, err
 	}
 	wd := destination.Checkout
-	if wd != h.DestinationCheckout {
-		return h, errors.New("destination checkout has moved since preview")
+	if wd != h.DestinationCheckout || h.DestinationRevision != destination.Revision {
+		return h, errors.New("destination checkout or its revision has changed since preview")
 	}
 	if h.Mode != "brief" && (h.Mode != "goose-import" || destination.Engine != "goose-cli" || len(h.Messages) == 0) {
 		return h, errors.New("unsupported handoff format")

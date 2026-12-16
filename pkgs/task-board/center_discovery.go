@@ -57,7 +57,10 @@ func (m center) acceptSessionSource(msg sessionSourceLoaded) (tea.Model, tea.Cmd
 	if msg.id != m.loadID {
 		return m, nil
 	}
-	selected := m.selected()
+	selected := m.missingSelection
+	if selected == nil {
+		selected = m.selected()
+	}
 	m.loads[msg.source] = msg
 	if msg.source == "origin" {
 		m.data.origin = msg.origin
@@ -92,19 +95,35 @@ func (m center) acceptSessionSource(msg sessionSourceLoaded) (tea.Model, tea.Cmd
 	}
 	m.selection = 0
 	if selected != nil && m.selectionTouched {
-		found := false
-		for i, row := range m.rows() {
-			if sameCenterSelection(row, *selected) {
-				m.selection, found = i, true
-				break
-			}
+		if m.selectRow(*selected) {
+			m.missingSelection = nil
+		} else {
+			// Activity may drop a closed pane before the native index returns
+			// its saved conversation. No other row owns the user's next action.
+			m.selection, m.missingSelection, m.detail = -1, selected, false
 		}
-		m.detail = m.detail && found
 	}
 	if !m.screen.active() {
 		m.updateInspector()
 	}
 	return m, nil
+}
+
+func (m *center) selectRow(target centerRow) bool {
+	matches := func(r centerRow) bool { return sameCenterSelection(r, target) }
+	if index := slices.IndexFunc(m.rows(), matches); index >= 0 {
+		m.selection = index
+		return true
+	}
+	// A late host can add enough newer sessions to push the current one out
+	// of the recent history. Expand the list before accepting the next key.
+	if m.view == 0 && !m.allHistory {
+		if index := slices.IndexFunc(m.matchingRows(), matches); index >= 0 {
+			m.allHistory, m.selection = true, index
+			return true
+		}
+	}
+	return false
 }
 
 func (m center) machineFilters() []string {

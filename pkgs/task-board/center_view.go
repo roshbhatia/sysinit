@@ -127,7 +127,9 @@ func (m *center) updateInspector() {
 	row := m.selected()
 	if m.keyHelp {
 		lines := []string{"Keyboard shortcuts", "", "↑/↓ or j/k    Select a session or scroll details", "Enter         Review the selected session", "a             Attach to the running terminal", "s             Resume the selected saved session", "H             Preview a handoff to another harness or host", "n             Start a new session", "d             Open live session details", "Esc or h      Back from details", "/             Search sessions", "h/l or [/]    Previous / next view", "Tab           Change work or personal scope", "i             Toggle preview", "PgUp/PgDn     Scroll preview", "r             Refresh sessions", "q             Quit"}
-		lines = append(lines, "b             Open native Atuin Threads on the selected machine")
+		if _, ok := m.threadsHost(); ok {
+			lines = append(lines, "b             Open native Atuin Threads on the selected machine")
+		}
 		if m.view == 0 {
 			lines = append(lines, "@             Change machine", "z             Show or hide older sessions")
 		}
@@ -346,6 +348,12 @@ func (m center) View() string {
 		}
 	}
 	notice := m.message
+	if notice == "" && m.missingSelection != nil {
+		notice = "Selected session is no longer listed. Press j or k to select another."
+		if m.loading {
+			notice = "Checking the selected session… Press j or k to select another."
+		}
+	}
 	if notice == "" && len(m.data.errors) > 0 {
 		notice = m.data.errors[0]
 	}

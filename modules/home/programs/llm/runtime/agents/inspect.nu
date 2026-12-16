@@ -141,7 +141,7 @@ export def inspect-sessions [harness: record, --all-checkouts, --id: string] {
     try {
         let payload = $result.stdout | from json --strict
         let records = match $provider {
-            'opencode-cli' if $id != null => [$payload]
+            'opencode-cli' if $id != null => [$payload.data]
             'opencode-cli' if $all_checkouts => $payload.data
             'goose-cli' if $id != null => [$payload]
             _ => $payload

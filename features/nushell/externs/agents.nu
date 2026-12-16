@@ -36,6 +36,8 @@ export extern "agents info" [
 export extern "agents attention" [
   --json                         # Write JSON
   --focus: string                # Focus a live pane by mux address
+  --read: string                 # Read an agent pane after checking its owner
+  --checkout: string             # Require this checkout in the selected pane
   --harness: string              # Require this harness in the selected pane
   --session-id: string           # Require this native conversation in the selected pane
   --help(-h)
@@ -84,7 +86,7 @@ export extern "agents new" [harness: string@agent-harnesses, --host: string, --r
 
 export extern "agents cloud" [harness: string@agent-harnesses, --session: string, --prompt: string, --environment: string, --preview, --help(-h)]
 
-export extern "agents control" [harness: string@agent-harnesses, action: string, --preview, --help(-h)]
+export extern "agents control" [harness: string@agent-harnesses, action: string, --preview, --allow-host-control, --help(-h)]
 
 # Choose an installed harness or a captured conversation.
 export extern "agents launch" []

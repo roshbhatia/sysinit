@@ -50,6 +50,7 @@ type center struct {
 	draggingDivider  bool
 	dividerOffset    int
 	selection        int
+	missingSelection *centerRow
 	search           textinput.Model
 	searching        bool
 	allHistory       bool
@@ -102,7 +103,7 @@ func (m center) Init() tea.Cmd {
 
 func (m center) selected() *centerRow {
 	rows := m.rows()
-	if len(rows) == 0 {
+	if m.selection < 0 || len(rows) == 0 {
 		return nil
 	}
 	return &rows[min(m.selection, len(rows)-1)]
@@ -139,11 +140,15 @@ func (m center) matchingRows() []centerRow {
 	}
 	var rows []centerRow
 	for _, row := range m.data.rows {
-		if turn, ok := m.observations[row.sessionKey()]; ok && row.Status != "offline" {
-			row.Status, row.Reason = turn.status, turn.reason
-		}
-		if len(m.pending[row.sessionKey()]) > 0 && row.Status != "waiting" && row.Status != "offline" {
-			row.Status, row.Reason = "queued", ""
+		// A saved transcript can end mid-turn. Only a live row can acquire a
+		// running or waiting badge from its transcript.
+		if row.Status != "saved" && row.Status != "offline" {
+			if turn, ok := m.observations[row.sessionKey()]; ok {
+				row.Status, row.Reason = turn.status, turn.reason
+			}
+			if len(m.pending[row.sessionKey()]) > 0 && row.Status != "waiting" {
+				row.Status, row.Reason = "queued", ""
+			}
 		}
 
 		switch m.view {
@@ -293,6 +298,11 @@ func (m center) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 	before := m.conversationTarget()
 	next, cmd := m.update(message)
 	n := next.(center)
+	if _, key := message.(tea.KeyMsg); key && n.selection >= 0 {
+		// An explicit move or filter change can choose a new row before the
+		// refreshed sources finish reporting the old one.
+		n.missingSelection = nil
+	}
 	if (m.view == 2) != (n.view == 2) {
 		mouseMode := tea.EnableMouseCellMotion
 		if n.view == 2 {
@@ -340,7 +350,7 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		key := row.sessionKey()
 		if row.SessionID != "" && row.source == nil {
-			if msg.data.status != "" {
+			if msg.data.status != "" && row.Status != "saved" && row.Status != "offline" {
 				m.observations[key] = turnObservation{msg.data.status, msg.data.reason}
 			} else {
 				delete(m.observations, key)
@@ -354,12 +364,7 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 				})
 			})
 			// A turn changing state can move its row to another section.
-			for i, candidate := range m.rows() {
-				if sameCenterSelection(candidate, *row) {
-					m.selection = i
-					break
-				}
-			}
+			m.selectRow(*row)
 		}
 		offset := m.inspector.YOffset
 		m.conversation = msg.data
@@ -393,12 +398,7 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 		} else {
 			m.message = "Reply accepted by " + m.recipient.source.Name
 		}
-		for i, candidate := range m.rows() {
-			if sameCenterSelection(candidate, *m.recipient) {
-				m.selection = i
-				break
-			}
-		}
+		m.selectRow(*m.recipient)
 		m.updateInspector()
 		m.recipient = nil
 		m.draft.Reset()
@@ -572,12 +572,10 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 				return m, nil
 			}
 			if msg.String() == "b" {
-				machine := "local"
-				if m.view == 0 && m.machine != "" {
-					machine = m.machine
-				}
-				if row := m.selected(); row != nil && (row.Host == "local" || row.remote) {
-					machine = row.Host
+				machine, ok := m.threadsHost()
+				if !ok {
+					m.message = "Atuin Threads is available on local and configured SSH hosts."
+					return m, nil
 				}
 				cmd, err := threadsPicker(machine, "")
 				if err != nil {
@@ -695,6 +693,25 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m center) threadsHost() (string, bool) {
+	if m.missingSelection != nil && m.selection < 0 {
+		return "", false
+	}
+	host := "local"
+	if m.view == 0 && m.machine != "" {
+		host = m.machine
+	}
+	if row := m.selected(); row != nil {
+		if row.source != nil {
+			return "", false
+		}
+		if row.Host != "" {
+			host = row.Host
+		}
+	}
+	return host, host == "local" || slices.Contains(m.machines, host)
+}
+
 func (m center) activate(key string) (tea.Model, tea.Cmd) {
 	row := m.selected()
 	if row == nil {
@@ -780,7 +797,7 @@ func (m center) actions(row centerRow, c *card) []centerAction {
 	}
 	if row.source != nil && row.canRead() {
 		actions = append(actions, centerAction{"t", "Read transcript in Leaf", func() tea.Msg {
-			output, err := centerProviderAction(*row.source, "transcript", row.SessionID)
+			output, err := invokeSessionProvider(row, "transcript", nil)
 			if err != nil {
 				return centerMessage{err.Error()}
 			}

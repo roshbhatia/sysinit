@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/roshbhatia/go-utils/cell"
@@ -182,6 +183,24 @@ func TestCenterHandoffRequiresExactTurn(t *testing.T) {
 	}
 }
 
+func TestCenterHonorsProviderTimeout(t *testing.T) {
+	manifest := provider.Manifest{
+		Version: provider.Version, Name: "slow", Description: "Delayed discovery",
+		Command: []string{"/bin/sh", "-c", `read -r request
+			sleep 0.2
+			printf '%s\n' '{"version":"provider/v1","kind":"result","requestId":"agent-center","status":"ok","output":[]}'`},
+		Defaults: provider.Defaults{Timeout: provider.Duration(20 * time.Millisecond)},
+		Actions:  map[string]provider.Action{"agent-center.discover": {Description: "List sessions"}},
+	}
+	if _, err := invokeCenterProvider(manifest, "discover", nil); err == nil {
+		t.Fatal("slow provider completed after its discovery deadline")
+	}
+	manifest.Defaults.Timeout = provider.Duration(5 * time.Second)
+	if _, err := invokeCenterProvider(manifest, "discover", nil); err != nil {
+		t.Fatalf("same provider failed with enough time to finish: %v", err)
+	}
+}
+
 func TestProviderTerminalSelection(t *testing.T) {
 	manifest := provider.Manifest{
 		Version: provider.Version, Name: "test", Description: "Terminal test",
@@ -209,20 +228,56 @@ func TestProviderTerminalSelection(t *testing.T) {
 	}
 }
 
-func TestCenterUsesProviderProtocol(t *testing.T) {
+func TestCenterProviderActionsIdentifyHostAndHarness(t *testing.T) {
+	log := filepath.Join(t.TempDir(), "requests")
+	t.Setenv("PROVIDER_REQUESTS", log)
 	manifest := provider.Manifest{
-		Version: provider.Version, Name: "fixture", Description: "Fixture transcript provider",
+		Version: provider.Version, Name: "fixture", Description: "Fixture session provider",
 		Command: []string{"/bin/sh", "-c", `
 			IFS= read -r request
-			case "$request" in *'"session_id":"exact-thread"'*) ;; *) exit 7 ;; esac
-			printf '%s\n' '{"version":"provider/v1","kind":"result","requestId":"agent-center","status":"ok","output":"# Saved transcript"}'
+			printf '%s\n' "$request" >> "$PROVIDER_REQUESTS"
+			printf '%s\n' '{"version":"provider/v1","kind":"result","requestId":"agent-center","status":"ok","output":"readable transcript"}'
 		`},
-		Actions: map[string]provider.Action{"agent-center.transcript": {Description: "Read a transcript"}},
+		Actions: map[string]provider.Action{
+			"agent-center.transcript": {Description: "Read transcript"},
+			"agent-center.resume":     {Description: "Resume session"},
+			"agent-center.send":       {Description: "Send message"},
+		},
 	}
-	output, err := centerProviderAction(manifest, "transcript", "exact-thread")
-	var markdown string
-	if err != nil || json.Unmarshal(output, &markdown) != nil || markdown != "# Saved transcript" {
-		t.Fatalf("transcript output = %s, err = %v", output, err)
+	for _, host := range []string{"box-a", "box-b"} {
+		row := centerRow{Host: host, Agent: "fixture-agent", SessionID: "same-id", Status: "saved", source: &manifest}
+		c, err := readConversation(row, conversation{})
+		if err != nil || len(c.events) != 1 || c.events[0].text != "readable transcript" {
+			t.Fatal("transcript", c.events, err)
+		}
+		if result := sendReply(row, "hello")().(replyResult); result.err != nil {
+			t.Fatal("send", result.err)
+		}
+		if cmd, err := attachSessionCommand(row, true); err != nil || cmd != nil {
+			t.Fatal("resume", cmd, err)
+		}
+	}
+	raw, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	if len(lines) != 6 {
+		t.Fatalf("unexpected request count %d", len(lines))
+	}
+	for i, line := range lines {
+		var req struct {
+			Operation string
+			Input     map[string]string
+		}
+		if err := json.Unmarshal([]byte(line), &req); err != nil {
+			t.Fatal(err)
+		}
+		host := []string{"box-a", "box-b"}[i/3]
+		op := []string{"transcript", "send", "resume"}[i%3]
+		if req.Operation != op || req.Input["session_id"] != "same-id" || req.Input["host"] != host || req.Input["harness"] != "fixture-agent" || (op == "send" && req.Input["text"] != "hello") {
+			t.Fatalf("incorrect %s target on %s: %#v", op, host, req)
+		}
 	}
 }
 
@@ -627,5 +682,139 @@ func TestSessionReviewSectionsFitNarrowPanes(t *testing.T) {
 				t.Fatal("checkout tab missing its patch")
 			}
 		}
+	}
+}
+
+func TestSavedSessionCanResumeAfterReadingItsTurn(t *testing.T) {
+	row := centerRow{ID: "saved", SessionID: "thread", Host: "local", Agent: "codex", Repo: "/fixture", Status: "saved"}
+	for _, status := range []string{"done", "working", "waiting"} {
+		m := newCenter("", "", false)
+		m.data.rows = []centerRow{row}
+		m.pending[row.sessionKey()] = []observedMessage{{text: "queued follow-up"}}
+		next, _ := m.Update(conversationLoaded{generation: m.generation, data: conversation{status: status}})
+		m = next.(center)
+		selected := m.selected()
+		if selected.Status != "saved" || selected.canAttachSession() || !selected.canResumeSession() {
+			t.Fatalf("recorded %s turn changed the saved session's actions: %+v", status, selected)
+		}
+		if _, remembered := m.observations[row.sessionKey()]; remembered {
+			t.Fatal("saved turn would override the next live observation")
+		}
+		next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("s")})
+		if cmd == nil || !next.(center).opening {
+			t.Fatalf("s did not request resume after reading a %s turn", status)
+		}
+	}
+}
+
+func TestLateHistoryKeepsDeliberatelySelectedSession(t *testing.T) {
+	m := newCenter("", "", false)
+	m.machines = []string{"arrakis"}
+	row := centerRow{ID: "selected", SessionID: "selected", Agent: "claude", Host: "local", Status: "saved", Since: 1}
+	first := row
+	first.ID, first.SessionID, first.Since = "first", "first", 2
+	next, _ := m.Update(sessionSourceLoaded{source: "local/native", rows: []centerRow{first, row}})
+	next, _ = next.Update(tea.KeyMsg{Type: tea.KeyDown})
+	var incoming []centerRow
+	for i := range recentSessions {
+		id := fmt.Sprintf("remote-%d", i)
+		incoming = append(incoming, centerRow{ID: id, SessionID: id, Agent: "claude", Host: "arrakis", Status: "saved", Since: int64(i + 3), remote: true})
+	}
+	next, _ = next.Update(sessionSourceLoaded{source: "arrakis/native", rows: incoming})
+	m = next.(center)
+	if !m.allHistory || !sameCenterSelection(*m.selected(), row) {
+		t.Fatal("late remote history displaced a local selection", m.selected())
+	}
+	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	if !sameCenterSelection(next.(center).screen.row, row) {
+		t.Fatal("Enter reviewed another conversation")
+	}
+}
+
+func TestAtuinPickerUsesOnlySessionOwnerMachines(t *testing.T) {
+	m := newCenter("", "", false)
+	m.machines = []string{"arrakis"}
+	hosted := centerRow{ID: "hosted", Host: "cloud", Agent: "codex", SessionID: "task-fixture", Status: "unknown", source: &provider.Manifest{Name: "hosted"}}
+	for _, filter := range []string{"", "cloud"} {
+		m.data.rows = []centerRow{hosted}
+		m.machine = filter
+		next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("b")})
+		if cmd != nil || !strings.Contains(next.(center).message, "Atuin Threads") {
+			t.Fatalf("provider filter %q dispatched a picker", filter)
+		}
+	}
+	m.data.rows = nil
+	if _, ok := m.threadsHost(); ok {
+		t.Fatal("empty provider host filter allowed an SSH command")
+	}
+	m.machine = "arrakis"
+	if host, ok := m.threadsHost(); !ok || host != "arrakis" {
+		t.Fatal("configured SSH host unavailable", host)
+	}
+	m.machine = ""
+	if host, ok := m.threadsHost(); !ok || host != "local" {
+		t.Fatal("default local picker unavailable", host)
+	}
+}
+
+func TestRefreshGapBetweenActivityAndNativeIndex(t *testing.T) {
+	a := centerRow{ID: "pane-a", Host: "local", Agent: "claude", SessionID: "a", Repo: "/fixture", Title: "Conversation A", Status: "working"}
+	b := centerRow{ID: "native-b", Host: "local", Agent: "claude", SessionID: "b", Repo: "/fixture", Title: "Conversation B", Status: "saved"}
+	for _, tc := range []struct {
+		name                string
+		navigate, disappear bool
+	}{{name: "restore"}, {name: "navigate elsewhere", navigate: true}, {name: "removed", disappear: true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			m := newCenter("", "", false)
+			m.machines = nil
+			source := func(name string, rows ...centerRow) {
+				next, _ := m.Update(sessionSourceLoaded{id: m.loadID, source: name, rows: rows})
+				m = next.(center)
+			}
+			key := func(msg tea.KeyMsg) tea.Cmd { next, cmd := m.Update(msg); m = next.(center); return cmd }
+			source("local/activity", a)
+			source("local/native", b)
+			for _, s := range []string{"tasks", "origin", "providers"} {
+				source(s)
+			}
+			key(tea.KeyMsg{Type: tea.KeyUp})
+			key(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("r")})
+			source("local/activity")
+			for _, k := range []tea.KeyMsg{{Type: tea.KeyEnter}, {Type: tea.KeyRunes, Runes: []rune("a")}, {Type: tea.KeyRunes, Runes: []rune("s")}} {
+				if cmd := key(k); cmd != nil || m.selected() != nil || m.screen.active() || m.opening {
+					t.Fatalf("target action %s selected another conversation while refresh was pending", k.String())
+				}
+			}
+			if tc.navigate {
+				key(tea.KeyMsg{Type: tea.KeyDown})
+			}
+			source("providers")
+			if tc.disappear {
+				source("local/native", b)
+			} else {
+				saved := a
+				saved.ID, saved.Status = "native-a", "saved"
+				source("local/native", b, saved)
+			}
+			source("origin")
+			source("tasks")
+			if tc.disappear {
+				if cmd := key(tea.KeyMsg{Type: tea.KeyEnter}); cmd != nil || m.selected() != nil {
+					t.Fatal("disappearance selected another session")
+				}
+				key(tea.KeyMsg{Type: tea.KeyDown})
+			}
+			want := "a"
+			if tc.navigate || tc.disappear {
+				want = "b"
+			}
+			if got := m.selected(); got == nil || got.SessionID != want {
+				t.Fatalf("want %q after refresh, got %+v", want, got)
+			}
+			key(tea.KeyMsg{Type: tea.KeyEnter})
+			if m.screen.row.SessionID != want {
+				t.Fatalf("Enter opened %q", m.screen.row.SessionID)
+			}
+		})
 	}
 }

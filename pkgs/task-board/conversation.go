@@ -64,9 +64,11 @@ type conversation struct {
 	events         []exchange
 	source         string
 	captureUpdated time.Time
+	captureDir     string
 	turn           reviewChanges
 	tests          []reviewTest
 	nativeID       string
+	turnID         string
 }
 
 func (c *conversation) add(role, value string) {
@@ -138,7 +140,7 @@ func codexConversation(machine, id string) (conversation, error) {
 }
 
 func (c *conversation) readCodex(data []byte) {
-	var questionID, turnID string
+	var questionID string
 	for line := range bytes.SplitSeq(data, []byte("\n")) {
 		var event struct {
 			Type      string
@@ -162,12 +164,12 @@ func (c *conversation) readCodex(data []byte) {
 			if p.ThreadID != "" && c.nativeID != "" && p.ThreadID != c.nativeID {
 				continue
 			}
-			if p.Type != "task_started" && p.TurnID != "" && turnID != "" && p.TurnID != turnID {
+			if p.Type != "task_started" && p.TurnID != "" && c.turnID != "" && p.TurnID != c.turnID {
 				continue
 			}
 			switch p.Type {
 			case "task_started":
-				turnID = p.TurnID
+				c.turnID = p.TurnID
 				c.turn, c.tests = reviewChanges{}, nil
 				c.statusAt = event.Timestamp
 				c.status, c.reason, questionID = "working", "", ""
@@ -178,7 +180,7 @@ func (c *conversation) readCodex(data []byte) {
 			case "error":
 				c.status, c.reason = "failed", p.Message
 			case "turn_diff":
-				c.turn = reviewChanges{Diff: p.UnifiedDiff, Source: "Codex turn diff"}
+				c.turn.Source, c.turn.Diff, c.turn.Truncated = "Codex turn diff", p.UnifiedDiff, false
 			case "item_completed":
 				c.readCodexReviewItem(p.Item)
 			}
@@ -246,7 +248,7 @@ func capturedConversation(row centerRow) (conversation, error) {
 	c := conversation{source: "Atuin capture"}
 	id := row.capture
 	if id == "" {
-		id = row.SessionID
+		return c, errors.New("no capture linked to this conversation on " + row.Host)
 	}
 	command, args := "atuin", []string{"threads", "show", "--style", "json", "--", id}
 	if row.remote {
@@ -275,10 +277,14 @@ func capturedConversation(row centerRow) (conversation, error) {
 	if centerThreadKey(row.Agent, row.SessionID) != [2]string{thread.Session.Harness, thread.Session.ID} {
 		return c, errors.New("capture belongs to another session")
 	}
-	if row.capture != "" && thread.Session.Capture != "" && row.capture != thread.Session.Capture {
+	if checkoutScopedHarness(row.Agent) && (!filepath.IsAbs(thread.Session.Directory) || filepath.Clean(thread.Session.Directory) != filepath.Clean(row.checkout())) {
+		return c, errors.New("capture belongs to another checkout")
+	}
+	if thread.Session.Capture != "" && row.capture != thread.Session.Capture {
 		return c, errors.New("another capture was returned for this session")
 	}
 	c.captureUpdated = thread.Session.Updated
+	c.captureDir = thread.Session.Directory
 	for _, message := range thread.Messages {
 		for _, part := range message.Content {
 			switch {
@@ -444,13 +450,56 @@ func (r centerRow) canRead() bool {
 	return (r.Host == "local" || r.remote) && (r.SessionID != "" || paneAddress.MatchString(r.Address))
 }
 
+func readNativeConversation(row centerRow) (conversation, error) {
+	var c conversation
+	var err error
+	switch row.Agent {
+	case "codex":
+		c, err = codexConversation(row.Host, row.SessionID)
+		if c.status == "working" && row.Status == "waiting" && row.Since > 0 && row.Since >= c.statusAt.Unix() {
+			c.status, c.reason = row.Status, row.Reason
+		}
+	case "opencode":
+		c, err = openCodeConversation(row.Host, row.SessionID)
+	case "claude":
+		c, err = claudeConversation(row.Host, row.SessionID)
+	case "pi":
+		c, err = piConversation(row)
+	case "goose":
+		c, err = gooseHandoffConversation(row)
+	}
+	return c, err
+}
+
+func visibleConversationText(event exchange) bool {
+	switch event.role {
+	case "You", "Agent", "Transcript", "Terminal":
+		return true
+	}
+	return false
+}
+
+func readLinkedCapture(row centerRow, previous conversation) (conversation, error) {
+	if row.capture != "" && !previous.captureUpdated.IsZero() {
+		threads, err := readAtJSON[[]capturedThread](row.Host, "atuin", "threads", "list", "--this-host", "--style", "json")
+		if err == nil {
+			for _, thread := range threads {
+				if thread.Capture == row.capture && previous.captureUpdated.Equal(thread.Updated) {
+					return previous, nil
+				}
+			}
+		}
+	}
+	return capturedConversation(row)
+}
+
 func readConversation(row centerRow, previous conversation) (conversation, error) {
 	if !row.canRead() {
 		return conversation{}, errors.New("no session linked on this machine")
 	}
 	if row.source != nil {
 		c := conversation{source: row.source.Name}
-		output, err := centerProviderAction(*row.source, "transcript", row.SessionID)
+		output, err := invokeSessionProvider(row, "transcript", nil)
 		if err != nil {
 			return c, err
 		}
@@ -462,52 +511,45 @@ func readConversation(row centerRow, previous conversation) (conversation, error
 		return c, nil
 	}
 	if row.SessionID != "" {
-		var c conversation
-		var err error
-		switch row.Agent {
-		case "codex":
-			c, err = codexConversation(row.Host, row.SessionID)
-			if c.status == "working" && row.Status == "waiting" && row.Since > 0 && row.Since >= c.statusAt.Unix() {
-				c.status, c.reason = row.Status, row.Reason
-			}
-		case "opencode":
-			c, err = openCodeConversation(row.Host, row.SessionID)
-		case "claude":
-			c, err = claudeConversation(row.Host, row.SessionID)
-		case "pi":
-			c, err = piConversation(row)
-		case "goose":
-			c, err = gooseHandoffConversation(row)
-		}
-		if err == nil && c.source != "" {
+		c, err := readNativeConversation(row)
+		nativeAvailable := err == nil && c.source != ""
+		if nativeAvailable && slices.ContainsFunc(c.events, visibleConversationText) {
 			return c, nil
 		}
-		if !previous.captureUpdated.IsZero() {
-			threads, listErr := readAtJSON[[]capturedThread](row.Host, "atuin", "threads", "list", "--style", "json")
-			if listErr == nil {
-				for _, thread := range threads {
-					if thread.Capture == row.capture && previous.captureUpdated.Equal(thread.Updated) {
-						return previous, nil
-					}
+		captured, captureErr := readLinkedCapture(row, previous)
+		if captureErr == nil && slices.ContainsFunc(captured.events, visibleConversationText) {
+			if !nativeAvailable {
+				return captured, nil
+			}
+			// Keep native turn, test and approval evidence when the visible transcript
+			// was only recorded by the owner's capture service.
+			var visible []exchange
+			for _, event := range captured.events {
+				if visibleConversationText(event) {
+					visible = append(visible, event)
 				}
 			}
+			c.events = append(visible, c.events...)
+			c.source, c.captureUpdated = captured.source, captured.captureUpdated
+			return c, nil
 		}
-		c, err = capturedConversation(row)
-		if err == nil && len(c.events) > 0 {
+		if nativeAvailable {
 			return c, nil
 		}
 		if !paneAddress.MatchString(row.Address) {
-			if err == nil {
-				err = errors.New("no recorded conversation")
+			if row.capture != "" {
+				if captureErr != nil {
+					return captured, captureErr
+				}
+				return captured, errors.New("no visible messages in the linked capture")
 			}
-			return c, err
+			if err != nil {
+				return c, err
+			}
+			return c, captureErr
 		}
 	}
-	name, args := "ty", []string{"pane", "read", row.Address}
-	if row.remote {
-		name, args = "sh", []string{"-c", `export WEZTERM_UNIX_SOCKET="$HOME/.local/state/wezterm/mux.sock"; exec ty pane read "$1"`, "sh", row.Address}
-	}
-	data, _, err := runAt(row.Host, name, args...)
+	data, _, err := runCommand("agents", sessionPaneArgs(row, "--read")...)
 	c := conversation{source: "WezTerm pane"}
 	if err == nil {
 		lines := strings.Split(strings.TrimSpace(string(data)), "\n")
@@ -542,7 +584,7 @@ func sendReply(row centerRow, message string) tea.Cmd {
 		var err error
 		switch {
 		case row.source != nil:
-			_, err = invokeCenterProvider(*row.source, "send", map[string]string{"session_id": row.SessionID, "text": message})
+			_, err = invokeSessionProvider(row, "send", map[string]string{"text": message})
 		case row.Agent == "codex":
 			_, _, err = runAt(row.Host, "codex", "queue", "--thread", row.SessionID, "--message="+message)
 		case row.Agent == "opencode":

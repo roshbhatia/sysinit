@@ -130,7 +130,9 @@ Send a follow-up with `agents cloud HARNESS --session ID --prompt 'message'`.
 Once the provider acknowledges a submission, `agents sessions --host cloud`
 shows its native ID and submitting checkout. Review shows the local receipt.
 Attach opens the hosted conversation for its current status and transcript.
-`agents control codex pair` requests a pairing code from the native daemon.
+`agents control codex pair` requests a pairing code from the host daemon.
+On machines with local-only repositories, start and pair require
+`--allow-host-control` from a permitted personal checkout. Stop works from any directory.
 `agents control claude start` opens a Claude session with Remote Control.
 Append `--preview` to inspect the command before contacting the provider.
 
@@ -204,9 +206,10 @@ To register an additional source, supply a `provider/v1` manifest under
 `agent`, and `status`. Rows may include a Taskwarrior `task` UUID, a `repo`,
 a native `session_id`, a `review_url`, or a `plan` path. A manifest may also
 declare `agent-center.resume` and `agent-center.transcript`. Both receive the
-exact `session_id`. The transcript action returns a Markdown string for Leaf.
-Providers that accept replies declare `agent-center.send`, which receives
-`session_id` and `text` and acknowledges delivery with an OK result.
+selected row’s `session_id`, `host`, and `harness` (the value of `agent` in the
+discovery row). The transcript action returns a Markdown string for Leaf.
+Providers that accept replies declare `agent-center.send`, which receives the
+same fields plus `text` and acknowledges delivery with an OK result.
 The UI supports the statuses `waiting`, `working`, `done`, `saved`, and
 `offline`.
 

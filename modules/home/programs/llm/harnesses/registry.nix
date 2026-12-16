@@ -75,8 +75,11 @@
         ];
         environment = "--environment";
         acknowledgement = "result.success";
+        # The native --cloud operand also accepts an existing session ID or URL.
+        attachURLPattern = "(?i)^(https?://)?claude[.]ai/code([/?#][^[:space:]]*)?$";
         sessionPattern = "^(session|cse)_[A-Za-z0-9_-]+$";
       };
+      remoteControlScope = "session";
       remoteControl.start = [ "--remote-control" ];
       newSessionArgs = [ "--session-id" ];
       # Continues the most recent session in the working directory.
@@ -147,6 +150,7 @@
         acknowledgement = "thread.started";
         sessionPattern = "^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$";
       };
+      remoteControlScope = "host";
       remoteControl = {
         start = [
           "remote-control"

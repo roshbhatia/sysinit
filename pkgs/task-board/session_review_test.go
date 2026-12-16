@@ -178,3 +178,80 @@ func TestReviewHostedReceiptReadsOnlySubmittedEvidence(t *testing.T) {
 		t.Fatal("receipt claimed live evidence")
 	}
 }
+
+func TestReviewKeepsNativeTurnEvidenceWhenReadingCaptureAndLinkedTrees(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("HOME", root)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(root, "config"))
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	t.Setenv("CODEX_HOME", root)
+	t.Setenv("PATH", root+string(os.PathListSeparator)+os.Getenv("PATH"))
+	const id = "00000000-0000-4000-8000-000000000003"
+	const snapshot = "0123456789abcdef"
+	transcript := `{"type":"event_msg","payload":{"type":"task_started","turn_id":"native-latest"}}
+{"type":"response_item","payload":{"type":"function_call","name":"toolfn"}}
+{"type":"event_msg","payload":{"type":"turn_diff","unified_diff":"diff --git a/new file.txt b/new file.txt\n--- a/new file.txt\n+++ b/new file.txt\n@@ -1 +1 @@\n-old\n+new native patch\n"}}
+{"type":"event_msg","payload":{"type":"item_completed","item":{"type":"CommandExecution","command":["go","test","./latest"],"exit_code":1}}}
+{"type":"event_msg","payload":{"type":"task_complete","turn_id":"native-latest"}}`
+	handoffFixtureFile(t, filepath.Join(root, "sessions", "2026", "12", "15", "rollout-fixture-"+id+".jsonl"), transcript)
+	atuin := filepath.Join(root, "atuin")
+	handoffFixtureFile(t, atuin, "#!/bin/sh\nprintf '%s\\n' '{\"session\":{\"session_id\":\""+id+"\",\"harness\":\"codex\",\"atuin_id\":\"own\"},\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Captured request\"}]}]}'\n")
+	if err := os.Chmod(atuin, 0700); err != nil {
+		t.Fatal(err)
+	}
+	repo := t.TempDir()
+	git := func(args ...string) string {
+		t.Helper()
+		out, _, err := runCommand("git", append([]string{"-C", repo}, args...)...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	git("init", "-q")
+	before := git("write-tree")
+	handoffFixtureFile(t, filepath.Join(repo, "earlier.txt"), "linked change\n")
+	git("add", "earlier.txt")
+	after := git("write-tree")
+	git("update-ref", "refs/worktree/sysinit/turn-reviews/"+snapshot+"/before", before)
+	git("update-ref", "refs/worktree/sysinit/turn-reviews/"+snapshot+"/after", after)
+	resolver := filepath.Join(root, "agent-review-link")
+	handoffFixtureFile(t, resolver, "#!/bin/sh\nprintf '{\"directory\":\"%s\",\"turn\":\""+snapshot+"\"}\\n' \"$RESOLVED_DIR\"\n")
+	if err := os.Chmod(resolver, 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("RESOLVED_DIR", repo)
+	row := centerRow{Host: "local", Agent: "codex", SessionID: id, capture: "own", Status: "saved", Repo: repo, Review: "review://worktree/" + snapshot + "?turn=" + snapshot}
+	r, err := reviewSession(row)
+	if err != nil || len(r.Messages) != 1 || r.Messages[0].Text != "Captured request" || r.Source != "Atuin capture" {
+		t.Fatal("missing visible capture", r.Source, r.Messages, err)
+	}
+	if !strings.Contains(r.Turn.Diff, "+new native patch") || !slices.Equal(r.Turn.Files, []string{"new file.txt"}) || r.TurnID != "native-latest" || r.TestsSource != "Codex session file" || len(r.Tests) != 1 || r.Tests[0].ExitCode != 1 {
+		t.Fatal("native evidence changed", r.Turn, r.Tests, r.TurnID)
+	}
+	if r.LinkedTurn == nil || !strings.Contains(r.LinkedTurn.Diff, "linked change") || !strings.Contains(r.String(), "Worktree review link") {
+		t.Fatal("missing separately labelled linked trees", r.LinkedTurn)
+	}
+	// The other worktree shares objects and a repository with the source, but
+	// owns different worktree-local refs.
+	git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.org", "-c", "commit.gpgsign=false", "commit", "-qm", "fixture")
+	other := filepath.Join(root, "other-worktree")
+	git("worktree", "add", "-q", "--detach", other)
+	t.Setenv("RESOLVED_DIR", other)
+	got := readLinkedTurn(row)
+	if got.Diff != "" || !strings.Contains(got.Unavailable, "matched to this session") {
+		t.Fatalf("accepted review link in another worktree: %+v", got)
+	}
+}
+
+func TestCodexAggregateDiffKeepsFileChangeMetadata(t *testing.T) {
+	const edit = `{"type":"event_msg","payload":{"type":"item_completed","item":{"type":"FileChange","status":"completed","changes":{"source.go":{"type":"update","move_path":"renamed.go","unified_diff":"old partial patch"}}}}}`
+	const aggregate = `{"type":"event_msg","payload":{"type":"turn_diff","unified_diff":"complete patch"}}`
+	for _, records := range [][]string{{edit, aggregate}, {aggregate, edit}, {edit, aggregate, edit}} {
+		var c conversation
+		c.readCodex([]byte(strings.Join(records, "\n")))
+		if c.turn.Diff != "complete patch" || !slices.Equal(c.turn.Files, []string{"update source.go → renamed.go"}) {
+			t.Fatalf("aggregate diff or file metadata lost: %+v", c.turn)
+		}
+	}
+}

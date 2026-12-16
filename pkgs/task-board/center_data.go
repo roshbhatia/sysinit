@@ -229,28 +229,37 @@ func addCapturedThreads(rows []centerRow, threads []capturedThread, host, home, 
 	return rows
 }
 
-func centerProviderAction(manifest provider.Manifest, operation, id string) (json.RawMessage, error) {
-	return invokeCenterProvider(manifest, operation, map[string]string{"session_id": id})
+func invokeSessionProvider(row centerRow, operation string, fields map[string]string) (json.RawMessage, error) {
+	if fields == nil {
+		fields = make(map[string]string)
+	}
+	fields["session_id"], fields["host"], fields["harness"] = row.SessionID, row.Host, row.Agent
+	return invokeCenterProvider(*row.source, operation, fields)
 }
 
 func invokeCenterProvider(manifest provider.Manifest, operation string, fields map[string]string) (json.RawMessage, error) {
+	result, err := centerProviderResult(manifest, operation, fields)
+	return result.Output, err
+}
+
+func centerProviderResult(manifest provider.Manifest, operation string, fields map[string]string) (provider.Result, error) {
 	input, err := json.Marshal(fields)
 	if err != nil {
-		return nil, err
+		return provider.Result{}, err
 	}
 	call, err := provider.Invoke(context.Background(), manifest, provider.Request{
 		RequestID:  "agent-center",
 		Capability: "agent-center." + operation,
 		Operation:  operation,
 		Input:      input,
-	}, provider.InvokeOptions{Timeout: 5 * time.Second})
+	}, provider.InvokeOptions{})
 	if err != nil {
-		return nil, err
+		return provider.Result{}, err
 	}
 	if call.Result.Status != provider.ResultOK {
-		return nil, fmt.Errorf("%s: %s", manifest.Name, call.Result.Message)
+		return provider.Result{}, fmt.Errorf("%s: %s", manifest.Name, call.Result.Message)
 	}
-	return call.Result.Output, nil
+	return call.Result, nil
 }
 
 func readCenterOrigin(origin string) (centerOrigin, error) {

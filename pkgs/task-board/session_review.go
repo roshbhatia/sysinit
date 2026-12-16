@@ -52,6 +52,9 @@ type sessionReview struct {
 	ReceiptObservedAt       string          `json:"receipt_observed_at,omitempty"`
 	WorkingTree             reviewChanges   `json:"working_tree"`
 	Turn                    reviewChanges   `json:"turn"`
+	TurnID                  string          `json:"turn_id,omitempty"`
+	LinkedTurn              *reviewChanges  `json:"linked_turn,omitempty"`
+	TestsSource             string          `json:"tests_source,omitempty"`
 	Tests                   []reviewTest    `json:"tests"`
 	TestsUnavailable        string          `json:"tests_unavailable,omitempty"`
 }
@@ -117,10 +120,13 @@ func (c *conversation) readCodexReviewItem(raw json.RawMessage) {
 			c.tests = append(c.tests, result)
 		}
 	case "FileChange":
-		if item.Status != "completed" || len(item.Changes) == 0 || c.turn.Source == "Codex turn diff" {
+		if item.Status != "completed" || len(item.Changes) == 0 {
 			return
 		}
-		c.turn.Source = "Codex recorded edits"
+		aggregate := c.turn.Source == "Codex turn diff"
+		if !aggregate {
+			c.turn.Source = "Codex recorded edits"
+		}
 		paths := make([]string, 0, len(item.Changes))
 		for path := range item.Changes {
 			paths = append(paths, path)
@@ -135,7 +141,7 @@ func (c *conversation) readCodexReviewItem(raw json.RawMessage) {
 			if !slices.Contains(c.turn.Files, label) {
 				c.turn.Files = append(c.turn.Files, label)
 			}
-			if !c.turn.Truncated && change.UnifiedDiff != "" {
+			if !aggregate && !c.turn.Truncated && change.UnifiedDiff != "" {
 				c.turn.Diff, c.turn.Truncated = limitReviewText(c.turn.Diff + label + "\n" + change.UnifiedDiff + "\n")
 			}
 		}
@@ -251,6 +257,10 @@ func piConversation(row centerRow) (conversation, error) {
 }
 
 func reviewSession(row centerRow) (sessionReview, error) {
+	return reviewSessionWith(row, func(r centerRow) (conversation, error) { return readConversation(r, conversation{}) })
+}
+
+func reviewSessionWith(row centerRow, reader func(centerRow) (conversation, error)) (sessionReview, error) {
 	r := sessionReview{Host: row.Host, Harness: row.Agent, SessionID: row.SessionID,
 		Checkout: row.checkout(), Title: clean(row.Title), Status: clean(row.Status), Messages: []reviewMessage{}, Tests: []reviewTest{}}
 	if r.Host == "" || (row.SessionID == "" && !paneAddress.MatchString(row.Address) && row.source == nil) {
@@ -282,7 +292,7 @@ func reviewSession(row centerRow) (sessionReview, error) {
 			conversationErr = errors.New("session owner is offline")
 			return
 		}
-		c, conversationErr = readConversation(row, conversation{})
+		c, conversationErr = reader(row)
 	})
 	group.Go(func() { r.readCheckout(row) })
 	group.Wait()
@@ -319,9 +329,12 @@ func reviewSession(row centerRow) (sessionReview, error) {
 	} else if len(r.Messages) == 0 {
 		r.ConversationUnavailable = "No visible messages in the recent transcript."
 	}
-	r.TurnStatus = clean(c.status)
-	if c.turn.Source != "" && r.Turn.Source == "" {
+	r.TurnStatus, r.TurnID = clean(c.status), c.turnID
+	if c.turn.Source != "" {
 		r.Turn = c.turn
+		if c.turn.Source == "Codex turn diff" && len(c.turn.Files) == 0 && c.turn.Diff != "" {
+			r.Turn.Files, r.Turn.Unavailable = reviewPatchFiles(c.turn.Diff)
+		}
 		r.Turn.Diff, r.Turn.Truncated = limitReviewText(c.turn.Diff)
 		r.Turn.Truncated = r.Turn.Truncated || c.turn.Truncated
 	}
@@ -331,8 +344,26 @@ func reviewSession(row centerRow) (sessionReview, error) {
 	r.Tests = append(r.Tests, c.tests...)
 	if len(r.Tests) == 0 {
 		r.TestsUnavailable = "No test process exit recorded for this turn."
+	} else {
+		r.TestsSource = "Codex session file"
 	}
 	return r, nil
+}
+
+// Aggregate patches may be the only path evidence in a rollout. Git's
+// numstat mode reads the patch without applying it, including quoted paths.
+func reviewPatchFiles(patch string) ([]string, string) {
+	out, _, err := runWithInput(patch, "git", "-C", "/", "apply", "--numstat", "-z", "-")
+	if err != nil {
+		return nil, "File names unavailable from this patch."
+	}
+	var files []string
+	for record := range strings.SplitSeq(strings.TrimSuffix(string(out), "\x00"), "\x00") {
+		if fields := strings.SplitN(record, "\t", 3); len(fields) == 3 {
+			files = append(files, clean(fields[2]))
+		}
+	}
+	return files, ""
 }
 
 // Apply the output limit on the owner so a large patch need not traverse SSH.
@@ -397,26 +428,38 @@ func (r *sessionReview) readCheckout(row centerRow) {
 	})
 	if strings.HasPrefix(row.Review, "review://") {
 		group.Go(func() {
-			target, err := readAtJSON[struct{ Directory, Turn string }](row.Host, "agent-review-link", "--resolve", "--json", row.Review)
-			if err != nil || !reviewTurnID.MatchString(target.Turn) || !filepath.IsAbs(target.Directory) {
-				r.Turn.Unavailable = "Recorded turn link could not be resolved."
-				return
-			}
-			ref := "refs/worktree/sysinit/turn-reviews/" + target.Turn
-			out, clipped, err := reviewGit(row.Host, target.Directory, "diff", "--no-ext-diff", "--no-textconv", "--no-color", ref+"/before", ref+"/after", "--")
-			if err != nil {
-				r.Turn.Unavailable = "Recorded Git trees are unavailable."
-				return
-			}
-			r.Turn = reviewChanges{Source: "Recorded Git trees " + target.Turn, Diff: reviewText(string(out)), Truncated: clipped}
-			files, clipped, err := reviewGit(row.Host, target.Directory, "diff", "--name-status", ref+"/before", ref+"/after", "--")
-			if err == nil && len(files) > 0 {
-				r.Turn.Files = strings.Split(strings.TrimSuffix(reviewText(string(files)), "\n"), "\n")
-				r.Turn.Truncated = r.Turn.Truncated || clipped
-			}
+			linked := readLinkedTurn(row)
+			r.LinkedTurn = &linked
 		})
 	}
 	group.Wait()
+}
+
+// A review link identifies a pair of Git trees. Its hash does not identify
+// a harness turn, and worktree-local refs may differ between linked checkouts.
+func readLinkedTurn(row centerRow) reviewChanges {
+	target, err := readAtJSON[struct{ Directory, Turn string }](row.Host, "agent-review-link", "--resolve", "--json", row.Review)
+	if err != nil || !reviewTurnID.MatchString(target.Turn) || !filepath.IsAbs(target.Directory) {
+		return reviewChanges{Unavailable: "Linked Git snapshot could not be resolved."}
+	}
+	if filepath.Clean(target.Directory) != filepath.Clean(row.checkout()) {
+		const sameWorktree = `source=$(git -C "$1" rev-parse --absolute-git-dir) && target=$(git -C "$2" rev-parse --absolute-git-dir) && test "$source" = "$target"`
+		if _, _, err := runAt(row.Host, "sh", "-c", sameWorktree, "sh", row.checkout(), target.Directory); err != nil {
+			return reviewChanges{Unavailable: "The review link could not be matched to this session's Git worktree."}
+		}
+	}
+	ref := "refs/worktree/sysinit/turn-reviews/" + target.Turn
+	out, clipped, err := reviewGit(row.Host, target.Directory, "diff", "--no-ext-diff", "--no-textconv", "--no-color", ref+"/before", ref+"/after", "--")
+	if err != nil {
+		return reviewChanges{Unavailable: "Linked Git trees are unavailable."}
+	}
+	linked := reviewChanges{Source: "Linked Git snapshot " + target.Turn, Diff: reviewText(string(out)), Truncated: clipped}
+	files, clipped, err := reviewGit(row.Host, target.Directory, "diff", "--name-status", ref+"/before", ref+"/after", "--")
+	if err == nil && len(files) > 0 {
+		linked.Files = strings.Split(strings.TrimSuffix(reviewText(string(files)), "\n"), "\n")
+		linked.Truncated = linked.Truncated || clipped
+	}
+	return linked
 }
 
 type sessionReviewSection struct{ Title, Body string }
@@ -446,33 +489,23 @@ func (r sessionReview) sections() []sessionReviewSection {
 		fmt.Fprintf(&b, "\n%s\n%s\n", m.Role, m.Text)
 	}
 	sections = append(sections, sessionReviewSection{"Conversation", strings.TrimSpace(b.String())})
-	for _, section := range []struct {
-		title   string
-		changes reviewChanges
-	}{{"Recorded turn", r.Turn}, {"Checkout", r.WorkingTree}} {
-		b.Reset()
-		s := section.changes
-		if s.Source != "" {
-			fmt.Fprintln(&b, s.Source)
-		}
-		if s.Unavailable != "" {
-			fmt.Fprintln(&b, s.Unavailable)
-		}
-		for _, file := range s.Files {
-			fmt.Fprintln(&b, file)
-		}
-		if s.Diff != "" {
-			fmt.Fprintln(&b, strings.TrimRight(s.Diff, "\n"))
-		}
-		if s.Source != "" && len(s.Files) == 0 && s.Diff == "" && s.Unavailable == "" {
-			fmt.Fprintln(&b, "No changes.")
-		}
-		if s.Truncated {
-			fmt.Fprintln(&b, "Showing the beginning of the change record.")
-		}
-		sections = append(sections, sessionReviewSection{section.title, strings.TrimSpace(b.String())})
-	}
 	b.Reset()
+	if r.TurnID != "" {
+		fmt.Fprintln(&b, "Native turn", clean(r.TurnID))
+	}
+	writeReviewChanges(&b, r.Turn)
+	if r.LinkedTurn != nil {
+		fmt.Fprintln(&b, "\nWorktree review link")
+		writeReviewChanges(&b, *r.LinkedTurn)
+	}
+	sections = append(sections, sessionReviewSection{"Recorded turn", strings.TrimSpace(b.String())})
+	b.Reset()
+	writeReviewChanges(&b, r.WorkingTree)
+	sections = append(sections, sessionReviewSection{"Checkout", strings.TrimSpace(b.String())})
+	b.Reset()
+	if r.TestsSource != "" {
+		fmt.Fprintln(&b, strings.TrimSpace(r.TestsSource+" "+clean(r.TurnID)))
+	}
 	if r.TestsUnavailable != "" {
 		fmt.Fprintln(&b, r.TestsUnavailable)
 	}
@@ -481,6 +514,27 @@ func (r sessionReview) sections() []sessionReviewSection {
 	}
 	sections = append(sections, sessionReviewSection{"Tests", strings.TrimSpace(b.String())})
 	return sections
+}
+
+func writeReviewChanges(b *strings.Builder, s reviewChanges) {
+	if s.Source != "" {
+		fmt.Fprintln(b, s.Source)
+	}
+	if s.Unavailable != "" {
+		fmt.Fprintln(b, s.Unavailable)
+	}
+	for _, file := range s.Files {
+		fmt.Fprintln(b, file)
+	}
+	if s.Diff != "" {
+		fmt.Fprintln(b, strings.TrimRight(s.Diff, "\n"))
+	}
+	if s.Source != "" && len(s.Files) == 0 && s.Diff == "" && s.Unavailable == "" {
+		fmt.Fprintln(b, "No changes.")
+	}
+	if s.Truncated {
+		fmt.Fprintln(b, "Showing the beginning of the change record.")
+	}
 }
 
 func (r sessionReview) String() string {
