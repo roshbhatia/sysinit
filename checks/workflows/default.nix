@@ -19,7 +19,14 @@ in
   devbox-picker = nuCheck {
     name = "devbox-picker";
     script = ./devbox-picker.nu;
-    arguments = [ ../../features/wezterm/devbox/provider.nu ];
+    arguments = [
+      ../../features/wezterm/devbox/provider.nu
+      (import ../../features/wezterm/devbox {
+        inherit lib pkgs;
+        center = true;
+      })
+    ];
+    inputs = [ pkgs.task-board ];
   };
 
   tq-picker = import ./tq-picker.nix { inherit pkgs; };

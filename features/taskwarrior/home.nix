@@ -107,7 +107,10 @@ in
   config = lib.mkMerge [
     {
       sysinit.tasks.commandCenter.providers = lib.optionalAttrs (options.sysinit ? ere) {
-        "devbox.json" = import ../wezterm/devbox { inherit lib pkgs; };
+        "devbox.json" = import ../wezterm/devbox {
+          inherit lib pkgs;
+          center = true;
+        };
       };
       home.packages = [
         pkgs.taskwarrior-tui-private

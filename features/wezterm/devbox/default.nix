@@ -1,4 +1,8 @@
-{ pkgs, lib }:
+{
+  pkgs,
+  lib,
+  center ? false,
+}:
 let
   command = pkgs.writeShellApplication {
     name = "devbox-picker";
@@ -9,26 +13,36 @@ let
     '';
   };
 in
-pkgs.writeText "devbox-picker.json" (
-  builtins.toJSON {
-    version = "provider/v1";
-    kind = "picker";
-    name = "devbox";
-    description = "Attach to Namespace terminals or resume a saved conversation";
-    command = [ (lib.getExe command) ];
-    defaults.timeout = "15s";
-    actions =
-      lib.genAttrs
-        [
-          "provider.validate"
-          "picker.describe"
-          "picker.list"
-          "picker.open"
-          "agent-center.discover"
-          "agent-center.terminal"
-        ]
-        (description: {
-          inherit description;
-        });
-  }
+pkgs.writeText (if center then "devbox-agent-center.json" else "devbox-picker.json") (
+  builtins.toJSON (
+    {
+      version = "provider/v1";
+      name = "devbox";
+      description = "Attach to Namespace terminals or resume a saved conversation";
+      command = [ (lib.getExe command) ];
+      defaults.timeout = "15s";
+      actions =
+        lib.genAttrs
+          (
+            [ "provider.validate" ]
+            ++ (
+              if center then
+                [
+                  "agent-center.discover"
+                  "agent-center.terminal"
+                ]
+              else
+                [
+                  "picker.describe"
+                  "picker.list"
+                  "picker.open"
+                ]
+            )
+          )
+          (description: {
+            inherit description;
+          });
+    }
+    // lib.optionalAttrs (!center) { kind = "picker"; }
+  )
 )

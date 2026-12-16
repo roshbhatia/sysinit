@@ -5,17 +5,19 @@ def respond [request: record, ere: path] {
     }
     let targets = ^$ere devbox recent | from json --strict
     # Both lists are control-plane reads. Probing a box with exec or SSH wakes it.
-    let boxes = try {
+    let inventory = try {
         ^$ere devbox list | from json --strict
     } catch {
-        []
+        null
     }
     let active = try {
         ^nsc list --all --label nsc.purpose=devbox -o json | from json --strict | default [] | each {|vm| $vm.labels.'devbox.id' }
     } catch {
         null
     }
-    let boxes = $boxes | each {|box|
+    let empty_workspace = $inventory != null and ($inventory | is-empty)
+    let empty_message = 'No Devboxes in the selected Namespace workspace. Use devbox create to add one.'
+    let boxes = $inventory | default [] | each {|box|
         let state = if $active == null { 'unknown' } else if $box.id in $active { 'running' } else { 'stopped' }
         {name: $box.name, id: $box.id, state: $state}
     }
@@ -47,7 +49,7 @@ def respond [request: record, ere: path] {
                     agent: ($choice.agent? | default '')
                     session_id: ($choice.thread? | default '')
                     status: (if $choice.state == browse { 'available' } else { 'saved' })
-                    reason: (if $choice.state == browse { 'Select a Namespace terminal' } else { $'Devbox ($choice.state)' })
+                    reason: (if $choice.state != browse { $'Devbox ($choice.state)' } else if $empty_workspace { $empty_message } else { 'Select a Namespace terminal' })
                     terminal: {
                         attach: (if $choice.state == running { $choice.id } else { '' })
                         browse: (if $choice.state == browse { $choice.id } else { '' })
@@ -65,6 +67,7 @@ def respond [request: record, ere: path] {
         }
         picker.open | agent-center.terminal => {
             let choice = $choices | where id == $request.input.id | first
+            if $choice.state == browse and $empty_workspace { error make {msg: $empty_message} }
             if $choice.state in [stopped unknown] {
                 error make {
                     msg: $'Devbox state: ($choice.state). Select Resume for a saved agent or start the box explicitly.'

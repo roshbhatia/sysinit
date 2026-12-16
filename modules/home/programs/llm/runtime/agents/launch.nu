@@ -9,6 +9,7 @@ const usage = 'Usage: agents [HARNESS [ARGS...]]
        agents attention [--json | --focus ADDRESS] [HOST...]
        agents center [--host HOST]
        agents launch
+       agents providers
        agents devbox [ERE DEVBOX ARGS...]
        agents threads [ARGS...]
 
@@ -93,6 +94,10 @@ def "main center" [--host: string] {
 def --wrapped "main devbox" [...args: string] {
     if ($args | is-empty) { exec ere devbox attach }
     exec ere devbox ...$args
+}
+
+def "main providers" [] {
+    exec task-board --list-providers
 }
 
 def "main launch" [] {

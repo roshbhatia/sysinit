@@ -49,6 +49,10 @@ export extern "agents center" [
 # Choose an installed harness or a captured conversation.
 export extern "agents launch" []
 
+# Show the installed session providers and their actions.
+@structured [] { from json --strict }
+export extern "agents providers" []
+
 # Browse Namespace terminals or pass arguments to Ere's Devbox CLI.
 @complete external
 export extern "agents devbox" [...args: string]

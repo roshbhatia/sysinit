@@ -87,6 +87,14 @@ func centerConfigHome() string {
 	return filepath.Join(home, ".config")
 }
 
+func centerProviders() ([]provider.LoadedManifest, error) {
+	directory := os.Getenv("SYSINIT_AGENT_CENTER_PROVIDERS")
+	if directory == "" {
+		directory = filepath.Join(centerConfigHome(), "sysinit", "agent-center", "providers")
+	}
+	return provider.Discover(directory)
+}
+
 func centerHosts() []string {
 	var settings struct {
 		Hosts []string `json:"persistentRemoteHosts"`
@@ -371,12 +379,8 @@ func readCenter(origin string, filters filters, machines []string) centerData {
 		result.rows = append(result.rows, row)
 	}
 
-	directory := os.Getenv("SYSINIT_AGENT_CENTER_PROVIDERS")
-	if directory == "" {
-		directory = filepath.Join(centerConfigHome(), "sysinit", "agent-center", "providers")
-	}
 	{
-		manifests, err := provider.Discover(directory)
+		manifests, err := centerProviders()
 		if err != nil {
 			result.errors = append(result.errors, "Providers: "+err.Error())
 		}

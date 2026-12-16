@@ -1,7 +1,11 @@
 use std/assert
 
-def main [script: path] {
+def main [script: path, manifest: path] {
     let dir = mktemp -d
+    cp $manifest ($dir | path join devbox.json)
+    with-env {SYSINIT_AGENT_CENTER_PROVIDERS: $dir} {
+        assert equal (^task-board --list-providers | from json).devbox [agent-center.discover agent-center.terminal]
+    }
     let ere = $dir | path join ere
     let nsc = $dir | path join nsc
     [
@@ -9,7 +13,7 @@ def main [script: path] {
         'echo "$*" >> "$CALLS"'
         'case "$2" in'
         `recent) echo '[{"box":"demo","session":"codex-abc","agent":"codex","thread":"abc"},{"box":"demo","session":"codex-abc"}]' ;;`
-        `list) echo '[{"id":"vm1","name":"demo"}]' ;;`
+        'list) printf "%s\n" "$BOXES" ;;'
         '*) exit 2 ;;'
         'esac'
     ] | str join (char nl) | save $ere
@@ -27,7 +31,7 @@ def main [script: path] {
         | ^$nu.current-exe -n --stdin $script $ere
         | from json
     }
-    with-env {PATH: ($env.PATH | prepend $dir), CALLS: ($dir | path join calls), INSTANCES: 'null'} {
+    with-env {PATH: ($env.PATH | prepend $dir), CALLS: ($dir | path join calls), INSTANCES: 'null', BOXES: '[{"id":"vm1","name":"demo"}]'} {
         let listed = do $request picker.list ''
         assert equal $listed.status ok
         let attachments = $listed.output.items | where {|r| $r.search | str starts-with Attach }
@@ -42,6 +46,11 @@ def main [script: path] {
         assert equal (do $request agent-center.terminal $thread.terminal.resume).output [$ere devbox resume -- demo codex abc]
         assert equal (do $request agent-center.terminal $attach.id).status error
         assert equal (do $request agent-center.terminal browse).output [$ere devbox attach]
+        with-env {BOXES: '[]'} {
+            let empty = do $request agent-center.terminal browse
+            assert equal $empty.status error
+            assert ($empty.message | str starts-with 'No Devboxes')
+        }
         with-env {INSTANCES: '[{"labels":{"devbox.id":"vm1"}}]'} {
             let item = (do $request picker.open $attach.id).output
             assert equal $item.command [$ere devbox attach --agent codex -- demo abc]
