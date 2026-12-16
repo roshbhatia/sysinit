@@ -72,8 +72,11 @@ assert builtins.all
 assert darwinHome.home.activation ? hexDictation;
 assert darwin.sysinit.darwin.keybindings.reservedChords."cmd+alt+enter" == "Hex raw dictation";
 assert darwin.sysinit.darwin.keybindings.reservedChords."cmd+alt+shift+enter" == "Hex dictation";
+assert darwin.sysinit.darwin.keybindings.reservedChords."cmd+grave" == "Hex second dictation";
 assert hexSettings.raw_dictation_hotkey == "command+option+return";
 assert hexSettings.dictation_hotkey == "command+option+shift+return";
+assert hexSettings.second_dictation_hotkey == "command+`";
+assert hexSettings."labs.second_dictation_shortcut" && hexSettings.shortcut_mode == "toggle";
 assert builtins.elem "WezTerm" (lib.splitString ", " hexSettings."transcription.recognition_hints");
 assert builtins.all managedHooksValid systems;
 assert home.programs.claude-code.settings.permissions.defaultMode == "bypassPermissions";
