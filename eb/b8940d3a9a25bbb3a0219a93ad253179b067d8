@@ -1,0 +1,16 @@
+flake.lock
+  h_9ee7ffa72fd255 1552-1553,1556,1562
+flake.nix
+  h_9ee7ffa72fd255 101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ebb8940d3a9a25bbb3a0219a93ad253179b067d8",
+  "prompts": {},
+  "humans": {
+    "h_9ee7ffa72fd255": {
+      "author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
