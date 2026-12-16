@@ -1,5 +1,20 @@
 [
   {
+    "prompt": "Write a three-step validation workflow that can recover its completed checks after a worker restart.",
+    "expected": ["scaffold-author"],
+    "avoid": ["orc-operate"]
+  },
+  {
+    "prompt": "A named check in our existing durable run failed. Find its logs and retry that attempt.",
+    "expected": ["scaffold-operate"],
+    "avoid": ["scaffold-author"]
+  },
+  {
+    "prompt": "The implementation child reported back. Inspect the existing run and see which human review gate is waiting.",
+    "expected": ["orc-operate"],
+    "avoid": ["scaffold-author"]
+  },
+  {
     "prompt": "Show me which parts of this migration work end to end, what you are doing now, and what still depends on it.",
     "expected": ["progress"],
     "avoid": ["work-report-activity"]

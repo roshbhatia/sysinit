@@ -157,6 +157,7 @@ in
   ];
 
   imports = [
+    ./workflow-tools.nix
     ./skill-tools.nix
     ./gate.nix
     ./acp.nix

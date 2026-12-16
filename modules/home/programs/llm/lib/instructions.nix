@@ -99,7 +99,10 @@ let
         relevant tasks, and record agreed work, blockers, and verified completion by UUID.
         Bounded delegates use the supplied task and return evidence without taking over
         its lifecycle. Delegation and queue selection do not grant authorization.
-        Keep execution here unless a separate queued attempt is useful and authorized.
+        Choose the tool from the task even when the user gives no tool name. Run a one-off check directly.
+        Use Scaffold for named steps that need recovery across restarts, Orc for authorized agent assignments
+        with reports or review gates, Ere for a persistent runner, and `agents` for an existing conversation.
+        Reuse the existing run or session. Queue a command only when its scheduling needs a separate attempt.
       '';
     in
     vocab.applyVocab harness (base + lib.optionalString (extraSections != [ ]) "\n${extras}");

@@ -98,6 +98,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    scaffold.url = "github:roshbhatia/scaffold/f0981209a097764aa9c0e6f18f6a6aa8f7fc2205";
+
+    orc = {
+      url = "github:roshbhatia/orc/d26832173812ff667c49ec2d9bc468f53afd61f3";
+      inputs.systems.follows = "systems";
+    };
+
     ere = {
       url = "github:roshbhatia/ere/dd96a384b736ac20665aa54f53330e71b764b0c4";
       inputs.nixpkgs.follows = "nixpkgs";

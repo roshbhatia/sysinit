@@ -1148,6 +1148,38 @@
     },
     "nixpkgs_5": {
       "locked": {
+        "lastModified": 1787964612,
+        "narHash": "sha256-0N9nghg3nwzX6b6qc77EzjR9cu/Z+UR66FlfsCqiURs=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e8be7818e19ada32105a8af937a6a473b38167ca",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_6": {
+      "locked": {
+        "lastModified": 1770107345,
+        "narHash": "sha256-tbS0Ebx2PiA1FRW8mt8oejR0qMXmziJmPaU1d4kYY9g=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "4533d9293756b63904b7238acb84ac8fe4c8c2c4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "4533d9293756b63904b7238acb84ac8fe4c8c2c4",
+        "type": "github"
+      }
+    },
+    "nixpkgs_7": {
+      "locked": {
         "lastModified": 1793977579,
         "narHash": "sha256-WrSODdZFVIs/Hh2NzC0bY+ROByi0bATg8WfePX8dPj8=",
         "owner": "nixos",
@@ -1162,7 +1194,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_6": {
+    "nixpkgs_8": {
       "locked": {
         "lastModified": 1796878850,
         "narHash": "sha256-TlmpqH6o1ciXoNPdBIHY8RT2AiH9EOpE5wBr7PCz4eI=",
@@ -1263,6 +1295,28 @@
       "original": {
         "owner": "1Password",
         "repo": "shell-plugins",
+        "type": "github"
+      }
+    },
+    "orc": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_5",
+        "systems": [
+          "systems"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797455927,
+        "narHash": "sha256-JmjJaJUdTuOGiq7ruIyus18kPMT75a61ZhzaiX6JhB8=",
+        "owner": "roshbhatia",
+        "repo": "orc",
+        "rev": "d26832173812ff667c49ec2d9bc468f53afd61f3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "roshbhatia",
+        "repo": "orc",
+        "rev": "d26832173812ff667c49ec2d9bc468f53afd61f3",
         "type": "github"
       }
     },
@@ -1450,10 +1504,12 @@
         "nur": "nur",
         "nuvim": "nuvim",
         "onepassword-shell-plugins": "onepassword-shell-plugins",
+        "orc": "orc",
         "prose-style": "prose-style",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
         "rust-overlay": "rust-overlay",
+        "scaffold": "scaffold",
         "seshy": "seshy",
         "stylix": "stylix",
         "swayfx": "swayfx",
@@ -1524,6 +1580,25 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "scaffold": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_6"
+      },
+      "locked": {
+        "lastModified": 1797455438,
+        "narHash": "sha256-bVKI/65ozonhg5OOEGESVp25sGO2Z/LDi0Turrt6yow=",
+        "owner": "roshbhatia",
+        "repo": "scaffold",
+        "rev": "f0981209a097764aa9c0e6f18f6a6aa8f7fc2205",
+        "type": "github"
+      },
+      "original": {
+        "owner": "roshbhatia",
+        "repo": "scaffold",
+        "rev": "f0981209a097764aa9c0e6f18f6a6aa8f7fc2205",
         "type": "github"
       }
     },
@@ -1676,7 +1751,7 @@
     "swayfx": {
       "inputs": {
         "flake-utils": "flake-utils_2",
-        "nixpkgs": "nixpkgs_5",
+        "nixpkgs": "nixpkgs_7",
         "scenefx": "scenefx",
         "systems": "systems_6"
       },
@@ -2059,7 +2134,7 @@
         "freetype2": "freetype2",
         "harfbuzz": "harfbuzz",
         "libpng": "libpng",
-        "nixpkgs": "nixpkgs_6",
+        "nixpkgs": "nixpkgs_8",
         "rust-overlay": "rust-overlay_2",
         "zlib": "zlib"
       },

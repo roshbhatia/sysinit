@@ -25,7 +25,7 @@ coordinator without taking over the task or creating a duplicate task.
 | Continue on another host or harness | `agents handoff SESSION --to HOST --harness HARNESS --preview --json`; read the execution and terminal reference for apply |
 | Prior shell command recovery | Atuin history search |
 
-Use Orc for agent assignments, child leases, reports and human approval. Use Scaffold for workflows that retain named step results across worker restarts. Give each graph one owner for dependencies, retry and cancellation. Run a single command directly when it already does the job. Ere owns the sandbox, and `agents` opens the native conversation.
+Load `orc-operate` for an Orc run, `scaffold-author` to define durable steps, and `scaffold-operate` to inspect or recover a run. Use Orc for agent assignments, child leases, reports and human approval. Use Scaffold for workflows that retain named step results across worker restarts. Give each graph one owner for dependencies, retry and cancellation. Run a single command directly when it already does the job. Ere owns the sandbox, and `agents` opens the native conversation.
 
 Read the [Orc artifact handoff](references/orc-scaffold.md) when an approved Orc result starts a separate Scaffold workflow. Read [verify a session on a runner](references/verify-session.md) to run a check in Ere against the revision reported by `agents review`. For a task-linked run, use `task-queue submit --task UUID --cwd CHECKOUT -- scaffold start WORKFLOW` so the queue observes completion. With `--detach`, the queue observes submission.
 

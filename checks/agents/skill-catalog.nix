@@ -14,6 +14,11 @@ let
   };
   roots = lib.unique (map (h: h.skillRoot) (builtins.attrValues registry));
   names = builtins.attrNames skills;
+  routedTools = [
+    "scaffold-author"
+    "scaffold-operate"
+    "orc-operate"
+  ];
   sources = lib.mapAttrsToList (_: skill: {
     name = skill.sourceName;
     path = "${../../modules/home/programs/llm/skills}/${skill.sourceName}/SKILL.md";
@@ -25,7 +30,7 @@ let
       inherit name;
       path = home.home.file."${root}/${name}/SKILL.md".source;
       claude = root == ".claude/skills";
-    }) names
+    }) (names ++ routedTools)
   ) roots;
   rejected =
     name: !(builtins.tryEval (builtins.deepSeq (package.load name "directory") true)).success;
@@ -38,7 +43,7 @@ let
         files = builtins.attrNames (skill.files or { });
       }) skills;
       cases = builtins.fromJSON (builtins.readFile ./skill-routing-cases.json);
-      inherit names;
+      names = names ++ routedTools;
       guidance = builtins.readFile ../../AGENTS.md;
       fixtureFiles = builtins.attrValues fixture.files;
       rendered = renderer.renderSkill "claude" "contract-fixture" fixture;

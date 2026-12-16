@@ -19,7 +19,14 @@ let
     };
   base = map (render instructions.makeInstructions) harnesses;
   styled = map (render instructions.makeInstructionsWithStyle) harnesses;
-  withoutOrc = text: !(lib.hasInfix "Orc" text) && !(lib.hasInfix "ORC_" text);
+  routesWork =
+    text:
+    lib.all (tool: lib.hasInfix tool text) [
+      "Scaffold"
+      "Orc"
+      "Ere"
+    ]
+    && !(lib.hasInfix "ORC_" text);
   style = instructions.outputStyle;
   hasStyleOnce = text: builtins.length (lib.splitString style.rules text) == 2;
   claudeStyle = home.home.file.".claude/output-styles/${style.name}.md".text;
@@ -63,8 +70,8 @@ let
     }
   );
 in
-assert lib.all withoutOrc base;
-assert lib.all withoutOrc styled;
+assert lib.all routesWork base;
+assert lib.all routesWork styled;
 assert lib.all hasStyleOnce styled;
 assert lib.all (text: !(lib.hasInfix style.rules text)) base;
 assert hasStyleOnce claudeStyle;
