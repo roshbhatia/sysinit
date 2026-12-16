@@ -96,8 +96,10 @@ program. Use `pane send` for text intended for an existing interactive
 program. It accepts stdin when text is omitted and pastes without pressing
 Enter. Use `--submit` only when the user requests submission. Inspect the
 new pane by its returned ID.
-The shell shortcut defaults to a lower split of 35% in the current working
-directory. Pass a pane ID or address before the options to target another pane.
+The shell shortcut and `ty pane run` open a float in the current working
+directory. If the source tab is zoomed, they open a new tab to preserve the
+zoom. Pass a pane ID or address before the options to target another pane.
+Use `--direction right --percent 35` for a side-by-side view.
 Pass an explicit shell such as `sh -c` when you need pipelines or redirection.
 
 For a request to open something beside the current work, split the intended
