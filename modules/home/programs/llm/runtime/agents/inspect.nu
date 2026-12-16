@@ -129,7 +129,7 @@ export def inspect-sessions [harness: record, --all-checkouts, --id: string] {
             }
         }
     }
-    let deadline = if $all_checkouts { '5s' } else { '8s' }
+    let deadline = if $all_checkouts { '15s' } else { '8s' }
     let result = '' | ^timeout --kill-after=1s $deadline ...$command | complete
     if $result.exit_code != 0 {
         return {

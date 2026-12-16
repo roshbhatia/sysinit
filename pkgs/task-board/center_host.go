@@ -22,7 +22,7 @@ func runAt(machine, name string, args ...string) ([]byte, string, error) {
 		words = append(words, "'"+strings.ReplaceAll(word, "'", "'\"'\"'")+"'")
 	}
 	script := "exec " + strings.Join(words, " ") + "\n"
-	return runWithInput(script, "ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=3", "--", machine, "sh -s")
+	return runWithTimeout(commandTimeout(name, args), script, "ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=3", "--", machine, "sh -s")
 }
 
 func readAtJSON[T any](machine, name string, args ...string) (T, error) {

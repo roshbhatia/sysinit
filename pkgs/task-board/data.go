@@ -249,8 +249,21 @@ func runCommand(name string, args ...string) ([]byte, string, error) {
 	return runWithInput("", name, args...)
 }
 
+func commandTimeout(name string, args []string) time.Duration {
+	// Inventory combines multiple bounded probes, including harness startup.
+	// Give those probes time to return their own partial results and diagnostics.
+	if name == "agents" && len(args) > 0 && (args[0] == "native-index" || args[0] == "attention") {
+		return 25 * time.Second
+	}
+	return 8 * time.Second
+}
+
 func runWithInput(input, name string, args ...string) ([]byte, string, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	return runWithTimeout(commandTimeout(name, args), input, name, args...)
+}
+
+func runWithTimeout(limit time.Duration, input, name string, args ...string) ([]byte, string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
 	var stderr bytes.Buffer
 	cmd := exec.CommandContext(ctx, name, args...)
@@ -262,6 +275,9 @@ func runWithInput(input, name string, args ...string) ([]byte, string, error) {
 	}
 	out, err := cmd.Output()
 	diagnostics := strings.TrimSpace(stderr.String())
+	if ctx.Err() == context.DeadlineExceeded {
+		return nil, diagnostics, fmt.Errorf("%s timed out after %s: %w", name, limit, ctx.Err())
+	}
 	if err != nil && diagnostics != "" {
 		return nil, "", fmt.Errorf("%s: %s: %w", name, diagnostics, err)
 	}
