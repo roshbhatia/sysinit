@@ -23,6 +23,12 @@ in
       description = "Agent launcher favorites in display order, independent of installed CLI packages.";
     };
 
+    localOnlyRepositories = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      description = "GitHub owner/repository patterns whose agent sessions must stay on the machine.";
+    };
+
     workspace.enable = lib.mkEnableOption "agent workspace session, observer, and feedback integration";
 
     harnessPackages = mkOption {

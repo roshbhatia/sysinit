@@ -45,6 +45,26 @@ Use Conductor when reusable workflow steps and routing are needed; read
 
 ## Recover prior command and session context
 
+Start with `agents sessions --repo . --json`. Each reference names an owning
+location and a harness. Related conversations can share a task or checkout.
+Use `agents review REF --json` before acting. Cite recorded turn changes and
+recorded test outcomes separately from the current checkout. A source failure
+or missing test result should appear as unavailable.
+
+Use `agents attach REF` for a running terminal and `agents resume REF` when
+the user asks to restart that conversation. To move work, preview it with
+`agents handoff REF --to HOST --harness HARNESS --preview --json`. Check
+the visible messages, repository, destination, and transfer mode against
+the assignment. Apply the agreed transfer with `--apply --expect DIGEST`.
+Keep the receipt's destination reference or brief path with the task.
+
+Use `agents cloud HARNESS --session ID` for a known hosted session. Run
+`agents cloud HARNESS --environment ID --prompt TEXT --preview` to inspect
+a proposed hosted submission. The selected environment owns its checkout.
+Use the task's delegation and data-sharing scope before submitting a prompt
+or enabling remote control. A Codex pairing code grants access to its host
+daemon. `agents control codex stop` affects connections to that daemon.
+
 Atuin keeps shell history and captured agent Threads local to this machine;
 automatic sync is disabled. Use the Atuin MCP history/thread search tools for
 prior commands and conversations, or `atuin threads list --style json`,

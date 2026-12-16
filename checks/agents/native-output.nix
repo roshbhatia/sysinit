@@ -42,6 +42,12 @@ import ../lib/native.nix { inherit pkgs; } {
     [
       "nu"
       "--no-config-file"
+      ./native-session-index.nu
+      "${../../modules/home/programs/llm/runtime/agents}/launch.nu"
+    ]
+    [
+      "nu"
+      "--no-config-file"
       ./agent-workspace.nu
       "${workspaceSource}/features/workspace/workspace.nu"
       ../fixtures/review-tools.nu

@@ -50,7 +50,7 @@ def --wrapped main [...args: string] {
     let local_pane = {pane_id: 7, tty_name: "/dev/pts/7", address: $env.LOCAL_ADDRESS, workspace: project}
     let remote_pane = {pane_id: 7, tty_name: "/dev/pts/8", address: $env.REMOTE_ADDRESS, workspace: "remote workspace"}
     let report = {|pane, agent, status, workspace|
-        {discovery_state: fresh, agents: [($pane | select pane_id | merge {agent: $agent, status: $status, tty: $pane.tty_name, workspace: $workspace})]}
+        {discovery_state: fresh, agents: [($pane | select pane_id | merge {agent: $agent, status: $status, session_id: fixture-thread, tty: $pane.tty_name, workspace: $workspace})]}
         | to json --raw | print
     }
     if ($args | is-empty) {
@@ -83,6 +83,32 @@ def --wrapped main [...args: string] {
                     sessionProvider: opencode-cli
                     launch: {
                         resumeArgs: [--resume]
+                        cloud: {
+                            browse: [agents --cloud]
+                            resume: [resume --cloud]
+                            followup: [
+                                exec
+                                resume
+                                --cloud
+                                --
+                                '{session}'
+                                '{prompt}'
+                            ]
+                            submit: [
+                                exec
+                                --cloud
+                                --json
+                                --env
+                                '{environment}'
+                                --
+                                '{prompt}'
+                            ]
+                            environment: '--env'
+                            sessionPattern: '^session-[0-9]+$'
+                        }
+                        remoteControl: {
+                            pair: [remote-control pair]
+                        }
                     }
                 }
                 {name: missing, label: Missing, command: fixture-missing-agent}
@@ -163,11 +189,43 @@ def --wrapped main [...args: string] {
             let remote_center = ^$nu.current-exe --no-config-file $script center --host arrakis | from json --strict
             assert equal $remote_center.args [--center --host arrakis]
 
+            let session = 'session/local/pi/a%2Fb'
+            let sessions = ^$nu.current-exe -n $script sessions --repo 'directory with spaces' --host local --json | from json
+            assert equal $sessions.args [session sessions --host local --repo 'directory with spaces' --json]
+            let review = ^$nu.current-exe -n $script review $session --json | from json
+            assert equal $review.args [session review --json -- $session]
+            for action in [attach resume] {
+                let routed = ^$nu.current-exe -n $script $action $session | from json
+                assert equal $routed.args [session $action -- $session]
+            }
+            let transfer = ^$nu.current-exe -n $script handoff $session --to local --harness goose --apply --expect abc --json | from json
+            assert equal $transfer.args [session handoff --to local --harness goose --expect abc --apply --json -- $session]
+            let receipts = ^$nu.current-exe -n $script handoffs --json | from json
+            assert equal $receipts.args [session handoffs --json]
+            let fresh = ^$nu.current-exe -n $script new pi --repo 'other tree' | from json
+            assert equal $fresh.args [session new --repo 'other tree' -- pi]
+            let hosted = ^$nu.current-exe -n $script cloud pi --prompt 'check the fixtures' --environment dev --preview | from json
+            assert equal $hosted.args [exec --cloud --json --env dev -- 'check the fixtures']
+            let recorded = ^$nu.current-exe -n $script cloud pi --prompt 'check the fixtures' --environment dev | from json
+            assert equal $recorded.args [session cloud-receipt submit pi dev exec --cloud --json --env dev -- 'check the fixtures']
+
+            let hosted_resume = ^$nu.current-exe -n $script cloud pi --session session-42 --preview | from json
+            assert equal $hosted_resume.args [resume --cloud session-42]
+            let hosted_reply = ^$nu.current-exe -n $script cloud pi --session session-42 --prompt 'Check again' --preview | from json
+            assert equal $hosted_reply.args [exec resume --cloud -- session-42 'Check again']
+            let invalid_id = ^$nu.current-exe -n $script cloud pi --session 'start a new task' --preview | complete
+            assert ($invalid_id.exit_code != 0)
+            let pairing = ^$nu.current-exe -n $script control pi pair --preview | from json
+            assert equal $pairing.args [remote-control pair]
+
             let attention = ^$nu.current-exe --no-config-file $script attention --json arrakis offline | from json --strict
             assert equal ($attention.agents | get host) [arrakis local]
             assert equal ($attention.agents | get pane_id) [7 7]
             assert equal ($attention.agents | get address) [$remote_address $local_address]
-            ^$nu.current-exe --no-config-file $script attention --focus $remote_address arrakis
+            let stale = ^$nu.current-exe -n $script attention --focus $remote_address --harness codex --session-id previous-thread arrakis | complete
+            assert ($stale.exit_code != 0)
+            assert ($stale.stderr | str contains 'another conversation')
+            ^$nu.current-exe --no-config-file $script attention --focus $remote_address --harness codex --session-id fixture-thread arrakis
             let routed = open --raw $log | lines | each {|line| $line | from json --strict }
             assert equal ($routed.0 | last 2) [
                 arrakis

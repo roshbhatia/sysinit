@@ -1,6 +1,6 @@
 ---
 name: local-workflows
-description: Choose sysinit commands for PR state or closure, checkpoint patches, remote shell or WezTerm attach, and durable task intake.
+description: Review or hand off agent conversations, follow PR state, inspect checkpoint patches, plan a remote shell or WezTerm attach, and route durable tasks.
 ---
 
 # Local workflows
@@ -21,7 +21,9 @@ coordinator without taking over the task or creating a duplicate task.
 | Changes since a review checkpoint | `review-checkpoint diff`; pipe to `hunk patch` for an interactive patch reader |
 | Preview a normal remote shell | `tsh --dry-run HOST` |
 | Preview a native WezTerm mux attach | `tether attach --dry-run HOST` |
-| Prior command or conversation recovery | Atuin; inspect supported search/resume interfaces |
+| Find or review an agent conversation | `agents sessions --repo . --json`, then `agents review SESSION --json` |
+| Continue on another host or harness | `agents handoff SESSION --to HOST --harness HARNESS --preview --json`; read the execution and terminal reference for apply |
+| Prior shell command recovery | Atuin history search |
 
 Keep short work in the current session. Native helpers or separate queued
 harnesses require the current task's delegation authorization; selecting a

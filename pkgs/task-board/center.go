@@ -17,12 +17,14 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 )
 
-type sessionKey struct{ host, agent, id, provider string }
+type sessionKey struct{ host, agent, id, provider, checkout string }
 
 func (r centerRow) sessionKey() sessionKey {
 	key := sessionKey{host: r.Host, agent: r.Agent, id: r.SessionID}
 	if r.source != nil {
 		key.provider = r.source.Name
+	} else if checkoutScopedHarness(r.Agent) && filepath.IsAbs(r.checkout()) {
+		key.checkout = filepath.Clean(r.checkout())
 	}
 	return key
 }
@@ -36,7 +38,10 @@ type center struct {
 	title            string
 	fullscreen       bool
 	data             centerData
-	captures         map[string]capturesLoaded
+	loads            map[string]sessionSourceLoaded
+	loadID           uint64
+	screen           centerSessionScreen
+	screenID         uint64
 	board            model
 	view, scope      int
 	width, height    int
@@ -64,9 +69,9 @@ type center struct {
 	recipient        *centerRow
 	answering        inputRequest
 	sending          bool
+	opening          bool
 }
 
-type centerLoaded centerData
 type centerMessage struct{ text string }
 type centerTerminal []string
 
@@ -79,21 +84,13 @@ func newCenter(origin, title string, fullscreen bool) center {
 	boardSearch.Prompt = "/ "
 	return center{
 		observations: map[sessionKey]turnObservation{}, pending: map[sessionKey][]observedMessage{},
-		machines: centerHosts(), captures: map[string]capturesLoaded{}, origin: origin, title: title, fullscreen: fullscreen, width: 80, height: 24,
+		machines: centerHosts(), loads: map[string]sessionSourceLoaded{}, origin: origin, title: title, fullscreen: fullscreen, width: 80, height: 24,
 		loading: true, preview: true, draft: textinput.New(), search: search, inspector: viewport.New(32, 6),
 		board: model{
 			filters: filters{All: true, Context: "none", Workspaces: true},
 			input:   boardSearch, notes: viewport.New(80, 20), busy: true,
 		},
 	}
-}
-
-func (m center) reload() tea.Cmd {
-	cmds := []tea.Cmd{func() tea.Msg { return centerLoaded(readCenter(m.origin, m.board.filters, m.machines)) }}
-	for _, machine := range append([]string{"local"}, m.machines...) {
-		cmds = append(cmds, func() tea.Msg { return readCaptures(machine) })
-	}
-	return tea.Batch(cmds...)
 }
 
 func (m center) Init() tea.Cmd {
@@ -119,15 +116,13 @@ func (m center) rows() []centerRow {
 		return rows
 	}
 	history := 0
-	for i, row := range rows {
-		if row.Status == "saved" || row.Status == "done" {
+	return slices.DeleteFunc(rows, func(row centerRow) bool {
+		if (row.Status == "saved" || row.Status == "done") && !row.isRuntime() {
 			history++
-			if history > recentSessions {
-				return rows[:i]
-			}
+			return history > recentSessions
 		}
-	}
-	return rows
+		return false
+	})
 }
 
 func (m center) matchingRows() []centerRow {
@@ -153,7 +148,7 @@ func (m center) matchingRows() []centerRow {
 
 		switch m.view {
 		case 0:
-			if centerRank(row.Status) == 5 || row.Status == "Review" {
+			if (centerRank(row.Status) == 5 || row.Status == "Review") && !row.isRuntime() {
 				continue
 			}
 		case 1:
@@ -166,23 +161,19 @@ func (m center) matchingRows() []centerRow {
 		rows = append(rows, row)
 	}
 
-	for _, lane := range m.data.board.Lanes {
-		for _, card := range lane.Cards {
-			status := lane.Name
-			if m.view == 0 {
-				if card.Attempt == nil || attemptStatus(card.Attempt) != "Running" {
+	if m.view == 1 {
+		for _, lane := range m.data.board.Lanes {
+			for _, card := range lane.Cards {
+				status := lane.Name
+				if !matchingTasks[card.Task.UUID] && !sameCheckout(card.Task.Repo, directory) &&
+					(card.Attempt == nil || !sameCheckout(card.Attempt.Cwd, directory)) {
 					continue
 				}
-				status = "working"
+				rows = append(rows, centerRow{
+					ID: card.Task.UUID, Title: card.Task.Description, Host: "local", TaskID: card.Task.UUID,
+					Status: status, Area: card.Area, Repo: card.Task.Repo,
+				})
 			}
-			if m.view == 1 && !matchingTasks[card.Task.UUID] && !sameCheckout(card.Task.Repo, directory) &&
-				(card.Attempt == nil || !sameCheckout(card.Attempt.Cwd, directory)) {
-				continue
-			}
-			rows = append(rows, centerRow{
-				ID: card.Task.UUID, Title: card.Task.Description, Host: "local", TaskID: card.Task.UUID,
-				Status: status, Area: card.Area, Repo: card.Task.Repo,
-			})
 		}
 	}
 
@@ -193,10 +184,19 @@ func (m center) matchingRows() []centerRow {
 		if area != "all" && area != row.Area {
 			return true
 		}
-		value := strings.Join([]string{row.Title, row.Request, row.Host, row.Workspace, row.Agent, row.Status, row.Repo, row.Branch, row.Reason}, " ")
+		if query == "" {
+			return false
+		}
+		value := strings.Join([]string{row.Title, row.Request, row.Host, row.Workspace, row.Agent, row.Status, row.Repo, row.Branch, row.Reason, row.SessionID, sessionRefFor(row)}, " ")
 		return !strings.Contains(strings.ToLower(value), query)
 	})
 	slices.SortStableFunc(rows, func(a, b centerRow) int {
+		if a.isRuntime() != b.isRuntime() {
+			if a.isRuntime() {
+				return 1
+			}
+			return -1
+		}
 		if rank := centerRank(a.Status) - centerRank(b.Status); rank != 0 {
 			return rank
 		}
@@ -215,7 +215,7 @@ func centerRank(status string) int {
 		return 2
 	case "done":
 		return 3
-	case "saved", "interrupted", "unknown":
+	case "saved", "interrupted", "unknown", "offline":
 		return 3
 	default:
 		return 5
@@ -280,11 +280,11 @@ type conversationLoaded struct {
 }
 
 func (m center) conversationTarget() string {
-	if m.keyHelp || m.view == 2 || (!m.detail && !m.preview) {
+	if m.screen.active() || m.keyHelp || m.view == 2 || (!m.detail && !m.preview) {
 		return ""
 	}
 	if r := m.selected(); r != nil && r.canRead() {
-		return strings.Join([]string{r.Host, r.Agent, r.ID, r.SessionID}, "|")
+		return strings.Join([]string{sessionRefFor(*r), r.ID, r.Address, r.capture, r.nativePath}, "\x00")
 	}
 	return ""
 }
@@ -301,8 +301,7 @@ func (m center) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 		cmd = tea.Batch(cmd, mouseMode)
 	}
 	after := n.conversationTarget()
-	_, reloaded := message.(centerLoaded)
-	if before != after || reloaded {
+	if before != after || m.loadID != n.loadID {
 		n.generation++
 		n.conversation = conversation{}
 		n.transcriptErr = ""
@@ -322,7 +321,7 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		row := *m.selected()
 		for _, discovered := range m.data.rows {
-			if discovered.ID == row.ID {
+			if sameCenterSelection(discovered, row) {
 				row = discovered
 				break
 			}
@@ -356,7 +355,7 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 			})
 			// A turn changing state can move its row to another section.
 			for i, candidate := range m.rows() {
-				if candidate.ID == row.ID {
+				if sameCenterSelection(candidate, *row) {
 					m.selection = i
 					break
 				}
@@ -370,6 +369,9 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.updateInspector()
 		m.inspector.SetYOffset(offset)
+		if row.Status == "saved" || row.Status == "offline" {
+			return m, nil
+		}
 		return m, tea.Tick(5*time.Second, func(time.Time) tea.Msg { return conversationPoll(msg.generation) })
 	case replyResult:
 		m.sending = false
@@ -392,7 +394,7 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 			m.message = "Reply accepted by " + m.recipient.source.Name
 		}
 		for i, candidate := range m.rows() {
-			if candidate.ID == m.recipient.ID {
+			if sameCenterSelection(candidate, *m.recipient) {
 				m.selection = i
 				break
 			}
@@ -401,42 +403,27 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 		m.recipient = nil
 		m.draft.Reset()
 		return m, nil
-	case centerLoaded, capturesLoaded:
-		selected := m.selected()
-		switch snapshot := msg.(type) {
-		case centerLoaded:
-			clear(m.observations)
-			m.data = centerData(snapshot)
-			m.loading = false
-			m.setBoard(m.data.board)
-		case capturesLoaded:
-			m.captures[snapshot.machine] = snapshot
-			m.data.rows = slices.DeleteFunc(m.data.rows, func(r centerRow) bool { return r.capture != "" && r.ID == "capture:"+r.Host+":"+r.capture })
-		}
-		home, _ := os.UserHomeDir()
-		for machine, capture := range m.captures {
-			m.data.rows = addCapturedThreads(m.data.rows, capture.threads, capture.host, home, machine)
-		}
-		m.selection = 0
-		if selected != nil && m.selectionTouched {
-			found := false
-			for i, row := range m.rows() {
-				if row.ID == selected.ID || (row.Host == selected.Host && row.capture != "" && row.capture == selected.capture) {
-					m.selection = i
-					found = true
-					break
-				}
-			}
-			m.detail = m.detail && found
-		}
-		m.updateInspector()
-		return m, nil
+	case sessionSourceLoaded:
+		return m.acceptSessionSource(msg)
+	case centerScreenLoaded:
+		return m.acceptScreen(msg)
 	case centerMessage:
 		m.message = msg.text
 		if m.title != "" {
 			return m, tea.SetWindowTitle(m.title)
 		}
 		return m, nil
+	case centerCommand:
+		m.opening, m.message = false, ""
+		if msg.err != nil {
+			m.message = msg.err.Error()
+			return m, nil
+		}
+		if msg.cmd == nil {
+			m.message = "Session resumed"
+			return m, nil
+		}
+		return m, tea.ExecProcess(msg.cmd, centerProcessResult)
 	case centerTerminal:
 		return m, tea.ExecProcess(exec.Command(msg[0], msg[1:]...), centerProcessResult)
 	case centerDocument:
@@ -473,15 +460,27 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 		next, cmd := m.board.Update(boardSize)
 		m.board = next.(model)
 		m.search.Width = max(1, min(50, m.width-4))
+		offset := m.inspector.YOffset
 		m.updateInspector()
+		if m.screen.active() || m.detail || m.keyHelp {
+			m.inspector.SetYOffset(offset)
+		}
 		return m, cmd
 	case tea.MouseMsg:
+		if m.screen.active() {
+			var cmd tea.Cmd
+			m.inspector, cmd = m.inspector.Update(msg)
+			return m, cmd
+		}
 		return m.updateMouse(msg)
 	case tea.KeyMsg:
 		m.draggingDivider = false
 		m.selectionTouched = true
 		if msg.String() == "ctrl+c" {
 			return m, tea.Quit
+		}
+		if m.screen.active() {
+			return m.screenKey(msg)
 		}
 		if m.keyHelp {
 			switch msg.String() {
@@ -560,12 +559,13 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 					return m, nil
 				}
 				m.loading, m.message = true, ""
+				m.loadID++
 				return m, m.reload()
 			}
 		}
 		if m.view != 2 {
 			if msg.String() == "@" && m.view == 0 && !m.detail {
-				machines := append([]string{"", "local"}, m.machines...)
+				machines := m.machineFilters()
 				m.machine = machines[(slices.Index(machines, m.machine)+1)%len(machines)]
 				m.selection = 0
 				m.updateInspector()
@@ -591,16 +591,16 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 				m.updateInspector()
 				return m, nil
 			}
-			if msg.String() == "h" && m.view == 0 && !m.detail && m.search.Value() == "" {
+			if msg.String() == "z" && m.view == 0 && !m.detail && m.search.Value() == "" {
 				m.allHistory = !m.allHistory
 				m.selection = min(m.selection, max(0, len(m.rows())-1))
 				m.updateInspector()
 				return m, nil
 			}
-			if msg.String() == "m" || (msg.String() == "a" && m.conversation.input.id != "") {
+			if msg.String() == "m" || (msg.String() == "A" && m.conversation.input.id != "") {
 				if row := m.selected(); row != nil && row.canReply() {
 					m.recipient = row
-					if msg.String() == "a" {
+					if msg.String() == "A" {
 						m.answering = m.conversation.input
 					}
 					m.message = ""
@@ -611,13 +611,30 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 					return m, m.draft.Focus()
 				}
 			}
+			switch msg.String() {
+			case "n":
+				return m.openSessionScreen("new")
+			case "H":
+				if row := m.selected(); row != nil && row.SessionID != "" {
+					return m.openSessionScreen("handoff")
+				}
+			case "enter":
+				if row := m.selected(); row != nil {
+					if sessionRefFor(*row) != "" {
+						return m.openSessionScreen("review")
+					}
+					m.detail = true
+					m.updateInspector()
+				}
+				return m, nil
+			}
 			if m.detail {
 				switch msg.String() {
-				case "esc":
+				case "esc", "h":
 					m.detail = false
 					m.updateInspector()
 					return m, nil
-				case "enter", "l", "s", "f", "p", "o", "v", "g", "t":
+				case "a", "B", "s", "f", "p", "o", "v", "g", "t":
 					return m.activate(msg.String())
 				}
 				var cmd tea.Cmd
@@ -629,20 +646,15 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 				m.search.Reset()
 				m.selection = 0
 				m.updateInspector()
-			case "enter", "d":
-				if row := m.selected(); row != nil {
-					if msg.String() == "enter" && row.primaryTerminal() != "" {
-						return m.activate("l")
-					}
+			case "d":
+				if m.selected() != nil {
 					m.detail = true
 					m.updateInspector()
 				}
-			case "left", "right":
-				if msg.String() == "left" {
-					m.switchView((m.view + 2) % 3)
-				} else {
-					m.switchView((m.view + 1) % 3)
-				}
+			case "left", "h":
+				m.switchView((m.view + 2) % 3)
+			case "right", "l":
+				m.switchView((m.view + 1) % 3)
 			case "j", "down":
 				m.selection = min(m.selection+1, max(0, len(m.rows())-1))
 				m.updateInspector()
@@ -659,7 +671,7 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 			case "/":
 				m.searching = true
 				return m, m.search.Focus()
-			case "l", "s", "f", "p", "o", "v", "g", "t":
+			case "a", "B", "s", "f", "p", "o", "v", "g", "t":
 				return m.activate(msg.String())
 			}
 			return m, nil
@@ -690,11 +702,14 @@ func (m center) activate(key string) (tea.Model, tea.Cmd) {
 	}
 	c := m.data.findTask(row.TaskID)
 	actions := m.actions(*row, c)
-	if key == "enter" && len(actions) > 0 && actions[0].key != "s" {
-		key = actions[0].key
-	}
 	for _, action := range actions {
 		if action.key == key {
+			if key == "a" || key == "s" {
+				if m.opening {
+					return m, nil
+				}
+				m.opening, m.message = true, "Opening session…"
+			}
 			return m, action.run
 		}
 	}
@@ -708,12 +723,8 @@ type centerAction struct {
 
 func (m center) actionHints(row centerRow, c *card) []string {
 	var hints []string
-	for i, action := range m.actions(row, c) {
-		key := action.key
-		if i == 0 && m.detail && key != "s" {
-			key = "Enter"
-		}
-		hints = append(hints, key+" "+action.title)
+	for _, action := range m.actions(row, c) {
+		hints = append(hints, action.key+" "+action.title)
 	}
 	return hints
 }
@@ -732,22 +743,14 @@ func (row centerRow) attachable() bool {
 	return row.Status != "offline" && row.Status != "saved" && paneAddress.MatchString(row.Address) && (row.Host == "local" || hostAlias.MatchString(row.Host))
 }
 
+func (row centerRow) isRuntime() bool { return row.source != nil && row.SessionID == "" }
+
 func (row centerRow) hasTerminalProvider() bool {
 	if row.source == nil {
 		return false
 	}
 	_, ok := row.source.Actions["agent-center.terminal"]
 	return ok
-}
-
-func (row centerRow) primaryTerminal() string {
-	if row.attachable() || (row.hasTerminalProvider() && row.Terminal.Attach != "") {
-		return "Attach"
-	}
-	if row.hasTerminalProvider() && row.Terminal.Browse != "" {
-		return "Browse"
-	}
-	return ""
 }
 
 func (row centerRow) openTerminal(id string) tea.Cmd {
@@ -766,54 +769,27 @@ func (row centerRow) openTerminal(id string) tea.Cmd {
 
 func (m center) actions(row centerRow, c *card) []centerAction {
 	var actions []centerAction
-	if row.attachable() {
-		args := []string{"attention", "--focus", row.Address}
-		if row.Host != "local" {
-			args = append(args, row.Host)
-		}
-		actions = append(actions, centerAction{"l", "Attach", execCenter("agents", args...)})
-	} else if row.hasTerminalProvider() {
-		if row.Terminal.Attach != "" {
-			actions = append(actions, centerAction{"l", "Attach", row.openTerminal(row.Terminal.Attach)})
-		} else if row.Terminal.Browse != "" {
-			actions = append(actions, centerAction{"l", "Browse", row.openTerminal(row.Terminal.Browse)})
-		}
-		if row.Terminal.Resume != "" {
-			actions = append(actions, centerAction{"s", "Resume saved session", row.openTerminal(row.Terminal.Resume)})
-		}
+	if row.canAttachSession() {
+		actions = append(actions, centerAction{"a", "Attach", sessionTerminalAction(row, false)})
 	}
-	if !row.attachable() && row.saved != "" {
-		actions = append(actions, centerAction{"s", "Resume saved session", execCenter("agent-workspace", "resume", row.saved)})
-	} else if row.capture != "" && row.Status == "saved" && (row.Host == "local" || row.remote) && row.source == nil {
-		if cmd, err := threadsPicker(row.Host, row.capture); err == nil {
-			actions = append(actions, centerAction{"s", "Resume session", tea.ExecProcess(cmd, centerProcessResult)})
-		}
+	if row.canResumeSession() {
+		actions = append(actions, centerAction{"s", "Resume", sessionTerminalAction(row, true)})
 	}
-	if row.source != nil && row.SessionID != "" && row.Status != "offline" {
-		for _, capability := range []struct{ operation, key, title string }{
-			{"resume", "s", "Resume saved session"}, {"transcript", "t", "Read transcript in Leaf"},
-		} {
-			if capability.operation == "resume" && row.attachable() {
-				continue
+	if row.hasTerminalProvider() && row.Terminal.Browse != "" {
+		actions = append(actions, centerAction{"B", "Browse terminals", row.openTerminal(row.Terminal.Browse)})
+	}
+	if row.source != nil && row.canRead() {
+		actions = append(actions, centerAction{"t", "Read transcript in Leaf", func() tea.Msg {
+			output, err := centerProviderAction(*row.source, "transcript", row.SessionID)
+			if err != nil {
+				return centerMessage{err.Error()}
 			}
-			if _, ok := row.source.Actions["agent-center."+capability.operation]; !ok {
-				continue
+			var markdown string
+			if err := json.Unmarshal(output, &markdown); err != nil {
+				return centerMessage{err.Error()}
 			}
-			actions = append(actions, centerAction{capability.key, capability.title, func() tea.Msg {
-				output, err := centerProviderAction(*row.source, capability.operation, row.SessionID)
-				if err != nil {
-					return centerMessage{err.Error()}
-				}
-				if capability.operation == "transcript" {
-					var markdown string
-					if err := json.Unmarshal(output, &markdown); err != nil {
-						return centerMessage{err.Error()}
-					}
-					return centerDocument(markdown)
-				}
-				return centerMessage{}
-			}})
-		}
+			return centerDocument(markdown)
+		}})
 	}
 	if row.Host == "local" {
 		review, plan := centerLinks(row, c)

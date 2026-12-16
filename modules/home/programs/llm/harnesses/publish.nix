@@ -37,6 +37,7 @@ let
       deck = deck.${name};
       launch = h.launch or { };
       sessionProvider = h.sessionProvider or null;
+      sessionScope = h.sessionScope or "host";
     }
   ) registry;
   instructionRows = lib.mapAttrsToList (
@@ -80,6 +81,7 @@ in
     version = 2;
     agents = lib.sort (a: b: a.name < b.name) agents;
     favorites = config.sysinit.llm.agentFavorites;
+    inherit (config.sysinit.llm) localOnlyRepositories;
   };
 
   xdg.configFile."sysinit/instructions.md".text = ''

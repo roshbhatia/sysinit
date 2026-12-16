@@ -2,7 +2,8 @@ import { spawn } from "node:child_process";
 import process from "node:process";
 import { createInterface } from "node:readline";
 
-const [executable] = process.argv.slice(2);
+const [executable, scope, threadId] = process.argv.slice(2);
+const allCheckouts = scope === "--all-checkouts";
 const child = spawn(executable, ["app-server", "--stdio"], {
   stdio: ["pipe", "pipe", "ignore"],
 });
@@ -31,14 +32,23 @@ try {
     clientInfo: { name: "sysinit-agents", version: "1" },
   });
   send({ method: "initialized" });
-  const { data } = await request(2, "thread/list", {
-    cwd: process.cwd(),
-    limit: 5,
-    sortKey: "updated_at",
-    currentAccountOnly: true,
-    useStateDbOnly: true,
-  });
-  const { config } = await request(3, "config/read", { cwd: process.cwd() });
+  const data = threadId
+    ? [
+        (await request(2, "thread/read", { threadId, includeTurns: false }))
+          .thread,
+      ]
+    : (
+        await request(2, "thread/list", {
+          ...(allCheckouts ? {} : { cwd: process.cwd() }),
+          limit: allCheckouts ? 40 : 5,
+          sortKey: "updated_at",
+          currentAccountOnly: true,
+          useStateDbOnly: true,
+        })
+      ).data;
+  const { config } = allCheckouts
+    ? { config: {} }
+    : await request(3, "config/read", { cwd: process.cwd() });
   process.stdout.write(
     JSON.stringify({
       model: config.model,
@@ -46,6 +56,8 @@ try {
       sessions: data.map((thread) => ({
         id: thread.id,
         title: thread.name || thread.preview?.split("\n", 1)[0].slice(0, 120),
+        cwd: thread.cwd,
+        branch: thread.gitInfo?.branch,
         updated: new Date(thread.updatedAt * 1000).toISOString(),
         model: thread.model,
         provider: thread.modelProvider,

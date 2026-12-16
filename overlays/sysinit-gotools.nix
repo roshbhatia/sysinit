@@ -18,6 +18,8 @@ let
 
     nativeCheckInputs = [
       final.git
+      final.jq
+      final.nushell
       final.taskwarrior-cli
       final.pueue
       final.wezterm
@@ -90,6 +92,7 @@ in
           final.taskwarrior-cli
           final.gh
           final.agent-workspace
+          final.jq
         ];
         text = ''
           export SYSINIT_TERMINAL_PROVIDER="''${SYSINIT_TERMINAL_PROVIDER:-${final.tq-terminal-wezterm}/share/sysinit/terminal-providers/wezterm.json}"

@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -306,6 +307,24 @@ func (m model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--receive-session-handoff" {
+		if err := receiveSessionHandoffCLI(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
+	if len(os.Args) > 1 && os.Args[1] == "session" {
+		if err := runSessionCLI(os.Args[2:]); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			var nativeExit *exec.ExitError
+			if errors.As(err, &nativeExit) && nativeExit.ExitCode() > 0 {
+				os.Exit(nativeExit.ExitCode())
+			}
+			os.Exit(1)
+		}
+		return
+	}
 	var selected filters
 	flag.StringVar(&selected.Context, "context", "", "Taskwarrior context for this invocation")
 	flag.StringVar(&selected.Project, "project", "", "Taskwarrior project")

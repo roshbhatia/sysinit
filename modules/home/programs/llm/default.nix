@@ -111,7 +111,7 @@ in
       ];
     }
     {
-      intent = "Inspect or watch GitHub PR state, read changes since a review checkpoint, or plan a remote shell or native WezTerm attach";
+      intent = "Review or hand off an agent conversation, inspect GitHub PR state or checkpoint changes, or plan a remote shell or native WezTerm attach";
       skills = [ "workflow-route-local" ];
     }
     {

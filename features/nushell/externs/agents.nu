@@ -36,6 +36,8 @@ export extern "agents info" [
 export extern "agents attention" [
   --json                         # Write JSON
   --focus: string                # Focus a live pane by mux address
+  --harness: string              # Require this harness in the selected pane
+  --session-id: string           # Require this native conversation in the selected pane
   --help(-h)
   ...hosts: string
 ]
@@ -45,6 +47,44 @@ export extern "agents center" [
   --host: string                  # Start with sessions from one configured machine
   --help(-h)
 ]
+
+# Discover conversations on the selected hosts and in the selected repository.
+@structured [--json] { from json --strict }
+export extern "agents sessions" [--host: string, --repo: string, --json, --help(-h)]
+
+# Review the exact conversation and its checkout.
+@structured [--json] { from json --strict }
+export extern "agents review" [session: string, --json, --help(-h)]
+
+# Connect to a running terminal.
+export extern "agents attach" [session: string, --help(-h)]
+
+# Resume an exact saved conversation.
+export extern "agents resume" [session: string, --help(-h)]
+
+# Prepare or apply a handoff to another harness or host.
+@structured [--json] { from json --strict }
+export extern "agents handoff" [
+  session: string
+  --to: string
+  --harness: string@agent-harnesses
+  --preview
+  --apply
+  --expect: string
+  --json
+  --help(-h)
+]
+
+# Read the receipts for completed handoffs.
+@structured [--json] { from json --strict }
+export extern "agents handoffs" [--json, --help(-h)]
+
+# Start a new conversation on a host.
+export extern "agents new" [harness: string@agent-harnesses, --host: string, --repo: string, --help(-h)]
+
+export extern "agents cloud" [harness: string@agent-harnesses, --session: string, --prompt: string, --environment: string, --preview, --help(-h)]
+
+export extern "agents control" [harness: string@agent-harnesses, action: string, --preview, --help(-h)]
 
 # Choose an installed harness or a captured conversation.
 export extern "agents launch" []

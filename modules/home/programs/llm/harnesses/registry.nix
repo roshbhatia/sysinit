@@ -36,6 +36,7 @@
   };
 
   claude = {
+    sessionProvider = "claude-jsonl";
     shellAlias = {
       name = "cld";
     };
@@ -52,6 +53,31 @@
     glyph = "";
     command = "claude";
     launch = {
+      cloud = {
+        resume = [ "--cloud" ];
+        followup = [
+          "-p"
+          "--output-format"
+          "json"
+          "--cloud"
+          "{session}"
+          "--"
+          "{prompt}"
+        ];
+        submit = [
+          "-p"
+          "--output-format"
+          "json"
+          "--environment"
+          "{environment}"
+          "--cloud"
+          "{prompt}"
+        ];
+        environment = "--environment";
+        acknowledgement = "result.success";
+        sessionPattern = "^(session|cse)_[A-Za-z0-9_-]+$";
+      };
+      remoteControl.start = [ "--remote-control" ];
       newSessionArgs = [ "--session-id" ];
       # Continues the most recent session in the working directory.
       continueArgs = [ "--continue" ];
@@ -90,6 +116,51 @@
     glyph = "󱗿";
     command = "codex";
     launch = {
+      cloud = {
+        browse = [
+          "agents"
+          "--cloud"
+        ];
+        followup = [
+          "exec"
+          "resume"
+          "--cloud"
+          "--json"
+          "--"
+          "{session}"
+          "{prompt}"
+        ];
+        resume = [
+          "resume"
+          "--cloud"
+        ];
+        submit = [
+          "exec"
+          "--cloud"
+          "--json"
+          "--env"
+          "{environment}"
+          "--"
+          "{prompt}"
+        ];
+        environment = "--env";
+        acknowledgement = "thread.started";
+        sessionPattern = "^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$";
+      };
+      remoteControl = {
+        start = [
+          "remote-control"
+          "start"
+        ];
+        pair = [
+          "remote-control"
+          "pair"
+        ];
+        stop = [
+          "remote-control"
+          "stop"
+        ];
+      };
       # Continues the most recent session in the working directory.
       continueArgs = [
         "resume"
@@ -114,6 +185,7 @@
   };
 
   copilot = {
+    sessionProvider = "copilot-cli";
     shellAlias = {
       name = "cpl";
     };
@@ -330,6 +402,8 @@
   };
 
   pi = {
+    sessionProvider = "pi-jsonl";
+    sessionScope = "checkout";
     shellAlias = {
       name = "pii";
     };
@@ -366,6 +440,8 @@
   };
 
   strands = {
+    sessionProvider = "strands-snapshots";
+    sessionScope = "checkout";
     shellAlias = {
       name = "stn";
     };
@@ -387,6 +463,15 @@
     skillRoot = ".claude/skills";
     launch = {
       newSessionArgs = [ "--session-id" ];
+      # A snapshot indexed under this checkout must reopen its owning store,
+      # including when the current profile has since disabled persistence.
+      indexedResumeArgs = [
+        "--set"
+        "session.dir=.agent/sessions"
+        "--session"
+        "on"
+        "--session-id"
+      ];
       resumeArgs = [ "--session-id" ];
       modelFlag = "--model";
       # Runs without permission prompts; the shell aliases and session launchers use it.

@@ -10,7 +10,6 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/roshbhatia/go-utils/provider"
@@ -51,12 +50,13 @@ type centerRow struct {
 		Browse string `json:"browse"`
 		Resume string `json:"resume"`
 	} `json:"terminal"`
-	remote    bool
-	messages  int
-	capture   string
-	lastReply string
-	saved     string
-	source    *provider.Manifest
+	remote     bool
+	messages   int
+	nativePath string
+	capture    string
+	lastReply  string
+	saved      string
+	source     *provider.Manifest
 }
 
 type centerHost struct {
@@ -71,7 +71,6 @@ type attentionSnapshot struct {
 
 type centerData struct {
 	origin centerOrigin
-	hosts  []centerHost
 	rows   []centerRow
 	board  board
 	errors []string
@@ -175,18 +174,31 @@ func centerThreadKey(agent, id string) [2]string {
 	return [2]string{capturedHarness(agent), id}
 }
 
+func capturedStoreKey(harness, id, dir string) [3]string {
+	scope := ""
+	if checkoutScopedHarness(harness) && filepath.IsAbs(dir) {
+		scope = filepath.Clean(dir)
+	}
+	return [3]string{capturedHarness(harness), id, scope}
+}
+
 func addCapturedThreads(rows []centerRow, threads []capturedThread, host, home, machine string) []centerRow {
-	local := map[[2]string]int{}
+	local := map[[3]string]int{}
+	seen := map[[3]string]bool{}
 	for i, row := range rows {
 		if row.Host == machine && row.SessionID != "" && row.source == nil {
-			local[centerThreadKey(row.Agent, row.SessionID)] = i
+			local[capturedStoreKey(row.Agent, row.SessionID, row.checkout())] = i
 		}
 	}
 	for _, thread := range threads {
 		if host == "" || thread.Host != host || thread.ID == "" || thread.Capture == "" {
 			continue
 		}
-		key := [2]string{thread.Harness, thread.ID}
+		key := capturedStoreKey(thread.Harness, thread.ID, thread.Directory)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
 		i, found := local[key]
 		if !found {
 			agent := thread.Harness
@@ -241,180 +253,19 @@ func invokeCenterProvider(manifest provider.Manifest, operation string, fields m
 	return call.Result.Output, nil
 }
 
-type capturesLoaded struct {
-	machine string
-	host    string
-	threads []capturedThread
-	err     error
-}
-
-func readCaptures(machine string) capturesLoaded {
-	result := capturesLoaded{machine: machine}
-	info, _, err := runAt(machine, "atuin", "info")
-	if err != nil {
-		result.err = err
-		return result
+func readCenterOrigin(origin string) (centerOrigin, error) {
+	args := []string{"pane", "context"}
+	if origin != "" {
+		args = append(args, origin)
 	}
-	for line := range strings.SplitSeq(string(info), "\n") {
-		if id, ok := strings.CutPrefix(line, "host id: "); ok {
-			result.host = strings.TrimSpace(id)
-			break
+	result, err := readJSON[centerOrigin]("ty", args...)
+	if err == nil && result.Pane.Cwd == "" && origin != "" {
+		if directory, cwdErr := os.Getwd(); cwdErr == nil {
+			cwd := url.URL{Scheme: "file", Path: directory}
+			result.Pane.Cwd = cwd.String()
 		}
 	}
-	if result.host == "" {
-		result.err = fmt.Errorf("missing Atuin host ID")
-		return result
-	}
-	result.threads, result.err = readAtJSON[[]capturedThread](machine, "atuin", "threads", "list", "--style", "json")
-	return result
-}
-
-func readCenter(origin string, filters filters, machines []string) centerData {
-	var result centerData
-	var originErr, boardErr, liveErr error
-	var live attentionSnapshot
-	var group sync.WaitGroup
-	group.Go(func() {
-		args := []string{"pane", "context"}
-		if origin != "" {
-			args = append(args, origin)
-		}
-		result.origin, originErr = readJSON[centerOrigin]("ty", args...)
-		if originErr == nil && result.origin.Pane.Cwd == "" && origin != "" {
-			if directory, err := os.Getwd(); err == nil {
-				cwd := url.URL{Scheme: "file", Path: directory}
-				result.origin.Pane.Cwd = cwd.String()
-			}
-		}
-	})
-	group.Go(func() { result.board, boardErr = filters.collect() })
-
-	group.Go(func() {
-		args := []string{"attention", "--json"}
-		args = append(args, machines...)
-		live, liveErr = readJSON[attentionSnapshot]("agents", args...)
-		if liveErr != nil && len(args) > 2 {
-			live, _ = readJSON[attentionSnapshot]("agents", args[:2]...)
-			for _, host := range args[2:] {
-				live.Hosts = append(live.Hosts, centerHost{Host: host, State: "unavailable"})
-			}
-		}
-	})
-	group.Wait()
-	for _, failure := range []struct {
-		name string
-		err  error
-	}{{"Origin pane", originErr}, {"Tasks", boardErr}, {"Agent discovery", liveErr}} {
-		if failure.err != nil {
-			result.errors = append(result.errors, failure.name+": "+failure.err.Error())
-		}
-	}
-	result.errors = append(result.errors, result.board.Errors...)
-	result.hosts = live.Hosts
-
-	home, _ := os.UserHomeDir()
-	saved := map[[2]string][]workspace{}
-	for _, w := range result.board.workspaceRecords {
-		if session := w.sessionID(); session != "" {
-			key := [2]string{strings.ToLower(w.Agent), session}
-			saved[key] = append(saved[key], w)
-		}
-	}
-	active := map[string]bool{}
-	for _, row := range live.Agents {
-		row.remote = row.Host != "local" && slices.Contains(machines, row.Host)
-		row.ID = fmt.Sprintf("%s:%d", row.Host, row.PaneID)
-		if row.Address != "" {
-			row.ID = row.Address
-		}
-		if row.PaneTitle != "" {
-			parts := strings.Split(row.PaneTitle, " | ")
-			if len(parts) >= 4 && strings.EqualFold(parts[len(parts)-2], row.Agent) {
-				row.PaneTitle = strings.Join(parts[1:len(parts)-2], " | ")
-			}
-			if strings.EqualFold(row.PaneTitle, row.Agent) {
-				row.PaneTitle = ""
-			}
-			if row.Title == "" {
-				row.Title = row.PaneTitle
-			}
-		}
-		if row.Title == "" {
-			row.Title = row.Request
-		}
-		if row.Title == "" {
-			row.Title = row.Repo
-		}
-		if row.Title == "" {
-			row.Title = row.Workspace
-		}
-		if row.Title == "" {
-			row.Title = row.Agent
-		}
-		row.Area = (task{Repo: row.checkout()}).area(home)
-		if row.Host == "local" && paneAddress.MatchString(row.Address) && row.SessionID != "" {
-			if matching := saved[[2]string{strings.ToLower(row.Agent), row.SessionID}]; len(matching) == 1 {
-				active[matching[0].ID] = true
-				row.TaskID = matching[0].Task
-				if c := result.findTask(row.TaskID); c != nil {
-					row.Area = c.Area
-					row.Title = c.Task.Description
-				}
-			}
-		}
-		result.rows = append(result.rows, row)
-	}
-	for _, w := range result.board.workspaceRecords {
-		if w.ID == "" || w.sessionID() == "" || active[w.ID] {
-			continue
-		}
-		row := centerRow{
-			ID: "saved:" + w.ID, Title: filepath.Base(w.Cwd), TaskID: w.Task,
-			Host: "local", Agent: w.Agent, Status: "saved", Repo: w.Cwd,
-			Area: (task{Repo: w.Cwd}).area(home), SessionID: w.sessionID(), saved: w.ID,
-		}
-		if card := result.findTask(w.Task); card != nil {
-			row.Title, row.Area = card.Task.Description, card.Area
-		}
-		result.rows = append(result.rows, row)
-	}
-
-	{
-		manifests, err := centerProviders()
-		if err != nil {
-			result.errors = append(result.errors, "Providers: "+err.Error())
-		}
-		for _, loaded := range manifests {
-			manifest := loaded.Manifest
-			if _, ok := manifest.Actions["agent-center.discover"]; !ok {
-				continue
-			}
-			body, err := centerProviderAction(manifest, "discover", "")
-			var rows []centerRow
-			if err == nil {
-				err = json.Unmarshal(body, &rows)
-			}
-			if err != nil {
-				result.errors = append(result.errors, manifest.Name+": "+err.Error())
-				continue
-			}
-			ids := map[string]bool{}
-			for _, row := range rows {
-				if row.ID == "" || row.Title == "" || ids[row.ID] {
-					continue
-				}
-				ids[row.ID] = true
-				row.ID = manifest.Name + ":" + row.ID
-				row.source = &manifest
-				row.Area = (task{Repo: row.Repo}).area(home)
-				if c := result.findTask(row.TaskID); c != nil {
-					row.Area = c.Area
-				}
-				result.rows = append(result.rows, row)
-			}
-		}
-	}
-	return result
+	return result, err
 }
 
 func (w workspace) sessionID() string {

@@ -106,7 +106,25 @@ in
   };
   config = lib.mkMerge [
     {
-      sysinit.tasks.commandCenter.providers = lib.optionalAttrs (options.sysinit ? ere) {
+      sysinit.tasks.commandCenter.providers = {
+        "hosted.json" = pkgs.sysinit.writeJSON "hosted-agent-center.json" {
+          version = "provider/v1";
+          name = "hosted";
+          description = "Sessions acknowledged by a hosted coding service";
+          command = [
+            (lib.getExe pkgs.task-board)
+            "session"
+            "cloud-receipt"
+            "provider"
+          ];
+          actions = {
+            "provider.validate".description = "Check provider availability";
+            "agent-center.discover".description = "List local hosted session receipts";
+            "agent-center.terminal".description = "Open the acknowledged hosted session";
+          };
+        };
+      }
+      // lib.optionalAttrs (options.sysinit ? ere) {
         "devbox.json" = import ../wezterm/devbox {
           inherit lib pkgs;
           center = true;

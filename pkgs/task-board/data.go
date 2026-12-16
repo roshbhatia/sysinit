@@ -110,11 +110,10 @@ type lane struct {
 }
 
 type board struct {
-	Version          string   `json:"version"`
-	Scope            string   `json:"scope"`
-	Lanes            []lane   `json:"lanes"`
-	Errors           []string `json:"errors,omitempty"`
-	workspaceRecords []workspace
+	Version string   `json:"version"`
+	Scope   string   `json:"scope"`
+	Lanes   []lane   `json:"lanes"`
+	Errors  []string `json:"errors,omitempty"`
 }
 
 func projectBoard(tasks, held []task, attempts []attempt, workspaces []workspace, reviews map[string]bool, scope string) board {
@@ -255,6 +254,8 @@ func runWithInput(input, name string, args ...string) ([]byte, string, error) {
 	defer cancel()
 	var stderr bytes.Buffer
 	cmd := exec.CommandContext(ctx, name, args...)
+	// A child can outlive a timed-out shell while holding its output pipes.
+	cmd.WaitDelay = 500 * time.Millisecond
 	cmd.Stderr = &stderr
 	if input != "" {
 		cmd.Stdin = strings.NewReader(input)
@@ -335,7 +336,6 @@ func (f filters) collect() (board, error) {
 	}
 	reviews, failures := pullRequestReviews(tasks)
 	result := projectBoard(tasks, held, attempts, workspaces, reviews, scope)
-	result.workspaceRecords = workspaces
 	result.Errors = append(result.Errors, failures...)
 	if queueErr != nil {
 		result.Errors = append(result.Errors, "Queue: "+queueErr.Error())

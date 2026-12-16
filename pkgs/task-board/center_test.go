@@ -17,32 +17,27 @@ import (
 func TestCenterDetailsAndBack(t *testing.T) {
 	m := newCenter("", "", false)
 	m.data.rows = []centerRow{{
-		ID: "one", Title: "Agent Command Center", Request: "Make pane navigation visible",
+		ID: "one", Agent: "codex", Title: "Navigation", Request: "Make pane navigation visible",
 		Reason: "go test ./task-board", Status: "working", Host: "local", Workspace: "sysinit",
 		Address: "pane:" + strings.Repeat("a", 64) + ":1",
 	}}
 	next, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
 	m = next.(center)
-	for _, text := range []string{"Make pane navigation visible", "Enter Attach", "d Details"} {
-		if !strings.Contains(m.View(), text) {
-			t.Fatalf("overview is missing %q", text)
+	for _, want := range []string{"Make pane navigation visible", "Enter Review", "a Attach"} {
+		if !strings.Contains(m.View(), want) {
+			t.Fatalf("overview is missing %q", want)
 		}
 	}
-	if _, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter}); cmd == nil {
-		t.Fatal("Enter should attach to a live session")
+	review, _ := m.update(tea.KeyMsg{Type: tea.KeyEnter})
+	if got := review.(center).screen; got.operation != "review" || got.row.ID != "one" {
+		t.Fatalf("Enter opened %+v", got)
 	}
-	next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
+	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	m = next.(center)
-	if !m.detail || cmd != nil {
-		t.Fatal("d should open details without switching panes")
-	}
-	for _, text := range []string{"Latest captured request", "go test ./task-board", "Esc back", "Enter Attach"} {
-		if !strings.Contains(m.View(), text) {
-			t.Fatalf("details are missing %q", text)
+	for _, want := range []string{"Latest captured request", "go test ./task-board", "Esc back", "Enter Review"} {
+		if !strings.Contains(m.View(), want) {
+			t.Fatalf("details are missing %q", want)
 		}
-	}
-	if _, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter}); cmd == nil {
-		t.Fatal("Enter in details should invoke the selected action")
 	}
 	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyEsc})
 	if back := next.(center); back.detail || back.selected().ID != "one" {
@@ -197,21 +192,20 @@ func TestProviderTerminalSelection(t *testing.T) {
 		`},
 		Actions: map[string]provider.Action{"agent-center.terminal": {Description: "Open terminal"}},
 	}
-	row := centerRow{ID: "one", Status: "saved", Host: "demo", source: &manifest}
-	row.Terminal.Attach, row.Terminal.Resume = "box-one/attach", "box-one/resume"
+	row := centerRow{ID: "one", Status: "available", Host: "demo", source: &manifest}
+	row.Terminal.Browse = "box-one/attach"
 	m := newCenter("", "", false)
 	m.data.rows = []centerRow{row}
-	_, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	if cmd != nil || !next.(center).detail {
+		t.Fatal("Enter on a runtime should open details without calling its terminal provider")
+	}
+	_, cmd = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("B")})
 	if cmd == nil {
-		t.Fatal("Enter did not resolve the selected provider target")
+		t.Fatal("B did not resolve the selected provider target")
 	}
 	if args, ok := cmd().(centerTerminal); !ok || !slices.Equal(args, []string{"/bin/echo", "two words"}) {
 		t.Fatalf("unexpected provider terminal argv: %v", args)
-	}
-	m.data.rows[0].Terminal.Attach = ""
-	next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
-	if cmd != nil || !next.(center).detail {
-		t.Fatal("Enter on a stopped box should open details")
 	}
 }
 
@@ -338,7 +332,7 @@ func TestCenterHistoryAndSelectionDuringDiscovery(t *testing.T) {
 	if len(m.rows()) != recentSessions {
 		t.Fatal("overview did not bound history")
 	}
-	next, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("h")})
+	next, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("z")})
 	if len(next.(center).rows()) != recentSessions+3 {
 		t.Fatal("missing expanded history")
 	}
@@ -349,12 +343,12 @@ func TestCenterHistoryAndSelectionDuringDiscovery(t *testing.T) {
 	m.search.Reset()
 	data := m.data
 	data.rows = append(slices.Clone(data.rows), centerRow{ID: "urgent", Title: "Approve the change", Status: "waiting"})
-	next, _ = m.Update(centerLoaded(data))
+	next, _ = m.Update(sessionSourceLoaded{source: "local/activity", rows: data.rows})
 	if next.(center).selected().ID != "urgent" {
 		t.Fatal("initial discovery did not prioritize waiting session")
 	}
 	m.selectionTouched = true
-	next, _ = m.Update(centerLoaded(data))
+	next, _ = m.Update(sessionSourceLoaded{source: "local/activity", rows: data.rows})
 	if next.(center).selected().ID != m.selected().ID {
 		t.Fatal("refresh moved a deliberate selection")
 	}
@@ -365,8 +359,8 @@ func TestRemoteCaptureKeepsItsOwner(t *testing.T) {
 	m := newCenter("", "", false)
 	const capture = "11111111111111111111111111111111"
 	for _, machine := range []string{"local", "arrakis"} {
-		catalog := capturesLoaded{machine: machine, host: "host-id", threads: []capturedThread{{Host: "host-id", Harness: "opencode", ID: "ses_exact", Capture: capture, Preview: machine + " session"}}}
-		next, _ := m.Update(catalog)
+		rows := addCapturedThreads(nil, []capturedThread{{Host: "host-id", Harness: "opencode", ID: "ses_exact", Capture: capture, Preview: machine + " session"}}, "host-id", t.TempDir(), machine)
+		next, _ := m.Update(sessionSourceLoaded{source: machine + "/activity", rows: rows})
 		m = next.(center)
 	}
 	if len(m.rows()) != 2 || m.rows()[0].ID == m.rows()[1].ID {
@@ -496,7 +490,7 @@ func FuzzSavedSessionNavigation(f *testing.F) {
 	f.Add([]byte{3, 1, 0, 4}, uint8(1), uint8(1))
 	f.Fuzz(func(t *testing.T, events []byte, width, height uint8) {
 		m := newCenter("", "", false)
-		m.data.rows = []centerRow{{ID: "saved", saved: "thread", Host: "local", Status: "saved", Address: "pane:" + strings.Repeat("a", 64) + ":1"}}
+		m.data.rows = []centerRow{{ID: "saved", saved: "thread", Agent: "claude", SessionID: "thread", Host: "local", Status: "saved", Address: "pane:" + strings.Repeat("a", 64) + ":1"}}
 		if len(events) > 80 {
 			events = events[:80]
 		}
@@ -516,12 +510,122 @@ func FuzzSavedSessionNavigation(f *testing.F) {
 			case 5:
 				msg = tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}}
 			}
-			next, cmd := m.Update(msg)
-			if event%6 == 0 && cmd != nil {
-				t.Fatal("Enter on a saved session issued an action")
-			}
+			next, _ := m.Update(msg)
 			m = next.(center)
+			if event%6 == 0 && m.screen.operation != "review" {
+				t.Fatal("Enter on a saved session left its read-only review")
+			}
 			_ = m.View()
 		}
 	})
+}
+
+func TestSessionScreenKeepsItsSourceDuringDiscovery(t *testing.T) {
+	m := newCenter("", "", false)
+	row := centerRow{ID: "native:old", SessionID: "exact", Host: "local", Agent: "claude", Status: "saved", Title: "Prepare release"}
+	m.data.rows = []centerRow{row}
+	next, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = next.(center)
+	opened := m.screenID
+	incoming := []centerRow{{ID: "remote:other", SessionID: "exact", Host: "arrakis", Agent: "codex", Status: "waiting"}}
+	m.machines = []string{"arrakis"}
+	next, _ = m.Update(sessionSourceLoaded{source: "arrakis/activity", rows: incoming})
+	m = next.(center)
+	if m.screen.row != row {
+		t.Fatal("remote discovery changed the open review")
+	}
+	next, _ = m.Update(centerScreenLoaded{id: opened, body: "Exact transcript\nCurrent checkout\nUnverified tests"})
+	m = next.(center)
+	if !strings.Contains(m.View(), "Exact transcript") {
+		t.Fatal("the selected review was not rendered")
+	}
+	next, _ = m.Update(tea.KeyMsg{Type: tea.KeyEsc})
+	next, _ = next.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	next, _ = next.Update(centerScreenLoaded{id: opened, body: "Obsolete response"})
+	if strings.Contains(next.View(), "Obsolete response") {
+		t.Fatal("a late result from the closed review replaced a newer one")
+	}
+}
+
+func TestCenterHandoffRequiresExplicitApply(t *testing.T) {
+	m := newCenter("", "", false)
+	m.machines = []string{"arrakis"}
+	m.data.rows = []centerRow{{ID: "one", SessionID: "exact", Host: "local", Agent: "claude", Status: "saved"}}
+	key := func(k string) {
+		next, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(k)})
+		m = next.(center)
+	}
+	enter := func() tea.Cmd { next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter}); m = next.(center); return cmd }
+	key("H")
+	key("j")
+	if enter() == nil || m.screen.host != "arrakis" {
+		t.Fatal("host selection didn't read the chosen host")
+	}
+	next, _ := m.Update(centerScreenLoaded{id: m.screenID, options: []string{"goose", "claude"}})
+	m = next.(center)
+	if enter() == nil || m.screen.harness != "goose" || m.screen.step != "preparing" {
+		t.Fatal("did not request preview", m.screen)
+	}
+	next, _ = m.Update(centerScreenLoaded{id: m.screenID, body: "source Claude, destination Goose"})
+	m = next.(center)
+	if !strings.Contains(m.View(), "y Apply handoff") || !strings.Contains(m.View(), "source Claude, destination Goose") {
+		t.Fatal("missing handoff preview", m.View())
+	}
+	if cmd := enter(); cmd != nil || m.screen.step != "preview" {
+		t.Fatal("Enter must not apply or leave the preview")
+	}
+	key("y")
+	if m.screen.step != "applying" {
+		t.Fatal("apply key didn't use the reviewed handoff")
+	}
+}
+
+func TestSessionDiscoveryPreservesLocalSelections(t *testing.T) {
+	m := newCenter("", "", false)
+	m.machines = []string{"arrakis"}
+	a := centerRow{ID: "local-pane", Agent: "claude", SessionID: "shared", Host: "local", Status: "working", Title: "Local edit"}
+	b := centerRow{ID: "remote-pane", Agent: "claude", SessionID: "shared", Host: "arrakis", Status: "waiting", Title: "Remote edit", remote: true}
+	next, _ := m.Update(sessionSourceLoaded{source: "local/activity", rows: []centerRow{a}})
+	m = next.(center)
+	if !m.loading || m.selected() == nil || m.selected().ID != a.ID {
+		t.Fatal("local results blocked on remote discovery")
+	}
+	m.selectionTouched = true
+	next, _ = m.Update(sessionSourceLoaded{source: "arrakis/activity", rows: []centerRow{b}})
+	m = next.(center)
+	if len(m.rows()) != 2 || m.selected().Host != "local" {
+		t.Fatal("remote discovery moved the selected conversation")
+	}
+	m.loadID++
+	next, _ = m.Update(sessionSourceLoaded{source: "local/activity", rows: nil})
+	if next.(center).selected().Host != "local" {
+		t.Fatal("stale refresh removed a newer selection")
+	}
+}
+
+func TestSessionReviewSectionsFitNarrowPanes(t *testing.T) {
+	m := newCenter("", "", false)
+	m.data.rows = []centerRow{{ID: "session", Agent: "codex", SessionID: "exact", Host: "arrakis", Status: "saved", remote: true}}
+	next, _ := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = next.(center)
+	report := sessionReview{Messages: []reviewMessage{{Role: "user", Text: strings.Repeat("Context ", 120)}}, WorkingTree: reviewChanges{Source: "Git", Diff: "+fixture"}, TestsUnavailable: "No recorded tests"}
+	next, _ = m.Update(centerScreenLoaded{id: m.screenID, sections: report.sections()})
+	for _, size := range []tea.WindowSizeMsg{{Width: 110, Height: 30}, {Width: 37, Height: 12}, {Width: 12, Height: 7}} {
+		next, _ = next.Update(size)
+		for _, key := range []string{"3", "l", "1", "h"} {
+			next, _ = next.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(key)})
+			view := next.View()
+			for _, line := range strings.Split(view, "\n") {
+				if cell.Width(line) > size.Width {
+					t.Fatalf("review %v section %s overflows width: %q", size, key, line)
+				}
+			}
+			if lines := strings.Count(view, "\n") + 1; lines > size.Height {
+				t.Fatalf("review %v draws %d lines", size, lines)
+			}
+			if key == "3" && !strings.Contains(view, "+fixture") {
+				t.Fatal("checkout tab missing its patch")
+			}
+		}
+	}
 }

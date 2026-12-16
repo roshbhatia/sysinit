@@ -95,6 +95,45 @@ This flake pins both repositories and supplies host settings.
 
 ## Agent Command Center
 
+`agents` opens the session list. Press `Enter` to read a conversation on its
+owning machine. Use `h` and `l` to switch between the conversation, changes
+recorded in the turn, the current checkout, and recorded test results.
+`Esc` returns to the list. Press `a` to attach to a running terminal,
+`s` to resume the selected conversation, or `n` to start one.
+
+The shell commands use the same session references. Copy the reference from
+`agents sessions`. Use `--host local` to query only this machine or
+`--repo .` to find conversations for the current repository.
+`agents new HARNESS --host HOST --repo PATH` starts a conversation in the
+specified directory on the destination.
+
+```sh
+agents sessions --host arrakis --json
+agents review "$session" --json
+agents handoff "$session" --to local --harness goose --preview
+agents handoff "$session" --to local --harness goose --apply --expect "$digest"
+agents handoffs --json
+```
+
+Press `H` to preview a handoff in the terminal. The preview names the
+destination and shows the messages and file metadata it will receive.
+Goose can import those messages into a new conversation. Other harnesses
+receive a Markdown brief. The receipt records the destination and the path
+to its brief. A cross-host transfer requires the reviewed digest and an
+eligible personal checkout.
+
+`agents cloud codex` opens the provider's hosted session picker. For an
+existing hosted conversation, use `agents cloud HARNESS --session ID`.
+To submit a task to a configured environment, use
+`agents cloud HARNESS --environment ID --prompt 'task'`.
+Send a follow-up with `agents cloud HARNESS --session ID --prompt 'message'`.
+Once the provider acknowledges a submission, `agents sessions --host cloud`
+shows its native ID and submitting checkout. Review shows the local receipt.
+Attach opens the hosted conversation for its current status and transcript.
+`agents control codex pair` requests a pairing code from the native daemon.
+`agents control claude start` opens a Claude session with Remote Control.
+Append `--preview` to inspect the command before contacting the provider.
+
 `agents info` shows registered harnesses, installed versions, and live
 WezTerm pane counts. `agents info HARNESS` shows instructions and skill paths,
 live panes, and recent sessions where the harness offers native discovery.
@@ -119,15 +158,14 @@ or run `ty shortcut agents center`. Both views use the current session as
 context. Leaf and Reviewr use the shared preview placement rules.
 
 - `1` shows sessions needing input, running work, and the six most recent
-  finished or saved sessions. Use `h` for older history or `/` to filter all session titles and metadata.
+  finished or saved sessions. Use `z` for older history or `/` to filter all session titles and metadata.
   `2` shows sessions and tasks
   related to the originating pane. `3` opens the Taskwarrior board.
   Use `[` and `]` to move between views.
 - `Tab` cycles through All, Work, Personal, and Unclassified. Use `r` for a
   fresh snapshot. Drag the divider to resize the preview. In narrow panes
   the preview sits below the list, and the divider moves up and down.
-- `Enter` attaches to a live pane, opens a provider terminal, or shows details
-  for a saved session. Use `d` for details and `Esc` to return to the list.
+- Use `d` for live details and `Esc` to return to the list.
   A Namespace row reports the VM state. Attach requires a running box.
   Press `s` on a saved agent thread to explicitly resume it on its owning box.
   The preview shows the request, latest reply, and latest tool from the current
@@ -135,8 +173,7 @@ context. Leaf and Reviewr use the shared preview placement rules.
   and actions available on that session. Details show recent messages
   and tool calls, newest first. Codex reads its rollout file on the owning machine. OpenCode
   reads its session API. Other local harnesses use the Atuin capture or the
-  linked WezTerm pane. Press `Enter` again to run the action
-  shown in the footer. Leaf renders handoffs and plans. Reviewr opens explicitly
+  linked WezTerm pane. Leaf renders linked plans. Reviewr opens explicitly
   linked saved turns.
 - `b` opens Atuin’s native Threads picker on the selected machine for search,
   resume, and fork. Exit the picker to return to the center. Remote history,
@@ -147,7 +184,7 @@ context. Leaf and Reviewr use the shared preview placement rules.
   a saved capture in its harness. The selected session refreshes every five
   seconds. A reply stays queued until its message appears in the owning
   session. The preview shows provider failures and interruptions.
-- `a` answers a pending OpenCode form or permission request. The footer shows
+- `A` answers a pending OpenCode form or permission request. The footer shows
   the expected answer. For a permission request, enter `once` or `reject`.
   Use the native harness for an external form or Codex approval.
 

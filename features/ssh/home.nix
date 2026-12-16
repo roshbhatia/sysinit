@@ -48,6 +48,10 @@ in
         "arrakis arrakis.stork-eel.ts.net." = beforeStork {
           HostName = "arrakis.stork-eel.ts.net";
           User = "rshnbhatia";
+          # Session discovery and review read several independent sources on this host.
+          ControlMaster = "auto";
+          ControlPath = "~/.ssh/cm-%C";
+          ControlPersist = "2m";
         };
 
         "lv426" = beforeStork {

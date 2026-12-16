@@ -27,6 +27,11 @@ the runner tool's name.
 
 ## Commands
 
+When the request is to review an existing conversation, start with
+`agents sessions --host HOST --json` and `agents review REF --json`. Use the
+provider and host in the reference to identify its execution owner. Inspect
+a transfer with `agents handoff REF --to HOST --harness HARNESS --preview`.
+
 Run Ere from the controller. A host selects the deployment, a runner alias selects
 a sandbox, and a session ID selects a conversation. Use the native Ere commands
 to preserve that relationship.

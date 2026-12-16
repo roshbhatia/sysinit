@@ -116,23 +116,27 @@ func previewExcerpt(body string, width, limit int) string {
 }
 
 func (m *center) updateInspector() {
+	if m.screen.active() {
+		m.updateSessionInspector()
+		return
+	}
 	_, _, w, height := m.boxSizes()
 	width := max(1, min(80, w))
 	m.inspector.Width, m.inspector.Height = max(1, w), height
 	m.inspector.GotoTop()
 	row := m.selected()
 	if m.keyHelp {
-		lines := []string{"Keyboard shortcuts", "", "↑/↓ or j/k    Select a session or scroll details", "Enter         Attach to a live session or open details", "d             Open details", "s             Resume the selected saved session", "Esc           Back", "/             Search sessions", "[ / ]         Previous / next view", "Tab           Change work or personal scope", "i             Toggle preview", "PgUp/PgDn     Scroll preview", "r             Refresh sessions", "q             Quit"}
+		lines := []string{"Keyboard shortcuts", "", "↑/↓ or j/k    Select a session or scroll details", "Enter         Review the selected session", "a             Attach to the running terminal", "s             Resume the selected saved session", "H             Preview a handoff to another harness or host", "n             Start a new session", "d             Open live session details", "Esc or h      Back from details", "/             Search sessions", "h/l or [/]    Previous / next view", "Tab           Change work or personal scope", "i             Toggle preview", "PgUp/PgDn     Scroll preview", "r             Refresh sessions", "q             Quit"}
 		lines = append(lines, "b             Open native Atuin Threads on the selected machine")
 		if m.view == 0 {
-			lines = append(lines, "@             Change machine", "h             Show or hide older sessions")
+			lines = append(lines, "@             Change machine", "z             Show or hide older sessions")
 		}
 		if row != nil {
 			hints := m.actionHints(*row, m.data.findTask(row.TaskID))
 			if row.canReply() {
 				hints = append(hints, "m Reply")
 				if m.conversation.input.id != "" {
-					hints = append(hints, "a Answer request")
+					hints = append(hints, "A Answer request")
 				}
 			}
 			if len(hints) > 0 {
@@ -210,11 +214,7 @@ func (m *center) updateInspector() {
 		}
 		section("Output", output, 6)
 		if m.transcriptErr != "" {
-			key := "Enter"
-			if row.attachable() {
-				key = "d"
-			}
-			lines = append(lines, muted.Render("Transcript unavailable · "+key+" details"))
+			lines = append(lines, muted.Render("Transcript unavailable · d Details"))
 		} else if row.canRead() && len(m.conversation.events) == 0 && reply == "" {
 			hint := "Reading conversation…"
 			if m.conversation.source != "" {
@@ -268,8 +268,11 @@ func (m center) View() string {
 	if m.width < 10 || m.height < 7 {
 		return cell.Truncate("Enlarge pane · q quit", max(1, m.width))
 	}
+	if m.screen.active() {
+		return m.sessionScreenView()
+	}
 	scope := "Scope · " + areaLabelForScope(centerScopes[m.scope])
-	header := title.Render("Agent Command Center")
+	header := title.Render("Sessions")
 	if m.view == 0 {
 		machine := m.machine
 		if machine == "" {
@@ -278,9 +281,9 @@ func (m center) View() string {
 		header += "    Machine · " + machine
 	}
 	header = cell.Truncate(header+"    "+muted.Render(scope), m.width)
-	tabNames := []string{"1 Agents", "2 This workspace", "3 Task board"}
+	tabNames := []string{"1 Sessions", "2 This workspace", "3 Task board"}
 	if m.width < 40 {
-		tabNames = []string{"1 Agents", "2 Local", "3 Board"}
+		tabNames = []string{"1 Sessions", "2 Local", "3 Board"}
 	}
 	tabs := make([]string, len(tabNames))
 	for i, label := range tabNames {
@@ -311,7 +314,7 @@ func (m center) View() string {
 		needsInput = warning.Bold(true).Render(needsInput)
 	}
 	context := fmt.Sprintf("%s    Running  %d    History  %d", needsInput, running, history)
-	if m.loading && len(m.data.hosts) == 0 {
+	if m.loading && len(m.data.rows) == 0 {
 		context = fmt.Sprintf("Checking live sessions…    History  %d", history)
 	} else if m.loading {
 		context += "    Refreshing…"
@@ -320,11 +323,6 @@ func (m center) View() string {
 		context = m.data.origin.Pane.Workspace + "   ·   " + context
 		if m.data.origin.Address == "" {
 			context = "Origin pane unavailable"
-		}
-	}
-	for _, host := range m.data.hosts {
-		if host.State != "fresh" && host.State != "" && (m.machine == "" || host.Host == m.machine) {
-			context += "    " + clean(host.Host+" "+host.State)
 		}
 	}
 	if m.searching || m.search.Value() != "" {
@@ -348,57 +346,39 @@ func (m center) View() string {
 		}
 	}
 	notice := m.message
-	if notice == "" {
-		for _, host := range append([]string{"local"}, m.machines...) {
-			if result, ok := m.captures[host]; ok && result.err != nil && (m.machine == "" || m.machine == host) {
-				notice = "Threads unavailable on " + host
-				if m.machine == host {
-					notice += " · " + result.err.Error()
-				}
-				break
-			}
-		}
-	}
 	if notice == "" && len(m.data.errors) > 0 {
 		notice = m.data.errors[0]
 	}
-	primary := "Enter details"
-	footer := "↑↓ Select    / Search    b Threads    ? Keys"
+	primary := "n New session"
+	footer := "j/k Select    / Search    ? Keys"
 	if m.view == 0 {
-		footer = "↑↓ Select    / Search    @ Machine    b Threads    ? Keys"
-	}
-	if m.view == 0 && history > recentSessions && !m.searching && m.search.Value() == "" {
-		action := "h All history"
-		if m.allHistory {
-			action = "h Less history"
-		}
-		footer = "↑↓ Select    / Search    @ Machine    b Threads    " + action + "    ? Keys"
-		if m.width < 55 {
-			footer = "/ Search   @ Machine   b Threads   ? Keys"
+		footer = "j/k Select   / Search   @ Machine   n New   ? Keys"
+		if history > recentSessions && !m.searching && m.search.Value() == "" {
+			footer = "j/k Select   / Search   @ Machine   z History   n New   ? Keys"
 		}
 	}
-	if m.detail {
-		primary = "Esc back"
-		if row := m.selected(); row != nil {
-			if actions := m.actions(*row, m.data.findTask(row.TaskID)); len(actions) > 0 && actions[0].key != "s" {
-				primary += "  ·  Enter " + actions[0].title
+	if row := m.selected(); row != nil {
+		var hints []string
+		if sessionRefFor(*row) != "" {
+			hints = append(hints, "Enter Review")
+		} else if !m.detail {
+			hints = append(hints, "Enter Details")
+		}
+		if m.detail {
+			hints = append([]string{"Esc back"}, hints...)
+			footer = "j/k Scroll    ? Keys"
+		}
+		hints = append(hints, m.actionHints(*row, m.data.findTask(row.TaskID))...)
+		if row.SessionID != "" {
+			hints = append(hints, "H Handoff")
+		}
+		if row.canReply() {
+			hints = append(hints, "m Reply")
+			if m.conversation.input.id != "" {
+				hints = append([]string{"A Answer request"}, hints...)
 			}
 		}
-		footer = "↑↓ Scroll    ? Keys"
-	} else if row := m.selected(); row != nil && row.primaryTerminal() != "" {
-		primary = "Enter " + row.primaryTerminal() + "  ·  d Details"
-	} else if row := m.selected(); row != nil {
-		if actions := m.actions(*row, m.data.findTask(row.TaskID)); len(actions) > 0 {
-			primary += "  ·  " + actions[0].key + " " + actions[0].title
-		}
-	} else {
-		primary = "r Refresh  ·  q Quit"
-	}
-	if row := m.selected(); row != nil && row.canReply() {
-		primary = "m Reply  ·  " + primary
-		if m.conversation.input.id != "" {
-			primary = "a Answer request  ·  " + primary
-		}
+		primary = strings.Join(hints, "  ·  ")
 	}
 	if m.keyHelp {
 		context = ""
@@ -451,7 +431,9 @@ func (m center) centerList(width, height int) string {
 	roomForDetails := width >= 30 && height >= 6
 	for i, row := range rows {
 		status := centerStatus(row.Status)
-		if row.Status == "saved" || row.Status == "done" {
+		if row.isRuntime() {
+			status = "Runtimes"
+		} else if row.Status == "saved" || row.Status == "done" {
 			status = "Recent sessions"
 		}
 		if group != status {

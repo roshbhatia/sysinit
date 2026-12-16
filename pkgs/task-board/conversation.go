@@ -64,6 +64,9 @@ type conversation struct {
 	events         []exchange
 	source         string
 	captureUpdated time.Time
+	turn           reviewChanges
+	tests          []reviewTest
+	nativeID       string
 }
 
 func (c *conversation) add(role, value string) {
@@ -87,7 +90,7 @@ func (c *conversation) add(role, value string) {
 var codexID = regexp.MustCompile(`^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$`)
 
 func codexConversation(machine, id string) (conversation, error) {
-	c := conversation{source: "Codex session file"}
+	c := conversation{source: "Codex session file", nativeID: id}
 	if !codexID.MatchString(id) {
 		return c, errors.New("invalid Codex thread ID")
 	}
@@ -135,16 +138,20 @@ func codexConversation(machine, id string) (conversation, error) {
 }
 
 func (c *conversation) readCodex(data []byte) {
-	var questionID string
+	var questionID, turnID string
 	for line := range bytes.SplitSeq(data, []byte("\n")) {
 		var event struct {
 			Type      string
 			Timestamp time.Time
 			Payload   struct {
-				Type, Role, Channel, Name string
-				Content                   []struct{ Type, Text string }
-				Arguments, Input, Message string
-				CallID                    string `json:"call_id"`
+				Type, Role, Channel, Name, Recipient string
+				Content                              []struct{ Type, Text string }
+				Arguments, Input, Message            string
+				CallID                               string `json:"call_id"`
+				UnifiedDiff                          string `json:"unified_diff"`
+				ThreadID                             string `json:"thread_id"`
+				TurnID                               string `json:"turn_id"`
+				Item                                 json.RawMessage
 			}
 		}
 		if json.Unmarshal(line, &event) != nil {
@@ -152,8 +159,16 @@ func (c *conversation) readCodex(data []byte) {
 		}
 		p := event.Payload
 		if event.Type == "event_msg" {
+			if p.ThreadID != "" && c.nativeID != "" && p.ThreadID != c.nativeID {
+				continue
+			}
+			if p.Type != "task_started" && p.TurnID != "" && turnID != "" && p.TurnID != turnID {
+				continue
+			}
 			switch p.Type {
 			case "task_started":
+				turnID = p.TurnID
+				c.turn, c.tests = reviewChanges{}, nil
 				c.statusAt = event.Timestamp
 				c.status, c.reason, questionID = "working", "", ""
 			case "task_complete":
@@ -162,6 +177,10 @@ func (c *conversation) readCodex(data []byte) {
 				c.status, c.reason, questionID = "interrupted", "", ""
 			case "error":
 				c.status, c.reason = "failed", p.Message
+			case "turn_diff":
+				c.turn = reviewChanges{Diff: p.UnifiedDiff, Source: "Codex turn diff"}
+			case "item_completed":
+				c.readCodexReviewItem(p.Item)
 			}
 			continue
 		}
@@ -171,7 +190,7 @@ func (c *conversation) readCodex(data []byte) {
 		switch p.Type {
 		case "message":
 			role := "You"
-			if p.Role == "assistant" && (p.Channel == "" || p.Channel == "commentary" || p.Channel == "final") {
+			if p.Role == "assistant" && (p.Recipient == "" || p.Recipient == "all") && (p.Channel == "" || p.Channel == "commentary" || p.Channel == "final") {
 				role = "Agent"
 			} else if p.Role != "user" {
 				continue
@@ -255,6 +274,9 @@ func capturedConversation(row centerRow) (conversation, error) {
 	}
 	if centerThreadKey(row.Agent, row.SessionID) != [2]string{thread.Session.Harness, thread.Session.ID} {
 		return c, errors.New("capture belongs to another session")
+	}
+	if row.capture != "" && thread.Session.Capture != "" && row.capture != thread.Session.Capture {
+		return c, errors.New("another capture was returned for this session")
 	}
 	c.captureUpdated = thread.Session.Updated
 	for _, message := range thread.Messages {
@@ -450,6 +472,12 @@ func readConversation(row centerRow, previous conversation) (conversation, error
 			}
 		case "opencode":
 			c, err = openCodeConversation(row.Host, row.SessionID)
+		case "claude":
+			c, err = claudeConversation(row.Host, row.SessionID)
+		case "pi":
+			c, err = piConversation(row)
+		case "goose":
+			c, err = gooseHandoffConversation(row)
 		}
 		if err == nil && c.source != "" {
 			return c, nil

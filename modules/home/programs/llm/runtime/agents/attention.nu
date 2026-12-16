@@ -51,7 +51,7 @@ def focus-agent [selected: record] {
 
     let live = snapshot $selected.host
     let pane = $live.agents | where {|row|
-        $row.address == $address and $row.tty? == $selected.tty? and $row.agent == $selected.agent
+        $row.address == $address and $row.tty? == $selected.tty? and $row.agent == $selected.agent and $row.session_id? == $selected.session_id?
     } | first 1 | get 0?
     if $pane == null { error make {msg: 'That agent pane is no longer available.'} }
 
@@ -90,7 +90,14 @@ export def report [...hosts: string] {
     }
 }
 
-export def main [--json, --focus: string, ...hosts: string] {
+export def main [
+    --json
+    --focus: string
+    --harness: string
+    --session-id: string
+    ...hosts: string
+] {
+    if $focus == null and ($harness != null or $session_id != null) { error make {msg: 'A harness or session ID requires --focus.'} }
     let report = report ...$hosts
     let agents = $report.agents
 
@@ -98,6 +105,9 @@ export def main [--json, --focus: string, ...hosts: string] {
         if $json { error make {msg: 'Use either --json or --focus.'} }
         let matching = $agents | where address == $focus
         if ($matching | length) != 1 { error make {msg: 'Expected one live agent at that mux address.'} }
+        if ($harness != null and $matching.0.agent != $harness) or ($session_id != null and $matching.0.session_id? != $session_id) {
+            error make {msg: 'The pane now belongs to another conversation. Refresh the session list.'}
+        }
         return (focus-agent $matching.0)
     }
 

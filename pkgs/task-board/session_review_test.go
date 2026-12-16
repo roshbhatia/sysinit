@@ -1,0 +1,180 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/roshbhatia/go-utils/provider"
+)
+
+func TestReadOnlySessionReviewSeparatesTurnFromCheckout(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("CODEX_HOME", root)
+	const id = "00000000-0000-4000-8000-000000000001"
+	sessionDir := filepath.Join(root, "sessions", "2026", "12", "15")
+	if err := os.MkdirAll(sessionDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	transcript := `{"type":"event_msg","payload":{"type":"task_started","turn_id":"older"}}
+{"type":"event_msg","payload":{"type":"item_completed","item":{"type":"CommandExecution","command":["go","test","./older"],"exit_code":0}}}
+{"type":"event_msg","payload":{"type":"task_started","turn_id":"latest"}}
+{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Review the patch"}]}}
+{"type":"response_item","payload":{"type":"message","role":"assistant","channel":"analysis","content":[{"type":"output_text","text":"HIDDEN REASONING"}]}}
+{"type":"response_item","payload":{"type":"message","role":"assistant","channel":"commentary","recipient":"functions.exec","content":[{"type":"output_text","text":"HIDDEN TOOL ARGUMENT"}]}}
+{"type":"response_item","payload":{"type":"message","role":"assistant","channel":"final","content":[{"type":"output_text","text":"One test failed."}]}}
+{"type":"response_item","payload":{"type":"function_call_output","output":"HIDDEN TOOL OUTPUT"}}
+{"type":"event_msg","payload":{"type":"item_completed","turn_id":"older","item":{"type":"CommandExecution","command":["go","test","./other-turn"],"exit_code":0}}}
+{"type":"event_msg","payload":{"type":"item_completed","turn_id":"latest","thread_id":"00000000-0000-4000-8000-000000000009","item":{"type":"CommandExecution","command":["go","test","./subagent"],"exit_code":0}}}
+{"type":"event_msg","payload":{"type":"item_completed","item":{"type":"CommandExecution","command":["/bin/zsh","-lc","go test ./task-board"],"exit_code":1}}}
+{"type":"event_msg","payload":{"type":"item_completed","item":{"type":"CommandExecution","command":["/bin/sh","-c","go test ./failed; true"],"exit_code":0}}}
+{"type":"event_msg","payload":{"type":"item_completed","item":{"type":"FileChange","status":"completed","changes":{"turn.go":{"type":"update","unified_diff":"-old line\n+recorded line"}}}}}
+{"type":"event_msg","payload":{"type":"task_complete"}}`
+	if err := os.WriteFile(filepath.Join(sessionDir, "rollout-fixture-"+id+".jsonl"), []byte(transcript), 0600); err != nil {
+		t.Fatal(err)
+	}
+	checkout := t.TempDir()
+	for _, args := range [][]string{{"init", "-q"}, {"-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "initial"}} {
+		if _, _, err := runCommand("git", append([]string{"-C", checkout}, args...)...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(checkout, "local.txt"), []byte("separate staged change"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := runCommand("git", "-C", checkout, "add", "local.txt"); err != nil {
+		t.Fatal(err)
+	}
+	r, err := reviewSession(centerRow{Host: "local", Agent: "codex", SessionID: id, Repo: checkout, Status: "saved"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Source != "Codex session file" || len(r.Messages) != 2 || r.Messages[1].Text != "One test failed." || r.TurnStatus != "done" || r.Status != "saved" {
+		t.Fatal(r)
+	}
+	if len(r.Tests) != 1 || r.Tests[0].Command != "go test ./task-board" || r.Tests[0].ExitCode != 1 {
+		t.Fatal(r.Tests)
+	}
+	if !slices.Equal(r.Turn.Files, []string{"update turn.go"}) || !strings.Contains(r.Turn.Diff, "recorded line") || strings.Contains(r.Turn.Diff, "local.txt") {
+		t.Fatal(r.Turn)
+	}
+	if r.Revision == "" || !slices.Equal(r.WorkingTree.Files, []string{"A  local.txt"}) || !strings.Contains(r.WorkingTree.Diff, "separate staged change") {
+		t.Fatal(r.WorkingTree)
+	}
+	if strings.Contains(r.String(), "HIDDEN") {
+		t.Fatal("exposed private transcript events")
+	}
+}
+
+func TestNativeReviewClaudeAndPiReadOnlyVisibleBranch(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("CLAUDE_CONFIG_DIR", root)
+	const id = "00000000-0000-4000-8000-000000000002"
+	dir := filepath.Join(root, "projects", "fixture")
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	content := `{"type":"user","message":{"role":"user","content":"Read this"}}
+{"type":"assistant","isSidechain":true,"message":{"role":"assistant","content":"HIDDEN"}}
+{"type":"user","isMeta":true,"message":{"role":"user","content":"HIDDEN"}}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"thinking","text":"HIDDEN"},{"type":"text","text":"Here it is"}]}}`
+	if err := os.WriteFile(filepath.Join(dir, id+".jsonl"), []byte(content), 0600); err != nil {
+		t.Fatal(err)
+	}
+	r, err := reviewSession(centerRow{Host: "local", Agent: "claude", SessionID: id})
+	if err != nil || r.Source != "Claude session file" || len(r.Messages) != 2 || strings.Contains(r.String(), "HIDDEN") {
+		t.Fatal(r, err)
+	}
+	content = `{"type":"session","id":"pi-test"}
+{"type":"message","id":"first","message":{"role":"user","content":"Read this"}}
+{"type":"message","id":"abandoned","parentId":"first","message":{"role":"assistant","content":"HIDDEN"}}
+{"type":"message","id":"final","parentId":"first","message":{"role":"assistant","content":[{"type":"thinking","text":"HIDDEN"},{"type":"text","text":"Here it is"}]}}`
+	pi := filepath.Join(root, "pi.jsonl")
+	if err := os.WriteFile(pi, []byte(content), 0600); err != nil {
+		t.Fatal(err)
+	}
+	row := centerRow{Host: "local", Agent: "pi", SessionID: "pi-test", nativePath: pi}
+	r, err = reviewSession(row)
+	if err != nil || r.Source != "Pi session file" || len(r.Messages) != 2 || strings.Contains(r.String(), "HIDDEN") {
+		t.Fatal(r, err)
+	}
+	row.SessionID = "different"
+	if _, err = piConversation(row); err == nil {
+		t.Fatal("read a Pi file for a different session")
+	}
+}
+
+func TestOfflineReviewNeverCallsOwner(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	r, err := reviewSession(centerRow{Host: "arrakis", Agent: "codex", SessionID: "fixture", Repo: "/proj", Status: "offline", remote: true})
+	if err != nil || r.ConversationUnavailable != "session owner is offline" || r.WorkingTree.Unavailable == "" || r.TestsUnavailable == "" {
+		t.Fatal(r, err)
+	}
+}
+
+func TestSessionReviewLimitsLongVisibleMessages(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("CLAUDE_CONFIG_DIR", root)
+	const id = "00000000-0000-4000-8000-000000000004"
+	dir := filepath.Join(root, "projects", "fixture")
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	var transcript strings.Builder
+	for i := 0; i < 30; i++ {
+		transcript.WriteString(`{"type":"user","message":{"role":"user","content":"` + strings.Repeat("界", 3000) + `"}}` + "\n")
+	}
+	transcript.WriteString(`{"type":"assistant","message":{"role":"assistant","content":"Newest message"}}`)
+	if err := os.WriteFile(filepath.Join(dir, id+".jsonl"), []byte(transcript.String()), 0600); err != nil {
+		t.Fatal(err)
+	}
+	r, err := reviewSession(centerRow{Host: "local", Agent: "claude", SessionID: id})
+	if err != nil || !r.MessagesTruncated || len(r.Messages) > 24 || r.Messages[len(r.Messages)-1].Text != "Newest message" {
+		t.Fatal("latest message missing or no truncation notice", err)
+	}
+	var total int
+	for _, m := range r.Messages {
+		total += len(m.Text)
+	}
+	if total > reviewMessageLimit {
+		t.Fatalf("returned %d bytes", total)
+	}
+}
+
+func TestSessionReviewUnbornGitBranch(t *testing.T) {
+	dir := t.TempDir()
+	if _, _, err := runCommand("git", "-C", dir, "init", "-q"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "first.txt"), []byte("initial content"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := runCommand("git", "-C", dir, "add", "first.txt"); err != nil {
+		t.Fatal(err)
+	}
+	r := sessionReview{Checkout: dir}
+	r.readCheckout(centerRow{Host: "local"})
+	if r.Revision != "" || !strings.Contains(r.WorkingTree.Diff, "+initial content") || !slices.Equal(r.WorkingTree.Files, []string{"A  first.txt"}) {
+		t.Fatal(r.WorkingTree)
+	}
+}
+
+func TestReviewHostedReceiptReadsOnlySubmittedEvidence(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	t.Setenv("PATH", t.TempDir())
+	receipt := cloudReceipt{Harness: "codex", SessionID: "task_e1234567890123456789012345678901", Environment: "test-environment", Repository: "/source/at-submission", Revision: strings.Repeat("a", 40), Observed: time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC)}
+	if err := saveCloudReceipt(receipt); err != nil {
+		t.Fatal(err)
+	}
+	row := centerRow{Host: "cloud", Agent: receipt.Harness, SessionID: receipt.SessionID, Repo: "/another/local/checkout", source: &provider.Manifest{Name: "hosted"}}
+	r, err := reviewSession(row)
+	if err != nil || r.Status != "unknown" || r.Checkout != receipt.Repository || r.Revision != receipt.Revision || r.Environment != receipt.Environment || r.ReceiptObservedAt != "2026-12-15T12:00:00Z" {
+		t.Fatal(r, err)
+	}
+	if r.ConversationUnavailable == "" || r.WorkingTree.Unavailable == "" || r.TestsUnavailable == "" || len(r.Messages) > 0 || len(r.Tests) > 0 {
+		t.Fatal("receipt claimed live evidence")
+	}
+}
