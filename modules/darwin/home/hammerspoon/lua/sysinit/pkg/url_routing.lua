@@ -109,25 +109,73 @@ local function openBrowser(url, bundle)
   end
 end
 
-local function launch(config, command, url)
-  run(config.wezspawn, {
-    "--wezterm",
-    config.wezterm,
-    "--gui-app",
-    config.weztermApp,
-    "--domain",
-    "local",
-    "--cwd",
-    config.home,
-    command,
-    url,
-  }, function(result, _, stderr)
-    if result ~= 0 then
-      report("Cannot open PR window: " .. stderr)
+local function spawnReview(config, command, url, app, client)
+  local placement = { "--pane-id", tostring(client.focused_pane_id) }
+  if not client.focused_pane_id then
+    if app:mainWindow() then
+      report("WezTerm has no focused pane for this review")
       return
     end
-    hs.application.launchOrFocusByBundleID("com.github.wez.wezterm")
+    placement = { "--new-window", "--workspace", client.workspace }
+  end
+  local args = { "cli", "--no-auto-start", "spawn", table.unpack(placement) }
+  local program = { "--domain-name", "local", "--cwd", config.home, "--", command, url }
+  table.move(program, 1, #program, #args + 1, args)
+  run(config.wezterm, args, function(code, _, stderr)
+    if code ~= 0 then
+      report("Cannot open review in WezTerm: " .. stderr)
+      return
+    end
+    app:activate()
   end)
+end
+
+local function launch(config, command, url)
+  local guis = hs.application.applicationsForBundleID("com.github.wez.wezterm")
+  if #guis == 0 then
+    run("/usr/bin/open", {
+      "-a",
+      config.weztermApp,
+      "--args",
+      "start",
+      "--domain",
+      "local",
+      "--cwd",
+      config.home,
+      "--",
+      command,
+      url,
+    }, function(code, _, stderr)
+      if code ~= 0 then
+        report("Cannot start WezTerm: " .. stderr)
+      end
+    end)
+    return
+  end
+
+  -- The published GUI socket identifies which running copy owns the target pane.
+  run(
+    config.wezterm,
+    { "cli", "--no-auto-start", "list-clients", "--format", "json" },
+    function(code, stdout, stderr)
+      if code ~= 0 then
+        report("Cannot query WezTerm: " .. stderr)
+        return
+      end
+      local ok, clients = pcall(hs.json.decode, stdout)
+      if ok and type(clients) == "table" then
+        for _, client in ipairs(clients) do
+          for _, app in ipairs(guis) do
+            if app:pid() == client.pid then
+              spawnReview(config, command, url, app, client)
+              return
+            end
+          end
+        end
+      end
+      report("Cannot identify the running WezTerm GUI")
+    end
+  )
 end
 
 local function dispatch(config, target, url)

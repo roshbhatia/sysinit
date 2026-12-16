@@ -76,7 +76,7 @@ let
     stateDir = "${home}/.local/state/sysinit/launcher";
     recencyFile = "${home}/.local/state/sysinit/launcher_recency.json";
     emojiFile = "${home}/.local/state/sysinit/launcher_emoji.json";
-    wezterm = "${pkgs.wezterm}/bin/wezterm";
+    wezterm = "${config.home.profileDirectory}/bin/wezterm";
     weztermStateDir = "${home}/.local/state/wezterm";
     fftabs = "${pkgs.firefox-tabs}/bin/firefox-tabs";
     firefoxProfileRoot = "${home}/Library/Application Support/Firefox/Profiles";

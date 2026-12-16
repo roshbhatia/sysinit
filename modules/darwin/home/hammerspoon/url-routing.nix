@@ -218,8 +218,7 @@ in
         providerDirectory = "${providerDirectory}";
         resolver = "${pkgs.sysinit-gotools}/bin/url-route";
         home = config.home.homeDirectory;
-        wezterm = "${pkgs.wezterm}/bin/wezterm";
-        wezspawn = "${pkgs.wezspawn}/bin/wezspawn";
+        wezterm = "${config.home.profileDirectory}/bin/wezterm";
         weztermApp = "${config.home.homeDirectory}/${config.targets.darwin.copyApps.directory}/WezTerm.app";
       };
     };

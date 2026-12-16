@@ -8,6 +8,15 @@
 +  end
    local wezterm = settings().wezterm
    if wezterm == nil then
+@@ -496,7 +499,7 @@
+   if wezterm == nil or shell == nil then
+     return
+   end
+-  local args = { wezterm, "start", "--cwd", os.getenv("HOME") }
++  local args = { wezterm, "start", "--new-tab", "--cwd", os.getenv("HOME") }
+   if command ~= "" then
+     recency.touch({ kind = "shell", text = command })
+     compose()
 @@ -732,4 +735,6 @@
    if choice.kind == "app" then
      run({ "/usr/bin/open", "-a", choice.path })
