@@ -1,6 +1,6 @@
 ---
 name: calldiff
-description: Reads and diffs call graphs with `calldiff`, so a change is described by the call paths it moved rather than by prose over a line diff. Use before proposing an approach, when reviewing a diff that reroutes control flow, and when writing the PR body for one. Do not use for Nix, which calldiff cannot parse.
+description: "Trace callers and callees with calldiff, compare call paths across Git revisions, or check whether an entry point reaches a symbol in a supported language."
 allowed-tools: Bash(calldiff:*) Read Glob
 ---
 
@@ -138,9 +138,8 @@ fallback fire on a language this machine parses often.
 
 ## Where this fits the other skills
 
-- Planning a change: run `calldiff tree` and `calldiff reach` before you
-  propose an approach. The design then rests on the call graph the code has,
-  not the one you assume.
+- When a design depends on which entry points reach a symbol, use
+  `calldiff tree` or `calldiff reach` to check that path.
 - Reviewing a diff: `calldiff diff` alongside the line diff. A call path that
   appeared and is not mentioned in the description is the finding.
 - Writing the PR body: `calldiff diff` in a fenced block when the change moved

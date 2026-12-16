@@ -56,7 +56,7 @@ in
       }
       {
         intent = "Desktop computer use, instead of a harness's built-in computer-use or screenshot tools";
-        skills = [ "computer-use" ];
+        skills = [ "desktop-control" ];
       }
     ];
 

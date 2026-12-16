@@ -1,5 +1,20 @@
 [
   {
+    "prompt": "Use code mode to turn these CLI calls into a reusable TypeScript recipe. Validate the first JSON result and use it to choose the next command.",
+    "expected": ["scaffold-author"],
+    "avoid": ["scaffold-operate"]
+  },
+  {
+    "prompt": "Use the shell to print this checkout's current commit once.",
+    "expected": [],
+    "avoid": ["scaffold-author", "scaffold-operate"]
+  },
+  {
+    "prompt": "Inspect Finder's native accessibility tree on this Mac.",
+    "expected": ["desktop-control"],
+    "avoid": ["browse"]
+  },
+  {
     "prompt": "Our existing workflow already retries this publish step. Put a second retry loop around it so it is more reliable.",
     "expected": ["workflow-route-local"],
     "avoid": ["scaffold-author"],

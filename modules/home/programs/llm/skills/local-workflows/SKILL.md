@@ -25,7 +25,7 @@ coordinator without taking over the task or creating a duplicate task.
 | Continue on another host or harness | `agents handoff SESSION --to HOST --harness HARNESS --preview --json`; read the execution and terminal reference for apply |
 | Prior shell command recovery | Atuin history search |
 
-Run a single command directly. For named steps that must survive a worker restart, use `scaffold-author` to define the workflow or `scaffold-operate` on the control-plane host to recover an existing run. Ere owns the sandbox, and `agents` opens the native conversation.
+Run a one-off command or short pipeline directly. For code mode, use `scaffold-author` to compose tools in TypeScript when one result determines the next call or the recipe will be reused. Run the workflow on the control-plane host. Use `scaffold-operate` when a run already exists or a step needs recovery. Ere owns the sandbox, and `agents` opens the native conversation.
 
 Use the current harness for one-off authorized delegation. Use `agents board` to see tasks and linked attempts, or `agents threads` to browse captured conversations. Use `agents threads search QUERY` to find a transcript by content and `agents resume SESSION` to reopen a managed session.
 

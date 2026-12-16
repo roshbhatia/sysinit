@@ -22,7 +22,7 @@ in
     ) skills;
     skillRoutes = [
       {
-        intent = "Write a workflow whose completed steps must survive interruption";
+        intent = "Compose tools in TypeScript as a reusable Scaffold workflow, or write steps that need recovery";
         skills = [ "scaffold-author" ];
       }
       {

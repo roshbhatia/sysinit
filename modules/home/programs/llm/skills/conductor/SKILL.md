@@ -1,6 +1,6 @@
 ---
 name: conductor
-description: Author, validate, run, and inspect Microsoft Conductor YAML workflows locally. Use for workflow composition, local dashboards, Taskwarrior/Pueue submission, and project MCP integration.
+description: "Author, validate, run, or inspect a Microsoft Conductor YAML workflow when the project uses Conductor or the user requests it."
 ---
 
 # Microsoft Conductor

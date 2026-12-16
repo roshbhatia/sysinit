@@ -102,7 +102,7 @@ let
         Bounded delegates use the supplied task and return evidence without taking over
         its lifecycle. Delegation and queue selection do not grant authorization.
         Choose the tool from the task even when the user gives no tool name. Run a one-off check directly.
-        Use Scaffold on the control-plane host when named steps need recovery across restarts.
+        Use Scaffold on the control-plane host for code mode when a reusable TypeScript workflow needs typed tool results, branching, or recovery.
         Use Ere for a persistent runner and `agents` to inspect or resume an existing conversation.
         Reuse the existing run or session. Queue a command only when its scheduling needs a separate attempt.
       '';

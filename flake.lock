@@ -1549,17 +1549,17 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1797455438,
-        "narHash": "sha256-bVKI/65ozonhg5OOEGESVp25sGO2Z/LDi0Turrt6yow=",
+        "lastModified": 1797461672,
+        "narHash": "sha256-ZkyjrKdb9B9zC1hSi0OCxi/00t/rmsveb56luTYVdJY=",
         "owner": "roshbhatia",
         "repo": "scaffold",
-        "rev": "f0981209a097764aa9c0e6f18f6a6aa8f7fc2205",
+        "rev": "7825c10029cd5ef637e7ce2e484a0fc64100d800",
         "type": "github"
       },
       "original": {
         "owner": "roshbhatia",
         "repo": "scaffold",
-        "rev": "f0981209a097764aa9c0e6f18f6a6aa8f7fc2205",
+        "rev": "7825c10029cd5ef637e7ce2e484a0fc64100d800",
         "type": "github"
       }
     },

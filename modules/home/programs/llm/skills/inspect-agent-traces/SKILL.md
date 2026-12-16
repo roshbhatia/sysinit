@@ -1,6 +1,6 @@
 ---
 name: inspect-agent-traces
-description: Inspect local agent activity and captured assistant replies with Traces. Use when the user asks what a specific agent session did, wants to browse a conversation, or needs structured trace output.
+description: "Inspect tool calls, spans, errors, or captured assistant replies for an agent session with Traces."
 ---
 
 Use `traces` to browse the current checkout's sessions in the native viewer,
