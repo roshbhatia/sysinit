@@ -9,6 +9,10 @@ let
   copilot = pkgs.sysinit.writeJSON "copilot-settings.json" home.sysinit.managedFiles.copilot.content;
   darwin = darwinConfigurations.lv426.config;
   darwinHome = darwin.home-manager.users.${darwin.sysinit.user.username};
+  hexSettings = import ../../features/hex/settings.nix {
+    inherit lib;
+    inherit (darwinHome.sysinit.hex) customWords;
+  };
   systems = [
     darwin
     nixosConfigurations.arrakis.config
@@ -65,11 +69,12 @@ assert builtins.all
     "cmd+enter"
     "cmd+shift+enter"
   ];
-assert darwin.sysinit.darwin.keybindings.reservedChords."cmd+alt+enter" == "Handy transcribe";
-assert
-  darwinHome.sysinit.managedFiles.handy.content.settings.bindings.transcribe.current_binding
-  == "command+option+enter";
-assert builtins.elem "WezTerm" darwinHome.sysinit.managedFiles.handy.content.settings.custom_words;
+assert darwinHome.home.activation ? hexDictation;
+assert darwin.sysinit.darwin.keybindings.reservedChords."cmd+alt+enter" == "Hex raw dictation";
+assert darwin.sysinit.darwin.keybindings.reservedChords."cmd+alt+shift+enter" == "Hex dictation";
+assert hexSettings.raw_dictation_hotkey == "command+option+return";
+assert hexSettings.dictation_hotkey == "command+option+shift+return";
+assert builtins.elem "WezTerm" (lib.splitString ", " hexSettings."transcription.recognition_hints");
 assert builtins.all managedHooksValid systems;
 assert home.programs.claude-code.settings.permissions.defaultMode == "bypassPermissions";
 assert builtins.any (

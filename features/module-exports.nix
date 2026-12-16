@@ -12,7 +12,7 @@
   ./git
   ./git-ai
   ./github
-  ./handy
+  ./hex
   ./kubernetes
   ./mail
   ./neovim

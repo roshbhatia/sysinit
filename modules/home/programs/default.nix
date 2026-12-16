@@ -69,7 +69,7 @@ in
 
       workstation = [
         features.fastfetch
-        features.handy
+        features.hex
         features.mail
         features.wezterm
       ];

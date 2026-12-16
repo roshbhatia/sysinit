@@ -25,14 +25,12 @@ let
   };
 
   chords = import ./lib/chords.nix { inherit lib; };
-  handy = lib.attrByPath [
+  hex = lib.attrByPath [
     "home-manager"
     "users"
     config.system.primaryUser
     "sysinit"
-    "llm"
-    "managedFiles"
-    "handy"
+    "hex"
     "enable"
   ] false config;
 
@@ -84,10 +82,13 @@ in
   sysinit.darwin.keybindings.symbolicHotkeys = chords.baseSymbolicHotkeys;
   sysinit.darwin.keybindings.reservedChords =
     chords.reservedChords
-    // lib.optionalAttrs handy (
-      lib.mapAttrs' (action: chord: lib.nameValuePair chord "Handy ${action}") (
-        import ../../features/handy/shortcuts.nix
-      )
+    // lib.optionalAttrs hex (
+      lib.mapAttrs' (
+        action: chord:
+        lib.nameValuePair chord "Hex ${
+          lib.replaceStrings [ "_" ] [ " " ] (lib.removeSuffix "_hotkey" action)
+        }"
+      ) (import ../../features/hex/shortcuts.nix)
     );
 
   assertions = [
