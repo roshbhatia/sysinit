@@ -46,8 +46,24 @@ export extern "agents attention" [
 
 # Open the Agent Command Center in the current pane.
 export extern "agents center" [
+  --origin: string
+  --title: string
+  --fullscreen
   --host: string                  # Start with sessions from one configured machine
   --help(-h)
+]
+
+# Open the task board. Pipelines receive the Taskwarrior and queue projection.
+@structured [--json] { from json --strict }
+export extern "agents board" [
+  --context: string
+  --project: string
+  --repo: string
+  --all
+  --workspaces
+  --json
+  --help(-h)
+  ...terms: string
 ]
 
 # Discover conversations on the selected hosts and in the selected repository.
@@ -99,15 +115,6 @@ export extern "agents providers" []
 @complete external
 export extern "agents devbox" [...args: string]
 
-# Pick a captured thread in the current folder, then resume, fork, or inspect it.
-@complete external
-export extern threads [
-  --all(-a)                     # Include threads from every folder
-  --print                       # Print the launch command
-  --help(-h)
-  ...args: string
-]
-
 def thread-output-styles [] {
     [auto plain pretty json ndjson]
 }
@@ -148,12 +155,26 @@ export extern "atuin threads search" [
   --help(-h)
 ]
 
-# These wrapper subcommands pass directly through to Atuin.
-export alias "threads list" = atuin threads list
-export alias "threads show" = atuin threads show
-export alias "threads search" = atuin threads search
-export alias "threads resume" = atuin threads resume
-export alias "threads tail" = atuin threads tail
-export alias "threads import" = atuin threads import
-export alias "threads enable" = atuin threads enable
-export alias "agents threads" = threads
+@complete external
+export extern "agents threads" [--all(-a), --print, --help(-h), ...args: string]
+
+@structured [--style json] { from json --strict }
+export extern "agents threads list" [--style: string@thread-output-styles, --help(-h)]
+
+@structured [--style json] { from json --strict }
+export extern "agents threads show" [thread: string, --style: string@thread-output-styles, --help(-h)]
+
+@structured [--style json] { from json --strict }
+export extern "agents threads search" [
+  ...query: string
+  --harness: string@thread-search-harnesses
+  --limit: int
+  --style: string@thread-output-styles
+  --help(-h)
+]
+
+# Atuin supplies argument completion for these native operations.
+export alias "agents threads resume" = atuin threads resume
+export alias "agents threads tail" = atuin threads tail
+export alias "agents threads import" = atuin threads import
+export alias "agents threads enable" = atuin threads enable

@@ -18,7 +18,7 @@ let
     ]
   );
   candidates = pkgs // {
-    agents = import ../modules/home/programs/llm/runtime/agents { inherit pkgs; };
+    agents = pkgs.sysinit-agents;
   };
 in
 {
@@ -37,6 +37,7 @@ in
       "seshy"
       "calldiff"
       "sysinit-utils"
+      "sysinit-agents"
     ];
   };
 

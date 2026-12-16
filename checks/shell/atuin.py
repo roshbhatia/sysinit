@@ -218,7 +218,7 @@ with tempfile.TemporaryDirectory() as directory:
                     "nu",
                     "--no-config-file",
                     "-c",
-                    "threads list --style json | from json | to json --raw",
+                    "agents threads list --style json | from json | to json --raw",
                 ],
                 env=environment,
                 text=True,

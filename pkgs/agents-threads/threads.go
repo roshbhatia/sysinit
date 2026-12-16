@@ -1,4 +1,4 @@
-package threads
+package main
 
 import (
 	"encoding/json"
@@ -18,8 +18,8 @@ import (
 
 const Summary = "pick a captured agent thread, then resume, fork, or inspect it"
 
-const help = `Usage: threads [--all|-a] [--print]
-       threads <atuin-threads arguments...>
+const help = `Usage: agents threads [--all|-a] [--print]
+       agents threads <atuin-threads arguments...>
 
 Pick a thread, then choose:
   Resume          Resume its existing local session
@@ -46,6 +46,8 @@ type session struct {
 	UpdatedAt    string `json:"updated_at"`
 	MessageCount int    `json:"message_count"`
 }
+
+func main() { os.Exit(Run(os.Args[1:])) }
 
 func Run(args []string) int {
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
@@ -225,7 +227,7 @@ func prepareInFolder(args []string, choose func([]picker.Item, string) (int, err
 		if all {
 			fmt.Fprintln(os.Stderr, "No captured threads yet.")
 		} else {
-			fmt.Fprintf(os.Stderr, "No captured threads in %s. Use threads --all to view all folders.\n", root)
+			fmt.Fprintf(os.Stderr, "No captured threads in %s. Use agents threads --all to view all folders.\n", root)
 		}
 		return nil, nil
 	}

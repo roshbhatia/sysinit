@@ -7,7 +7,6 @@ import (
 	"sort"
 
 	"github.com/roshbhatia/sysinit/pkgs/utils/internal/statusline"
-	"github.com/roshbhatia/sysinit/pkgs/utils/internal/threads"
 )
 
 type command struct {
@@ -22,11 +21,6 @@ var commands = map[string]command{
 		summary: statusline.Summary,
 		run:     statusline.Run,
 	},
-	"threads": {
-		name:    "threads",
-		summary: threads.Summary,
-		run:     threads.Run,
-	},
 }
 
 type link struct {
@@ -36,7 +30,6 @@ type link struct {
 
 var links = map[string]link{
 	"agent-statusline": {command: "statusline"},
-	"threads":          {command: "threads"},
 }
 
 const usageHeader = `utils: the commands that used to be shell scripts

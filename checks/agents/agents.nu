@@ -44,7 +44,7 @@ def --wrapped main [...args: string] {
     {args: $args, cwd: $env.PWD} | to json --raw
 }'
 
-        for command in [fixture-pi fixture-codex threads task-board ere] {
+        for command in [fixture-pi fixture-codex agents-threads task-board ere] {
             $fixture | str replace NU $nu.current-exe | save ($bin | path join $command)
 
             chmod +x ($bin | path join $command)
@@ -194,6 +194,9 @@ def --wrapped main [...args: string] {
             let threads = ^$nu.current-exe --no-config-file $script threads --all --print | from json --strict
             assert equal $threads.args [--all --print]
             assert equal $threads.cwd $worktree
+
+            let board = ^$nu.current-exe -n $script board --all --context none --json | from json
+            assert equal $board.args [--all --context none --json --]
 
             let center = ^$nu.current-exe --no-config-file $script center | from json --strict
             assert equal $center.args [--center]

@@ -41,7 +41,7 @@ let
       {command: 'codex-full resume --la', expected: '--last'}
       {command: 'cld --res', expected: '--resume'}
       {command: 'claude-full --res', expected: '--resume'}
-      {command: 'threads resume --in co', expected: 'codex'}
+      {command: 'agents threads resume --in co', expected: 'codex'}
     ] {
       let values = ($case.command | commandline complete)
       if not ($values | any {|value| $value | str contains $case.expected}) {

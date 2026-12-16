@@ -57,7 +57,7 @@ changes the shared persistent context; agents must continue to use per-command
 overrides. For isolated testing, set `TASKRC` and `TASKDATA` explicitly: existing
 environment values take precedence over the TUI's command-line path options.
 
-Use `task-board` for the Kanban view or `task-board --json` for its projection.
+Use `agents board` for the Kanban view or `agents board --json` for its projection.
 The board links tasks to queue attempts and agent workspaces by UUID. Use
 `--context`, `--repo`, or `--project` to set a view without changing the
 shared context. Use `f` to open the selected task's review in the configured

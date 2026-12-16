@@ -210,7 +210,7 @@ in
     packages = [
       pkgs.meat
       pkgs.sysinit-utils
-      (import ./runtime/agents { inherit pkgs; })
+      pkgs.sysinit-agents
       notify.script
       notify.agentRefine
       notify.promptScript

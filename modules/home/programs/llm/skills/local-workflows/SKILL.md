@@ -1,6 +1,6 @@
 ---
 name: local-workflows
-description: Review or hand off agent conversations, follow PR state, inspect checkpoint patches, plan a remote shell or WezTerm attach, inspect existing Orc runs, and route durable tasks.
+description: Find captured threads, review or hand off agent conversations, follow PR state, inspect checkpoint patches, plan a remote shell or WezTerm attach, and route durable tasks.
 ---
 
 # Local workflows
@@ -27,11 +27,11 @@ coordinator without taking over the task or creating a duplicate task.
 
 Run a single command directly. For named steps that must survive a worker restart, use `scaffold-author` to define the workflow or `scaffold-operate` on the control-plane host to recover an existing run. Ere owns the sandbox, and `agents` opens the native conversation.
 
-For an existing Orc execution or an explicitly requested Orc review gate, use its saved scope and the upstream `orc-operate` skill shipped with Orc. One-off authorized delegation can use the current harness directly.
+Use the current harness for one-off authorized delegation. Use `agents board` to see tasks and linked attempts, or `agents threads` to browse captured conversations. Use `agents threads search QUERY` to find a transcript by content and `agents resume SESSION` to reopen a managed session.
 
 If two tools would retry the same step, explain the duplicate execution risk and keep retry with the existing run owner. If a remote runner lacks the files a check needs, explain what its result would omit and use the checkout that has them. A routine local check needs no routing commentary.
 
-Read the [Orc artifact handoff](references/orc-scaffold.md) when an approved Orc result starts a separate Scaffold workflow. Read [verify a session on a runner](references/verify-session.md) to run a check in Ere against the revision reported by `agents review`. For an explicitly queued task-linked run, use `task-queue submit --task UUID --cwd CHECKOUT -- scaffold start WORKFLOW` so the queue observes completion. With `--detach`, the queue observes submission.
+Read [verify a session on a runner](references/verify-session.md) to run a check in Ere against the revision reported by `agents review`. For an explicitly queued task-linked run, use `task-queue submit --task UUID --cwd CHECKOUT -- scaffold start WORKFLOW` so the queue observes completion. With `--detach`, the queue observes submission.
 
 Keep short work in the current session. Native helpers or separate queued
 harnesses require the current task's delegation authorization; selecting a

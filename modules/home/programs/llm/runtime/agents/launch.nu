@@ -9,6 +9,7 @@ const usage = 'Usage: agents [HARNESS [ARGS...]]
        agents info [HARNESS] [--json]
        agents attention [--json | --focus ADDRESS] [HOST...]
        agents center [--host HOST]
+       agents board [--context CTX] [--project PROJECT] [--repo REPO] [--all] [--workspaces] [--json] [TERMS...]
        agents sessions [--host HOST] [--repo REPO] [--json]
        agents review SESSION [--json]
        agents attach SESSION
@@ -87,7 +88,7 @@ def "main info" [name?: string, --json] {
 }
 
 def --wrapped "main threads" [...args: string] {
-    exec threads ...$args
+    exec agents-threads ...$args
 }
 
 def "main attention" [
@@ -102,10 +103,36 @@ def "main attention" [
     attention --json=$json --focus=$focus --read=$read --checkout=$checkout --harness=$harness --session-id=$session_id ...$hosts
 }
 
+# Open the Taskwarrior board or emit the same projection as JSON.
+def "main board" [
+    --all                # Include tasks outside the current repository.
+    --context: string    # Select a Taskwarrior context for this invocation.
+    --project: string    # Filter by Taskwarrior project.
+    --repo: string       # Filter by repository.
+    --workspaces         # Include linked agent workspaces.
+    --json               # Print the board as JSON.
+    ...terms: string     # Additional Taskwarrior filters.
+] {
+    let flags = [
+        ...(if $all { [--all] } else { [] })
+        ...(option '--context' $context)
+        ...(option '--project' $project)
+        ...(option '--repo' $repo)
+        ...(if $workspaces { [--workspaces] } else { [] })
+        ...(if $json { [--json] } else { [] })
+    ]
+    exec task-board ...$flags -- ...$terms
+}
+
 # Run the Agent Command Center in the current terminal.
-def "main center" [--host: string] {
-    let target = if $host == null { [] } else { [--host $host] }
-    exec task-board --center ...$target
+def "main center" [
+    --host: string
+    --origin: string
+    --title: string
+    --fullscreen
+] {
+    let sizing = if $fullscreen { [--fullscreen] } else { [] }
+    exec task-board --center ...(option '--host' $host) ...(option '--origin' $origin) ...(option '--title' $title) ...$sizing
 }
 
 def option [flag: string, value?: string] {
@@ -304,12 +331,7 @@ def "main native-index" [--harness: string, --id: string] {
 
 def "main launch" [] {
     let installed = launch-choices | select label command
-    let entries = if (which threads | where type == external | is-not-empty) {
-        $installed | append {label: 'Captured conversations', command: threads}
-    } else {
-        $installed
-    }
-    if ($entries | is-empty) { error make {msg: 'No registered agent commands or threads command are on PATH.'} }
+    let entries = $installed | append {label: 'Captured conversations', command: agents-threads}
     let agent = $entries | input list --fuzzy --display label 'Choose an agent or conversation:'
     if $agent != null { exec $agent.command }
 }

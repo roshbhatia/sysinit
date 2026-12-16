@@ -36,6 +36,7 @@ import ../lib/nushell.nix { inherit pkgs; } {
     pkgs.zsh
     pkgs.carapace
     pkgs.task-queue
+    pkgs.sysinit-agents
     pkgs.task-board
   ];
 }

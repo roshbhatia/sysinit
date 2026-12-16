@@ -11,8 +11,6 @@ updates:
       - "dependencies"
       - "automated"
     ignore:
-      - dependency-name: "orc"
-      - dependency-name: "orc-extras"
       - dependency-name: "ask"
       - dependency-name: "ask-extras"
       - dependency-name: "changes"

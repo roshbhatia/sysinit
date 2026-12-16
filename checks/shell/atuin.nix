@@ -46,6 +46,7 @@ assert builtins.all (shell: home.programs.atuin.${"enable${shell}Integration"}) 
     pkgs.codex
     pkgs.claude-code
     pkgs.git
+    pkgs.sysinit-agents
     pkgs.sysinit-utils
     (pkgs.python3.withPackages (ps: [
       ps.tomlkit
@@ -67,7 +68,7 @@ assert builtins.all (shell: home.programs.atuin.${"enable${shell}Integration"}) 
     [
       "python3"
       "${../agents/threads-picker.py}"
-      "${pkgs.sysinit-gotools}/bin/utils"
+      "${pkgs.sysinit-agents}/bin/agents"
     ]
     [
       "nu"

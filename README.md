@@ -143,8 +143,11 @@ Codex uses its app server, OpenCode uses its project session list, and Goose
 uses its working-directory session list. Use `--json` for scripts and
 `agents attention --json HOST` for remote panes.
 
-`threads` and `agents threads` open the same picker for the current folder
-and its subfolders. Add `--all` to include sessions from other folders.
+`agents board` opens the Taskwarrior board with linked queue attempts. Use
+`agents board --json` for scripts. `agents threads` opens Atuin’s captured
+conversations for the current folder and its subfolders. Add `--all` to
+include other folders. Use `agents threads search QUERY` to search transcripts.
+Remote handoffs retain the `task-board` receiver used by existing hosts.
 
 Run `agents` or `agents center` in the current terminal to see local sessions,
 configured WezTerm hosts, and Namespace Devboxes. Use `agents launch` for the

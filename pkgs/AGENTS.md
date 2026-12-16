@@ -11,9 +11,10 @@ and one vendor hash.
 ```
 pkgs/
   go.mod  go.sum
-  utils/            agent-statusline and threads (one binary, two names)
+  utils/            agent-statusline
   mcp-gateway/      session-preserving MCP gateway supervisor and probe
   tq/               Taskwarrior work submitted to Pueue and reconciled
+  agents-threads/   Atuin conversation picker for agents threads
   task-board/       Taskwarrior and queue status view
   url-route/        URL provider routing for Hammerspoon
 ```
@@ -65,7 +66,7 @@ Stop continues the turn exactly as `decision: block` does, so gate's
 
 `overlays/sysinit-gotools.nix` builds the remaining module as `sysinit-gotools`.
 Its `sysinit-utils` output links external commands to their owning packages and
-wraps `ty.nu` as `ty`. `agent-statusline` and `threads` are local wrappers.
+wraps `ty.nu` as `ty`. `agent-statusline` is a local wrapper. The `agents` package supplies the thread picker and board.
 `main_test.go` compares the Go command and link maps. Check the overlay's
 `external` map when changing aliases.
 

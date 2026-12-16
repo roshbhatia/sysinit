@@ -773,15 +773,15 @@ def open-center [args: list<string>] {
 
     let cwd = $cwd | default --empty $env.PWD
     let sizing = if $fullscreen { [--fullscreen] } else { [] }
-    let binary = which task-board | where type == external | first 1 | get 0.path?
-    if $binary == null { error make {msg: "task-board is required to open the command center."} }
+    let binary = which agents | where type == external | first 1 | get 0.path?
+    if $binary == null { error make {msg: "agents is required to open the command center."} }
     split (
         [$origin.address --direction float] ++ [
             --cwd
             $cwd
             --
             $binary
-            --center
+            center
             --origin
             $origin.address
             --title

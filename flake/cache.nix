@@ -27,7 +27,7 @@ let
     "leaf-reader"
     "alerter"
     "sysinit-gotools"
-    "task-board"
+    "sysinit-agents"
     "task-queue"
     "tq-terminal-wezterm"
     "seshy"

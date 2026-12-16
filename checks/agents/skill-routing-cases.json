@@ -16,7 +16,7 @@
     "avoid": ["scaffold-author"]
   },
   {
-    "prompt": "The implementation child reported back. Inspect the existing Orc run and see which human review gate is waiting.",
+    "prompt": "Find the captured conversation for this checkout and show me how to reopen it.",
     "expected": ["workflow-route-local"],
     "avoid": ["scaffold-author"]
   },

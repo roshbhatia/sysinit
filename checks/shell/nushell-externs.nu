@@ -56,7 +56,7 @@ def main [module: path, fixture: path, cases_file: path] {
             $cases
             | get prefix
             | each { first }
-            | append [codex claude threads]
+            | append [codex claude]
             | uniq
         ) {
             let path = $bin | path join $name
@@ -110,7 +110,7 @@ def main [module: path, fixture: path, cases_file: path] {
                 {code: 'agents center --host arrakis', args: [agents center --host arrakis]}
                 {code: 'agents attention --focus pane:fixture arrakis', args: [agents attention --focus 'pane:fixture' arrakis]}
                 {code: 'agents codex --model "fixture model"', args: [agents codex --model 'fixture model']}
-                {code: 'agents threads --all --print', args: [threads --all --print]}
+                {code: 'agents threads --all --print', args: [agents threads --all --print]}
             ] {
                 assert equal (success $module $invocation.code | str trim) 'native text'
                 assert equal (last-arguments) $invocation.args $invocation.code
@@ -131,7 +131,7 @@ def main [module: path, fixture: path, cases_file: path] {
                     assert ($completion.item in $suggestions.completions) $completion.input
                 }
             }
-            for command in ['gh pr list' 'threads list' 'docker ps' 'agents info codex'] {
+            for command in ['gh pr list' 'agents threads list' 'docker ps' 'agents info codex'] {
                 with-env {EXTERN_FAIL: '1'} { assert ((evaluate $module $'($command) | collect' | get exit_code) != 0) }
                 if $command != 'docker ps' {
                     with-env {EXTERN_BAD_JSON: '1'} { assert ((evaluate $module $'($command) | collect' | get exit_code) != 0) }
@@ -180,22 +180,20 @@ def main [module: path, fixture: path, cases_file: path] {
                 {command: 'codex res', expected: 'codex resume'}
                 {command: 'codex resume --la', expected: --last}
                 {command: 'claude --res', expected: --resume}
-                {command: 'threads --a', expected: --all}
                 {command: 'agents threads --a', expected: --all}
                 {command: 'agents threads resume --in co', expected: codex}
-                {command: 'threads res', expected: 'threads resume'}
-                {command: 'threads resume --in co', expected: codex}
+                {command: 'agents threads res', expected: 'agents threads resume'}
                 {command: 'atuin threads resume --in cl', expected: claude-code}
-                {command: 'threads list --style js', expected: json}
-                {command: 'threads search fixture --harness cl', expected: claude-code}
-                {command: 'threads search fixture --harness cop', expected: copilot}
+                {command: 'agents threads list --style js', expected: json}
+                {command: 'agents threads search fixture --harness cl', expected: claude-code}
+                {command: 'agents threads search fixture --harness cop', expected: copilot}
             ] {
                 let output = success $module $'($case.command | to json --raw) | commandline complete | to json --raw' | from json
                 assert ($case.expected in $output) $case.command
             }
             let dynamic = '$env.config.completions.external.enable = true; $env.config.completions.external.completer = {|place| if $place.command == ["kubectl get" "fixture-"] { ["fixture-pod"] } else { [] }}; "kubectl get fixture-" | commandline complete | to json --raw'
             assert (success $module $dynamic | str contains fixture-pod)
-            success $module 'threads resume fixture --in codex --print' | ignore
+            success $module 'agents threads resume fixture --in codex --print' | ignore
             assert equal (last-arguments) [atuin threads resume fixture --in codex --print]
             for case in [
                 {command: 'codex resume fixture --last', expected: [codex resume fixture --last]}

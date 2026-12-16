@@ -7,5 +7,5 @@ export def queue [--state: path]: nothing -> list<record> {
 
 # Read the same projection that feeds the interactive Taskwarrior board.
 export def --wrapped board [...args: string]: nothing -> record {
-    ^task-board --json ...$args | from json
+    ^agents board --json ...$args | from json
 }

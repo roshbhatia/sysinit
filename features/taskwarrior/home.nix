@@ -132,6 +132,7 @@ in
       };
       home.packages = [
         pkgs.taskwarrior-tui-private
+        pkgs.sysinit-agents
         pkgs.task-board
         taskContext
       ];

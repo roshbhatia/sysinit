@@ -36,7 +36,7 @@ def main [
             let board = ^nu --no-config-file -c $'use ($tasks); tasks board --all --context none | to json --raw' | from json
             assert equal $queue []
             assert equal $board (^task-board --all --context none --json | from json)
-            assert equal $board (^tb --all --context none --json | from json)
+            assert equal $board (^agents board --all --context none --json | from json)
 
             ^taskwarrior add 'Real wait' wait:tomorrow | ignore
             ^taskwarrior add 'Legacy markers' +blocked +review | ignore

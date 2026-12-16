@@ -83,34 +83,29 @@ let
 in
 {
   inherit sysinit-gotools;
+  sysinit-agents = import ../modules/home/programs/llm/runtime/agents {
+    pkgs = final;
+    inherit (final) lib;
+  };
 
-  task-board =
-    let
-      board = final.writeShellApplication {
-        name = "task-board";
-        runtimeInputs = [
-          final.taskwarrior-cli
-          final.gh
-          final.agent-workspace
-          final.jq
-        ];
-        text = ''
-          export SYSINIT_TERMINAL_PROVIDER="''${SYSINIT_TERMINAL_PROVIDER:-${final.tq-terminal-wezterm}/share/sysinit/terminal-providers/wezterm.json}"
-          exec ${sysinit-gotools}/bin/task-board "$@"
-        '';
-        meta = {
-          description = "Taskwarrior Kanban with linked queue attempts and workspaces";
-          mainProgram = "task-board";
-          platforms = final.lib.platforms.unix;
-        };
-      };
-    in
-    final.symlinkJoin {
-      name = "task-board";
-      paths = [ board ];
-      postBuild = ''ln -s task-board "$out/bin/tb"'';
-      inherit (board) meta;
+  task-board = final.writeShellApplication {
+    name = "task-board";
+    runtimeInputs = [
+      final.taskwarrior-cli
+      final.gh
+      final.agent-workspace
+      final.jq
+    ];
+    text = ''
+      export SYSINIT_TERMINAL_PROVIDER="''${SYSINIT_TERMINAL_PROVIDER:-${final.tq-terminal-wezterm}/share/sysinit/terminal-providers/wezterm.json}"
+      exec ${sysinit-gotools}/bin/task-board "$@"
+    '';
+    meta = {
+      description = "Taskwarrior Kanban with linked queue attempts and workspaces";
+      mainProgram = "task-board";
+      platforms = final.lib.platforms.unix;
     };
+  };
 
   seshy = select {
     pname = "seshy";
@@ -250,8 +245,6 @@ in
         ln -s "${final.wezspawn}/bin/wezspawn" "$out/bin/wezspawn"
         makeWrapper "${sysinit-gotools}/bin/utils" "$out/bin/agent-statusline" \
           --argv0 agent-statusline --prefix PATH : "${runtimePath}"
-        makeWrapper "${sysinit-gotools}/bin/utils" "$out/bin/threads" \
-          --argv0 threads --prefix PATH : "${runtimePath}"
         ${final.lib.concatStringsSep "\n" (
           final.lib.mapAttrsToList (name: binary: ''
             ln -s "${binary}" "$out/bin/${name}"
