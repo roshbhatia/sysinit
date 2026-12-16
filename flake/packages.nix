@@ -10,6 +10,7 @@ let
       "conductor-cli"
       "goose-desktop"
       "hunk"
+      "namespace-devbox"
       "task-board"
       "task-queue"
       "tq"

@@ -626,8 +626,11 @@ func (m center) update(message tea.Msg) (tea.Model, tea.Cmd) {
 				m.search.Reset()
 				m.selection = 0
 				m.updateInspector()
-			case "enter":
-				if m.selected() != nil {
+			case "enter", "d":
+				if row := m.selected(); row != nil {
+					if msg.String() == "enter" && row.attachable() {
+						return m.activate("l")
+					}
 					m.detail = true
 					m.updateInspector()
 				}
@@ -684,7 +687,7 @@ func (m center) activate(key string) (tea.Model, tea.Cmd) {
 	}
 	c := m.data.findTask(row.TaskID)
 	actions := m.actions(*row, c)
-	if key == "enter" && len(actions) > 0 {
+	if key == "enter" && len(actions) > 0 && actions[0].key != "s" {
 		key = actions[0].key
 	}
 	for _, action := range actions {
@@ -704,7 +707,7 @@ func (m center) actionHints(row centerRow, c *card) []string {
 	var hints []string
 	for i, action := range m.actions(row, c) {
 		key := action.key
-		if i == 0 && m.detail {
+		if i == 0 && m.detail && key != "s" {
 			key = "Enter"
 		}
 		hints = append(hints, key+" "+action.title)
@@ -722,16 +725,20 @@ func execCenter(binary string, args ...string) tea.Cmd {
 	}
 }
 
+func (row centerRow) attachable() bool {
+	return row.Status != "offline" && row.Status != "saved" && paneAddress.MatchString(row.Address) && (row.Host == "local" || hostAlias.MatchString(row.Host))
+}
+
 func (m center) actions(row centerRow, c *card) []centerAction {
 	var actions []centerAction
-	if paneAddress.MatchString(row.Address) && (row.Host == "local" || hostAlias.MatchString(row.Host)) {
+	if row.attachable() {
 		args := []string{"attention", "--focus", row.Address}
 		if row.Host != "local" {
 			args = append(args, row.Host)
 		}
-		actions = append(actions, centerAction{"l", "Focus pane", execCenter("agents", args...)})
+		actions = append(actions, centerAction{"l", "Attach", execCenter("agents", args...)})
 	}
-	if row.saved != "" {
+	if !row.attachable() && row.saved != "" {
 		actions = append(actions, centerAction{"s", "Resume saved session", execCenter("agent-workspace", "resume", row.saved)})
 	} else if row.capture != "" && row.Status == "saved" && (row.Host == "local" || row.remote) && row.source == nil {
 		if cmd, err := threadsPicker(row.Host, row.capture); err == nil {
@@ -742,6 +749,9 @@ func (m center) actions(row centerRow, c *card) []centerAction {
 		for _, capability := range []struct{ operation, key, title string }{
 			{"resume", "s", "Resume saved session"}, {"transcript", "t", "Read transcript in Leaf"},
 		} {
+			if capability.operation == "resume" && row.attachable() {
+				continue
+			}
 			if _, ok := row.source.Actions["agent-center."+capability.operation]; !ok {
 				continue
 			}

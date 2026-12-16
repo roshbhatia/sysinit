@@ -16,6 +16,12 @@ in
 
   tq-browser = import ./tq-browser.nix { inherit pkgs; };
 
+  devbox-picker = nuCheck {
+    name = "devbox-picker";
+    script = ./devbox-picker.nu;
+    arguments = [ ../../features/wezterm/devbox/provider.nu ];
+  };
+
   tq-picker = import ./tq-picker.nix { inherit pkgs; };
 
   conflict-inspection = nuCheck {

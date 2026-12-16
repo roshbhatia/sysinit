@@ -1,11 +1,10 @@
 use ./leaf-origin.nu origin-agent
-use ./placement.nu review-placement
 
 const usage = "Usage: leaf-pane open|pr [--pane ID] [--cwd PATH] [--fullscreen] -- [file, URL, or PR]
        leaf-pane plan [--pane ID] [--cwd PATH] [--fullscreen] [--wait DURATION] -- plan.md
        leaf-pane review|branch [--pane ID] [--cwd PATH] [--fullscreen] [--wait DURATION] -- [diff options]
 
-Open Leaf beside a WezTerm pane. Review views also return the local verdict path.
+Open Leaf over the selected WezTerm tab. Review views also return the local verdict path.
 "
 
 def --wrapped main [
@@ -50,12 +49,6 @@ def --wrapped main [
     } else {
         $env.PWD
     }
-    let placement = review-placement $context.pane $fullscreen
-    let layout = if $placement.zoom {
-        [--direction float]
-    } else {
-        [--direction $placement.direction --percent $placement.percent]
-    }
 
     let review = $view in [plan review branch]
     if not $review and $wait != null { error make {msg: '--wait requires a plan or review'} }
@@ -74,7 +67,7 @@ def --wrapped main [
         if ($env.WEZTERM_UNIX_SOCKET? | is-not-empty) { [$"WEZTERM_UNIX_SOCKET=($env.WEZTERM_UNIX_SOCKET)"] } else { [] }
     ) ++ [$leaf $leaf_view] ++ (if $review { [--result $result] } else { [] }) ++ (if $view == branch { [--branch] } else { [] }) ++ $leaf_args
     let opened = (
-        ^ty pane spawn $context.address --cwd $workspace ...$layout ...$command
+        ^ty pane spawn $context.address --cwd $workspace --direction float ...$command
         | from json --strict
     )
 

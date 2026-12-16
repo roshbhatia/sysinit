@@ -1,0 +1,77 @@
+def respond [request: record, ere: path] {
+    match $request.capability {
+        picker.describe => { return {title: 'Namespace Devboxes'} }
+        provider.validate => { return {ok: true} }
+    }
+    let targets = ^$ere devbox recent | from json --strict
+    # Both lists are control-plane reads. Probing a box with exec or SSH wakes it.
+    let boxes = try {
+        ^$ere devbox list | from json --strict
+    } catch {
+        []
+    }
+    let active = try {
+        ^nsc list --all --label nsc.purpose=devbox -o json | from json --strict | default [] | each {|vm| $vm.labels.'devbox.id' }
+    } catch {
+        null
+    }
+    let boxes = $boxes | each {|box|
+        let state = if $active == null { 'unknown' } else if $box.id in $active { 'running' } else { 'stopped' }
+        {name: $box.name, id: $box.id, state: $state}
+    }
+    let choices = $targets | each {|target|
+        let key = [$target.box ($target.agent? | default "") $target.session] | to json --raw | hash sha256
+        let label = if ($target.thread? | is-empty) {
+            $'($target.box) / terminal / ($target.session)'
+        } else {
+            $'($target.box) / ($target.agent) / ($target.thread)'
+        }
+        let state = $boxes | where {|box| $box.name == $target.box or $box.id == $target.box } | get -o 0.state | default unknown
+        let attach = if ($target.thread? | is-empty) { [devbox attach -- $target.box $target.session] } else { [devbox attach --agent $target.agent -- $target.box $target.thread] }
+        let items = [{id: $'attach-($key)', label: $label, title: $'Attach · ($label) · ($state)', state: $state, args: $attach}]
+        if ($target.thread? | is-empty) { return $items }
+        $items | append {id: $'resume-($key)', label: $label, title: $'Resume ($target.agent) · ($label)', state: resume, args: [devbox resume -- $target.box $target.agent $target.thread]}
+    } | flatten
+    let choices = $choices ++ ($boxes | each {|box|
+        {id: $'box-($box.id)', label: $box.name, title: $'($box.name) · ($box.state)', state: $box.state, args: [devbox attach -- $box.id]}
+    })
+    let choices = $choices | append {id: browse, label: 'Browse Devboxes', title: 'Browse Namespace terminals', state: browse, args: [devbox attach]}
+    match $request.capability {
+        picker.list => {
+            {
+                items: ($choices | each {|choice|
+                {id: $choice.id, search: $choice.title, segments: [{text: $choice.title, role: name}]}
+            })
+            }
+        }
+        picker.open => {
+            let choice = $choices | where id == $request.input.id | first
+            if $choice.state == stopped {
+                error make {
+                    msg: 'This Devbox is stopped. Select Resume for a saved agent or start the box explicitly.'
+                }
+            }
+            {
+                kind: spawn
+                label: $'Namespace · ($choice.label)'
+                cwd: $env.HOME
+                command: ([$ere] ++ $choice.args)
+                environment: {}
+            }
+        }
+        _ => { error make {msg: 'Unknown Devbox picker operation'} }
+    }
+}
+
+def main [ere: path] {
+    let request = $in | from json --strict
+    let result = try {
+        {
+            status: ok
+            output: (respond $request $ere)
+        }
+    } catch {|err|
+        {status: error, message: $err.msg}
+    }
+    $result | merge {version: provider/v1, kind: result, requestId: $request.requestId} | to json --raw
+}

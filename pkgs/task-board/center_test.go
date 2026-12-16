@@ -23,17 +23,20 @@ func TestCenterDetailsAndBack(t *testing.T) {
 	}}
 	next, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
 	m = next.(center)
-	for _, text := range []string{"Make pane navigation visible", "Enter details", "l Focus pane"} {
+	for _, text := range []string{"Make pane navigation visible", "Enter Attach", "d Details"} {
 		if !strings.Contains(m.View(), text) {
 			t.Fatalf("overview is missing %q", text)
 		}
 	}
-	next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	if _, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter}); cmd == nil {
+		t.Fatal("Enter should attach to a live session")
+	}
+	next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}})
 	m = next.(center)
 	if !m.detail || cmd != nil {
-		t.Fatal("Enter should open details without switching panes")
+		t.Fatal("d should open details without switching panes")
 	}
-	for _, text := range []string{"Latest captured request", "go test ./task-board", "Esc back", "Enter Focus pane"} {
+	for _, text := range []string{"Latest captured request", "go test ./task-board", "Esc back", "Enter Attach"} {
 		if !strings.Contains(m.View(), text) {
 			t.Fatalf("details are missing %q", text)
 		}
@@ -456,4 +459,41 @@ esac`
 	if result := c.input.send(row, "reject")().(replyResult); result.err != nil {
 		t.Fatal(result.err)
 	}
+}
+
+// Exercise refresh, key order, and window sizes against the actual UI model.
+// Never execute a returned command; it would operate on a real agent session.
+func FuzzSavedSessionNavigation(f *testing.F) {
+	f.Add([]byte{0, 4, 0, 2, 0}, uint8(80), uint8(24))
+	f.Add([]byte{3, 1, 0, 4}, uint8(1), uint8(1))
+	f.Fuzz(func(t *testing.T, events []byte, width, height uint8) {
+		m := newCenter("", "", false)
+		m.data.rows = []centerRow{{ID: "saved", saved: "thread", Host: "local", Status: "saved", Address: "pane:" + strings.Repeat("a", 64) + ":1"}}
+		if len(events) > 80 {
+			events = events[:80]
+		}
+		for _, event := range events {
+			var msg tea.Msg
+			switch event % 6 {
+			case 0:
+				msg = tea.KeyMsg{Type: tea.KeyEnter}
+			case 1:
+				msg = tea.KeyMsg{Type: tea.KeyEsc}
+			case 2:
+				msg = tea.KeyMsg{Type: tea.KeyDown}
+			case 3:
+				msg = tea.KeyMsg{Type: tea.KeyUp}
+			case 4:
+				msg = tea.WindowSizeMsg{Width: int(width) + 1, Height: int(height) + 1}
+			case 5:
+				msg = tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'d'}}
+			}
+			next, cmd := m.Update(msg)
+			if event%6 == 0 && cmd != nil {
+				t.Fatal("Enter on a saved session issued an action")
+			}
+			m = next.(center)
+			_ = m.View()
+		}
+	})
 }

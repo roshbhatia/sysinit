@@ -3,7 +3,6 @@
   nushell,
   pr-review,
   sysinit-ty,
-  wezterm,
   writeShellApplication,
 }:
 writeShellApplication {
@@ -11,7 +10,6 @@ writeShellApplication {
   runtimeInputs = [
     pr-review
     sysinit-ty
-    wezterm
   ];
   text = ''
     exec ${lib.getExe nushell} --no-config-file ${./pr-review-pane.nu} "$@"

@@ -53,3 +53,13 @@ for a visible pane.
 A timeout leaves the session state uncertain. Inspect the tracked session before
 release, and use `ere --host arrakis plan` before a requested deployment change.
 For a normal remote shell or a WezTerm mux attach, use `workflow-route-local`.
+
+## Namespace Devbox
+
+Use `ere devbox list` to inspect boxes and `ere devbox list BOX` to inspect the sessions on a running box. In WezTerm, open **Namespace: browse terminals**. The picker reads recent targets locally and queries the Namespace inventory. With nsc available, it shows which boxes are running or stopped. **Browse Namespace terminals** opens the provider's interactive picker.
+
+- Attach to an existing terminal with `ere devbox attach BOX SESSION`. An explicit selection records the box and session for later use.
+- Resume a saved conversation on its owning box with `ere devbox resume BOX codex THREAD` or `ere devbox resume BOX claude THREAD`. Ere reattaches to the running tmux session. After a VM stop, Resume starts the exact thread again from disk. Both the harness and the saved thread must exist on that box.
+- For unattended commands, run `devbox exec -d BOX -- COMMAND` and retain the returned execution ID for `devbox logs BOX EXEC_ID`. Closing the local client leaves that command running. A Devbox stop ends processes. For unattended work launched inside an interactive session, pair `boxctl task mark NAME` with `boxctl task clear-mark NAME` on completion. An unclosed marker keeps the box billable.
+
+Use `devbox login` when the Namespace CLI requests authentication.

@@ -3,7 +3,6 @@
 # Structured control of seshy sessions and WezTerm panes for agents and launchers.
 
 use ./mux.nu [wezterm-socket wezterm-mux-identity]
-use ../review/placement.nu review-placement
 
 const version = "sysinit.ty/v1"
 
@@ -445,7 +444,7 @@ def split [args: list<string>, spawn: bool, --run] {
     if $run and $pane == '' { usage-error 'Provide a pane ID or run from WezTerm' }
     let pane = pane-id $pane
     let direction = if $run {
-        $direction | default --empty down
+        $direction | default --empty (if $percent == '' { 'float' } else { 'down' })
     } else {
         $direction
     }
@@ -480,8 +479,24 @@ def split [args: list<string>, spawn: bool, --run] {
 
     if ($command | any {|arg| $arg | str contains (char nul) }) { usage-error "command contains a null byte" }
 
+    # The mux cannot add a float to a zoomed tab. A sibling tab preserves the
+    # user's zoom and closes back to the origin when the review exits.
+    let placement_args = if $direction == float {
+        let panes = list-panes
+        let origin = $panes | where {|row| ($row.pane_id | into string) == $pane } | get -o 0
+        if $origin.tab_id? != null and ($panes | any {|row| $row.tab_id? == $origin.tab_id and $row.is_zoomed? == true }) {
+            []
+        } else {
+            if $origin.is_active? == false {
+                call wezterm [cli --no-auto-start activate-pane --pane-id $pane] | ignore
+            }
+            [$placement]
+        }
+    } else {
+        [$placement]
+    }
     let wez = (
-        [cli --no-auto-start (if $direction == float { "spawn" } else { "split-pane" }) --pane-id $pane $placement]
+        [cli --no-auto-start (if $direction == float { "spawn" } else { "split-pane" }) --pane-id $pane] ++ $placement_args
         ++ (if ($percent | is-empty) { [] } else { [--percent $percent] })
         ++ (if ($cwd | is-empty) { [] } else { [--cwd $cwd] })
         ++ (if ($command | is-empty) { [] } else { ["--"] ++ $command })
@@ -756,18 +771,12 @@ def open-center [args: list<string>] {
     }
     if ($origin.title? | default "" | str starts-with "Agent Command Center · pane ") { return }
 
-    let placement = review-placement $origin $fullscreen
-    let layout = if $placement.zoom {
-        [--direction float]
-    } else {
-        [--direction $placement.direction --percent $placement.percent]
-    }
     let cwd = $cwd | default --empty $env.PWD
     let sizing = if $fullscreen { [--fullscreen] } else { [] }
     let binary = which task-board | where type == external | first 1 | get 0.path?
     if $binary == null { error make {msg: "task-board is required to open the command center."} }
     split (
-        [$origin.address] ++ $layout ++ [
+        [$origin.address --direction float] ++ [
             --cwd
             $cwd
             --

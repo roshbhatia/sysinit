@@ -1,7 +1,6 @@
 use ../wezterm/mux.nu wezterm-socket
 use ./turn-history.nu [read-turn last-turn]
 use ./timing.nu review-timing
-use ./placement.nu review-placement
 
 const script = path self
 const diffview_ready = 'luaeval("(function() local ok, lib = pcall(require, \x27diffview.lib\x27); local view = ok and lib.get_current_view(); return view and view.ready and 1 or 0 end)()")'
@@ -335,7 +334,7 @@ def main [
     --against: path
     --note-session: string
     --note-command: path
-    --fullscreen # Use the fullscreen review size for a new split.
+    --fullscreen # Open a full-tab review (the default for review views).
     --background
     --if-open
     --json
@@ -472,22 +471,6 @@ def main [
     exec flock --exclusive ($state | path join $'($key).lock') $nu.current-exe --no-config-file $script open-locked ($plan | to json --raw)
 }
 
-def focus-review [pane: string, zoom: bool] {
-    command-output [ty pane focus $pane] | ignore
-
-    if $zoom {
-        command-output [
-            wezterm
-            cli
-            --no-auto-start
-            zoom-pane
-            --pane-id
-            $pane
-            --zoom
-        ] | ignore
-    }
-}
-
 def "main open-locked" [input: string] {
     let plan = $input | from json --strict
     let request = $plan.request
@@ -570,10 +553,12 @@ def "main open-locked" [input: string] {
 
             if not $plan.background {
                 $saved | upsert manual_turn $manual_turn | to json | save --force $record
-                let cols = $live.0.size?.cols? | default 104
-                let rows = $live.0.size?.rows? | default 20
-
-                focus-review ($live.0.pane_id | into string) ($request.review and ($cols < 104 or $rows < 20))
+                command-output [
+                    ty
+                    pane
+                    focus
+                    ($live.0.pane_id | into string)
+                ] | ignore
             }
 
             if $plan.json {
@@ -604,12 +589,11 @@ def "main open-locked" [input: string] {
 
     let state_home = $plan.state | path dirname
 
-    let placement = if $request.review {
-        review-placement $owner $plan.fullscreen
+    let layout = if $request.review {
+        [--direction float]
     } else {
-        {direction: right, percent: '45', zoom: false}
+        [--direction right --percent '45']
     }
-
     let editor = (editor-command
         $request
         $socket
@@ -618,7 +602,7 @@ def "main open-locked" [input: string] {
         $plan.note_session
         $plan.note_command
         $plan.range
-        $placement.direction
+        "right"
     )
 
     let spawn_started = date now
@@ -628,10 +612,7 @@ def "main open-locked" [input: string] {
         pane
         spawn
         $plan.parent
-        --direction
-        $placement.direction
-        --percent
-        $placement.percent
+        ...$layout
         --cwd
         $root
         --
@@ -645,7 +626,7 @@ def "main open-locked" [input: string] {
     if $plan.background {
         if $active != null { restore-focus $active $owner $pane }
     } else {
-        focus-review $pane false
+        command-output [ty pane focus $pane] | ignore
     }
 
     {
@@ -670,10 +651,6 @@ def "main open-locked" [input: string] {
 
             if $ready.exit_code == 0 and ($ready.stdout | str trim) == $expected {
                 review-timing 'editor-readiness' $readiness_started
-
-                if $placement.zoom and not $plan.background {
-                    focus-review $pane true
-                }
 
                 if $request.position != null { jump-to-source $socket $request.position $request.review }
 

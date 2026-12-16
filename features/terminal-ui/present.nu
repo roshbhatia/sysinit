@@ -27,11 +27,6 @@ def --wrapped main [
     } else {
         $env.PWD
     }
-    let layout = if $fullscreen {
-        [--direction float]
-    } else {
-        [--direction down --percent 55]
-    }
     let result = ^mktemp -d | str trim | path join result.json
     let renderer = which terminal-ui | where type == external | first | get path
     let view = if $breakdown == null {
@@ -49,7 +44,7 @@ def --wrapped main [
     } else {
         []
     }
-    let opened = ^ty pane spawn $context.address --cwd $workspace ...$layout -- ...$environment $renderer ...$view | from json --strict
+    let opened = ^ty pane spawn $context.address --cwd $workspace --direction float -- ...$environment $renderer ...$view | from json --strict
     let response = {pane_id: $opened.pane_id, source_pane: $context.address, result: $result}
 
     if $wait == null { return ($response | to json --raw) }

@@ -99,7 +99,7 @@
     };
 
     ere = {
-      url = "github:roshbhatia/ere/eb82513b5f4320da6c1cc0f82bb2f35dd4a90c08";
+      url = "github:roshbhatia/ere/dd96a384b736ac20665aa54f53330e71b764b0c4";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -132,9 +132,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Keep the fork's dependency lock so consumers match its CI cache paths.
-    wezterm-fork.url = "github:roshbhatia/wezterm/556acb0e14baad638227c9b355886a65f6d48de8?dir=nix";
+    wezterm-fork.url = "github:roshbhatia/wezterm/54ab53bb42a9a40f7e656d74d8a734df823a6dd4?dir=nix";
     sysinit-wezterm = {
-      url = "github:roshbhatia/sysinit.wezterm/cb1f96771e5a5fe8154599db633c2e4eba74491f";
+      url = "github:roshbhatia/sysinit.wezterm/579fb8aca7068d96377286382cb71cdd62262d4a";
       inputs.session-tree = {
         url = "github:roshbhatia/session-tree.wezterm/746046ba6cc238d8e4a9965c73849e8807ccae7a";
         inputs.nixpkgs.follows = "nixpkgs";

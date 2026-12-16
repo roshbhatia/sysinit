@@ -4,6 +4,5 @@ lib.fileset.toSource {
   fileset = lib.fileset.unions [
     ./ty.nu
     ./mux.nu
-    ../review/placement.nu
   ];
 }

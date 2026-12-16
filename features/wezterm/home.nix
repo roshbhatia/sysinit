@@ -89,6 +89,7 @@ in
     table.insert(review, { brief = "Resize panes", action = wezterm.action.ActivateKeyTable({ name = "resize_mode", one_shot = false }) })
     local config = require("sysinit.pkg.bootstrap").build({ palette_entries = review })
     dofile("${./resize.lua}")(config)
+    config.floating_pane_padding = { left = 0, right = 0, top = 0, bottom = 0 }
     config.visual_bell_on_copy = true
     -- Goose's line editor sees neither modifier on Enter; Ctrl+J is its newline key.
     for _, mods in ipairs({ "SHIFT", "CTRL" }) do
@@ -130,7 +131,9 @@ in
       # Saved in plain text under the 0700 recovery directory; history copies omit it.
       persistence = {
         ensure_default_workspace = true;
-        agent_resume_require_process.codex = true;
+        agent_resume_require_process = lib.mapAttrs (
+          _: _: true
+        ) config.programs.sysinit-wezterm.settings.agentResume;
         scrollback_lines = 10000;
         exclude_workspaces = lib.optional config.sysinit.queue.enable "task-queue";
       };
@@ -209,6 +212,11 @@ in
           task-queue = true;
         };
         providers = [
+          {
+            name = "devbox";
+            palette_title = "Namespace: browse terminals";
+            manifest = toString (import ./devbox { inherit pkgs lib; });
+          }
           {
             name = "tether";
             key = "@";

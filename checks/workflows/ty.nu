@@ -28,7 +28,7 @@ def main [script: path, nuwez_module: path] {
 
     let wezterm = (do $stub wezterm ([
         'case "$*" in'
-        '  *"list --format json"*) echo "[{\"pane_id\":7,\"workspace\":\"feature\"}]";;'
+        '  *"list --format json"*) if [ -n "$TY_TEST_PANES" ]; then printf "%s\n" "$TY_TEST_PANES"; else echo "[{\"pane_id\":7,\"workspace\":\"feature\"}]"; fi;;'
         '  *spawn*) if [ "$TY_TEST_FAIL_SPAWN" = 1 ]; then echo "mux unavailable" >&2; exit 1; fi; echo 41;;'
         '  *split-pane*) echo 42;;'
         '  *get-text*) printf "raw\\ntext";;'
@@ -273,7 +273,7 @@ def main [script: path, nuwez_module: path] {
 
     let ran = with-env {WEZTERM_PANE: '5'} { do $ty [pane run -- echo 'two words'] }
     do $check (
-        $ran.exit_code == 0 and (do $calls | last) == $"wezterm cli --no-auto-start split-pane --pane-id 5 --bottom --percent 35 --cwd ($env.PWD) -- echo two words"
+        $ran.exit_code == 0 and (do $calls | last) == $"wezterm cli --no-auto-start spawn --pane-id 5 --floating-pane --cwd ($env.PWD) -- echo two words"
     ) $"run with default placement ($ran)"
 
     for placement in [
@@ -300,6 +300,13 @@ def main [script: path, nuwez_module: path] {
             $"placement ($placement.direction)"
         )
     }
+
+    let zoomed = with-env {TY_TEST_PANES: '[{"pane_id":5,"tab_id":2},{"pane_id":8,"tab_id":2,"is_zoomed":true}]'} {
+        do $ty [pane spawn 5 --direction float -- echo proof]
+    }
+    do $check (
+        $zoomed.exit_code == 0 and (do $calls | last) == 'wezterm cli --no-auto-start spawn --pane-id 5 -- echo proof'
+    ) 'preserve a zoomed sibling'
 
     for usage in [
         [pane read]

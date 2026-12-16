@@ -131,8 +131,7 @@ def main [script: path, fixture: path, ty: path] {
             assert equal $changed_link.exit_code 0 $changed_link.stderr
 
             let changed_split = open ($root | path join split.json)
-            assert ('--right' in $changed_split)
-            assert ($changed_split | window 2 | any {|pair| $pair == [--percent '60'] })
+            assert ('--floating-pane' in $changed_split)
             assert (($changed_split | last) | str ends-with '.open(nil, "right")')
             assert (not ('-u' in $changed_split))
             assert (open --raw ($root | path join source-jump.txt) | str contains '"line":4')
@@ -172,8 +171,7 @@ def main [script: path, fixture: path, ty: path] {
             assert equal $snapshot.exit_code 0 $snapshot.stderr
             assert equal ($snapshot.stderr | lines | each {|line| $line | from json | get phase }) [pane-spawn editor-readiness]
             let snapshot_split = open ($root | path join split.json)
-            assert ('--bottom' in $snapshot_split)
-            assert ($snapshot_split | window 2 | any {|pair| $pair == [--percent '67'] })
+            assert ('--floating-pane' in $snapshot_split)
             assert (($snapshot_split | last) | str contains ([$before $after] | to json --raw | to json --raw)) ($snapshot_split | last)
             let metadata = $root | path join state agent-diff links retention ($project | hash sha256)
             mkdir $metadata
@@ -198,13 +196,12 @@ def main [script: path, fixture: path, ty: path] {
             let snapshot_index = ($snapshot_split | enumerate | where item == --listen | first | get index) + 1
             rm --force ($snapshot_split | get $snapshot_index)
 
-            for dimensions in [{cols: 240, percent: '67'}, {cols: 204, percent: '64'}] {
-                [{pane_id: 7, tab_id: 2, size: {cols: $dimensions.cols, rows: 40}}] | to json | save --force ($root | path join panes.json)
+            for cols in [240 204 120] {
+                [{pane_id: 7, tab_id: 2, size: {cols: $cols, rows: 40}}] | to json | save --force ($root | path join panes.json)
                 let fullscreen = ^$nu.current-exe --no-config-file $script --cwd $project --turn $turn --fullscreen | complete
                 assert equal $fullscreen.exit_code 0 $fullscreen.stderr
                 let fullscreen_split = open ($root | path join split.json)
-                assert ('--right' in $fullscreen_split)
-                assert ($fullscreen_split | window 2 | any {|pair| $pair == [--percent $dimensions.percent] })
+                assert ('--floating-pane' in $fullscreen_split)
                 let fullscreen_index = ($fullscreen_split | enumerate | where item == --listen | first | get index) + 1
                 rm --force ($fullscreen_split | get $fullscreen_index)
             }
@@ -212,7 +209,7 @@ def main [script: path, fixture: path, ty: path] {
             [{pane_id: 7, tab_id: 2, size: {cols: 88, rows: 31}}] | to json | save --force ($root | path join panes.json)
             let compact = ^$nu.current-exe --no-config-file $script --cwd $project --turn $turn | complete
             assert equal $compact.exit_code 0 $compact.stderr
-            assert ('--zoom' in (open ($root | path join zoom.json)))
+            assert not ($root | path join zoom.json | path exists)
             let compact_split = open ($root | path join split.json)
             let compact_index = ($compact_split | enumerate | where item == --listen | first | get index) + 1
             rm --force ($compact_split | get $compact_index)

@@ -122,7 +122,7 @@ func (m *center) updateInspector() {
 	m.inspector.GotoTop()
 	row := m.selected()
 	if m.keyHelp {
-		lines := []string{"Keyboard shortcuts", "", "↑/↓ or j/k    Select a session or scroll details", "Enter         Open details or use the action in the footer", "Esc           Back", "/             Search sessions", "[ / ]         Previous / next view", "Tab           Change work or personal scope", "i             Toggle preview", "PgUp/PgDn     Scroll preview", "r             Refresh sessions", "q             Quit"}
+		lines := []string{"Keyboard shortcuts", "", "↑/↓ or j/k    Select a session or scroll details", "Enter         Attach to a live session or open details", "d             Open details", "s             Resume the selected saved session", "Esc           Back", "/             Search sessions", "[ / ]         Previous / next view", "Tab           Change work or personal scope", "i             Toggle preview", "PgUp/PgDn     Scroll preview", "r             Refresh sessions", "q             Quit"}
 		lines = append(lines, "b             Open native Atuin Threads on the selected machine")
 		if m.view == 0 {
 			lines = append(lines, "@             Change machine", "h             Show or hide older sessions")
@@ -210,7 +210,11 @@ func (m *center) updateInspector() {
 		}
 		section("Output", output, 6)
 		if m.transcriptErr != "" {
-			lines = append(lines, muted.Render("Transcript unavailable · Enter details"))
+			key := "Enter"
+			if row.attachable() {
+				key = "d"
+			}
+			lines = append(lines, muted.Render("Transcript unavailable · "+key+" details"))
 		} else if row.canRead() && len(m.conversation.events) == 0 && reply == "" {
 			hint := "Reading conversation…"
 			if m.conversation.source != "" {
@@ -376,11 +380,13 @@ func (m center) View() string {
 	if m.detail {
 		primary = "Esc back"
 		if row := m.selected(); row != nil {
-			if actions := m.actions(*row, m.data.findTask(row.TaskID)); len(actions) > 0 {
+			if actions := m.actions(*row, m.data.findTask(row.TaskID)); len(actions) > 0 && actions[0].key != "s" {
 				primary += "  ·  Enter " + actions[0].title
 			}
 		}
 		footer = "↑↓ Scroll    ? Keys"
+	} else if row := m.selected(); row != nil && row.attachable() {
+		primary = "Enter Attach  ·  d Details"
 	} else if row := m.selected(); row != nil {
 		if actions := m.actions(*row, m.data.findTask(row.TaskID)); len(actions) > 0 {
 			primary += "  ·  " + actions[0].key + " " + actions[0].title

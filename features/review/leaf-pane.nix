@@ -16,7 +16,6 @@ let
       ./leaf-pane.nu
       ./leaf-origin.nu
       ./leaf-send.nu
-      ./placement.nu
     ];
   };
   tools = [

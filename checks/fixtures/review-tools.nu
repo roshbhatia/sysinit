@@ -97,7 +97,7 @@ def main --wrapped [tool: string, ...arguments: string] {
                 list => {
                     open ($root | path join panes.json) | to json --raw | print
                 }
-                spawn => {
+                spawn if "--floating-pane" not-in $arguments => {
                     $arguments | to json | save --force ($root | path join spawn.json)
 
                     open ($root | path join panes.json) | append {pane_id: 9, tab_id: 3, cwd: ''} | to json | save --force ($root | path join panes.json)
@@ -107,7 +107,7 @@ def main --wrapped [tool: string, ...arguments: string] {
                 send-text => {
                     $input | save --force ($root | path join paste.txt)
                 }
-                split-pane => {
+                spawn | split-pane => {
                     $arguments | to json | save --force ($root | path join split.json)
 
                     let index = (

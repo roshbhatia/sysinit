@@ -402,17 +402,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1795987851,
-        "narHash": "sha256-bPCCRcvOosMZ/mgfzoRnZB1o3yNhBsYlxWJv8YoktcU=",
+        "lastModified": 1797381083,
+        "narHash": "sha256-ZntBRSdYv/kfsYzPHEkIeRNAPvVKhLavIr0YAzY1Pys=",
         "owner": "roshbhatia",
         "repo": "ere",
-        "rev": "eb82513b5f4320da6c1cc0f82bb2f35dd4a90c08",
+        "rev": "dd96a384b736ac20665aa54f53330e71b764b0c4",
         "type": "github"
       },
       "original": {
         "owner": "roshbhatia",
         "repo": "ere",
-        "rev": "eb82513b5f4320da6c1cc0f82bb2f35dd4a90c08",
+        "rev": "dd96a384b736ac20665aa54f53330e71b764b0c4",
         "type": "github"
       }
     },
@@ -1727,17 +1727,17 @@
         "spawn": "spawn"
       },
       "locked": {
-        "lastModified": 1796835011,
-        "narHash": "sha256-JinHfNCVwTsiJ2Tt5BCJhdiTz6wXrLzjOekYCb3UTiE=",
+        "lastModified": 1797379882,
+        "narHash": "sha256-mG5tvaEpJhXZpolYTLmpeOcDbTbubau6BkXj9UGyCEY=",
         "owner": "roshbhatia",
         "repo": "sysinit.wezterm",
-        "rev": "cb1f96771e5a5fe8154599db633c2e4eba74491f",
+        "rev": "579fb8aca7068d96377286382cb71cdd62262d4a",
         "type": "github"
       },
       "original": {
         "owner": "roshbhatia",
         "repo": "sysinit.wezterm",
-        "rev": "cb1f96771e5a5fe8154599db633c2e4eba74491f",
+        "rev": "579fb8aca7068d96377286382cb71cdd62262d4a",
         "type": "github"
       }
     },
@@ -2065,18 +2065,18 @@
       },
       "locked": {
         "dir": "nix",
-        "lastModified": 1797277524,
-        "narHash": "sha256-EFatkPolvo9/QfTxO8Sy0n5r3dKF4Hp7i1ixfkEXE1k=",
+        "lastModified": 1797379881,
+        "narHash": "sha256-lOxjhmL+nQ0qUDxi59ugH23GJK2nxAkk4HsUJZosrL4=",
         "owner": "roshbhatia",
         "repo": "wezterm",
-        "rev": "556acb0e14baad638227c9b355886a65f6d48de8",
+        "rev": "54ab53bb42a9a40f7e656d74d8a734df823a6dd4",
         "type": "github"
       },
       "original": {
         "dir": "nix",
         "owner": "roshbhatia",
         "repo": "wezterm",
-        "rev": "556acb0e14baad638227c9b355886a65f6d48de8",
+        "rev": "54ab53bb42a9a40f7e656d74d8a734df823a6dd4",
         "type": "github"
       }
     },

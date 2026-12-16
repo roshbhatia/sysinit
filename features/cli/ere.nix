@@ -203,6 +203,7 @@ in
   config = {
     home.packages = with pkgs; [
       ere
+      namespace-devbox
       lima
       kubevirt
       docker-client

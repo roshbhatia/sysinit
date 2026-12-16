@@ -1,4 +1,4 @@
-# The agent's terminal remains available while the review occupies its own tab.
+# Closing the floating review returns to the underlying terminal.
 def --wrapped main [--pane: string, --cwd: path, ...arguments: string] {
     let target = $pane | default $env.WEZTERM_PANE?
     if $target == null { error make {msg: 'Select a WezTerm pane with --pane'} }
@@ -15,6 +15,6 @@ def --wrapped main [--pane: string, --cwd: path, ...arguments: string] {
         $arguments
     }
     let executable = which pr-review | first | get path
-    let id = ^wezterm cli spawn --pane-id $context.pane.pane_id --cwd $directory -- $executable --tui ...$args | str trim
+    let id = ^ty pane spawn $context.address --direction float --cwd $directory -- $executable --tui ...$args | from json --strict | get pane_id
     {pane_id: $id, source_pane: $context.address} | to json --raw
 }
