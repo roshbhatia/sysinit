@@ -4,6 +4,7 @@ modules/home/programs/llm/harnesses/goose.nix
   s_174c1d348aa137::t_53f268dda20263 104,106
   s_174c1d348aa137::t_6d9540a41fdc3d 188,190
   s_0d0aab2c3e0d0c::t_4209748259266a 106
+  s_0d0aab2c3e0d0c::t_4e1e3de4cf1c7a 106
 modules/home/programs/llm/lib/acp.nix
   s_8ec85528d14857::t_8e858ecbfd535a 23
 ---
