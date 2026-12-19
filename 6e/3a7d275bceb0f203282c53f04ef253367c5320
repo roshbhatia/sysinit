@@ -1,7 +1,7 @@
-flake.lock
-  s_174c1d348aa137::t_3927d2daa46ea7 1570-1571,1574,1580
 flake.nix
   s_174c1d348aa137::t_27d822bb3990f0 141
+flake.lock
+  s_174c1d348aa137::t_3927d2daa46ea7 1570-1571,1574,1580
 ---
 {
   "schema_version": "authorship/3.0.0",
