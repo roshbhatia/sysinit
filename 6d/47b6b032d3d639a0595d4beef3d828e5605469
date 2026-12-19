@@ -1,0 +1,27 @@
+checks/agents/skill-routing-cases.json
+  s_7ae5fca2c993c2::t_74171982d38681 12-21
+modules/home/programs/llm/default.nix
+  s_7ae5fca2c993c2::t_d9215fb65f81d8 83,138
+modules/home/programs/llm/skills/local-workflows/SKILL.md
+  s_7ae5fca2c993c2::t_90bb13304356ce 33-38
+modules/home/programs/llm/skills/pr-walkthrough/SKILL.md
+  s_7ae5fca2c993c2::t_0a0d4e302275c0 3,17-25
+modules/home/programs/llm/skills/progress/SKILL.md
+  s_7ae5fca2c993c2::t_f12c521e9259af 10-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6d47b6b032d3d639a0595d4beef3d828e5605469",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

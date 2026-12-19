@@ -1,0 +1,34 @@
+features/review/pr-review.nix
+  s_7ae5fca2c993c2::t_0806c67d6448f5 9,41
+features/terminal-ui/view.test.mjs
+  s_7ae5fca2c993c2::t_04a305690f5c07 4-9,11-17,19-30,33,35-41,43,45,47,49,51-55,57,59,61-66,77-87
+  s_7ae5fca2c993c2::t_0de41f159ffe69 67-70,72,74-76
+features/review/pr-review.nu
+  s_7ae5fca2c993c2::t_b187c18dd49af0 375-378,382-386,388-392,406-407,419-420,422,445-450,459-467,469-471
+  s_7ae5fca2c993c2::t_e385a268d68194 379-380,387,393-396,405,410-415,417,426-427,432-433,440-441,443-444,451-458,468,473,475
+  s_7ae5fca2c993c2::t_1c0611cf875809 172
+  s_7ae5fca2c993c2::t_9525b295ff1cef 408
+features/review/README.md
+  s_7ae5fca2c993c2::t_0806c67d6448f5 72-79
+features/terminal-ui/view.mjs
+  s_7ae5fca2c993c2::t_d2ee45d297bc9d 141-149,152-155,157-161,167-172,191-194,308-310
+  s_7ae5fca2c993c2::t_21541cf64c2aee 190,195-197,323
+  s_7ae5fca2c993c2::t_8353c7ea4f80f4 162-163
+  s_7ae5fca2c993c2::t_619ef36779045b 137-140,150-151,156,164-166,173-176,203,263-266
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "87f78d46d5ee435e547898966fadecd456643fc0",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

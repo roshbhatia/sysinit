@@ -1,0 +1,24 @@
+checks/agents/agents.nu
+  s_58a95a8abf8598::t_ecb43975856514 38-40,261-263
+  s_58a95a8abf8598::t_defc37b53742b2 264
+modules/home/programs/llm/runtime/agents/attention.nu
+  s_58a95a8abf8598::t_ecb43975856514 6-14,72,110
+modules/home/programs/llm/runtime/agents/inspect.nu
+  s_58a95a8abf8598::t_ecb43975856514 155,165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "399a646928def77526842c0bd9c3b7e8097645fd",
+  "prompts": {},
+  "sessions": {
+    "s_58a95a8abf8598": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28039-1ab6-7880-bdd0-4286aa3cea2f",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

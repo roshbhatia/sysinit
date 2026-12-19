@@ -1,0 +1,65 @@
+checks/agents/default.nix
+  s_7ae5fca2c993c2::t_dce629820470ca 40-41
+checks/agents/skill-routing-cases.json
+  s_7ae5fca2c993c2::t_5e9d333852410d 12-16
+checks/workflows/ty-shortcuts.nu
+  s_7ae5fca2c993c2::t_638ac45286e6b7 13,24,34
+features/module-exports.nix
+  s_7ae5fca2c993c2::t_cf20e6cbea4fb4 33
+features/terminal-ui/default.nix
+  s_7ae5fca2c993c2::t_956aa2b7a9703c 1-5
+features/terminal-ui/home.nix
+  s_7ae5fca2c993c2::t_b84f7128a2487a 1-18
+features/terminal-ui/package-lock.json
+  s_7ae5fca2c993c2::t_c8ee46b7c00da7 1-64
+features/terminal-ui/package.json
+  s_7ae5fca2c993c2::t_dace6d9f00bee9 1-12
+features/terminal-ui/package.nix
+  s_7ae5fca2c993c2::t_d176e562ac9d8f 1-42
+features/terminal-ui/present.nix
+  s_7ae5fca2c993c2::t_0eb4330cf0e6c8 1-19
+features/terminal-ui/present.nu
+  s_7ae5fca2c993c2::t_b028a220766a2b 1-54
+features/terminal-ui/shortcuts.json
+  s_7ae5fca2c993c2::t_40dbb8afc8e944 1-10
+features/terminal-ui/view.mjs
+  s_7ae5fca2c993c2::t_68ab28f4d6a445 1-198
+features/terminal-ui/view.test.mjs
+  s_7ae5fca2c993c2::t_38563989c13344 1-42
+features/wezterm/ty.nix
+  s_7ae5fca2c993c2::t_d33c4705f9c872 10
+modules/home/programs/llm/default.nix
+  s_7ae5fca2c993c2::t_ec1d7350310721 168
+modules/home/programs/llm/skills/catalog.nix
+  s_7ae5fca2c993c2::t_a24ecb4f832a6b 23
+modules/home/programs/llm/skills/generative-tui/SKILL.md
+  s_7ae5fca2c993c2::t_c1dac319f53c5b 1-32
+modules/home/programs/llm/skills/generative-tui/references/views.md
+  s_7ae5fca2c993c2::t_c37da6859f9d59 1-19
+modules/home/programs/llm/skills/generative-tui/scripts/pr-picker.nu
+  s_7ae5fca2c993c2::t_67ef6f2088fb25 1-42
+modules/home/programs/llm/skills/local-workflows/SKILL.md
+  s_7ae5fca2c993c2::t_1e76d7040c9543 19
+modules/home/programs/llm/skills/pr-walkthrough/SKILL.md
+  s_7ae5fca2c993c2::t_b8f72668c128cd 20-23
+modules/home/programs/llm/skills/progress/SKILL.md
+  s_7ae5fca2c993c2::t_a2d8e7b9e45937 16-18
+overlays/default.nix
+  s_7ae5fca2c993c2::t_e89b6449729cd9 47-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2d68f291f5af80ed639e4f67670854f7718d286f",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

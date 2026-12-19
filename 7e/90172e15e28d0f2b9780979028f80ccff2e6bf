@@ -1,0 +1,82 @@
+features/terminal-ui/package.nix
+  s_7ae5fca2c993c2::t_4e8cbb147a126a 1-42
+features/terminal-ui/view.mjs
+  s_7ae5fca2c993c2::t_c10f7c374020db 106-107,109-113,115-118,120-165,167,189,198
+  s_7ae5fca2c993c2::t_16ba1290e50461 1
+  s_7ae5fca2c993c2::t_b0c43066af592e 20-29,31-91
+features/module-exports.nix
+  s_7ae5fca2c993c2::t_c10f7c374020db 33
+features/terminal-ui/present.nix
+  s_7ae5fca2c993c2::t_c10f7c374020db 1-19
+features/terminal-ui/view.test.mjs
+  s_7ae5fca2c993c2::t_4e8cbb147a126a 1-10,12-13,15,17-20,22-24,26-27,29-37,39-42
+  s_7ae5fca2c993c2::t_c10f7c374020db 14,28
+features/terminal-ui/default.nix
+  s_7ae5fca2c993c2::t_4e8cbb147a126a 1-2,4-5
+  s_7ae5fca2c993c2::t_859b632fb5f031 3
+overlays/default.nix
+  s_7ae5fca2c993c2::t_c10f7c374020db 47-50
+modules/home/programs/llm/skills/generative-tui/references/views.md
+  s_7ae5fca2c993c2::t_3b40361c77bb24 1-19
+modules/home/programs/llm/skills/generative-tui/scripts/pr-picker.nu
+  s_7ae5fca2c993c2::t_4a2196d5e967a8 12,15
+  s_7ae5fca2c993c2::t_6ea74fa99aa10c 1
+  s_7ae5fca2c993c2::t_3b40361c77bb24 2-11,13-14,16-42
+features/terminal-ui/shortcuts.json
+  s_7ae5fca2c993c2::t_4e8cbb147a126a 1-10
+features/terminal-ui/present.nu
+  s_7ae5fca2c993c2::t_4e8cbb147a126a 1-54
+checks/agents/default.nix
+  s_7ae5fca2c993c2::t_951c34c6e6e0fa 40
+  s_7ae5fca2c993c2::t_0437e40c702b87 41
+features/wezterm/ty.nix
+  s_7ae5fca2c993c2::t_c10f7c374020db 10
+modules/home/programs/llm/default.nix
+  s_7ae5fca2c993c2::t_c10f7c374020db 168
+modules/home/programs/llm/skills/generative-tui/SKILL.md
+  s_7ae5fca2c993c2::t_3b40361c77bb24 1-2,4-32
+  s_7ae5fca2c993c2::t_2d7c9ffe8db8b0 3
+modules/home/programs/llm/skills/local-workflows/SKILL.md
+  s_7ae5fca2c993c2::t_660513b451e8b9 19
+modules/home/programs/llm/skills/progress/SKILL.md
+  s_7ae5fca2c993c2::t_660513b451e8b9 16-18
+modules/home/programs/llm/skills/pr-walkthrough/SKILL.md
+  s_7ae5fca2c993c2::t_660513b451e8b9 20-23
+checks/agents/skill-routing-cases.json
+  s_7ae5fca2c993c2::t_660513b451e8b9 13-16
+  s_baa22e76734483::t_d457fb72e935ae 12
+checks/workflows/ty-shortcuts.nu
+  s_7ae5fca2c993c2::t_859b632fb5f031 13,24,34
+features/terminal-ui/home.nix
+  s_7ae5fca2c993c2::t_4e8cbb147a126a 1-18
+modules/home/programs/llm/skills/catalog.nix
+  s_7ae5fca2c993c2::t_660513b451e8b9 23
+features/terminal-ui/package.json
+  s_7ae5fca2c993c2::t_b3bfb814ca3c16 1-12
+features/terminal-ui/package-lock.json
+  s_7ae5fca2c993c2::t_7eec4fbcf86849 1-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7e90172e15e28d0f2b9780979028f80ccff2e6bf",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    },
+    "s_baa22e76734483": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2526f-fa26-7ff0-9610-3f103ecc90cf",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

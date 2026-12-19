@@ -1,0 +1,47 @@
+modules/home/programs/llm/runtime/agents/launch.nu
+  s_7ae5fca2c993c2::t_a98945b9988570 105
+  s_7ae5fca2c993c2::t_6c0105bbe26e2b 11-12,15,93-104,106-109,117-120
+pkgs/task-board/center.go
+  s_7ae5fca2c993c2::t_a98945b9988570 214
+  s_7ae5fca2c993c2::t_50f9d42a771a6e 71,440-441,634,735-766,775-783
+features/wezterm/home.nix
+  s_7ae5fca2c993c2::t_6c0105bbe26e2b 217
+pkgs/task-board/center_data.go
+  s_7ae5fca2c993c2::t_50f9d42a771a6e 49-53
+pkgs/task-board/center_test.go
+  s_7ae5fca2c993c2::t_987da87c99bc14 190-217
+features/nushell/externs/agents.nu
+  s_7ae5fca2c993c2::t_6c0105bbe26e2b 12,49-54
+  s_7ae5fca2c993c2::t_e02b9f931a506a 55
+checks/agents/agents.nu
+  s_7ae5fca2c993c2::t_6c0105bbe26e2b 40,159-161
+features/wezterm/devbox/default.nix
+  s_7ae5fca2c993c2::t_9f407b507248e8 21-29
+pkgs/task-board/center_view.go
+  s_7ae5fca2c993c2::t_50f9d42a771a6e 388-389
+features/wezterm/devbox/provider.nu
+  s_7ae5fca2c993c2::t_9f407b507248e8 31,36,40-58,66,68,70,73
+checks/workflows/devbox-picker.nu
+  s_7ae5fca2c993c2::t_a98945b9988570 38-44,48-49
+README.md
+  s_7ae5fca2c993c2::t_987da87c99bc14 108-113,127-130,174-178
+  s_7ae5fca2c993c2::t_37e73fce0f601c 179
+features/taskwarrior/home.nix
+  s_7ae5fca2c993c2::t_9f407b507248e8 3,109-111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8a82569c7050b94356f7819be58d120e0a0aa31c",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

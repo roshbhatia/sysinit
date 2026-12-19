@@ -1,0 +1,77 @@
+pkgs/agents-threads/threads_test.go
+  s_58a95a8abf8598::t_63fd269a996618 1-144
+modules/home/programs/llm/runtime/agents/launch.nu
+  s_58a95a8abf8598::t_1c265ec667f827 12,91,106,125-126,128-135,334
+features/taskwarrior/home.nix
+  s_58a95a8abf8598::t_1c265ec667f827 135
+modules/home/programs/llm/default.nix
+  s_58a95a8abf8598::t_1c265ec667f827 213
+features/nushell/externs/agents.nu
+  s_58a95a8abf8598::t_63fd269a996618 175-180
+  s_58a95a8abf8598::t_1c265ec667f827 49-51,56-68,158-174
+features/wezterm/ty.nu
+  s_58a95a8abf8598::t_1c265ec667f827 776-777,784
+checks/shell/atuin.py
+  s_58a95a8abf8598::t_1c265ec667f827 221
+checks/agents/agents.nu
+  s_58a95a8abf8598::t_1c265ec667f827 47,198
+checks/shell/atuin.nix
+  s_58a95a8abf8598::t_1c265ec667f827 49,71
+modules/home/programs/llm/skills/taskwarrior/SKILL.md
+  s_58a95a8abf8598::t_1c265ec667f827 60
+checks/workflows/tq.nix
+  s_58a95a8abf8598::t_63fd269a996618 39
+README.md
+  s_58a95a8abf8598::t_1c265ec667f827 146-149
+  s_58a95a8abf8598::t_63fd269a996618 150
+pkgs/agents-threads/threads.go
+  s_58a95a8abf8598::t_63fd269a996618 1,21-22,50-51,230
+pkgs/AGENTS.md
+  s_58a95a8abf8598::t_63fd269a996618 14,17,69
+features/nushell/tasks.nu
+  s_58a95a8abf8598::t_1c265ec667f827 10
+checks/fixtures/nushell-extern-cases.nuon
+  s_58a95a8abf8598::t_63fd269a996618 27,29-30
+  s_58a95a8abf8598::t_1c265ec667f827 28
+flake/packages.nix
+  s_58a95a8abf8598::t_1c265ec667f827 21
+modules/home/programs/llm/runtime/agents/default.nix
+  s_58a95a8abf8598::t_63fd269a996618 6-12
+  s_58a95a8abf8598::t_1c265ec667f827 2-5,13-14,21-22
+checks/shell/nushell-externs.nu
+  s_58a95a8abf8598::t_1c265ec667f827 113
+  s_58a95a8abf8598::t_63fd269a996618 59,134,185,187-189,196
+overlays/sysinit-gotools.nix
+  s_58a95a8abf8598::t_63fd269a996618 91-106,108
+  s_58a95a8abf8598::t_1c265ec667f827 86-89
+checks/agents/skill-routing-cases.json
+  s_58a95a8abf8598::t_db5870bed6cec3 19
+checks/shell/nushell-completions.nix
+  s_58a95a8abf8598::t_b7a195f7e355cf 44
+checks/workflows/tq.nu
+  s_58a95a8abf8598::t_b15d56565a4a9e 39
+flake.lock
+  s_58a95a8abf8598::t_64500f047b6cd1 1766-1767,1770,1776
+flake.nix
+  s_58a95a8abf8598::t_b224cfaee06fd1 139
+flake/cache.nix
+  s_58a95a8abf8598::t_c0e68737241ac7 30
+modules/home/programs/llm/skills/local-workflows/SKILL.md
+  s_58a95a8abf8598::t_a2a319d2036182 3,30,34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "51ed89ae1f331ccaab55331e00202cf7520a9b65",
+  "prompts": {},
+  "sessions": {
+    "s_58a95a8abf8598": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28039-1ab6-7880-bdd0-4286aa3cea2f",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

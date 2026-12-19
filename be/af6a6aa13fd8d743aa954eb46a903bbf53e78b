@@ -1,0 +1,50 @@
+features/review/pr-review-pane.nu
+  s_7ae5fca2c993c2::t_3e67d1dd534132 1-2,6-22,24-52
+features/review/README.md
+  s_7ae5fca2c993c2::t_9fbed976113eda 51-53,58-61,68-70,72-83
+features/terminal-ui/view.mjs
+  s_7ae5fca2c993c2::t_3e67d1dd534132 218,231-232
+checks/workflows/default.nix
+  s_7ae5fca2c993c2::t_9fbed976113eda 83
+features/review/pr-review-pane.nix
+  s_7ae5fca2c993c2::t_3e67d1dd534132 1-36
+features/review/pr-visual.nu
+  s_7ae5fca2c993c2::t_902ea825b485e5 7-8,12-35,38-62,68-71,95
+features/review/default.nix
+  s_7ae5fca2c993c2::t_3e67d1dd534132 13
+features/review/pr-review.nix
+  s_7ae5fca2c993c2::t_3e67d1dd534132 13,42-44
+overlays/sysinit-gotools.nix
+  s_7ae5fca2c993c2::t_3e67d1dd534132 210
+modules/home/programs/llm/skills/pr-walkthrough/SKILL.md
+  s_7ae5fca2c993c2::t_9fbed976113eda 41-48
+features/review/pr-review.nu
+  s_7ae5fca2c993c2::t_3e67d1dd534132 185-186,192-195,197,222,272-273,277-280
+  s_7ae5fca2c993c2::t_902ea825b485e5 2,244
+features/review/home.nix
+  s_7ae5fca2c993c2::t_3e67d1dd534132 8
+modules/home/programs/llm/skills/pr-walkthrough/references/projections.md
+  s_7ae5fca2c993c2::t_9fbed976113eda 3-5,7-13,15-19,21-27,29-32
+features/review/shortcuts.json
+  s_7ae5fca2c993c2::t_3e67d1dd534132 6
+checks/workflows/ty-shortcuts.nu
+  s_7ae5fca2c993c2::t_3e67d1dd534132 27,44
+checks/workflows/pr-review.nu
+  s_7ae5fca2c993c2::t_6747d6fe9cb994 3-13,106,121,131,136-154,162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "beaf6a6aa13fd8d743aa954eb46a903bbf53e78b",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

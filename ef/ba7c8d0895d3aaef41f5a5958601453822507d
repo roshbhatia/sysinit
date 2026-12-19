@@ -1,0 +1,23 @@
+modules/home/programs/llm/runtime/agents/inspect.nu
+  s_58a95a8abf8598::t_e1fd5d67faed50 132
+pkgs/task-board/center_host.go
+  s_58a95a8abf8598::t_c20db689974718 25
+pkgs/task-board/data.go
+  s_58a95a8abf8598::t_f227644e17cc62 252-260,262-266,278-280
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "efba7c8d0895d3aaef41f5a5958601453822507d",
+  "prompts": {},
+  "sessions": {
+    "s_58a95a8abf8598": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28039-1ab6-7880-bdd0-4286aa3cea2f",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

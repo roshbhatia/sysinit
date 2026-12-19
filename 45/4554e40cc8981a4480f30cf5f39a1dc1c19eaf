@@ -1,0 +1,27 @@
+modules/home/programs/llm/skills/local-workflows/references/verify-session.ts
+  s_58a95a8abf8598::t_a3ffea930fd381 4-59
+README.md
+  s_58a95a8abf8598::t_5060a7eb016d3f 153-154
+modules/home/programs/llm/skills/local-workflows/SKILL.md
+  s_58a95a8abf8598::t_6b0862baed2c45 28-31
+modules/home/programs/llm/skills/local-workflows/references/orc-scaffold.md
+  s_58a95a8abf8598::t_d04d2c93324d52 1-53
+modules/home/programs/llm/skills/local-workflows/references/verify-session.md
+  s_58a95a8abf8598::t_93fb46ec0ffd1c 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "454554e40cc8981a4480f30cf5f39a1dc1c19eaf",
+  "prompts": {},
+  "sessions": {
+    "s_58a95a8abf8598": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28039-1ab6-7880-bdd0-4286aa3cea2f",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

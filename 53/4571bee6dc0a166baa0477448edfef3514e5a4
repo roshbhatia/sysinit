@@ -1,0 +1,23 @@
+features/review/pr-review.nu
+  s_7ae5fca2c993c2::t_db19bf28fe1e86 158
+features/review/README.md
+  s_7ae5fca2c993c2::t_bf101af38ed31e 72,78
+features/review/pr-review.nix
+  s_7ae5fca2c993c2::t_37bb4e6c6fb077 15,41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "534571bee6dc0a166baa0477448edfef3514e5a4",
+  "prompts": {},
+  "sessions": {
+    "s_7ae5fca2c993c2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25b9f-330b-7f30-ba29-50a5cf6b36fe",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
