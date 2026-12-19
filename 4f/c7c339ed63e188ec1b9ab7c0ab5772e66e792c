@@ -1,5 +1,5 @@
 modules/home/programs/llm/harnesses/goose.nix
-  s_0d0aab2c3e0d0c::t_4e1e3de4cf1c7a 106
+  s_8d4cf48aaae9cb::t_ada9afa92430c8 106
 ---
 {
   "schema_version": "authorship/3.0.0",
@@ -7,10 +7,10 @@ modules/home/programs/llm/harnesses/goose.nix
   "base_commit_sha": "4fc7c339ed63e188ec1b9ab7c0ab5772e66e792c",
   "prompts": {},
   "sessions": {
-    "s_0d0aab2c3e0d0c": {
+    "s_8d4cf48aaae9cb": {
       "agent_id": {
         "tool": "claude",
-        "id": "a4c1d201-1819-4159-96ba-1894cc8424d4",
+        "id": "e8526765-740c-4c3c-8012-1a8ab58f3530",
         "model": "unknown"
       },
       "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
