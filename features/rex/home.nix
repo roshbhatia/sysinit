@@ -63,8 +63,11 @@ in
   # On macOS the Rex app runs the server.
   services.rex.enable = pkgs.stdenv.hostPlatform.isLinux && (rexValues.server or false);
 
-  # Window transparency has no client action yet; Rex reads these at launch.
-  targets.darwin.defaults."com.superlogical.rex" = lib.mkIf themeConfig.transparency.enable {
+  # These settings have no client action yet; Rex reads them at launch.
+  targets.darwin.defaults."com.superlogical.rex" = {
+    "Workspace.listSearchVimMotions" = true;
+  }
+  // lib.optionalAttrs themeConfig.transparency.enable {
     "Workspace.experiments.isAdvancedAppearanceEnabled" = true;
     "Workspace.usesAdvancedCustomization" = true;
     # Rex's scale is steeper than WezTerm's opacity: 0.9 there looks like 45 here.
