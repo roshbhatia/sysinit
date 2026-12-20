@@ -1,0 +1,34 @@
+hosts/urth/disko.nix
+  s_8d4cf48aaae9cb::t_8e584b0e15aa09 1-37
+flake.nix
+  s_8d4cf48aaae9cb::t_bc3057b6ecbca4 19-22
+  s_8d4cf48aaae9cb::t_3b31f02612aa25 15-18
+hosts/urth/hardware.nix
+  s_8d4cf48aaae9cb::t_120244eaea090c 1
+  s_8d4cf48aaae9cb::t_666b88d919385f 4-9,16,28-29
+flake/default.nix
+  s_8d4cf48aaae9cb::t_ad29daa9a44e98 156-165
+flake/installer/install.nu
+  s_8d4cf48aaae9cb::t_8020e75d79779b 1-2,8,31
+  s_8d4cf48aaae9cb::t_e9f657aa3281d1 3-7,9-30
+flake/installer/default.nix
+  s_8d4cf48aaae9cb::t_39db7865f97729 1-55
+flake.lock
+  s_8d4cf48aaae9cb::t_0487572aeaef38 381-400,1047-1066,1491,1506
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "66e00baa14808c98020158caca17ea247cf88b70",
+  "prompts": {},
+  "sessions": {
+    "s_8d4cf48aaae9cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e8526765-740c-4c3c-8012-1a8ab58f3530",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
