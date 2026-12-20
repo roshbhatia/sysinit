@@ -128,7 +128,14 @@ in
     nushell = {
       plugins = [ pkgs.nu-plugin-nuvim ];
 
-      extraEnv = "# Environment values are generated in config.nu.\n";
+      # A program started by launchd without the user PATH, such as the Rex
+      # server after a login, gives the shell only the system directories.
+      # mise captures PATH when env.nu runs, so the managed directories must
+      # be on it before then; config.nu adds them too late.
+      extraEnv = lib.mkOrder 400 ''
+        use std/util "path add"
+        ${nushellLib.pathAdd pathsList}
+      '';
 
       # An alias shadows the extern of the same name, so drop `name = env name` no-ops.
       shellAliases = lib.mkForce (
