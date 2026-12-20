@@ -1,0 +1,21 @@
+hosts/urth/hardware.nix
+  s_68d66ae9c48b43::t_4bf43c5cc14a91 14
+hosts/urth/disko.nix
+  s_68d66ae9c48b43::t_cfd853185a8633 2-34,37-45,52,54-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "22511173a6b17b3ee574dde6f138bbc4b42522ef",
+  "prompts": {},
+  "sessions": {
+    "s_68d66ae9c48b43": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "de9a42f9-fc80-432b-9ccb-e25fde382c3f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
