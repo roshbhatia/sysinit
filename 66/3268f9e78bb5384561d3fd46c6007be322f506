@@ -1,0 +1,25 @@
+checks/editor/diff-pane.nu
+  s_10d65cf4c3be8c::t_d060660f8bd283 102,117
+checks/editor/editor-workbench.lua
+  s_10d65cf4c3be8c::t_67cbb28d3b7915 32-33,36,39
+features/review/open.nu
+  s_10d65cf4c3be8c::t_8ec97bf80575a7 197,212,556
+flake.lock
+  s_10d65cf4c3be8c::t_517dfb871248de 1612-1613,1616
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "663268f9e78bb5384561d3fd46c6007be322f506",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
