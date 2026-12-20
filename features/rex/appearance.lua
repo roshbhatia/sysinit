@@ -1,0 +1,18 @@
+-- Rex keeps appearance in each client's settings, so the Nix-owned values are
+-- applied through client actions instead of rex.set.
+rex.action({
+  name = "sysinit_apply_appearance",
+  title = "Apply sysinit Theme and Font",
+  run = function()
+    rex.client.queue("client.theme.import", { path = sysinit.theme })
+    rex.client.queue("client.setting.terminal.typography.font", { value = sysinit.font })
+    rex.client.queue("client.setting.terminal.typography.size", { value = sysinit.fontSize })
+    rex.client.queue(
+      "client.setting.terminal.advanced_fonts.fallback_fonts",
+      { value = sysinit.fallbackFonts }
+    )
+    rex.client.queue("client.setting.terminal.advanced_fonts.ligatures", { value = true })
+    rex.client.queue("client.setting.terminal.shell.command", { value = sysinit.shell })
+    rex.client.queue("client.setting.interface.appearance.tint", { value = true })
+  end,
+})

@@ -21,6 +21,7 @@
   ./obsidian
   ./queue
   ./remote-build.nix
+  ./rex
   ./review
   ./screen-sharing
   ./seshy

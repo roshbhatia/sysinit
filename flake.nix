@@ -151,6 +151,10 @@
       url = "github:roshbhatia/agent-notes";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Keep the fork's dependency lock so consumers match its CI cache paths.
     wezterm-fork.url = "github:roshbhatia/wezterm/54ab53bb42a9a40f7e656d74d8a734df823a6dd4?dir=nix";
     sysinit-wezterm = {

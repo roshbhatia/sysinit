@@ -1,0 +1,76 @@
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  values ? { },
+  ...
+}:
+
+let
+  themeLib = import ../theme/colors.nix { inherit lib; };
+  palette = import ../theme/terminal-palette.nix (themeLib.colorsOf config);
+  themeConfig = config.sysinit.theme;
+  rexValues = values.rex or { };
+
+  # Rex imports Ghostty theme files; the palette stays owned by the theme module.
+  ghosttyTheme = pkgs.writeText "sysinit-rex-theme" (
+    lib.concatLines (
+      lib.imap0 (index: color: "palette = ${toString index}=${color}") (palette.ansi ++ palette.brights)
+      ++ [
+        "background = ${palette.background}"
+        "foreground = ${palette.foreground}"
+        "cursor-color = ${palette.cursor_bg}"
+        "cursor-text = ${palette.cursor_fg}"
+        "selection-background = ${palette.selection_bg}"
+        "selection-foreground = ${palette.selection_fg}"
+      ]
+    )
+  );
+
+  settings = {
+    theme = "${config.xdg.configHome}/rex/themes/sysinit";
+    font = themeConfig.font.monospace;
+    fallbackFonts = themeConfig.font.symbols;
+    fontSize = 11;
+    shell = lib.escapeShellArgs (import ../../modules/shared/terminal-shell.nix config);
+    hosts = map (host: {
+      label = host;
+      endpoint = "ssh://${host}";
+    }) (rexValues.hosts or [ ]);
+  };
+
+  rex = lib.getExe' config.programs.rex.package "rex";
+in
+{
+  imports = [ inputs.rex.homeManagerModules.default ];
+
+  programs.rex = {
+    enable = true;
+    config = ''
+      sysinit = rex.json.decode([==[${builtins.toJSON settings}]==])
+      require("keys")
+      require("appearance")
+      for _, host in ipairs(sysinit.hosts) do
+        rex.host(host)
+      end
+    '';
+  };
+
+  # On macOS the Rex app runs the server.
+  services.rex.enable = pkgs.stdenv.hostPlatform.isLinux && (rexValues.server or false);
+
+  xdg.configFile = {
+    "rex/keys.lua".source = ./keys.lua;
+    "rex/appearance.lua".source = ./appearance.lua;
+    "rex/themes/sysinit".source = ghosttyTheme;
+  };
+
+  # The server reads init.lua only on reload, and appearance settings live in
+  # each client, so both are applied when a server and client are running.
+  home.activation.rexReload = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if ${rex} --autostart=false config reload > /dev/null 2>&1; then
+      ${rex} --autostart=false do sysinit_apply_appearance > /dev/null 2>&1 || true
+    fi
+  '';
+}

@@ -47,6 +47,7 @@ in
     desktop = true;
     inherit username hardware;
     values = {
+      rex.server = true;
       wezterm.remoteMux = true;
       git = git // {
         ssh = {

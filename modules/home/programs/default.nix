@@ -71,6 +71,7 @@ in
         features.fastfetch
         features.hex
         features.mail
+        features.rex
         features.wezterm
       ];
     }
