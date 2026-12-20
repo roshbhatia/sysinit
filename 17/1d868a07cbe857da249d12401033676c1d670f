@@ -1,0 +1,21 @@
+checks/agents/harness-settings.nix
+  s_10d65cf4c3be8c::t_721a69fcfe42ca 39
+modules/home/programs/llm/AGENTS.md
+  s_10d65cf4c3be8c::t_18e10827f66216 17-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "171d868a07cbe857da249d12401033676c1d670f",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
