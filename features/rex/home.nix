@@ -29,6 +29,7 @@ let
   );
 
   settings = {
+    inherit rex;
     theme = "${config.xdg.configHome}/rex/themes/sysinit";
     font = themeConfig.font.monospace;
     # Rex matches family names exactly; the plain family falls through to an

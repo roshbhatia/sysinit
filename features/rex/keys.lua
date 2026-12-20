@@ -46,23 +46,34 @@ local function owns(names)
   return false
 end
 
--- Returning false sends the key to the focused terminal.
+-- A key handler cannot queue a client action, and a client.perform call from
+-- one waits on the client that is waiting for the handler. The handler starts
+-- a detached `rex do` instead, which the client answers once the key returns.
+local function perform(action, args)
+  local argv = { sysinit.rex, "do", action }
+  if args then
+    argv[#argv + 1] = "--args"
+    argv[#argv + 1] = rex.json.encode(args)
+  end
+  local _, err = rex.exec.start(argv, { detach = true })
+  if err then
+    rex.log("warn", action .. ": " .. tostring(err))
+  end
+end
+
+-- A cmd chord always reaches Rex. A ctrl chord goes to the focused terminal
+-- while shortcuts are locked or a listed program is in the foreground;
+-- returning false from the handler sends it there.
 local function smart(key, action, args, passthrough)
-  rex.bind(key, function(ctx)
+  if not key:find("ctrl+", 1, true) or key:find("cmd+", 1, true) then
+    rex.bind(key, action, args)
+    return
+  end
+  rex.bind(key, function()
     if locked or (passthrough and owns(passthrough)) then
       return false
     end
-    local _, err = rex.call("client.perform", {
-      action = action,
-      args = args,
-      client_id = ctx.client_id,
-      session_id = ctx.session_id,
-      block_id = ctx.block_id,
-      origin = "key",
-    })
-    if err then
-      rex.log("warn", key .. ": " .. tostring(err))
-    end
+    perform(action, args)
     return true
   end)
 end
@@ -110,9 +121,9 @@ rex.action({
   end,
 })
 
-both("w", "pane.close")
-smart("ctrl+shift+w", "pane.close")
-smart("cmd+shift+w", "pane.close")
+both("w", "client.close")
+smart("ctrl+shift+w", "client.close")
+smart("cmd+shift+w", "client.close")
 
 -- Tabs
 smart("ctrl+tab", "client.tab.next", nil, { "opencode" })
@@ -184,7 +195,7 @@ rex.action({
     local file = assert(io.open(path, "w"))
     file:write(screen.content or "")
     file:close()
-    rex.exec({ "rex", "run", "--", os.getenv("EDITOR") or "nvim", path })
+    rex.exec({ sysinit.rex, "run", "--", os.getenv("EDITOR") or "nvim", path })
   end,
 })
 rex.bind("cmd+e", "sysinit_edit_scrollback")
