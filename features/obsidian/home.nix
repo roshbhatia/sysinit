@@ -8,16 +8,68 @@
 let
   interfaceFont = config.sysinit.theme.font.monospace;
 
-  vimrcSupport = {
-    "main.js" = pkgs.fetchurl {
-      url = "https://github.com/esm7/obsidian-vimrc-support/releases/download/0.10.2/main.js";
-      hash = "sha256-aGNzThnu8lBeBUJQyoIbxTL21iceb1AXKx6KBHNObOI=";
+  # manifestId lets Home Manager name the plugin directory without reading the manifest at eval time.
+  releasePlugin =
+    {
+      id,
+      repo,
+      version,
+      hashes,
+    }:
+    pkgs.linkFarm "obsidian-plugin-${id}-${version}" (
+      lib.mapAttrsToList (name: hash: {
+        inherit name;
+        path = pkgs.fetchurl {
+          url = "https://github.com/${repo}/releases/download/${version}/${name}";
+          inherit hash;
+        };
+      }) hashes
+    )
+    // {
+      manifestId = id;
     };
-    "manifest.json" = pkgs.fetchurl {
-      url = "https://github.com/esm7/obsidian-vimrc-support/releases/download/0.10.2/manifest.json";
-      hash = "sha256-st5aS+ORuI69konjgVYtFJGlh5ef0Iu9pqf/Ub4n0FY=";
-    };
-  };
+
+  communityPlugins = map releasePlugin [
+    {
+      id = "obsidian-git";
+      repo = "Vinzent03/obsidian-git";
+      version = "2.45.0";
+      hashes = {
+        "main.js" = "sha256-UlTrAOA0C8UQQOw12QvbtWsKg40y0Qe9JZyp1qic79c=";
+        "manifest.json" = "sha256-eyrRjL134Ze5g+ZDodhQUu2DHmciWYBaZdZG81dI4uM=";
+        "styles.css" = "sha256-+6XViRWwNPmhZmLHXr6o7h3xuh1EQa8LAimB1ZgnuzY=";
+      };
+    }
+    {
+      id = "obsidian-importer";
+      repo = "obsidianmd/obsidian-importer";
+      version = "3.2.0";
+      hashes = {
+        "main.js" = "sha256-w6oCfuTOFDGtGm/GmYZeXnb0kxGlvycIjzpaCa6vSlM=";
+        "manifest.json" = "sha256-SDytM9pWr8dBoTLpoc4CTnRyQMY9SItoIaKoINSb23Y=";
+        "styles.css" = "sha256-13Q5W51OgfKDdEltCjJ6Z6br5HrjBbRarxqxAvRqqd0=";
+      };
+    }
+    {
+      id = "table-editor-obsidian";
+      repo = "tgrosinger/advanced-tables-obsidian";
+      version = "0.23.2";
+      hashes = {
+        "main.js" = "sha256-z13U3b3evvaMyZzZOog+M4lcfxI9BLxdEQbqbjOLp5E=";
+        "manifest.json" = "sha256-aYtPd0ReB9iH8zRQ6vUzoo4Jm3tIP2QvqIM2L/vY/+k=";
+        "styles.css" = "sha256-I/ow128Rf9PRYkxMLm3e2r+AmSOZawU0iV+CVOpqOfc=";
+      };
+    }
+    {
+      id = "obsidian-vimrc-support";
+      repo = "esm7/obsidian-vimrc-support";
+      version = "0.10.2";
+      hashes = {
+        "main.js" = "sha256-aGNzThnu8lBeBUJQyoIbxTL21iceb1AXKx6KBHNObOI=";
+        "manifest.json" = "sha256-st5aS+ORuI69konjgVYtFJGlh5ef0Iu9pqf/Ub4n0FY=";
+      };
+    }
+  ];
 
   nicerCheckboxes =
     builtins.replaceStrings
@@ -36,13 +88,6 @@ let
     "image-cards".source = ./snippets/image-cards.css;
     "readable-layout".source = ./snippets/readable-layout.css;
   };
-
-  communityPlugins = [
-    "obsidian-git"
-    "obsidian-importer"
-    "table-editor-obsidian"
-    "obsidian-vimrc-support"
-  ];
 in
 {
   # extraFiles targets resolve under <vault>/.obsidian; vimrc-support reads the vault root.
@@ -72,18 +117,7 @@ in
             config.programs.obsidian.defaultSettings.cssSnippets
             ++ lib.mapAttrsToList (name: value: { inherit name; } // value) snippets;
 
-          extraFiles = {
-            "community-plugins.json" = {
-              source = pkgs.sysinit.writeJSON "programs-obsidian.json" communityPlugins;
-            };
-
-            "plugins/obsidian-vimrc-support/main.js" = {
-              source = vimrcSupport."main.js";
-            };
-            "plugins/obsidian-vimrc-support/manifest.json" = {
-              source = vimrcSupport."manifest.json";
-            };
-          };
+          inherit communityPlugins;
         };
       };
     };
