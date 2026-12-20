@@ -1,0 +1,37 @@
+features/module-exports.nix
+  s_10d65cf4c3be8c::t_2267b9a04d0854 24
+features/rex/appearance.lua
+  s_10d65cf4c3be8c::t_48769d00669715 1-18
+features/rex/default.nix
+  s_10d65cf4c3be8c::t_6745d796d387f4 1-3
+features/rex/home.nix
+  s_10d65cf4c3be8c::t_98ef41d1119d6b 1-76
+features/rex/keys.lua
+  s_10d65cf4c3be8c::t_250f9513790217 1-180
+flake.lock
+  s_10d65cf4c3be8c::t_22c4002a232423 1479-1495,1531
+flake.nix
+  s_10d65cf4c3be8c::t_4f32a103216ce8 154-157
+hosts/lv426/default.nix
+  s_10d65cf4c3be8c::t_11249780a7696e 34-37
+hosts/personal.nix
+  s_10d65cf4c3be8c::t_899bae28588aed 50
+modules/home/programs/default.nix
+  s_10d65cf4c3be8c::t_94f3c2bd8cfad7 74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8c8e7a2fb77737945f1ef2c72117efaff9f6f561",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
