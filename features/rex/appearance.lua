@@ -15,5 +15,9 @@ rex.action({
     rex.client.queue("client.setting.terminal.shell.command", { value = sysinit.shell })
     rex.client.queue("client.setting.interface.appearance.tint", { value = true })
     rex.client.queue("client.setting.interface.toolbar.layout", { value = "left" })
+    rex.client.queue("client.setting.interface.active_panes.active_border", { value = true })
+    -- Go to Anything, the pane picker, is unavailable without the quick switcher.
+    rex.client.queue("client.setting.developer.mode.enabled", { value = true })
+    rex.client.queue("client.setting.developer.experimental.new_quick_switcher", { value = true })
   end,
 })
