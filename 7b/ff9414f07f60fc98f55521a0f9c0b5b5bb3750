@@ -1,0 +1,19 @@
+flake.lock
+  s_3589c136bca124::t_767ed2b9fcfe11 1785-1786,1789
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7bff9414f07f60fc98f55521a0f9c0b5b5bb3750",
+  "prompts": {},
+  "sessions": {
+    "s_3589c136bca124": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bfc88730-377c-4d3c-b292-fd97eeb5b42e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
