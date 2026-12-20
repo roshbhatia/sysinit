@@ -11,6 +11,7 @@
     kernelPackages = pkgs.linuxPackages_latest;
     initrd.availableKernelModules = [
       "nvme"
+      "ahci"
       "xhci_pci"
       "usb_storage"
       "usbhid"
