@@ -161,11 +161,6 @@ in
             hooks = [
               {
                 type = "command";
-                command = "${profileBin}/agent-state claude working submit";
-                async = true;
-              }
-              {
-                type = "command";
                 command = gateHook "UserPromptSubmit";
               }
               {
@@ -201,16 +196,6 @@ in
               {
                 type = "command";
                 command = "${lib.getExe slackGuardScript}";
-              }
-            ];
-          }
-          {
-            matcher = "";
-            hooks = [
-              {
-                type = "command";
-                command = "${profileBin}/agent-state claude working tool";
-                async = true;
               }
             ];
           }
@@ -280,11 +265,6 @@ in
                 command = worklogHook;
                 async = true;
               }
-              {
-                type = "command";
-                command = "${profileBin}/agent-state claude exit";
-                async = true;
-              }
             ];
           }
         ];
@@ -308,16 +288,6 @@ in
 
                 type = "command";
                 command = gateHook "Stop";
-              }
-              {
-                type = "command";
-                command = "${profileBin}/agent-notify claude done ${profileBin}/agent-focus";
-                async = true;
-              }
-              {
-                type = "command";
-                command = "${profileBin}/agent-state claude done \"your move\"";
-                async = true;
               }
               {
                 type = "command";

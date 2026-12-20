@@ -36,7 +36,7 @@ let
     &&
       builtins.length (
         lib.concatMap (group: group.hooks) (lib.concatLists (builtins.attrValues document.hooks))
-      ) == 10
+      ) == 7
     # Rex's session hook lives in ~/.codex/hooks.json, where `rex skill status` reads it.
     && !(document.hooks ? SessionStart)
     && user.home.file ? ".codex/hooks.json"

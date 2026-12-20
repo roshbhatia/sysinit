@@ -48,7 +48,6 @@ in
     UserPromptSubmit = [
       {
         hooks = [
-          (commandHook "${profileBin}/agent-state codex working submit")
           (commandHook "${profileBin}/gate-hook-codex-userpromptsubmit")
           reviewHook
         ];
@@ -57,8 +56,6 @@ in
     Stop = [
       {
         hooks = [
-          (commandHook "${profileBin}/agent-notify codex done ${profileBin}/agent-focus")
-          (commandHook "${profileBin}/agent-state codex done \"your move\"")
           reviewHook
         ];
       }
