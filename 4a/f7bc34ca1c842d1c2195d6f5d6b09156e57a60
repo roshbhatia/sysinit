@@ -1,0 +1,21 @@
+features/rex/home.nix
+  s_10d65cf4c3be8c::t_a7b0260fa5159d 32
+features/rex/keys.lua
+  s_10d65cf4c3be8c::t_8830a290db3b1f 49-66,68-72,76,124-126,198
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4af7bc34ca1c842d1c2195d6f5d6b09156e57a60",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
