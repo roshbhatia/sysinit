@@ -1,7 +1,14 @@
 # Email
 
-Run `email --personal` or `email --work` for the terminal Emacs client.
-Run `email` to restore the sending account and open both inboxes, including read and unread mail.
+| Command | Action |
+| --- | --- |
+| `email [account]` | Open the terminal Emacs client. Without a name, reopen the last account. |
+| `email accounts` | List accounts, their addresses, and sign-in state. |
+| `email auth <account>` | Sign in through the browser and store the OAuth token. |
+| `email sync [account]` | Sync signed-in accounts, or one account. |
+
+Account names come from `~/.config/email/accounts.json`, for example
+`email personal`. The client opens both inboxes, including read and unread mail.
 `gb` or `Space v b` opens both inboxes; `gi` opens the selected account's inbox.
 Nix installs Emacs, Evil, notmuch,
 Lieer, and the mail interface. Account addresses, tokens, mail, and sync state
@@ -88,7 +95,7 @@ Bulk actions affect matching messages, including when a thread also contains
 messages outside the search. Archiving removes `inbox` and preserves read status.
 
 Signed-in accounts sync at startup, after tag changes and every 15 seconds while the
-client runs. `mail-sync` also works outside Emacs. Changes stay local until a
+client runs. Emacs runs `email sync`, which also works from the shell. Changes stay local until a
 successful sync. Sync failures appear in `*mail-sync*`. A busy account does not
 block other accounts. Exit 75 means another sync holds the account lock;
 Autosync retries on the next interval and keeps successful syncs quiet.
@@ -131,7 +138,7 @@ Run `notmuch new`, then initialize each account with Lieer's native commands:
 ```sh
 gmi init --no-auth --path /absolute/path/Mail/personal you@gmail.com
 gmi set --path /absolute/path/Mail/personal --ignore-tags-remote ''
-mail-auth personal
+email auth personal
 ```
 
 Repeat for `work`. Select the matching account in Google's browser picker.

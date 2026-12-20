@@ -27,62 +27,6 @@ let
     "F"
   ]) (name: "#${colors.${name}}");
   accountFile = "${config.xdg.configHome}/email/accounts.json";
-  mailEnv = ''
-    export NOTMUCH_CONFIG=${lib.escapeShellArg "${config.xdg.configHome}/notmuch/default/config"}
-    umask 077
-  '';
-  auth = pkgs.writeShellApplication {
-    name = "mail-auth";
-    runtimeInputs = [
-      pkgs.notmuch
-      pkgs.lieer
-      pkgs.jq
-    ];
-    text = ''
-      ${mailEnv}
-      account="''${1:-personal}"
-      if [[ $# -gt 0 ]]; then shift; fi
-      path=$(jq -er --arg name "$account" '.[] | select(.name == $name) | .path' ${lib.escapeShellArg accountFile})
-      notmuch new
-      exec gmi auth --path "$path" "$@"
-    '';
-  };
-  sync = pkgs.writeShellApplication {
-    name = "mail-sync";
-    runtimeInputs = [
-      pkgs.lieer
-      pkgs.jq
-      pkgs.coreutils
-      pkgs.gnugrep
-    ];
-    text = ''
-      ${mailEnv}
-      paths=$(jq -er '.[].path' ${lib.escapeShellArg accountFile})
-      synced=0
-      status=0
-      output=$(mktemp)
-      trap 'rm -f -- "$output"' EXIT
-      while IFS= read -r path; do
-        if [[ -s "$path/.credentials.gmailieer.json" ]]; then
-          synced=1
-          if gmi sync --path "$path" > "$output" 2>&1; then
-            cat "$output"
-          elif grep -Fxq 'lieer.local.Local.RepositoryException: failed to lock repository (probably in use by another gmi instance)' "$output"; then
-            printf 'Sync already running: %s; changes will sync on the next pass.\n' "$path"
-            if [[ "$status" == 0 ]]; then status=75; fi
-          else
-            cat "$output" >&2
-            status=1
-          fi
-        fi
-      done <<< "$paths"
-      if [[ "$synced" == 0 ]]; then
-        echo 'No account is signed in. Run mail-auth personal or mail-auth work.' >&2
-        exit 1
-      fi
-      exit "$status"
-    '';
-  };
   imagePreview = pkgs.writeShellApplication {
     name = "email-image-preview";
     runtimeInputs = [
@@ -131,7 +75,7 @@ let
               [ (lib.getExe pkgs.firefox) ]
           )
         })
-      sysinit-mail-sync-command ${builtins.toJSON (lib.getExe sync)}
+      sysinit-mail-sync-command (list (getenv "EMAIL_BIN") "sync")
       sysinit-mail-chafa-command ${builtins.toJSON "${pkgs.chafa}/bin/chafa"}
       sysinit-mail-image-command ${builtins.toJSON (lib.getExe imagePreview)}
       sendmail-program ${builtins.toJSON "${pkgs.lieer}/bin/gmi"})
@@ -152,6 +96,8 @@ let
             "@notmuch@"
             "@emacs@"
             "@init@"
+            "@gmi@"
+            "@chmod@"
           ])
           (map builtins.toJSON [
             accountFile
@@ -160,6 +106,8 @@ let
             "${pkgs.notmuch}/bin/notmuch"
             "${config.programs.emacs.finalPackage}/bin/emacs"
             (toString init)
+            "${pkgs.lieer}/bin/gmi"
+            "${pkgs.coreutils}/bin/chmod"
           ])
           (builtins.readFile ./email.nu);
   };
@@ -172,8 +120,6 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [
       client
-      auth
-      sync
       pkgs.notmuch
       pkgs.lieer
       pkgs.libsixel

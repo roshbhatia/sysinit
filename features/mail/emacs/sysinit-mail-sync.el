@@ -24,7 +24,7 @@
     (setq sysinit-mail-sync-pending nil)
     (make-process
      :name "mail-sync" :buffer "*mail-sync*"
-     :command (list sysinit-mail-sync-command) :noquery t
+     :command sysinit-mail-sync-command :noquery t
      :sentinel (lambda (process _event)
                  (when (memq (process-status process) '(exit signal))
                    (pcase (process-exit-status process)

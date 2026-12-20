@@ -8,7 +8,7 @@
                              (base0E . "#ba8baf") (base0F . "#a16946") (base05 . "#d8d8d8") (base04 . "#b8b8b8") (base01 . "#282828")
                              (base02 . "#383838") (base0D . "#7cafc2"))
       sysinit-mail-chafa-command (executable-find "chafa")
-      sysinit-mail-sync-command (executable-find "true"))
+      sysinit-mail-sync-command (list (executable-find "true")))
 (load (getenv "MAIL_CONFIG"))
 ;; Notmuch forces cwd to ~, which is absent in the Nix build sandbox.
 (dolist (pair '((notmuch--make-process . make-process)
