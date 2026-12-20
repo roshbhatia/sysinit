@@ -45,6 +45,9 @@ let
   ];
 in
 {
+  # extraFiles targets resolve under <vault>/.obsidian; vimrc-support reads the vault root.
+  home.file."orgfiles/.obsidian.vimrc".source = ./obsidian.vimrc;
+
   programs.obsidian = {
     enable = true;
 
@@ -70,18 +73,14 @@ in
             ++ lib.mapAttrsToList (name: value: { inherit name; } // value) snippets;
 
           extraFiles = {
-            ".obsidian/community-plugins.json" = {
+            "community-plugins.json" = {
               source = pkgs.sysinit.writeJSON "programs-obsidian.json" communityPlugins;
             };
 
-            ".obsidian.vimrc" = {
-              source = ./obsidian.vimrc;
-            };
-
-            ".obsidian/plugins/obsidian-vimrc-support/main.js" = {
+            "plugins/obsidian-vimrc-support/main.js" = {
               source = vimrcSupport."main.js";
             };
-            ".obsidian/plugins/obsidian-vimrc-support/manifest.json" = {
+            "plugins/obsidian-vimrc-support/manifest.json" = {
               source = vimrcSupport."manifest.json";
             };
           };
