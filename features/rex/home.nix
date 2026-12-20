@@ -31,7 +31,9 @@ let
   settings = {
     theme = "${config.xdg.configHome}/rex/themes/sysinit";
     font = themeConfig.font.monospace;
-    fallbackFonts = themeConfig.font.symbols;
+    # Rex matches family names exactly; the plain family falls through to an
+    # unrelated Nerd Font with older glyph assignments.
+    fallbackFonts = "${themeConfig.font.symbols} Mono";
     fontSize = 11;
     shell = lib.escapeShellArgs (import ../../modules/shared/terminal-shell.nix config);
     hosts = map (host: {
@@ -59,6 +61,17 @@ in
 
   # On macOS the Rex app runs the server.
   services.rex.enable = pkgs.stdenv.hostPlatform.isLinux && (rexValues.server or false);
+
+  # Window transparency has no client action yet; Rex reads these at launch.
+  targets.darwin.defaults."com.superlogical.rex" = lib.mkIf themeConfig.transparency.enable {
+    "Workspace.experiments.isAdvancedAppearanceEnabled" = true;
+    "Workspace.usesAdvancedCustomization" = true;
+    # Rex's scale is steeper than WezTerm's opacity: 0.9 there looks like 45 here.
+    "Workspace.windowTransparencyPercent" = builtins.floor (
+      (1 - themeConfig.transparency.opacity) * 450 + 0.5
+    );
+    "Workspace.windowBlurPercent" = themeConfig.transparency.blur;
+  };
 
   xdg.configFile = {
     "rex/keys.lua".source = ./keys.lua;

@@ -48,11 +48,21 @@ end
 
 -- Returning false sends the key to the focused terminal.
 local function smart(key, action, args, passthrough)
-  rex.bind(key, function()
+  rex.bind(key, function(ctx)
     if locked or (passthrough and owns(passthrough)) then
       return false
     end
-    rex.client.perform({ action = action, args = args })
+    local _, err = rex.call("client.perform", {
+      action = action,
+      args = args,
+      client_id = ctx.client_id,
+      session_id = ctx.session_id,
+      block_id = ctx.block_id,
+      origin = "key",
+    })
+    if err then
+      rex.log("warn", key .. ": " .. tostring(err))
+    end
     return true
   end)
 end

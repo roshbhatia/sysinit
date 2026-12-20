@@ -14,5 +14,6 @@ rex.action({
     rex.client.queue("client.setting.terminal.advanced_fonts.ligatures", { value = true })
     rex.client.queue("client.setting.terminal.shell.command", { value = sysinit.shell })
     rex.client.queue("client.setting.interface.appearance.tint", { value = true })
+    rex.client.queue("client.setting.interface.toolbar.layout", { value = "left" })
   end,
 })
