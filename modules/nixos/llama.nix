@@ -71,11 +71,25 @@ in
 
       systemd.services.llama-cpp = {
         wants = [ "network-online.target" ];
-        after = [ "network-online.target" ];
-        serviceConfig.SupplementaryGroups = [
-          "video"
-          "render"
+        after = [
+          "network-online.target"
+          "tailscaled.service"
         ];
+        # Mesa writes its shader cache under XDG_CACHE_HOME; the service's home is read-only.
+        environment.XDG_CACHE_HOME = "/var/cache/llama-cpp";
+        serviceConfig = {
+          # llama-server skips an unreachable --rpc peer and loads the whole model locally,
+          # so wait for every peer before starting.
+          ExecStartPre = map (
+            peer:
+            "${pkgs.bash}/bin/bash -c 'for _ in $$(seq 60); do ${pkgs.netcat}/bin/nc -z ${peer} ${toString rpcPort} && exit 0; sleep 2; done; exit 1'"
+          ) cfg.rpcPeers;
+          TimeoutStartSec = 180;
+          SupplementaryGroups = [
+            "video"
+            "render"
+          ];
+        };
       };
     })
   ];
