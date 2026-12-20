@@ -38,9 +38,9 @@ the view you selected. `Space f c` does the same. Escape cancels a picker;
 Ctrl-j/Ctrl-k moves through its choices. Empty mail queries reset the search.
 `Ctrl-u`/`Ctrl-d` scroll half a page up/down. Numeric Vim counts remain available.
 
-The standard `base16-theme` package uses the same palette as WezTerm.
+The standard `base16-theme` package uses the same palette as Rex.
 View and tag icons use the terminal's Nerd Font. Emacs leaves its terminal
-background unset so WezTerm controls transparency. Pickers and WhichKey use
+background unset so Rex controls transparency. Pickers and WhichKey use
 resizable bottom windows. Chafa redraws when its preview pane changes size.
 
 ## Bulk actions
@@ -187,8 +187,8 @@ The thread tree keeps the current account and view filter. Hidden messages
 from other views or accounts stay out of the tree. Visual selection and
 read/archive actions also work in the tree.
 
-Chafa displays attached and MIME-inline images in a WezTerm split using its
-image protocol. Press Enter in that split to close it. Outside WezTerm, Chafa
+Chafa displays attached and MIME-inline images in a Rex split using its
+image protocol. Press Enter in that split to close it. Outside Rex, Chafa
 renders colored characters in an Emacs buffer. Preview files are private and
 are removed when the preview closes. Remote HTML images are not downloaded.
 Chafa renders images; it does not render complete HTML emails.
@@ -199,7 +199,7 @@ and links. Sender colors are disabled to preserve the terminal theme. Press
 Glow is a Markdown renderer, so it is not used for HTML email.
 
 `kitty-graphics.el` is pinned in Nix and enables terminal images through SHR.
-Embedded images fit the reading window. WezTerm uses the Kitty backend; Sixel
+Embedded images fit the reading window. Rex uses the Kitty backend; Sixel
 uses libsixel where supported. ImageMagick handles format conversion. The
 Chafa attachment preview remains available through `,i`. Remote HTML images
 remain blocked.

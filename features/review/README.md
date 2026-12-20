@@ -5,7 +5,7 @@ pr-review 123
 pr-review 123 --repo /path/to/checkout
 pr-review /path/to/checkout --tui
 pr-review https://github.com/OWNER/REPO/pull/123 --projection ci
-ty shortcut review pr -- https://github.com/OWNER/REPO/pull/123
+pr-review-pane -- https://github.com/OWNER/REPO/pull/123
 ```
 
 A GitHub.com PR URL works from any directory, including copied links to the
@@ -39,7 +39,7 @@ and save a private context file with the reviewed `head` and a `breakdown`.
 ```
 
 Run `pr-review TARGET --context FILE` or
-`ty shortcut review pr -- TARGET --context FILE`. Use the arrow keys to
+`pr-review-pane -- TARGET --context FILE`. Use the arrow keys to
 switch sections and press Enter to read the full breakdown in the terminal pager. The breakdown can also contain `findings` with the same
 `{title, body}` shape as `steps`. Add a `view` from the
 `terminal-ui catalog` to supply a custom terminal layout. The CLI populates
@@ -68,7 +68,7 @@ Mark changes with `added` or `removed` and provide the changed file. Supply a
 head-side diff line when available. A removed edge can link to its file. A
 supplied `visual.image` PNG and older `visual.branches` contexts also work.
 
-`pr-review TARGET --context FILE` uses the current terminal. WezTerm displays
+`pr-review TARGET --context FILE` uses the current terminal. Rex displays
 the whole graph and redraws it on resize. Press h, j, k, or l to zoom toward the
 left, bottom, top, or right. Keep using those keys or the arrows to pan. Press z
 to toggle between a centered detail and the whole graph, or 0 to fit. In a
@@ -84,7 +84,7 @@ to browse that projection explicitly, or run `pr-review TARGET --projection ci
 --browser`. On macOS this runs Leaf Browser in the terminal. In the CI viewer, **Fit to view** sits between the zoom buttons. Ctrl+Q returns to the review. On graphical Linux
 it uses the desktop browser; a headless host prints the exported file path.
 
-From an agent use `ty shortcut review pr -- TARGET --context FILE` to open a
-dedicated review tab in the originating window. The origin keeps its layout.
+From an agent use `pr-review-pane -- TARGET --context FILE` to open a
+dedicated review tab. The origin keeps its layout.
 For scripts, `--json` prints evidence and `--artifacts` prints paths to the
 graph, terminal spec, text breakdown, and HTML export.

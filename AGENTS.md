@@ -30,7 +30,7 @@ Retained Bash uses `set -euo pipefail` and
 - Harnesses, skills, hooks, MCP, or agent instructions: read
   `modules/home/programs/llm/AGENTS.md` before editing.
 - Nix activation or downstream input pins: load `nix-deploy-host`.
-- Darwin keybindings or WezTerm integration: inspect the owning modules and
+- Darwin keybindings or Rex integration: inspect the owning modules and
   live symbolic hotkeys before editing.
 - Overlay build workarounds: load `nix-audit-cache` before adding or retaining one.
 - Dependency updates: use the owning `hack/update-*` script.

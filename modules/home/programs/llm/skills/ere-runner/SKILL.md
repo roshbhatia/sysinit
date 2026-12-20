@@ -1,6 +1,6 @@
 ---
 name: ere-runner
-description: Choose and use a configured coding-agent runner when work needs an existing remote session, a persistent isolated workspace, or runner-specific tools. Also covers native runner evals and opening sessions with ty.
+description: Choose and use a configured coding-agent runner when work needs an existing remote session, a persistent isolated workspace, or runner-specific tools. Also covers native runner evals and opening sessions in a Rex pane.
 ---
 
 # Ere runners
@@ -48,20 +48,20 @@ Use the existing runner alias or the picker from `ere --host arrakis start`.
 Keep the host selector when continuing a session. The deployment owns the
 backends, workspace, and saved state. Login uses the runner's native prompt.
 
-For a requested visible terminal, load `terminal-wezterm` and use
-`ty shortcut ere arrakis PANE_ADDRESS` to open the runner picker beside that
-pane. For a specific runner or session, use
-`ty pane run PANE_ADDRESS -- ere --host arrakis start codex` or pass the native
-`continue` command. Run status checks and evals directly unless the user asks
+For a requested visible terminal, load `terminal-rex` and use
+`rex run -b BLOCK --split right -- ere --host arrakis start` to open the
+runner picker beside that pane. For a specific runner or session, append the
+runner, as in `ere --host arrakis start codex`, or pass the native `continue`
+command. Run status checks and evals directly unless the user asks
 for a visible pane.
 
 A timeout leaves the session state uncertain. Inspect the tracked session before
 release, and use `ere --host arrakis plan` before a requested deployment change.
-For a normal remote shell or a WezTerm mux attach, use `workflow-route-local`.
+For a normal remote shell or a remote Rex session, use `workflow-route-local`.
 
 ## Namespace Devbox
 
-Use `ere devbox list` to inspect boxes and `ere devbox list BOX` to inspect the sessions on a running box. In WezTerm, open **Namespace: browse terminals**. The picker reads recent targets locally and queries the Namespace inventory. With nsc available, it shows which boxes are running or stopped. **Browse Namespace terminals** opens the provider's interactive picker.
+Use `ere devbox list` to inspect boxes and `ere devbox list BOX` to inspect the sessions on a running box.
 
 - Attach to an existing terminal with `ere devbox attach BOX SESSION`. An explicit selection records the box and session for later use.
 - Resume a saved conversation on its owning box with `ere devbox resume BOX codex THREAD` or `ere devbox resume BOX claude THREAD`. Ere reattaches to the running tmux session. After a VM stop, Resume starts the exact thread again from disk. Both the harness and the saved thread must exist on that box.

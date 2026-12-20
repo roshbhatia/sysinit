@@ -44,13 +44,13 @@ line carries real work. A schema v2 line:
   "repos": [
     {
       "name": "sysinit",
-      "branch": "dev/rshnbhatia/wezterm-tabs/sysinit",
+      "branch": "dev/rshnbhatia/rex-tabs/sysinit",
       "head": "a0a29123",
       "base": "main",
-      "url": "https://github.com/roshbhatia/sysinit/tree/dev/rshnbhatia/wezterm-tabs/sysinit",
+      "url": "https://github.com/roshbhatia/sysinit/tree/dev/rshnbhatia/rex-tabs/sysinit",
       "commits_ahead": 7,
-      "commits": [{ "sha": "a0a2912", "subject": "feat: slugify wezterm tab titles" }],
-      "files": [{ "status": "M", "path": "modules/home/programs/wezterm/lua/sysinit/pkg/ui.lua" }],
+      "commits": [{ "sha": "a0a2912", "subject": "feat: slugify rex tab titles" }],
+      "files": [{ "status": "M", "path": "features/rex/appearance.lua" }],
       "insertions": 110,
       "deletions": 74,
       "diffstat": "10 files changed, 110 insertions(+), 74 deletions(-)",
@@ -58,7 +58,7 @@ line carries real work. A schema v2 line:
     }
   ],
   "cwd": "/Users/rshnbhatia/github/...",
-  "first_prompt": "fix wezterm tab…",
+  "first_prompt": "fix rex tab…",
   "last_prompt": "ship it and open the PR",
   "transcript_path": "/Users/.../<uuid>.jsonl",
   "end_reason": "prompt_input_exit",
@@ -70,9 +70,9 @@ Git context always lives in `repos[]`, there is no scalar `repo`/`branch`/
 `head`. `kind` only selects grouping:
 
 - `repo`, `cwd` was a single git worktree; `repos[]` has one entry.
-- `seshy-session`, `cwd` was under a seshy session (see the
-  `workspace-manage` skill) spanning many repos. Identity is
-  `session_name`; `repos[]` holds one entry per nested git child.
+- `seshy-session`, older lines only: `cwd` was under a session directory
+  spanning many repos. Identity is `session_name`; `repos[]` holds one entry
+  per nested git child. New lines are `repo` or `dir`.
 - `dir`, neither; `repos[]` is empty (survived only because it had a `first_prompt`).
 
 Session signal (v2): `duration_min`, `user_turns`, and `model` size the
@@ -145,11 +145,11 @@ names to `url`.
 ## 2026-06-09
 
 ### sysinit
-- Slugified Claude tab titles in wezterm and branded with a sparkle. (3 commits, c04e5e0)
+- Slugified Claude tab titles in Rex and branded with a sparkle. (3 commits, c04e5e0)
 
-### wezterm-tabs (session · sysinit, neph.nvim)
-- Reworked the wezterm tab-title rendering.
-  ([sysinit](…/tree/dev/rshnbhatia/wezterm-tabs/sysinit): 7 commits, +110/-74; neph.nvim: 5 commits)
+### rex-tabs (session · sysinit, neph.nvim)
+- Reworked the Rex tab-title rendering.
+  ([sysinit](…/tree/dev/rshnbhatia/rex-tabs/sysinit): 7 commits, +110/-74; neph.nvim: 5 commits)
 
 ### finances
 - ~Investigated the transaction sync races (inferred: transcript pruned).

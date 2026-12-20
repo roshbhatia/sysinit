@@ -1,6 +1,6 @@
 ---
 name: generative-tui
-description: Present task data in an interactive WezTerm view, such as a filterable PR picker, a walkthrough by section, or a progress dashboard. Use when the user requests a terminal view or a choice in WezTerm.
+description: Present task data in an interactive Rex view, such as a filterable PR picker, a walkthrough by section, or a progress dashboard. Use when the user requests a terminal view or a choice in Rex.
 ---
 
 # Generative terminal UI
@@ -11,8 +11,9 @@ temporary directory. Put existing facts in `state` and bind components to them.
 For a filterable list, save `[{value, label}]` as JSON and run
 `terminal-ui picker "Title" items.json` to produce the spec.
 
-Resolve the destination pane using the `terminal-wezterm` skill. Run
-`ty shortcut tui open --pane PANE --cwd DIRECTORY -- /absolute/path/to/spec.json`.
+Resolve the destination pane using the `terminal-rex` skill; it defaults to
+`REX_BLOCK`. Run
+`terminal-ui-present --pane BLOCK --cwd DIRECTORY -- /absolute/path/to/spec.json`.
 The launcher validates the spec and returns a JSON record with the new
 `pane_id` and a `result` file path. Pass `--wait 2min` before `--` to also
 receive `outcome` when the pane closes. An exit result is data. Check it against

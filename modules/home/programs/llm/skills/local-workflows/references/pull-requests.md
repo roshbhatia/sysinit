@@ -7,7 +7,7 @@
   checkpoint, use `review-checkpoint diff`. The patch can be piped to
   `hunk patch` when the user wants an interactive reader.
 - For a live Neovim working-tree split, load `review-worktree-diff` and target the
-  current checkout and intended WezTerm pane.
+  current checkout and intended Rex pane.
 - For a GitHub PR patch, use `gh pr diff URL`. To open an interactive PR
   review, use `gh-pr-diff URL`, then press `,or` in Octo to start or resume a review.
 

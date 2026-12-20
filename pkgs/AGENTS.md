@@ -21,10 +21,9 @@ pkgs/
 
 Go is for hot paths (the status line), process supervision, terminal UIs, and
 `exec`-in-place launchers. Nushell command glue lives with its owning feature
-or platform module. `checks/shell/nushell-utilities.nu` and
-`checks/workflows/ty.nu` cover the migrated utility commands.
+or platform module. `checks/shell/nushell-utilities.nu` covers the migrated utility commands.
 
-`ask`, `changes`, `traces`, `seshy`, `specutil`, and `colchis` used to live
+`ask`, `changes`, `traces`, `specutil`, and `colchis` used to live
 here as sibling directories. Each is now its own repository, pinned as a flake
 input in `flake.nix` and re-exported by `overlays/inputs.nix`. This file
 described "one module, seven tools" for months after that move; the layout
@@ -45,7 +44,7 @@ used to be packages here; `internal/guard`, `internal/lintgate`, and
 `internal/loopgate` were moved out in 2026-09.
 
 `utils/main.go` dispatches on `argv[0]`, so one binary answers to its names.
-External tools (`agent-state`, `worker`, `ws`, `wezspawn`, ...) are linked
+External tools (`agent-state`, `worker`, `ws`, ...) are linked
 into `sysinit-utils` directly; `utils` no longer forwards to them.
 No gate provider lives here. `prose-gate` moved to gate's `extras/` in
 2026-09. The rules live in `roshbhatia/prose-style` and reach gate through
@@ -65,8 +64,8 @@ Stop continues the turn exactly as `decision: block` does, so gate's
 ## Build
 
 `overlays/sysinit-gotools.nix` builds the remaining module as `sysinit-gotools`.
-Its `sysinit-utils` output links external commands to their owning packages and
-wraps `ty.nu` as `ty`. `agent-statusline` is a local wrapper. The `agents` package supplies the thread picker and board.
+Its `sysinit-utils` output links external commands to their owning packages.
+`agent-statusline` is a local wrapper. The `agents` package supplies the thread picker and board.
 `main_test.go` compares the Go command and link maps. Check the overlay's
 `external` map when changing aliases.
 

@@ -21,11 +21,11 @@ in the same working directory.
    project and annotations, repository, exact authorization, acceptance criteria,
    and verification requirements. Save it outside disposable temporary storage
    when the attempt must survive a restart. Do not embed credentials.
-3. Choose an installed harness and an existing working directory or seshy session.
+3. Choose an installed harness and an existing working directory.
    Use that harness's supported noninteractive command. Verify flags with `--help`
    when uncertain; do not copy interactive aliases or add permission bypasses.
 4. Submit explicit arguments. `--task` uses the task's `repo` by default;
-   `--cwd` overrides it and `--session` resolves an existing seshy workspace.
+   `--cwd` overrides it.
    Choose one of the examples below, not all three for the same task.
 
 ```sh
@@ -59,14 +59,14 @@ Queue output includes
 the attempt UUID and Pueue job ID. Retain both with the Taskwarrior UUID. The
 attempt's `sequence` records submission order independently of its Pueue job
 ID. The terminal launch passes only the environment needed to reach and
-start the mux pane. The child applies the attempt's saved launch settings,
+start the terminal pane. The child applies the attempt's saved launch settings,
 including its `PATH` and Taskwarrior and Pueue configuration paths.
 A Taskwarrior session ownership marker records coordination.
 
 Inspect `task-queue status` and use `task-queue logs <attempt-uuid>` for retained Pueue logs.
 The log reader checks the returned job identity before printing output.
 Use `--pager` for retained output or `--follow` to watch a running job in the
-same pager. The WezTerm queue picker uses these commands for managed attempts.
+same pager.
 `task-queue status` reads the live queue without rewriting attempts.
 `snapshot` remains an alias for `status`.
 Submission, cancellation, abandonment, and resume write the attempt they operate on.

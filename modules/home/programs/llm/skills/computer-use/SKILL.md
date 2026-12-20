@@ -49,7 +49,7 @@ screen-relay skills get core
 ```
 
 On macOS, Accessibility and Screen Recording belong to the app that launches
-the tool, such as WezTerm. When `agent-desktop status` or `screen-relay doctor`
+the tool, such as Rex. When `agent-desktop status` or `screen-relay doctor`
 reports a missing permission, report it and stop; the owner grants it with
 `agent-desktop permissions --guide`. Do not change privacy settings yourself.
 

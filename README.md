@@ -84,14 +84,12 @@ Darwin share the Tailscale service module and select their own Stylix integratio
 come from the pinned Tinted Theming source. Arrakis selects the remote builder
 role explicitly.
 
-Seshy owns session configuration, Tether owns transport configuration, and
-WezTerm owns terminal configuration. The review and workspace features supply
-their own command packages. The flake's `perSystem` module supplies one package
+Rex owns terminal and session configuration under `features/rex`. The review
+feature supplies its own command packages. The flake's `perSystem` module supplies one package
 set per platform to packages, checks, development shells, and host builders.
 
 [sysinit.nvim](https://github.com/roshbhatia/sysinit.nvim) owns the editor configuration.
-[sysinit.wezterm](https://github.com/roshbhatia/sysinit.wezterm) owns the terminal configuration.
-This flake pins both repositories and supplies host settings.
+This flake pins that repository and supplies host settings.
 
 ## Agent Command Center
 
@@ -136,12 +134,12 @@ On machines with local-only repositories, start and pair require
 `agents control claude start` opens a Claude session with Remote Control.
 Append `--preview` to inspect the command before contacting the provider.
 
-`agents info` shows registered harnesses, installed versions, and live
-WezTerm pane counts. `agents info HARNESS` shows instructions and skill paths,
-live panes, and recent sessions where the harness offers native discovery.
+`agents info` shows registered harnesses and installed versions.
+`agents info HARNESS` shows instructions and skill paths, and recent sessions
+where the harness offers native discovery.
 Codex uses its app server, OpenCode uses its project session list, and Goose
-uses its working-directory session list. Use `--json` for scripts and
-`agents attention --json HOST` for remote panes.
+uses its working-directory session list. Use `--json` for scripts. Rex shows
+each pane's agent status itself.
 
 `agents board` opens the Taskwarrior board with linked queue attempts. Use
 `agents board --json` for scripts. `agents threads` opens Atuin’s captured
@@ -150,17 +148,15 @@ include other folders. Use `agents threads search QUERY` to search transcripts.
 Remote handoffs retain the `task-board` receiver used by existing hosts.
 
 Run `agents` or `agents center` in the current terminal to see local sessions,
-configured WezTerm hosts, and Namespace Devboxes. Use `agents launch` for the
+configured remote hosts, and Namespace Devboxes. Use `agents launch` for the
 harness chooser or `agents HARNESS` to start one directly.
-In the WezTerm session switcher (Cmd+S), press `^` for Namespace or `$` for
-Seshy worktrees. In a shell, `ere devbox attach` opens Namespace's terminal picker
+In a shell, `ere devbox attach` opens Namespace's terminal picker
 and `ere devbox list` lists boxes. Run `agents providers` to check which
 provider manifests the center can read and which actions each supports.
 Use `agents center --host arrakis` to start
 on one machine and `@` to change the machine filter. To open it beside the
-originating pane, use **Open Agent Command Center** in the WezTerm palette
-or run `ty shortcut agents center`. Both views use the current session as
-context. Leaf and Reviewr use the shared preview placement rules.
+originating pane, run `rex run -b "$REX_BLOCK" --split right -- agents center`.
+The center uses the pane in `REX_BLOCK` as context.
 
 - `1` shows sessions needing input, running work, and the six most recent
   finished or saved sessions. Use `z` for older history or `/` to filter all session titles and metadata.
@@ -177,8 +173,8 @@ context. Leaf and Reviewr use the shared preview placement rules.
   turn. A session waiting for input puts its question or permission request first. Press `?` for keys
   and actions available on that session. Details show recent messages
   and tool calls, newest first. Codex reads its rollout file on the owning machine. OpenCode
-  reads its session API. Other local harnesses use the Atuin capture or the
-  linked WezTerm pane. Leaf renders linked plans. Reviewr opens explicitly
+  reads its session API. Other local harnesses use the Atuin capture.
+  Leaf renders linked plans. Reviewr opens explicitly
   linked saved turns.
 - `b` opens Atuin’s native Threads picker on the selected machine for search,
   resume, and fork. Exit the picker to return to the center. Remote history,
@@ -193,9 +189,9 @@ context. Leaf and Reviewr use the shared preview placement rules.
   the expected answer. For a permission request, enter `once` or `reject`.
   Use the native harness for an external form or Codex approval.
 
-In the WezTerm command palette, **Resize panes** enters resize mode.
-Use `h`, `j`, `k`, and `l` repeatedly to adjust the split by three cells.
-The tabline shows `RESIZE` until you press `Esc`.
+In the Rex command palette, **Resize Panes** enters resize mode.
+Use `h`, `j`, `k`, and `l` repeatedly to adjust the split by three cells
+until you press `Esc`.
 
 Taskwarrior owns lane state. Link a pull request with
 `taskwarrior <uuid> modify prurl:<canonical-GitHub-PR-URL>`. The Review lane
@@ -238,8 +234,8 @@ ere --host arrakis start codex
 ere --host arrakis eval opencode --skill code-search,code-validate-change
 ```
 
-In WezTerm, choose **Open Ere Runner on Arrakis** from the command palette
-or run `ty shortcut ere arrakis` to open the picker in a split. The shared
+Run `rex run --split right -- ere --host arrakis start` to open the picker in
+a split. The shared
 `ere-runner` skill covers native session operations and evals.
 
 Use `ere --host arrakis eval` to check native skill discovery and the session lifecycle

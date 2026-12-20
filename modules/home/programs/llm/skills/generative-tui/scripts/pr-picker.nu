@@ -31,12 +31,12 @@ def main [--pane: string, --wait: string = '2min'] {
     ^terminal-ui picker 'Pull requests' $items | save $spec
 
     let target = if $pane != null { [--pane $pane] } else { [] }
-    let view = ^ty shortcut tui open ...$target --cwd $env.PWD --wait $wait -- $spec | from json --strict
+    let view = ^terminal-ui-present ...$target --cwd $env.PWD --wait $wait -- $spec | from json --strict
     let outcome = $view.outcome
     if $outcome.result == null or $outcome.exitCode != 0 { return }
     if $outcome.result not-in ($candidates | get value) {
         error make {msg: 'The selected pull request was not in the original results'}
     }
 
-    ^ty shortcut leaf pr --pane $view.source_pane --cwd $env.PWD -- $outcome.result
+    ^leaf-pane pr --pane $view.source_pane --cwd $env.PWD -- $outcome.result
 }

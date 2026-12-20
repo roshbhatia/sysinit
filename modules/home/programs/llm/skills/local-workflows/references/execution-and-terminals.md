@@ -38,7 +38,7 @@ back to the coordinator through annotations. Do not submit simultaneous attempts
 for the same UUID; `task-queue` rejects them. Read `task-manage` for retry semantics.
 
 For either mode, give read-only helpers access to the selected checkout; isolate
-concurrent writers through the workspace owner's supported worktree lifecycle.
+concurrent writers in separate Git worktrees.
 Collect each result and verify the integrated outcome before completing the task.
 If the checkout already contains a Conductor workflow and this host enables it,
 load `workflow-run-conductor` to run it.
@@ -88,33 +88,29 @@ Nix owns Atuin settings and its daemon; change sysinit source rather than runnin
 | Need | Entry point | Owns |
 | --- | --- | --- |
 | Durable work and acceptance criteria | `taskwarrior`; read the `task-manage` skill | Task UUID, dependencies, annotations, verified completion |
-| Workspace and worktree lifecycle | `sy`; read `workspace-manage` | Session membership and lifecycle of seshy-owned worktrees |
-| Structured local session and pane API | `ty`; read `terminal-wezterm` | Compose seshy catalogs/open plans with explicit WezTerm pane operations |
+| Worktree lifecycle | `git worktree` | Checkouts for concurrent writers |
+| Local session and pane API | `rex`; read `terminal-rex` | Rex sessions, tabs, and panes |
 | Explicit queued execution | `task-queue`; read the submission section of `taskwarrior` | Attempt UUID, exact argv/cwd, Taskwarrior linkage and review state |
 | Queue scheduling and output inspection | Pueue underneath `task-queue` | Job ID, scheduling, process output and exit status |
-| Attachable queued terminal | `task-queue submit --terminal` | One tab per attempt in the `task-queue` WezTerm workspace |
-| Visible execution requested by the owner | `worker` | One reusable WezTerm pane and command logs per workspace |
+| Attachable queued terminal | `task-queue submit --terminal` | One Rex tab per attempt |
+| Visible execution requested by the owner | `rex run` | A pane or tab running the exact command |
 
-`worker` remains an owner-facing command, excluded from the agent skill registry.
-This guidance does not grant permission to open panes or bypass its tool policy.
+This guidance does not grant permission to open panes or bypass a tool policy.
 Keep short commands inline. Use a queued attempt when separate execution is useful;
 do not turn every command into a task, attempt, or pane.
 
-`ty sessions` and `ty panes` return separate versioned JSON
-documents. `ty catalog` combines them. Read `terminal-wezterm` before
-using pane or session actions. Session and worktree lifecycle remains with
-`sy`; task-linked execution remains with `task-queue`; use `worker` when the
-owner requests a long-running visible command in the current workspace.
+`rex ls --json` lists sessions and `rex block ls --json` lists panes. Read
+`terminal-rex` before using pane or session actions. Task-linked execution
+remains with `task-queue`; use `rex run` when the owner requests a
+long-running visible command beside the current pane.
 
 ## Compose a task and workspace
 
 1. Inspect the relevant Taskwarrior UUID, ownership, dependencies, and prior attempts.
-2. Reuse the selected checkout. `sy current --path --quiet` looks up its session;
-   a checkout outside seshy can still be used directly. Do not create a workspace
-   merely to run a command. Read `workspace-manage` before changing
-   worktrees or registering an app-owned checkout by reference.
-3. Choose an exact execution directory. `sy status <name> --format json` describes
-   session members; a multi-repository session is not a single repository cwd.
+2. Reuse the selected checkout. Do not create a worktree merely to run a
+   command. `git worktree list` shows the existing ones; give concurrent
+   writers separate worktrees with `git worktree add`.
+3. Choose an exact execution directory inside one repository.
 4. Continue current-session work here, or submit one bounded execution through
    `task-queue`. Carry the same UUID, authorized scope, checkout, and acceptance
    criteria. A queue, session, or terminal does not add authorization.
@@ -134,41 +130,31 @@ cancellation, and retry through `task-queue`; Pueue supplies scheduling and outp
 underneath it. Native helper
 results stay with their coordinator unless an explicit queued attempt is needed.
 
-`--terminal` puts the attempt in a tab in the shared `task-queue` workspace
-on the persistent WezTerm mux. Switch to that workspace to scan the tabs, or
-open a specific attempt with `task-queue attach <attempt-uuid>`, the WezTerm `task-queue`
-picker, or `task-queue browse`. The pane stays open after the command exits until
+`--terminal` puts the attempt in its own Rex tab. Open a specific attempt
+with `task-queue attach <attempt-uuid>` or `task-queue browse`. The pane stays open after the command exits until
 Enter is pressed. Closing that pane and ending the queued process are different
 actions; inspect the attempt state afterwards.
 
-## WezTerm and visible panes
+## Rex and visible panes
 
-Use `worker` for a long visible command when the owner requests that workflow.
-Its cwd is the caller's checkout; `worker --status` inspects that workspace's pane.
-It requires the caller to be inside WezTerm; a desktop agent should use its normal
-execution tool or `task-queue` rather than creating a pane to satisfy that condition.
-Waiting can time out while the command continues. Inspect the recorded result,
-not the pane's existence, before claiming completion. Do not replace `task-queue`
-with a pane when task-linked execution and review records are required.
+Use `rex run -b "$REX_BLOCK" --split right -c DIR -- COMMAND` for a long
+visible command when the owner requests that workflow. It requires the caller
+to be inside Rex; a desktop agent should use its normal execution tool or
+`task-queue` rather than creating a pane to satisfy that condition. Add
+`--wait` for the command's exit status. Inspect the result, not the pane's
+existence, before claiming completion. Do not replace `task-queue` with a pane
+when task-linked execution and review records are required.
 
-`wezspawn` opens a window in the GUI's focused workspace and directory. It is a
-launcher for that focused context, not a way to select an arbitrary task checkout.
-It handles the missing-GUI case. Prefer it over raw `wezterm cli spawn` when the
-owner requests another window.
-
-Load the `terminal-wezterm` skill for pane discovery, captured output, explicit command
-launch, and native WezTerm layout controls. Check `ty clients` when the
-user wants a visible pane. A headless mux can have panes without an attached
-GUI.
+Load the `terminal-rex` skill for pane discovery, captured output, explicit
+command launch, and layout controls. A Rex server can have panes without an
+attached app; check `rex client ls` when the user wants a visible pane.
 
 ## Remote access
 
-Use `tsh --dry-run HOST` to inspect the cached transport plan for a remote
-shell. Use `tether attach --dry-run HOST` to preview an explicit native
-WezTerm attach. Inspect the selected tier, address, and staleness in the
-plan. A cached plan does not establish live connectivity. When the user
-requests the connection, use `tsh HOST` for a shell or `tether attach HOST`
-for native mux attachment.
+Use `ssh HOST` for a remote shell when the user requests the connection.
+Rex reaches a configured host's own server with `rex -S HOST`: inspect its
+sessions with `rex -S HOST ls --json` before acting, and load `terminal-rex`
+for pane operations there.
 
 ## Agent shells
 

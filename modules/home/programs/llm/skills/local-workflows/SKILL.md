@@ -1,6 +1,6 @@
 ---
 name: local-workflows
-description: Find captured threads, review or hand off agent conversations, follow PR state, inspect checkpoint patches, plan a remote shell or WezTerm attach, and route durable tasks.
+description: Find captured threads, review or hand off agent conversations, follow PR state, inspect checkpoint patches, plan a remote shell or Rex session, and route durable tasks.
 ---
 
 # Local workflows
@@ -12,15 +12,15 @@ coordinator without taking over the task or creating a duplicate task.
 | Need | Owning command or skill |
 | --- | --- |
 | Durable work and acceptance evidence | `taskwarrior` |
-| Workspace/worktree lifecycle | `sy`; load `workspace-manage` |
+| Worktree lifecycle | `git worktree` |
 | Explicit queued attempt | `task-queue`; read Taskwarrior's queue reference |
-| Owner-requested visible pane operation | `ty` or `worker`; load `terminal-wezterm` |
+| Owner-requested visible pane operation | `rex`; load `terminal-rex` |
 | PR head, CI, and unresolved conversations | `gh-pr-state URL`; to follow closure or merge, use `gh-pr-state watch URL --until closed` |
-| Select a PR for review in WezTerm | The PR picker in `generative-tui` |
+| Select a PR for review in Rex | The PR picker in `generative-tui` |
 | Gather review evidence from a PR URL or checkout | `pr-review TARGET --json`; load `pr-walkthrough` for findings and orientation |
 | Changes since a review checkpoint | `review-checkpoint diff`; pipe to `hunk patch` for an interactive patch reader |
-| Preview a normal remote shell | `tsh --dry-run HOST` |
-| Preview a native WezTerm mux attach | `tether attach --dry-run HOST` |
+| Open a normal remote shell | `ssh HOST` |
+| Inspect a remote Rex session | `rex -S HOST ls --json`; load `terminal-rex` |
 | Find or review an agent conversation | `agents sessions --repo . --json`, then `agents review SESSION --json` |
 | Continue on another host or harness | `agents handoff SESSION --to HOST --harness HARNESS --preview --json`; read the execution and terminal reference for apply |
 | Prior shell command recovery | Atuin history search |
@@ -35,8 +35,8 @@ Read [verify a session on a runner](references/verify-session.md) to run a check
 
 Keep short work in the current session. Native helpers or separate queued
 harnesses require the current task's delegation authorization; selecting a
-mechanism does not grant it. Use separate checkouts for concurrent writers,
-through the workspace owner's lifecycle, and verify integrated results.
+mechanism does not grant it. Use separate Git worktrees for concurrent
+writers and verify integrated results.
 
 Queue a command for durable PR observation. Use an agent when its independent
 judgment or execution adds something to the result.
@@ -51,7 +51,7 @@ For harness-specific work, verify the current session's tools and
 permissions. Use a native helper for authorized independent reading when
 that keeps unrelated context out of the main session. Use a direct
 command for deterministic checks or observations. A fresh context still
-shares the checkout unless the workspace owner creates a separate one.
+shares the checkout unless a separate worktree is created for it.
 
 Read [review and PR details](references/pull-requests.md) for PR queries,
 watch outcomes, and review surfaces. Read the
