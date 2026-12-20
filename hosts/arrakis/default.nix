@@ -25,7 +25,6 @@ let
 in
 (personal.linuxWorkstation ./hardware.nix {
   k3s.enable = true;
-  llama.rpcServer = true;
   theme = {
     base16Scheme = roseprime;
     font.monospace = "WumpusMono Nerd Font Mono";
