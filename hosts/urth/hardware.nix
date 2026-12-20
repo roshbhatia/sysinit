@@ -18,6 +18,11 @@
       "sd_mod"
     ];
     kernelModules = [ "kvm-amd" ];
+    # Let the iGPU map 22 GiB of the 32 GiB unified memory (4 KiB pages); the default caps GTT near 15 GiB.
+    kernelParams = [
+      "ttm.pages_limit=5767168"
+      "ttm.page_pool_size=5767168"
+    ];
     loader.systemd-boot.enable = true;
     loader.efi.canTouchEfiVariables = true;
   };
