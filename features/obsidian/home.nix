@@ -93,6 +93,17 @@ in
   # extraFiles targets resolve under <vault>/.obsidian; vimrc-support reads the vault root.
   home.file."orgfiles/.obsidian.vimrc".source = ./obsidian.vimrc;
 
+  # Notes are personal prose, so the vault checks AI tells only, not the technical-manual styles.
+  home.file."orgfiles/.vale.ini".text = ''
+    StylesPath = ${pkgs.vale-styles}/styles
+    MinAlertLevel = suggestion
+
+    [*.md]
+    BasedOnStyles = Slop
+    Sysinit.EmDash = YES
+    Sysinit.Emoji = YES
+  '';
+
   programs.obsidian = {
     enable = true;
 
