@@ -138,6 +138,7 @@ end
 smart("cmd+n", "client.window.new")
 smart("cmd+shift+n", "session.new")
 smart("cmd+ctrl+f", "client.window.fullscreen.toggle")
+smart("cmd+b", "client.sidebar.toggle")
 
 -- Palette, config, clipboard
 smart("cmd+r", "client.config.reload")

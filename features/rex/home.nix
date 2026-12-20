@@ -71,9 +71,9 @@ in
     // lib.optionalAttrs themeConfig.transparency.enable {
       "Workspace.experiments.isAdvancedAppearanceEnabled" = true;
       "Workspace.usesAdvancedCustomization" = true;
-      # Rex's scale is steeper than the theme's opacity: 0.9 there looks like 45 here.
+      # Rex's scale is steeper than the theme's opacity: 0.9 there reads well as 30 here.
       "Workspace.windowTransparencyPercent" = builtins.floor (
-        (1 - themeConfig.transparency.opacity) * 450 + 0.5
+        (1 - themeConfig.transparency.opacity) * 300 + 0.5
       );
       "Workspace.windowBlurPercent" = themeConfig.transparency.blur;
     }
