@@ -1,0 +1,32 @@
+checks/workflows/mail.el
+  s_3589c136bca124::t_dc87d8a09a20da 11
+features/mail/emacs/sysinit-mail-sync.el
+  s_3589c136bca124::t_dc87d8a09a20da 27
+features/mail/email.nu
+  s_3589c136bca124::t_eb9aa9fcca0466 46,48
+  s_3589c136bca124::t_1d343a74be5a69 13-14
+  s_3589c136bca124::t_159fefbed72413 1-4,6,9,23-34,36-38,40,43,47,57-67,71-75,77-96,103-107,114-122,124-127,132,135
+  s_3589c136bca124::t_151c0e13df41c1 68-70,109
+  s_3589c136bca124::t_1d963e662fecde 10-12,15-22,39,41-42,45,49-56,76,134,136,138
+features/mail/home.nix
+  s_3589c136bca124::t_dc87d8a09a20da 78
+  s_3589c136bca124::t_5514b848a4a5b4 99-100,109-110
+features/mail/README.md
+  s_3589c136bca124::t_f3df825042c5b3 3-11,98,141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "71b246dea8ad3157f223c5bbdcace524391572e6",
+  "prompts": {},
+  "sessions": {
+    "s_3589c136bca124": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bfc88730-377c-4d3c-b292-fd97eeb5b42e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
