@@ -7,7 +7,7 @@
     enable = true;
     startWhenNeeded = false;
     settings = {
-      PasswordAuthentication = false;
+      PasswordAuthentication = values.ssh.passwordAuthentication or false;
       PermitRootLogin = "no";
       X11Forwarding = false;
 
