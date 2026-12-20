@@ -194,7 +194,7 @@ def editor-command [
     note_session
     note_command
     range: list<string>
-    direction: string
+    owner: string # Rex block that receives review feedback
 ] {
     let nvim = [nvim --cmd 'let g:sysinit_pr_review = v:true' --listen $socket]
 
@@ -209,7 +209,7 @@ def editor-command [
             ...$nvim
             -c
             (
-                'lua require("sysinit_workbench.review_terminal").open(' + $args + ', ' + ($direction | to json --raw) + ')'
+                'lua require("sysinit_workbench.review_terminal").open(' + $args + ', ' + ($owner | to json --raw) + ')'
             )
         ]
     } else if $target.directory {
@@ -553,7 +553,7 @@ def "main open-locked" [input: string] {
         $plan.note_session
         $plan.note_command
         $plan.range
-        "right"
+        $plan.parent
     )
 
     let spawn_started = date now

@@ -99,7 +99,7 @@ def main [script: path, fixture: path] {
 
             let changed_split = open ($root | path join split.json)
             assert ('--split' not-in $changed_split)
-            assert (($changed_split | last) | str ends-with '.open(nil, "right")')
+            assert (($changed_split | last) | str ends-with '.open(nil, "block:7")')
             assert (not ('-u' in $changed_split))
             assert (open --raw ($root | path join source-jump.txt) | str contains '"line":4')
 
@@ -114,7 +114,7 @@ def main [script: path, fixture: path] {
             assert equal $review.exit_code 0 $review.stderr
             assert ($review.stdout | str starts-with Reused)
             let review_split = open ($root | path join split.json)
-            assert (($review_split | last) | str ends-with '.open(nil, "right")')
+            assert (($review_split | last) | str ends-with '.open(nil, "block:7")')
             let review_retry = ^$nu.current-exe --no-config-file $script --cwd $project --review | complete
             assert equal $review_retry.exit_code 0 $review_retry.stderr
             assert ($root | path join review-refreshed | path exists)

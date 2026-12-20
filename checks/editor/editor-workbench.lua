@@ -29,18 +29,14 @@ local real_index = { GIT_INDEX_FILE = root .. "/.git/index" }
 local staged = git({ "diff", "--cached" }, real_index)
 
 local transport = require("reviewr.transport")
-transport.detect = function(_repo)
-  return {
-    { transport = "wezterm", id = "10" },
-    { transport = "wezterm", id = "11" },
-    { transport = "neovim-terminal", id = "10" },
-  }
+transport.rex_candidate = function(block)
+  return { transport = "rex", id = block }
 end
 local review = require("sysinit_workbench.review")
-assert(review.open({ standalone = true, owner = "10" }))
+assert(review.open({ standalone = true, owner = "block:10" }))
 assert(vim.g.sysinit_review_ready == 1)
 local candidates = transport.detect(root)
-assert(#candidates == 1 and candidates[1].id == "10" and candidates[1].transport == "wezterm")
+assert(#candidates == 1 and candidates[1].id == "block:10" and candidates[1].transport == "rex")
 assert(git({ "diff", "HEAD", "--name-only" }):find("new file.txt", 1, true))
 assert(vim.inspect(require("reviewr.state").get().files):find("new file.txt", 1, true))
 local reviewr = require("reviewr")
