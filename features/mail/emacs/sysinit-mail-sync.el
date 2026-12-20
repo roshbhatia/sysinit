@@ -34,21 +34,20 @@
                      (75 (sysinit-mail-refresh-buffers)
                          (unless quiet
                            (message "Mail sync already running; local views refreshed. Retry follows automatically.")))
+                     (77 (unless quiet
+                           (message "No mail account is signed in; run `email auth <account>'")))
                      (_ (message "Mail sync failed; , l opens the error log"))))))))
 
-(defun sysinit-mail-sync-if-authenticated ()
-  "Refresh mail only after an account has completed browser login."
-  (when (cl-some (lambda (account)
-                   (file-exists-p (expand-file-name ".credentials.gmailieer.json" (cadr account))))
-                 sysinit-mail-accounts)
-    (sysinit-mail-sync t)))
+(defun sysinit-mail-autosync ()
+  "Sync quietly; `email sync' exits 77 while no account is signed in."
+  (sysinit-mail-sync t))
 (defvar sysinit-mail-sync-timer nil)
 (defun sysinit-mail-start-autosync ()
   "Maintain one timer for startup and frequent mail synchronization."
   (when (timerp sysinit-mail-sync-timer)
     (cancel-timer sysinit-mail-sync-timer))
   (setq sysinit-mail-sync-timer
-        (run-at-time 1 15 #'sysinit-mail-sync-if-authenticated)))
+        (run-at-time 1 15 #'sysinit-mail-autosync)))
 (unless noninteractive
   (sysinit-mail-start-autosync))
 

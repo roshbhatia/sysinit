@@ -3,12 +3,10 @@
 (require 'url-util)
 
 (defun sysinit-mail-send-account ()
-  "Select the Lieer account from the composed From header."
-  (let* ((from (cadr (mail-extract-address-components (message-field-value "From"))))
-         (account (assoc-string from sysinit-mail-accounts t)))
-    (unless account (user-error "No configured mail account for %s" from))
-    (setq-local message-sendmail-extra-arguments
-                (list "send" "--quiet" "--path" (cadr account)))))
+  "Reject a From address that no configured account can send as."
+  (let ((from (cadr (mail-extract-address-components (message-field-value "From")))))
+    (unless (assoc-string from sysinit-mail-accounts t)
+      (user-error "No configured mail account for %s" from))))
 (add-hook 'message-send-mail-hook #'sysinit-mail-send-account)
 (add-hook 'message-mode-hook #'evil-insert-state)
 (defun sysinit-mail-tag (changes)

@@ -34,7 +34,7 @@
   (interactive)
   (pop-to-buffer (get-buffer-create "*mail-sync*")))
 (defun sysinit-mail-search (query)
-  "Search the current account, or restore the category for an empty query."
+  "Search the current account, or restore the view for an empty query."
   (interactive (list (notmuch-read-query "Search account: ")))
   (if (string-empty-p (string-trim query))
       (sysinit-mail-clear-search)
@@ -44,7 +44,7 @@
                   sysinit-mail-filtered-p t))))
 
 (defun sysinit-mail-clear-search ()
-  "Clear Vim highlights and restore the selected mail category."
+  "Clear Vim highlights and restore the selected mail view."
   (interactive)
   (evil-ex-nohighlight)
   (when (fboundp 'evil-search-highlight-persist-remove-all)
@@ -53,7 +53,7 @@
     (sysinit-mail-view sysinit-mail-current-view)))
 
 (defun sysinit-mail-preserve-view (refresh &rest args)
-  "Retain category and search state when notmuch refreshes its major mode."
+  "Retain view and search state when notmuch refreshes its major mode."
   (let ((view sysinit-mail-current-view)
         (filtered sysinit-mail-filtered-p))
     (prog1 (apply refresh args)
@@ -88,14 +88,14 @@
                 sysinit-mail-filtered-p filtered)))
 
 (defun sysinit-mail-tree-matching (original tree depth status first last)
-  "Keep messages outside the account or category out of thread trees."
+  "Keep messages outside the account or view out of thread trees."
   (if (plist-get (car tree) :match)
       (funcall original tree depth status first last)
     (notmuch-tree-insert-thread (cadr tree) depth status)))
 (advice-add 'notmuch-tree-insert-tree :around #'sysinit-mail-tree-matching)
 
 (defun sysinit-mail-explain-empty-search (process _event)
-  "Distinguish an empty category from an empty account."
+  "Distinguish an empty view from an empty account."
   (when (and (eq (process-status process) 'exit)
              (= (process-exit-status process) 0)
              (buffer-live-p (process-buffer process)))
@@ -104,7 +104,7 @@
         (let ((inhibit-read-only t)
               (count (notmuch-call-notmuch-sexp "count" (sysinit-mail-scope "tag:inbox"))))
           (goto-char (point-max))
-          (insert (format "\nNo messages match this view.\nThis account has %s inbox messages.\n\ngi opens Inbox (all categories, excluding archive).\nSPC c selects a category; Escape clears a custom search.\n,l opens the sync log.\n" count)))))))
+          (insert (format "\nNo messages match this view.\nThis account has %s inbox messages.\n\ngi opens Inbox (excluding archive).\nEscape clears a custom search.\n,l opens the sync log.\n" count)))))))
 (advice-add 'notmuch-search-process-sentinel :after #'sysinit-mail-explain-empty-search)
 
 (defun sysinit-mail-toggle-html ()

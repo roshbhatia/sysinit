@@ -9,11 +9,6 @@
     (:name "Both inboxes" :query "tag:inbox" :key "b")
     (:icon "" :name "Unread" :query "tag:unread" :key "u")
     (:icon "" :name "All mail" :query "*" :key "a")
-    (:icon "" :name "Primary" :query "tag:inbox and tag:personal" :key "1")
-    (:icon "" :name "Promotions" :query "tag:inbox and tag:promotions" :key "2")
-    (:icon "" :name "Social" :query "tag:inbox and tag:social" :key "3")
-    (:icon "" :name "Updates" :query "tag:inbox and tag:updates" :key "4")
-    (:icon "" :name "Forums" :query "tag:inbox and tag:forums" :key "5")
     (:icon "" :name "Unsubscribe" :query "tag:Unsubscribe" :key "x")
     (:icon "" :name "Unsubscribe Success" :query "tag:\"Unsubscribe Success\"")
     (:icon "" :name "Unsubscribe Failed" :query "tag:\"Unsubscribe Failed\"")))
@@ -77,7 +72,7 @@
     (sysinit-mail-open)))
 
 (defun sysinit-mail-header ()
-  "Show account and category without duplicating the message list labels."
+  "Show account and view without duplicating the message list labels."
   (setq-local header-line-format
               '(:eval
                 (let ((view (cl-find sysinit-mail-current-view notmuch-saved-searches

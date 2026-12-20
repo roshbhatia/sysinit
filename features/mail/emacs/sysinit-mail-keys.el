@@ -16,7 +16,7 @@
     (kbd "C-u") #'evil-scroll-up (kbd "C-d") #'evil-scroll-down
     (kbd "C-h") #'windmove-left (kbd "C-j") #'windmove-down
     (kbd "C-k") #'windmove-up (kbd "C-l") #'windmove-right)
-  (dolist (key '("1" "2" "3" "4" "5" "i" "b" "a" "u" "x"))
+  (dolist (key '("i" "b" "a" "u" "x"))
     (let ((view-key key))
       (evil-define-key* 'normal map (kbd (concat "g" key))
         (lambda () (interactive) (sysinit-mail-view view-key))))))
@@ -79,12 +79,6 @@
 (defvar sysinit-mail-leader-actions
   '(("SPC" "Command palette" execute-extended-command)
     ("a" "Switch account" sysinit-mail-switch-account)
-    ("c A" "All inbox categories" (:view "i"))
-    ("c p" "Primary" (:view "1"))
-    ("c r" "Promotions" (:view "2"))
-    ("c s" "Social" (:view "3"))
-    ("c u" "Updates" (:view "4"))
-    ("c f" "Forums" (:view "5"))
     ("f g" "Search account" sysinit-mail-search)
     ("f c" "Clear search" sysinit-mail-clear-search)
     ("f b" "Switch buffer" switch-to-buffer)
@@ -106,6 +100,7 @@
     ("m h" "HTML / plain text" sysinit-mail-toggle-html)
     ("v t" "Thread tree" sysinit-mail-tree)
     ("v l" "Thread list" sysinit-mail-list)
+    ("v i" "Inbox" (:view "i"))
     ("v b" "Both inboxes" (:view "b"))
     ("v a" "All mail including archive" (:view "a"))
     ("v u" "Unread" (:view "u"))
@@ -127,7 +122,7 @@
         (evil-define-key* 'visual map (kbd key) command))
       (which-key-add-key-based-replacements key (nth 1 entry)))))
 (which-key-add-key-based-replacements
-  "," "Mail" "SPC c" "Categories" "SPC f" "Find" "SPC m" "Mail"
+  "," "Mail" "SPC f" "Find" "SPC m" "Mail"
   "SPC v" "Views" "SPC q" "Quit")
 
 (require 'hydra)

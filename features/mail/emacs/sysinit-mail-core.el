@@ -28,7 +28,7 @@
       notmuch-show-mark-read-tags nil
       message-send-mail-function #'message-send-mail-with-sendmail
       message-sendmail-envelope-from 'header
-      message-sendmail-f-is-evil t
+      message-sendmail-f-is-evil nil
       message-kill-buffer-on-exit t
       notmuch-show-only-matching-messages t
       notmuch-tree-outline-enabled t

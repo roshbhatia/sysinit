@@ -50,6 +50,19 @@ let
       done
     '';
   };
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+  stateDir = "${config.xdg.stateHome}/email";
+  # message.el passes -oi before its extra arguments, so Emacs cannot call `email send` directly.
+  sendmail = pkgs.writeTextFile {
+    name = "email-sendmail";
+    executable = true;
+    text = ''
+      #!${pkgs.nushell}/bin/nu --no-config-file
+      def --wrapped main [...args: string] {
+          exec $env.EMAIL_BIN send ...$args
+      }
+    '';
+  };
   init = pkgs.writeText "email-init.el" ''
     ;;; email-init.el --- Mail launcher -*- lexical-binding: t; -*-
     (add-to-list 'load-path "${pkgs.notmuch.emacs}/share/emacs/site-lisp")
@@ -61,11 +74,11 @@ let
     (setq sysinit-mail-palette (json-parse-string ${builtins.toJSON (builtins.toJSON palette)} :object-type 'alist))
     (setq user-mail-address (caar sysinit-mail-accounts)
       user-full-name "Roshan Bhatia"
-      sysinit-mail-state-file ${builtins.toJSON "${config.xdg.stateHome}/email/account"}
+      sysinit-mail-state-file ${builtins.toJSON substitutions.state}
       sysinit-mail-firefox-command '(
         ${
           lib.concatMapStringsSep " " builtins.toJSON (
-            if pkgs.stdenv.hostPlatform.isDarwin then
+            if isDarwin then
               [
                 "/usr/bin/open"
                 "-a"
@@ -78,53 +91,52 @@ let
       sysinit-mail-sync-command (list (getenv "EMAIL_BIN") "sync")
       sysinit-mail-chafa-command ${builtins.toJSON "${pkgs.chafa}/bin/chafa"}
       sysinit-mail-image-command ${builtins.toJSON (lib.getExe imagePreview)}
-      sendmail-program ${builtins.toJSON "${pkgs.lieer}/bin/gmi"})
+      sendmail-program ${builtins.toJSON "${sendmail}"})
     (load "${./emacs}/sysinit-mail.el")
   '';
+  substitutions = {
+    accounts = accountFile;
+    config = "${config.xdg.configHome}/notmuch/default/config";
+    state = "${stateDir}/account";
+    state_dir = stateDir;
+    notmuch = "${pkgs.notmuch}/bin/notmuch";
+    emacs = "${config.programs.emacs.finalPackage}/bin/emacs";
+    init = toString init;
+    mbsync = "${pkgs.isync}/bin/mbsync";
+    msmtp = "${pkgs.msmtp}/bin/msmtp";
+    mkdir = "${pkgs.coreutils}/bin/mkdir";
+    chmod = "${pkgs.coreutils}/bin/chmod";
+    platform = if isDarwin then "darwin" else "linux";
+    secret_tool = if isDarwin then "/usr/bin/security" else "${pkgs.libsecret}/bin/secret-tool";
+  };
   client = pkgs.writeTextFile {
     name = "email";
     destination = "/bin/email";
     executable = true;
     text =
       "#!${pkgs.nushell}/bin/nu --no-config-file\n"
-      +
-        builtins.replaceStrings
-          (map builtins.toJSON [
-            "@accounts@"
-            "@config@"
-            "@state@"
-            "@notmuch@"
-            "@emacs@"
-            "@init@"
-            "@gmi@"
-            "@chmod@"
-          ])
-          (map builtins.toJSON [
-            accountFile
-            "${config.xdg.configHome}/notmuch/default/config"
-            "${config.xdg.stateHome}/email/account"
-            "${pkgs.notmuch}/bin/notmuch"
-            "${config.programs.emacs.finalPackage}/bin/emacs"
-            (toString init)
-            "${pkgs.lieer}/bin/gmi"
-            "${pkgs.coreutils}/bin/chmod"
-          ])
-          (builtins.readFile ./email.nu);
+      + builtins.replaceStrings (map (name: builtins.toJSON "@${name}@") (
+        builtins.attrNames substitutions
+      )) (map builtins.toJSON (builtins.attrValues substitutions)) (builtins.readFile ./email.nu);
   };
 
 in
 {
-  options.sysinit.mail.enable = lib.mkEnableOption "Gmail in Emacs with notmuch and Lieer" // {
-    default = true;
-  };
+  options.sysinit.mail.enable =
+    lib.mkEnableOption "Gmail in Emacs with notmuch, mbsync, and msmtp"
+    // {
+      default = true;
+    };
   config = lib.mkIf cfg.enable {
     home.packages = [
       client
       pkgs.notmuch
-      pkgs.lieer
+      pkgs.isync
+      pkgs.msmtp
       pkgs.libsixel
       pkgs.gmailctl
-    ];
+    ]
+    ++ lib.optional (!isDarwin) pkgs.libsecret;
     programs.emacs = {
       enable = true;
       package = pkgs.emacs-nox;

@@ -4,15 +4,17 @@
 | --- | --- |
 | `email [account]` | Open the terminal Emacs client. Without a name, reopen the last account. |
 | `email accounts` | List accounts, their addresses, and sign-in state. |
-| `email auth <account>` | Sign in through the browser and store the OAuth token. |
+| `email auth <account>` | Store a Gmail app password and check that IMAP accepts it. |
 | `email sync [account]` | Sync signed-in accounts, or one account. |
+| `email send` | Send a message from stdin through Gmail SMTP, like `sendmail`. |
+| `email config` | Write the generated mbsync and msmtp configuration and print its paths. |
 
 Account names come from `~/.config/email/accounts.json`, for example
 `email personal`. The client opens both inboxes, including read and unread mail.
 `gb` or `Space v b` opens both inboxes; `gi` opens the selected account's inbox.
 Nix installs Emacs, Evil, notmuch,
-Lieer, and the mail interface. Account addresses, tokens, mail, and sync state
-stay in local files outside Nix.
+mbsync (isync), msmtp, and the mail interface. Account addresses, mail, and sync
+state stay in local files outside Nix; app passwords stay in the OS secret store.
 
 ## Navigation and menus
 
@@ -20,25 +22,24 @@ Press Space and pause for navigation, or comma for the Hydra mail action menu.
 `,t` edits labels: enter `+Label` to add or `-Label` to remove. Completion lists
 existing labels; new labels are allowed. This works on a message or selection.
 `,a` archives, `,T` toggles read, `,r` marks read, `,u` marks unread, and `,v`
-selects all. Label changes sync back to Gmail through Lieer.
+selects all. Label changes sync back to Gmail on the next `email sync`.
 
 Press Space and pause for WhichKey. `Space Space` opens the command picker.
 
 | Menu | Actions |
 | --- | --- |
-| `Space c` | Gmail categories |
 | `Space f` | Search, clear search, switch buffers |
 | `Space m` | Compose, reply, archive, read/unread, labels, sync, images |
-| `Space v` | List/tree, all mail, unread |
+| `Space v` | Inbox, both inboxes, list/tree, all mail, unread |
 | `Space q` | Quit |
 
 Escape clears Vim search highlighting. After a mail search, it also returns to
-the category you selected. `Space f c` does the same. Escape cancels a picker;
+the view you selected. `Space f c` does the same. Escape cancels a picker;
 Ctrl-j/Ctrl-k moves through its choices. Empty mail queries reset the search.
-`Ctrl-u`/`Ctrl-d` scroll half a page up/down. Numeric Vim counts remain available; `g1`–`g5` are category aliases.
+`Ctrl-u`/`Ctrl-d` scroll half a page up/down. Numeric Vim counts remain available.
 
 The standard `base16-theme` package uses the same palette as WezTerm.
-Category and label icons use the terminal's Nerd Font. Emacs leaves its terminal
+View and tag icons use the terminal's Nerd Font. Emacs leaves its terminal
 background unset so WezTerm controls transparency. Pickers and WhichKey use
 resizable bottom windows. Chafa redraws when its preview pane changes size.
 
@@ -58,12 +59,8 @@ Selections apply only to the current account and query. Escape cancels selection
 
 | Key | Action |
 | --- | --- |
-| `Space cA` | All inbox categories (excludes archived mail) |
-| `Space cp` | Primary (default on launch and account switch) |
-| `Space cr` | Promotions |
-| `Space cs` | Social |
-| `Space cu` | Updates |
-| `g5` | Forums |
+| `gb`, `Space v b` | Both inboxes (default on launch and account switch) |
+| `gi`, `Space v i` | Selected account inbox (excludes archived mail) |
 | `Space a` | Switch account |
 | `Space v t` | Thread tree for the current view |
 | Enter, Tab in tree | Message preview, fold/unfold |
@@ -99,14 +96,50 @@ client runs. Emacs runs `email sync`, which also works from the shell. Changes s
 successful sync. Sync failures appear in `*mail-sync*`. A busy account does not
 block other accounts. Exit 75 means another sync holds the account lock;
 Autosync retries on the next interval and keeps successful syncs quiet.
-No new login is needed for a busy account.
+Exit 77 means no account is signed in; autosync stays quiet until one is.
 
-Primary can be empty while other categories contain messages. Press `gi` for
-Inbox across all categories, excluding archived mail. Empty searches show
-the account inbox count.
+Empty views and searches show the account inbox count.
 
 The Unsubscribe action only applies the label. Existing unsubscribe automation
 must process it; the client does not submit unsubscribe requests.
+
+## Folders and labels
+
+Gmail exposes each label as an IMAP folder. mbsync mirrors them into Maildir
+folders under the account path, for example `INBOX`, `[Gmail]/All Mail`,
+`[Gmail]/Sent Mail`, and `Receipts`. `email sync` maps folders to notmuch tags:
+
+| Folder | Tag |
+| --- | --- |
+| `INBOX` | `inbox` |
+| `[Gmail]/Trash`, `[Gmail]/Spam` | `trash`, `spam` |
+| Any user label, such as `Receipts` | The label name |
+| `[Gmail]/All Mail`, `[Gmail]/Drafts` | No tag |
+| `[Gmail]/Sent Mail` | `sent` on arrival |
+
+Each sync first copies a message into the folder of every label tag it gained,
+and removes its file from the folder of every label tag it lost. mbsync then
+uploads those changes and downloads Gmail's. Last, `notmuch new` indexes the
+result, and each changed message's label tags are set to the folders that hold
+it. Removing a message from `INBOX` archives it in Gmail; removing it from a
+label folder removes the label. Removing `trash` or `spam` locally does nothing,
+because expunging from those folders deletes the message permanently.
+
+Read, unread, starred, replied, and draft state travel as Maildir flags
+(`synchronize_flags=true`), so `unread` and `flagged` follow Gmail directly.
+These tags never become folders: `unread`, `flagged`, `replied`, `passed`,
+`draft`, `attachment`, `signed`, `encrypted`, `new`, `sent`, and account names.
+`[Gmail]/Important` and `[Gmail]/Starred` are not synchronized. Keep
+`[Gmail]/All Mail` visible in Gmail's IMAP settings; archived mail lives there.
+
+Gmail categories (Primary, Promotions, Social, Updates, Forums) are not
+available over IMAP. To keep one, add a Gmail web filter that labels it, for
+example `category:promotions` with the label `Promotions`. That label then syncs
+like any other.
+
+Sent mail goes through `smtp.gmail.com`, which saves a copy in Sent Mail; the
+client does not save a second local copy. Emacs sends through `email send`, and
+msmtp selects the account whose address matches the From header.
 
 ## Local account setup
 
@@ -125,32 +158,33 @@ directory, list both email addresses, and set these values:
 
 ```ini
 [new]
-tags=
-ignore=/.*[.](json|lock|bak)$/;
+tags=new
+ignore=.mbsyncstate;.mbsyncstate.journal;.mbsyncstate.new;.mbsyncstate.lock;.uidvalidity
 [search]
 exclude_tags=spam;trash;
 [maildir]
-synchronize_flags=false
+synchronize_flags=true
 ```
 
-Run `notmuch new`, then initialize each account with Lieer's native commands:
+Then sign in each account with a Gmail app password:
 
-```sh
-gmi init --no-auth --path /absolute/path/Mail/personal you@gmail.com
-gmi set --path /absolute/path/Mail/personal --ignore-tags-remote ''
-email auth personal
-```
+1. Turn on 2-Step Verification for the Google account. App passwords require it.
+2. Create an app password at <https://myaccount.google.com/apppasswords>.
+3. Run `email auth personal` and paste the 16-letter password. Spaces are ignored.
+   The password goes to the macOS Keychain (`security`, service `email-imap`) or
+   the Secret Service on Linux (`secret-tool`), and `email auth` checks that
+   Gmail IMAP accepts it.
+4. Run `email sync`. The first sync downloads all mail and can take a while.
+5. Run `email personal`.
 
-Repeat for `work`. Select the matching account in Google's browser picker.
-Lieer includes its OAuth client registration; your organization must allow it.
-Run `gmi pull --path /absolute/path/Mail/personal` for the first download, then
-`email`. Keep the account directories private: Lieer stores OAuth tokens there.
-Category synchronization must remain enabled (`ignore_remote_labels: []`).
+Repeat for `work`. `email sync` writes the mbsync and msmtp configuration to
+`~/.local/state/email/` with mode 600; it names the password command, never the
+password. To revoke access, delete the app password in your Google account.
 
 ## Thread and image views
 
-The thread tree keeps the current account and category filter. Hidden messages
-from other categories or accounts stay out of the tree. Visual selection and
+The thread tree keeps the current account and view filter. Hidden messages
+from other views or accounts stay out of the tree. Visual selection and
 read/archive actions also work in the tree.
 
 Chafa displays attached and MIME-inline images in a WezTerm split using its
@@ -176,7 +210,8 @@ in to that account in Firefox. No email content is written to a browser file.
 
 ## Configuration structure
 
-`default.nix` owns packaging and local configuration paths. `packages.nix`
+`home.nix` owns packaging, the generated `email` client, and local configuration
+paths; `email.nu` is the client source. `packages.nix`
 declares the shared editor packages used by the client and tests.
 
 `emacs/sysinit-mail.el` loads the feature modules: core settings, accounts,

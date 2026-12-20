@@ -58,12 +58,7 @@
 (setq notmuch-tag-formats
       '(("unread" (propertize "\uf0e0" 'face 'notmuch-tag-unread))
         ("flagged" "\uf005")
-        ("inbox" "\uf01c")
-        ("personal" "Primary")
-        ("promotions" "\uf02b Promotions")
-        ("social" "\uf0c0 Social")
-        ("updates" "\uf021 Updates")
-        ("forums" "\uf086 Forums")))
+        ("inbox" "\uf01c")))
 (setq notmuch-search-result-format
       '(("date" . "%12s  ") ("count" . "%-7s ") ("authors" . "%-22s  ")
         ("subject" . "%s ") ("tags" . "(%s)")))

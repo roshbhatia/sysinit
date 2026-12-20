@@ -8,6 +8,13 @@ in
 
   mail-actions = import ./mail.nix { inherit pkgs; };
 
+  mail-sync = nuCheck {
+    name = "mail-sync";
+    script = ./mail-sync.nu;
+    arguments = [ ../../features/mail/email.nu ];
+    inputs = [ pkgs.notmuch ];
+  };
+
   git-ai-integration = import ./git-ai-integration.nix { inherit pkgs; };
 
   git-ai-maintenance = import ./git-ai-maintenance.nix { inherit pkgs; };
