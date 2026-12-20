@@ -1,0 +1,19 @@
+modules/darwin/homebrew.nix
+  s_3589c136bca124::t_0145500ef4eb33 82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "38470febe6bcc2fb0f039d79801e526dfb3a6275",
+  "prompts": {},
+  "sessions": {
+    "s_3589c136bca124": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bfc88730-377c-4d3c-b292-fd97eeb5b42e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
