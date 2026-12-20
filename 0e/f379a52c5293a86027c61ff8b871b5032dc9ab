@@ -1,0 +1,20 @@
+modules/nixos/llama.nix
+  s_68d66ae9c48b43::t_71b93eb7429f7f 85
+  s_68d66ae9c48b43::t_66632b59c1d5bd 74-76,78-84,86-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0ef379a52c5293a86027c61ff8b871b5032dc9ab",
+  "prompts": {},
+  "sessions": {
+    "s_68d66ae9c48b43": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "de9a42f9-fc80-432b-9ccb-e25fde382c3f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
