@@ -1,0 +1,49 @@
+modules/home/programs/llm/lib/rex.nix
+  s_10d65cf4c3be8c::t_09b0a551050dba 1-53
+checks/agents/default.nix
+  s_10d65cf4c3be8c::t_0aa67153abc08e 75-79
+checks/agents/harness-settings.nix
+  s_10d65cf4c3be8c::t_e6df0d2136dbe9 39-42
+checks/agents/rex-integration.nix
+  s_10d65cf4c3be8c::t_0b22493058fe0a 1-27
+checks/agents/rex-integration.nu
+  s_10d65cf4c3be8c::t_f2c31b16ba95cb 1-38
+checks/agents/skill-catalog.nix
+  s_10d65cf4c3be8c::t_d8ecc72a77b001 18
+checks/agents/skill-routing-cases.json
+  s_10d65cf4c3be8c::t_1003f7327e25eb 125,135,140,145,150,155,175
+modules/home/programs/llm/default.nix
+  s_10d65cf4c3be8c::t_a28660b8f077b3 91-92,95,106,110,157
+modules/home/programs/llm/harnesses/claude/default.nix
+  s_10d65cf4c3be8c::t_3e1c52b9298463 12,272-273
+modules/home/programs/llm/harnesses/codex.nix
+  s_10d65cf4c3be8c::t_b765c41b87434e 22,134-144
+modules/home/programs/llm/rex.nix
+  s_10d65cf4c3be8c::t_b5d721e26b8edb 1-14
+modules/home/programs/llm/skills/agent-diff/SKILL.md
+  s_10d65cf4c3be8c::t_e72e3346795e71 10
+modules/home/programs/llm/skills/ere-runner/SKILL.md
+  s_10d65cf4c3be8c::t_deca9572d89307 51
+modules/home/programs/llm/skills/generative-tui/SKILL.md
+  s_10d65cf4c3be8c::t_2079c8a843b6da 14
+modules/home/programs/llm/skills/local-workflows/SKILL.md
+  s_10d65cf4c3be8c::t_b4ac37e5a4a1ea 3,17,19,24
+modules/home/programs/llm/skills/local-workflows/references/execution-and-terminals.md
+  s_10d65cf4c3be8c::t_062d98b1bc7c96 92,103,148,152-176,181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8fe81132c6b3764aa7ae62ba9c1685a63a49b0c4",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
