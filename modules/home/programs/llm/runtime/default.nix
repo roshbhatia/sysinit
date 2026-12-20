@@ -97,10 +97,7 @@ let
       pkgs.coreutils
       pkgs.gnugrep
     ];
-    text = joinFragments [
-      paths
-      (builtins.readFile ./agent-review.sh)
-    ];
+    text = builtins.readFile ./agent-review.sh;
   };
 
   agentRefine = pkgs.sysinit.writeShellApplication {
