@@ -1,0 +1,31 @@
+checks/agents/harness-settings.nix
+  s_10d65cf4c3be8c::t_ec6f543583e65e 39,43-45
+modules/home/programs/llm/default.nix
+  s_10d65cf4c3be8c::t_c9ef2131feac3b 90-93
+modules/home/programs/llm/harnesses/claude/default.nix
+  s_10d65cf4c3be8c::t_2be90a8bf6ef49 275-279
+modules/home/programs/llm/lib/codex-hooks.nix
+  s_10d65cf4c3be8c::t_ad4cd6fb49ef10 38-43
+modules/home/programs/llm/skills/catalog.nix
+  s_10d65cf4c3be8c::t_ae4f2dc6dab72e 33
+modules/home/programs/llm/skills/default.nix
+  s_10d65cf4c3be8c::t_a67a66d342f3fe 13
+modules/home/programs/llm/skills/rex/SKILL.md
+  s_10d65cf4c3be8c::t_f5d33cb006a998 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8bb8ad65364e32e13365236031279fb974f6d4d0",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
