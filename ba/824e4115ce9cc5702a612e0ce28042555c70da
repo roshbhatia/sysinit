@@ -1,0 +1,51 @@
+AGENTS.md
+  s_10d65cf4c3be8c::t_3b24dc35085bc7 33
+README.md
+  s_10d65cf4c3be8c::t_c5797629027710 87-88,92,137-139,141-142,151,153,158-159,176-177,192-194,237-238
+features/mail/README.md
+  s_10d65cf4c3be8c::t_835ad0474ecfd8 41,43,190-191,202
+features/review/README.md
+  s_10d65cf4c3be8c::t_c28916dea79d49 8,42,71,87-88
+modules/home/programs/llm/skills/agent-diff/SKILL.md
+  s_10d65cf4c3be8c::t_987b2ca5410c70 6,10-11,19-23
+modules/home/programs/llm/skills/computer-use/SKILL.md
+  s_10d65cf4c3be8c::t_82b6a71c658491 52
+modules/home/programs/llm/skills/ere-runner/SKILL.md
+  s_10d65cf4c3be8c::t_a919578e76c7e0 3,51-55,60,64
+modules/home/programs/llm/skills/generative-tui/SKILL.md
+  s_10d65cf4c3be8c::t_74bcdc1710f279 3,14-16
+modules/home/programs/llm/skills/generative-tui/scripts/pr-picker.nu
+  s_10d65cf4c3be8c::t_558a81f5c17630 34,41
+modules/home/programs/llm/skills/local-workflows/SKILL.md
+  s_10d65cf4c3be8c::t_8d6f97cbfa301e 3,15,17,19,22-23,38-39,54
+modules/home/programs/llm/skills/local-workflows/references/execution-and-terminals.md
+  s_10d65cf4c3be8c::t_412a9145096d50 41,91-92,95-96,98,102-105,110-113,133-134,138,140-146,148-150,154-157
+modules/home/programs/llm/skills/local-workflows/references/pull-requests.md
+  s_10d65cf4c3be8c::t_412ac7aded1347 10
+modules/home/programs/llm/skills/pr-walkthrough/SKILL.md
+  s_10d65cf4c3be8c::t_947740a496b188 31,47
+modules/home/programs/llm/skills/rex/SKILL.md
+  s_10d65cf4c3be8c::t_290fce0adc2880 3,18-53
+modules/home/programs/llm/skills/taskwarrior/references/queued-execution.md
+  s_10d65cf4c3be8c::t_63efe11424fdd3 24,28,62,69
+modules/home/programs/llm/skills/worklog/SKILL.md
+  s_10d65cf4c3be8c::t_67c1bc7ac827a6 47,50,52-53,61,73-75,148,150-152
+pkgs/AGENTS.md
+  s_10d65cf4c3be8c::t_bf5bc0ef80e5ee 24,26,47,67-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ba824e4115ce9cc5702a612e0ce28042555c70da",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
