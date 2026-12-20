@@ -1,0 +1,19 @@
+features/obsidian/home.nix
+  s_3589c136bca124::t_891a0e0825cdc3 48-50,76,80,83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "57f8277e92eb6a7dc0d2463b7bf20c9e80a7d939",
+  "prompts": {},
+  "sessions": {
+    "s_3589c136bca124": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bfc88730-377c-4d3c-b292-fd97eeb5b42e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
