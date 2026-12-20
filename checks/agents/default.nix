@@ -72,6 +72,11 @@ in
     home = homeConfigurations.${"dev-" + pkgs.stdenv.hostPlatform.system}.config;
   };
 
+  rex-integration = import ./rex-integration.nix {
+    inherit pkgs;
+    home = homeConfigurations.${"dev-" + pkgs.stdenv.hostPlatform.system}.config;
+  };
+
   gate-config = import ./gate-config.nix {
     inherit pkgs;
     inherit (pkgs) lib;

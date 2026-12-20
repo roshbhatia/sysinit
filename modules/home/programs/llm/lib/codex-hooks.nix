@@ -31,18 +31,6 @@ in
     (gate "UserPromptSubmit")
   ];
   hooks = {
-    SessionStart = [
-      {
-        hooks = [
-          (
-            (commandHook "${profileBin}/rex __internal session-start --agent codex --feature-session-naming=false")
-            // {
-              timeout = 5;
-            }
-          )
-        ];
-      }
-    ];
     PreToolUse = [
       { hooks = [ (commandHook "${profileBin}/codex-gate-hook") ]; }
       {

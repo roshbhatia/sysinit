@@ -122,7 +122,7 @@
   },
   {
     "prompt": "Inspect a visible terminal pane",
-    "expected": ["terminal-rex"],
+    "expected": ["rex"],
     "avoid": ["browse"]
   },
   {
@@ -132,27 +132,27 @@
   },
   {
     "prompt": "Use the Rex CLI to put a Neovim diff beside this agent",
-    "expected": ["terminal-rex"],
+    "expected": ["rex"],
     "avoid": ["desktop-control"]
   },
   {
     "prompt": "Read the last part of the scrollback in this Rex pane",
-    "expected": ["terminal-rex"],
+    "expected": ["rex"],
     "avoid": ["desktop-control"]
   },
   {
     "prompt": "Open a floating Rex pane over this one and run htop in it",
-    "expected": ["terminal-rex"],
+    "expected": ["rex"],
     "avoid": ["desktop-control"]
   },
   {
     "prompt": "List the panes in the Rex session on Arrakis and read the build pane's output",
-    "expected": ["terminal-rex"],
+    "expected": ["rex"],
     "avoid": ["ere-runner", "desktop-control"]
   },
   {
     "prompt": "Present this finished plan in Leaf beside my agent pane.",
-    "expected": ["terminal-rex"],
+    "expected": ["workflow-route-local"],
     "avoid": ["desktop-control"]
   },
   {
@@ -172,7 +172,7 @@
   },
   {
     "prompt": "Start an OpenCode session on Arrakis beside my current Rex pane",
-    "expected": ["ere-runner", "terminal-rex"],
+    "expected": ["ere-runner", "rex"],
     "avoid": ["desktop-control"]
   },
   {

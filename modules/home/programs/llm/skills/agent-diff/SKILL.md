@@ -7,7 +7,7 @@ To open a review beside this agent in Rex, run `agent-diff` from its
 checkout. Pass `--cwd` when the command runs from a different directory.
 Use the current session directory, including its worktree, rather than a parent checkout.
 The command validates the invoking pane and reuses its live Neovim diff pane.
-When the user names a pane or asks to preserve focus, load `terminal-rex` for targeting.
+When the user names a pane or asks to preserve focus, load the `rex` skill for targeting.
 Use `--pane-id <block-id>` for an explicit caller; it defaults to `REX_BLOCK` and `--background` to preserve
 focus. Both flags can be used together:
 

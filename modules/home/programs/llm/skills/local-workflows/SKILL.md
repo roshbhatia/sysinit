@@ -1,6 +1,6 @@
 ---
 name: local-workflows
-description: Find captured threads, review or hand off agent conversations, follow PR state, inspect checkpoint patches, plan a remote shell or Rex session, and route durable tasks.
+description: Find captured threads, review or hand off agent conversations, present a plan or diff for review in a pane, follow PR state, inspect checkpoint patches, plan a remote shell or Rex session, and route durable tasks.
 ---
 
 # Local workflows
@@ -14,13 +14,14 @@ coordinator without taking over the task or creating a duplicate task.
 | Durable work and acceptance evidence | `taskwarrior` |
 | Worktree lifecycle | `git worktree` |
 | Explicit queued attempt | `task-queue`; read Taskwarrior's queue reference |
-| Owner-requested visible pane operation | `rex`; load `terminal-rex` |
+| Owner-requested visible pane operation | `rex`; load the `rex` skill |
 | PR head, CI, and unresolved conversations | `gh-pr-state URL`; to follow closure or merge, use `gh-pr-state watch URL --until closed` |
+| Present a finished plan or diff for review in a pane | `leaf-pane`; read the execution and terminal reference |
 | Select a PR for review in Rex | The PR picker in `generative-tui` |
 | Gather review evidence from a PR URL or checkout | `pr-review TARGET --json`; load `pr-walkthrough` for findings and orientation |
 | Changes since a review checkpoint | `review-checkpoint diff`; pipe to `hunk patch` for an interactive patch reader |
 | Open a normal remote shell | `ssh HOST` |
-| Inspect a remote Rex session | `rex -S HOST ls --json`; load `terminal-rex` |
+| Inspect a remote Rex session | `rex -S HOST ls --json`; load the `rex` skill |
 | Find or review an agent conversation | `agents sessions --repo . --json`, then `agents review SESSION --json` |
 | Continue on another host or harness | `agents handoff SESSION --to HOST --harness HARNESS --preview --json`; read the execution and terminal reference for apply |
 | Prior shell command recovery | Atuin history search |

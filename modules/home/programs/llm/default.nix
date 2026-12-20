@@ -88,11 +88,11 @@ in
       skills = [ "code-search" ];
     }
     {
-      intent = "Drive the Rex terminal from the CLI: find or read a pane, run a command beside it, present a finished plan in Leaf, or act in a remote Rex session";
-      skills = [ "terminal-rex" ];
+      intent = "Drive the Rex terminal from the CLI: find or read a pane, run a command beside it, or act in a remote Rex session";
+      skills = [ "rex" ];
     }
     {
-      intent = "Open or reuse a live Neovim working-tree diff in Rex (load `terminal-rex` as well when targeting a specific pane or preserving focus)";
+      intent = "Open or reuse a live Neovim working-tree diff in Rex (load `rex` as well when targeting a specific pane or preserving focus)";
       skills = [ "review-worktree-diff" ];
     }
     {
@@ -103,11 +103,11 @@ in
       intent = "Open or resume a remote coding-agent session beside a specific Rex pane";
       skills = [
         "ere-runner"
-        "terminal-rex"
+        "rex"
       ];
     }
     {
-      intent = "Review or hand off an agent conversation, inspect GitHub PR state or checkpoint changes, or plan a remote shell or remote Rex session";
+      intent = "Review or hand off an agent conversation, present a finished plan or diff for review in a pane, inspect GitHub PR state or checkpoint changes, or plan a remote shell or remote Rex session";
       skills = [ "workflow-route-local" ];
     }
     {
@@ -154,6 +154,7 @@ in
 
   imports = [
     ./workflow-tools.nix
+    ./rex.nix
     ./skill-tools.nix
     ./gate.nix
     ./acp.nix

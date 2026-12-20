@@ -11,7 +11,7 @@ temporary directory. Put existing facts in `state` and bind components to them.
 For a filterable list, save `[{value, label}]` as JSON and run
 `terminal-ui picker "Title" items.json` to produce the spec.
 
-Resolve the destination pane using the `terminal-rex` skill; it defaults to
+Resolve the destination pane using the `rex` skill; it defaults to
 `REX_BLOCK`. Run
 `terminal-ui-present --pane BLOCK --cwd DIRECTORY -- /absolute/path/to/spec.json`.
 The launcher validates the spec and returns a JSON record with the new

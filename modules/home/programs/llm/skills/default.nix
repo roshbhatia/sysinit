@@ -10,7 +10,6 @@ let
     review-worktree-diff = "Requires managed Neovim and Rex with agent-diff.";
     review-change-groups = "Requires Changes.";
     inspect-agent-traces = "Requires Traces.";
-    terminal-rex = "Requires Rex and its rex command.";
     task-manage = "Requires the managed Taskwarrior database. Queued execution also requires task-queue and Pueue.";
     workflow-run-conductor = "Requires the Microsoft Conductor CLI.";
   };

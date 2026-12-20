@@ -9,6 +9,7 @@ let
   kit = llmLib.harnessKit.mkKit { inherit lib pkgs config; };
 
   profileBin = "${config.home.profileDirectory}/bin";
+  rexIntegration = import ../../lib/rex.nix { inherit lib; };
   reviewHook = "${profileBin}/agent-review-link --hook --harness claude --auto-open";
   commandPath =
     llmLib.commandPath.renderHomeFor pkgs.stdenv.hostPlatform.isDarwin profileBin
@@ -266,14 +267,10 @@ in
                 type = "command";
                 command = gateHook "SessionStart";
               }
-              {
-                type = "command";
-                command = "${profileBin}/rex __internal session-start --agent claude --feature-session-naming=false";
-                timeout = 5;
-              }
             ];
           }
-        ];
+        ]
+        ++ rexIntegration.hooks.claude.SessionStart;
         SessionEnd = [
           {
             matcher = "";

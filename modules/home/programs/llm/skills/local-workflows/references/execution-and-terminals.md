@@ -89,7 +89,7 @@ Nix owns Atuin settings and its daemon; change sysinit source rather than runnin
 | --- | --- | --- |
 | Durable work and acceptance criteria | `taskwarrior`; read the `task-manage` skill | Task UUID, dependencies, annotations, verified completion |
 | Worktree lifecycle | `git worktree` | Checkouts for concurrent writers |
-| Local session and pane API | `rex`; read `terminal-rex` | Rex sessions, tabs, and panes |
+| Local session and pane API | `rex`; read the `rex` skill | Rex sessions, tabs, and panes |
 | Explicit queued execution | `task-queue`; read the submission section of `taskwarrior` | Attempt UUID, exact argv/cwd, Taskwarrior linkage and review state |
 | Queue scheduling and output inspection | Pueue underneath `task-queue` | Job ID, scheduling, process output and exit status |
 | Attachable queued terminal | `task-queue submit --terminal` | One Rex tab per attempt |
@@ -100,7 +100,7 @@ Keep short commands inline. Use a queued attempt when separate execution is usef
 do not turn every command into a task, attempt, or pane.
 
 `rex ls --json` lists sessions and `rex block ls --json` lists panes. Read
-`terminal-rex` before using pane or session actions. Task-linked execution
+the `rex` skill before using pane or session actions. Task-linked execution
 remains with `task-queue`; use `rex run` when the owner requests a
 long-running visible command beside the current pane.
 
@@ -145,15 +145,40 @@ to be inside Rex; a desktop agent should use its normal execution tool or
 existence, before claiming completion. Do not replace `task-queue` with a pane
 when task-linked execution and review records are required.
 
-Load the `terminal-rex` skill for pane discovery, captured output, explicit
+Load the `rex` skill for pane discovery, captured output, explicit
 command launch, and layout controls. A Rex server can have panes without an
 attached app; check `rex client ls` when the user wants a visible pane.
+
+`REX_BLOCK` identifies the pane the harness runs in. Save block IDs for later
+steps; labels can change or repeat. Pass argv after `--` when running a
+program. Use `rex send` only for text meant for an existing interactive
+program, and follow it with `rex send-key enter` only when the user requests
+submission. A returned block ID confirms creation; the pane can close as soon
+as its program exits.
+
+These commands present a plan or diff for review and accept `--pane BLOCK`,
+defaulting to `REX_BLOCK`. Run them in a pane on the host that has the
+checkout:
+
+```sh
+leaf-pane open -- FILE_OR_URL
+leaf-pane plan --wait 10min -- /path/to/plan.md
+leaf-pane review --cwd "$PWD" -- --staged
+leaf-pane branch
+pr-review-pane -- PR_URL
+agent-diff --cwd "$PWD" --background
+agent-diff --last-turn
+```
+
+`leaf-pane plan`, `review`, and `branch` return the path of the local verdict
+file, and its content with `--wait`. Load `review-worktree-diff` for
+`agent-diff` and `generative-tui` for `terminal-ui-present`.
 
 ## Remote access
 
 Use `ssh HOST` for a remote shell when the user requests the connection.
 Rex reaches a configured host's own server with `rex -S HOST`: inspect its
-sessions with `rex -S HOST ls --json` before acting, and load `terminal-rex`
+sessions with `rex -S HOST ls --json` before acting, and load the `rex` skill
 for pane operations there.
 
 ## Agent shells

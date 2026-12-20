@@ -15,6 +15,7 @@ let
   roots = lib.unique (map (h: h.skillRoot) (builtins.attrValues registry));
   names = builtins.attrNames skills;
   routedTools = [
+    "rex"
     "scaffold-author"
     "scaffold-operate"
   ];

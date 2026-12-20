@@ -48,7 +48,7 @@ Use the existing runner alias or the picker from `ere --host arrakis start`.
 Keep the host selector when continuing a session. The deployment owns the
 backends, workspace, and saved state. Login uses the runner's native prompt.
 
-For a requested visible terminal, load `terminal-rex` and use
+For a requested visible terminal, load the `rex` skill and use
 `rex run -b BLOCK --split right -- ere --host arrakis start` to open the
 runner picker beside that pane. For a specific runner or session, append the
 runner, as in `ere --host arrakis start codex`, or pass the native `continue`

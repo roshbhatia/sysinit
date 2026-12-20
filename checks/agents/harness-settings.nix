@@ -36,10 +36,10 @@ let
     &&
       builtins.length (
         lib.concatMap (group: group.hooks) (lib.concatLists (builtins.attrValues document.hooks))
-      ) == 11
-    && lib.any (
-      group: lib.any (hook: lib.hasInfix "/bin/rex __internal session-start" hook.command) group.hooks
-    ) document.hooks.SessionStart
+      ) == 10
+    # Rex's session hook lives in ~/.codex/hooks.json, where `rex skill status` reads it.
+    && !(document.hooks ? SessionStart)
+    && user.home.file ? ".codex/hooks.json"
     && builtins.any (
       group: (group.matcher or "") == "^apply_patch$" && hasReviewLink "codex" [ group ]
     ) document.hooks.PreToolUse

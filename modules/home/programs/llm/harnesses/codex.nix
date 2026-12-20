@@ -19,6 +19,7 @@ let
     inherit lib pkgs profileBin;
   };
   systemHooks = osConfig.sysinit.codex.systemHooks.enable or false;
+  rexIntegration = import ../lib/rex.nix { inherit lib; };
 
   otlpHttp = signal: {
     endpoint = "http://127.0.0.1:4318/v1/${signal}";
@@ -130,9 +131,17 @@ in
         $DRY_RUN_CMD ${lib.getExe config.programs.codex.package} plugin add egm@egm --json
       '';
     };
-    file = lib.genAttrs (map (f: ".codex/${f}") codexManagedFiles) (_: {
-      enable = lib.mkForce false;
-    });
+    file =
+      lib.genAttrs (map (f: ".codex/${f}") codexManagedFiles) (_: {
+        enable = lib.mkForce false;
+      })
+      // {
+        # `rex skill status` reads Rex's hook from this file only. Codex asks
+        # for one approval of a hook here, through /hooks.
+        ".codex/hooks.json".source = pkgs.sysinit.writeJSON "codex-hooks.json" {
+          hooks = rexIntegration.hooks.codex;
+        };
+      };
   };
 
   assertions = [
