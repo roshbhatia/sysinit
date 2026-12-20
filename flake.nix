@@ -12,6 +12,14 @@
       url = "github:nlewo/comin/v0.15.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     theme-schemes = {
       url = "github:tinted-theming/schemes/6f92e2d42f1ecff784a7a7b2e1dc9da00a97b8b6";

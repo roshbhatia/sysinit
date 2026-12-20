@@ -153,7 +153,16 @@ in
         overlays = builders.mkOverlays;
       };
 
-      packages = import ./packages.nix { inherit pkgs; };
+      packages =
+        import ./packages.nix { inherit pkgs; }
+        // lib.optionalAttrs (system == "x86_64-linux") {
+          urth-installer =
+            (import ./installer {
+              inherit inputs;
+              inherit (personal) authorizedKeys;
+              target = nixosConfigurations.urth;
+            }).config.system.build.isoImage;
+        };
       devShells = import ./dev-shells.nix { inherit pkgs; };
       checks = import ../checks {
         inherit
