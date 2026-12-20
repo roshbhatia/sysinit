@@ -6,7 +6,7 @@
 }:
 
 let
-  interfaceFont = config.sysinit.theme.font.monospace;
+  interfaceFont = config.sysinit.theme.font.sansSerif;
 
   # manifestId lets Home Manager name the plugin directory without reading the manifest at eval time.
   releasePlugin =
@@ -107,7 +107,7 @@ in
           };
 
           appearance = {
-            baseFontSize = 15;
+            baseFontSize = 16;
             interfaceFontFamily = interfaceFont;
             monospaceFontFamily = config.sysinit.theme.font.monospace;
             textFontFamily = config.sysinit.theme.font.serif;
