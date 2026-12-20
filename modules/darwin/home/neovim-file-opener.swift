@@ -101,35 +101,30 @@ if CommandLine.arguments.contains("--set-defaults") {
   exit(0)
 }
 
+func launch(_ executable: String, _ arguments: [String]) {
+  let process = Process()
+  process.executableURL = URL(fileURLWithPath: executable)
+  process.arguments = arguments
+  do {
+    try process.run()
+  } catch {
+    fputs("sysinit file opener: \(error.localizedDescription)\n", stderr)
+  }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
-  func application(_ sender: NSApplication, openFiles filenames: [String]) {
-    guard let first = filenames.first else {
-      sender.reply(toOpenOrPrint: .failure)
-      sender.terminate(nil)
-      return
+  func application(_ application: NSApplication, open urls: [URL]) {
+    let files = urls.filter(\.isFileURL).map(\.path)
+    if let first = files.first {
+      let workingDirectory = URL(fileURLWithPath: first).deletingLastPathComponent().path
+      launch("@REX@", ["run", "--cwd", workingDirectory, "--", "@NVIM@", "--"] + files)
+      launch("/usr/bin/open", ["-a", "Rex"])
     }
-
-    let workingDirectory = URL(fileURLWithPath: first).deletingLastPathComponent().path
-    let process = Process()
-    process.executableURL = URL(fileURLWithPath: "@WEZTERM@")
-    process.arguments = [
-      "start",
-      "--new-tab",
-      "--cwd",
-      workingDirectory,
-      "--",
-      "@NVIM@",
-      "--",
-    ] + filenames
-
-    do {
-      try process.run()
-      sender.reply(toOpenOrPrint: .success)
-    } catch {
-      fputs("sysinit file opener: \(error.localizedDescription)\n", stderr)
-      sender.reply(toOpenOrPrint: .failure)
+    // A clicked review link opens beside the focused Rex pane.
+    for link in urls where link.scheme == "review" {
+      launch("@REVIEW_LINK@", ["--dispatch", link.absoluteString])
     }
-    sender.terminate(nil)
+    application.terminate(nil)
   }
 }
 

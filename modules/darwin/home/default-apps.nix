@@ -139,15 +139,18 @@ let
         <key>LSHandlerRank</key><string>Owner</string>
         <key>CFBundleTypeExtensions</key><array>${extensionPlist}</array>
       </dict></array>
+      <key>CFBundleURLTypes</key><array><dict>
+        <key>CFBundleURLName</key><string>Agent review link</string>
+        <key>CFBundleURLSchemes</key><array><string>review</string></array>
+      </dict></array>
     </dict></plist>
   '';
   source = pkgs.writeText "sysinit-neovim-file-opener.swift" (
     builtins.replaceStrings
-      [ "@WEZTERM@" "@NVIM@" "@BUNDLE_ID@" "@EXTENSIONS@" ]
+      [ "@REX@" "@REVIEW_LINK@" "@NVIM@" "@BUNDLE_ID@" "@EXTENSIONS@" ]
       [
-        # The running GUI hands a `start` off only to its own executable; any other
-        # path opens a second GUI that mirrors the same mux windows.
-        "${config.home.homeDirectory}/${config.targets.darwin.copyApps.directory}/WezTerm.app/Contents/MacOS/wezterm"
+        "${config.home.profileDirectory}/bin/rex"
+        "${config.home.profileDirectory}/bin/agent-review-link"
         "${config.home.profileDirectory}/bin/nvim"
         bundleIdentifier
         (lib.concatStringsSep " " extensions)

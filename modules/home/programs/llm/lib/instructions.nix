@@ -24,7 +24,7 @@ let
     - Read applicable repository guidance, active changes, and relevant lessons before editing. Load the skills that help with the task.
     - Make the smallest complete change that fits the repository. Use the native owner for state and actions. Validate inputs at the owning boundary.
     - Use the repository's Nix shell and edit managed sources. In sysinit and sysinit.laurel, use Nix-pinned Nushell for new or substantially changed scripts. Migrate Python, or document and defer a conversion that needs a separate utility.
-    - Preserve Git history and hooks. Reuse the task worktree and load `workspace-manage` before creating or cleaning worktrees. Get permission for type suppressions, emojis, and vendored upstream updates.
+    - Preserve Git history and hooks. Reuse the task worktree; create or clean others with `git worktree`. Get permission for type suppressions, emojis, and vendored upstream updates.
     - Match the surrounding code's names and comment density. Explain non-obvious constraints where readers need them.
     - Verify the finished work against the acceptance criteria. Run required repository checks and add targeted checks when they resolve a material uncertainty. Report observed results and limits.
     - Investigate unexpected errors before retrying. Report the specific blocker when work cannot continue, including any timing or resource limit that affects the result.

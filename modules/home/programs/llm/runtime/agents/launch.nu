@@ -1,5 +1,4 @@
 use catalog.nu agent-catalog
-use attention.nu
 use inspect.nu [inspect-harness inspect-sessions]
 use info-view.nu show-info
 use native-index.nu
@@ -7,9 +6,8 @@ use native-index.nu
 const usage = 'Usage: agents [HARNESS [ARGS...]]
        agents list [--all] [--details]
        agents info [HARNESS] [--json]
-       agents attention [--json | --focus ADDRESS] [HOST...]
        agents center [--host HOST]
-       agents board [--context CTX] [--project PROJECT] [--repo REPO] [--all] [--workspaces] [--json] [TERMS...]
+       agents board [--context CTX] [--project PROJECT] [--repo REPO] [--all] [--json] [TERMS...]
        agents sessions [--host HOST] [--repo REPO] [--json]
        agents review SESSION [--json]
        agents attach SESSION
@@ -56,7 +54,7 @@ def select-harness [choices: list<any>, name: string] {
     $selected
 }
 
-# Show installed harnesses, live panes, and recent sessions.
+# Show installed harnesses and recent sessions.
 def "main info" [name?: string, --json] {
     let choices = launch-choices --all
     let selected = if $name == null {
@@ -68,16 +66,11 @@ def "main info" [name?: string, --json] {
     }
     let harnesses = $selected | par-each --keep-order {|harness| inspect-harness $harness }
 
-    let names = $harnesses | each {|harness| $harness.name }
-    let live = attention report | update agents {|record|
-        $record.agents | where {|agent| $agent.agent in $names }
-    }
     let history = if $name != null { inspect-sessions $harnesses.0 }
     let info = {
         schema: 'sysinit.agents-info/v1'
         cwd: $env.PWD
         harnesses: $harnesses
-        live: $live
         history: $history
     }
     if $json {
@@ -91,25 +84,12 @@ def --wrapped "main threads" [...args: string] {
     exec agents-threads ...$args
 }
 
-def "main attention" [
-    --json
-    --focus: string
-    --read: string
-    --checkout: string
-    --harness: string
-    --session-id: string
-    ...hosts: string
-] {
-    attention --json=$json --focus=$focus --read=$read --checkout=$checkout --harness=$harness --session-id=$session_id ...$hosts
-}
-
 # Open the Taskwarrior board or emit the same projection as JSON.
 def "main board" [
     --all                # Include tasks outside the current repository.
     --context: string    # Select a Taskwarrior context for this invocation.
     --project: string    # Filter by Taskwarrior project.
     --repo: string       # Filter by repository.
-    --workspaces         # Include linked agent workspaces.
     --json               # Print the board as JSON.
     ...terms: string     # Additional Taskwarrior filters.
 ] {
@@ -118,7 +98,6 @@ def "main board" [
         ...(option '--context' $context)
         ...(option '--project' $project)
         ...(option '--repo' $repo)
-        ...(if $workspaces { [--workspaces] } else { [] })
         ...(if $json { [--json] } else { [] })
     ]
     exec task-board ...$flags -- ...$terms

@@ -64,23 +64,27 @@ in
   services.rex.enable = pkgs.stdenv.hostPlatform.isLinux && (rexValues.server or false);
 
   # These settings have no client action yet; Rex reads them at launch.
-  targets.darwin.defaults."com.superlogical.rex" = {
-    "Workspace.listSearchVimMotions" = true;
-  }
-  // lib.optionalAttrs themeConfig.transparency.enable {
-    "Workspace.experiments.isAdvancedAppearanceEnabled" = true;
-    "Workspace.usesAdvancedCustomization" = true;
-    # Rex's scale is steeper than WezTerm's opacity: 0.9 there looks like 45 here.
-    "Workspace.windowTransparencyPercent" = builtins.floor (
-      (1 - themeConfig.transparency.opacity) * 450 + 0.5
-    );
-    "Workspace.windowBlurPercent" = themeConfig.transparency.blur;
-  };
+  targets.darwin.defaults."com.superlogical.rex" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
+    {
+      "Workspace.listSearchVimMotions" = true;
+    }
+    // lib.optionalAttrs themeConfig.transparency.enable {
+      "Workspace.experiments.isAdvancedAppearanceEnabled" = true;
+      "Workspace.usesAdvancedCustomization" = true;
+      # Rex's scale is steeper than the theme's opacity: 0.9 there looks like 45 here.
+      "Workspace.windowTransparencyPercent" = builtins.floor (
+        (1 - themeConfig.transparency.opacity) * 450 + 0.5
+      );
+      "Workspace.windowBlurPercent" = themeConfig.transparency.blur;
+    }
+  );
 
   xdg.configFile = {
     "rex/keys.lua".source = ./keys.lua;
     "rex/appearance.lua".source = ./appearance.lua;
     "rex/themes/sysinit".source = ghosttyTheme;
+    # The agent command center lists sessions from the same hosts.
+    "sysinit/agent-center/hosts.json".text = builtins.toJSON { hosts = rexValues.hosts or [ ]; };
   };
 
   # The server reads init.lua only on reload, and appearance settings live in

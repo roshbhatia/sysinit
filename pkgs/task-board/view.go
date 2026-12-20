@@ -26,23 +26,22 @@ var (
 	muted   = lipgloss.NewStyle().Foreground(lipgloss.Color(palette.Muted))
 	warning = lipgloss.NewStyle().Foreground(lipgloss.Color(palette.Warning))
 
-	navigate     = binding("h/l", "lanes", "h", "l", "left", "right")
-	move         = binding("j/k", "move", "j", "k", "down", "up")
-	filter       = binding("/", "filter")
-	details      = binding("enter", "details")
-	back         = binding("esc", "back")
-	scroll       = binding("j/k", "scroll", "j", "k", "up", "down", "pgup", "pgdown", "ctrl+u", "ctrl+d")
-	diff         = binding("f", "diff")
-	note         = binding("a", "annotate")
-	start        = binding("s", "start/stop")
-	workspaceKey = binding("w", "workspace")
-	logs         = binding("o", "logs")
-	complete     = binding("d", "complete")
-	refresh      = binding("r", "refresh")
-	quit         = binding("q", "quit")
-	helpKey      = binding("?", "keys")
-	save         = binding("ctrl+s", "save")
-	cancel       = binding("esc", "cancel")
+	navigate = binding("h/l", "lanes", "h", "l", "left", "right")
+	move     = binding("j/k", "move", "j", "k", "down", "up")
+	filter   = binding("/", "filter")
+	details  = binding("enter", "details")
+	back     = binding("esc", "back")
+	scroll   = binding("j/k", "scroll", "j", "k", "up", "down", "pgup", "pgdown", "ctrl+u", "ctrl+d")
+	diff     = binding("f", "diff")
+	note     = binding("a", "annotate")
+	start    = binding("s", "start/stop")
+	logs     = binding("o", "logs")
+	complete = binding("d", "complete")
+	refresh  = binding("r", "refresh")
+	quit     = binding("q", "quit")
+	helpKey  = binding("?", "keys")
+	save     = binding("ctrl+s", "save")
+	cancel   = binding("esc", "cancel")
 )
 
 func binding(hint, description string, keys ...string) key.Binding {
@@ -232,7 +231,7 @@ func (m model) View() string {
 	hints.Styles.ShortDesc = lipgloss.NewStyle()
 	hints.ShortSeparator = "  "
 	if m.showHelp {
-		groups := [][]key.Binding{{navigate, move, filter, details, refresh, quit}, {diff, note}, {start, complete}, {workspaceKey, logs}}
+		groups := [][]key.Binding{{navigate, move, filter, details, refresh, quit}, {diff, note}, {start, complete}, {logs}}
 		var lines []string
 		for _, group := range groups {
 			lines = append(lines, hints.ShortHelpView(group))

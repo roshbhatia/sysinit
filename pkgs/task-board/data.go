@@ -46,22 +46,10 @@ type attempt struct {
 	Review    bool            `json:"review"`
 }
 
-type workspace struct {
-	ID           string `json:"id"`
-	Task         string `json:"task"`
-	Cwd          string `json:"cwd"`
-	Agent        string `json:"agent"`
-	Conversation string `json:"conversation"`
-	Codex        *struct {
-		ThreadID string `json:"thread_id"`
-	} `json:"codex"`
-}
-
 type card struct {
-	Task       task        `json:"task"`
-	Area       string      `json:"area"`
-	Attempt    *attempt    `json:"attempt,omitempty"`
-	Workspaces []workspace `json:"workspaces,omitempty"`
+	Task    task     `json:"task"`
+	Area    string   `json:"area"`
+	Attempt *attempt `json:"attempt,omitempty"`
 }
 
 func (t task) area(home string) string {
@@ -90,13 +78,8 @@ func (t task) area(home string) string {
 
 func (c card) reviewDirectory() (string, error) {
 	dir := c.Task.Repo
-	switch {
-	case c.Attempt != nil && c.Attempt.Cwd != "":
+	if c.Attempt != nil && c.Attempt.Cwd != "" {
 		dir = c.Attempt.Cwd
-	case len(c.Workspaces) == 1:
-		dir = c.Workspaces[0].Cwd
-	case len(c.Workspaces) > 1:
-		return "", fmt.Errorf("more than one linked workspace; open the intended workspace to review it")
 	}
 	if !filepath.IsAbs(dir) {
 		return "", fmt.Errorf("this task needs an absolute checkout or directory to open review")
@@ -116,7 +99,7 @@ type board struct {
 	Errors  []string `json:"errors,omitempty"`
 }
 
-func projectBoard(tasks, held []task, attempts []attempt, workspaces []workspace, reviews map[string]bool, scope string) board {
+func projectBoard(tasks, held []task, attempts []attempt, reviews map[string]bool, scope string) board {
 	home, _ := os.UserHomeDir()
 	b := board{Version: "sysinit.task-board/v1", Scope: scope, Lanes: []lane{
 		{Name: "Ready", Cards: []card{}},
@@ -158,16 +141,12 @@ func projectBoard(tasks, held []task, attempts []attempt, workspaces []workspace
 		}
 		latest[a.Task] = selected
 	}
-	byTask := map[string][]workspace{}
-	for _, w := range workspaces {
-		byTask[w.Task] = append(byTask[w.Task], w)
-	}
 	for _, t := range tasks {
 		if t.Kind == "idea" || t.Kind == "note" || t.LinearAssigned == "no" {
 			continue
 		}
 		selected := latest[t.UUID]
-		c := card{Task: t, Area: t.area(home), Attempt: selected.current, Workspaces: byTask[t.UUID]}
+		c := card{Task: t, Area: t.area(home), Attempt: selected.current}
 		if selected.tied || (selected.count > 1 && selected.undated && selected.current.Sequence == 0) {
 			c.Attempt = nil
 			b.Errors = append(b.Errors, "Queue: unable to determine latest attempt for task "+t.UUID)
@@ -241,7 +220,7 @@ func pullRequestReviews(tasks []task) (map[string]bool, []string) {
 
 type filters struct {
 	Context, Repo, Project string
-	All, Workspaces        bool
+	All                    bool
 	Terms                  []string
 }
 
@@ -252,7 +231,7 @@ func runCommand(name string, args ...string) ([]byte, string, error) {
 func commandTimeout(name string, args []string) time.Duration {
 	// Inventory combines multiple bounded probes, including harness startup.
 	// Give those probes time to return their own partial results and diagnostics.
-	if name == "agents" && len(args) > 0 && (args[0] == "native-index" || args[0] == "attention") {
+	if name == "agents" && len(args) > 0 && args[0] == "native-index" {
 		return 25 * time.Second
 	}
 	return 8 * time.Second
@@ -340,26 +319,11 @@ func (f filters) collect() (board, error) {
 	if path, err := exec.LookPath("task-queue"); err == nil {
 		attempts, queueErr = readJSON[[]attempt](path, "status")
 	}
-	var workspaces []workspace
-	var diagnostics string
-	var workspaceErr error
-	if f.Workspaces {
-		var workspaceJSON []byte
-		workspaceJSON, diagnostics, workspaceErr = runCommand("agent-workspace", "list")
-		if workspaceErr == nil {
-			workspaceErr = json.Unmarshal(workspaceJSON, &workspaces)
-		}
-	}
 	reviews, failures := pullRequestReviews(tasks)
-	result := projectBoard(tasks, held, attempts, workspaces, reviews, scope)
+	result := projectBoard(tasks, held, attempts, reviews, scope)
 	result.Errors = append(result.Errors, failures...)
 	if queueErr != nil {
 		result.Errors = append(result.Errors, "Queue: "+queueErr.Error())
-	}
-	if workspaceErr != nil {
-		result.Errors = append(result.Errors, "Workspaces: "+workspaceErr.Error())
-	} else if diagnostics != "" {
-		result.Errors = append(result.Errors, "Workspaces: "+diagnostics)
 	}
 	return result, nil
 }

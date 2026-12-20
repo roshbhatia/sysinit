@@ -15,8 +15,10 @@ in
 pkgs.writeShellApplication {
   name = "agent-review-link";
   runtimeInputs = [
+    pkgs.agent-diff
     pkgs.coreutils
     pkgs.git
+    pkgs.rex
   ];
   text = ''
     if [[ "''${1:-}" == --hook ]]; then

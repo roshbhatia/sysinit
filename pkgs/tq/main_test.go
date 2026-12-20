@@ -31,8 +31,6 @@ func TestHelpAndInvalidCommandsDoNotOpenQueue(t *testing.T) {
 		{[]string{"help"}, "task-queue submit --help", true},
 		{[]string{"submit", "--help"}, "task-queue submit [OPTIONS]", true},
 		{[]string{"submit"}, "pass an explicit command", false},
-		{[]string{"submit", "--session", "work", "--cwd", ".", "--", "echo"}, "choose --session or --cwd", false},
-		{[]string{"submit", "--repo", "api", "--", "echo"}, "--repo requires --session", false},
 		{[]string{"reconcile", "extra"}, "reconcile accepts no arguments", false},
 		{[]string{"invalid"}, "unknown action", false},
 	} {
@@ -51,6 +49,13 @@ func TestHelpAndInvalidCommandsDoNotOpenQueue(t *testing.T) {
 }
 
 func TestMain(m *testing.M) {
+	if filepath.Base(os.Args[0]) == "rex" {
+		if e := fakeRex(os.Args[1:]); e != nil {
+			fmt.Fprintln(os.Stderr, e)
+			os.Exit(1)
+		}
+		os.Exit(0)
+	}
 	if os.Getenv("TQ_TESTS") == "1" {
 		root, e := os.MkdirTemp("", "queue-test-bin-")
 		if e != nil {
@@ -78,6 +83,9 @@ type fixture struct {
 }
 
 func (f *fixture) command(name string, args ...string) ([]byte, error) {
+	if name == "rex" {
+		name = filepath.Join(f.root, "bin", "rex")
+	}
 	c := exec.Command(name, args...)
 	c.Env = f.env
 	var stderr bytes.Buffer
@@ -179,33 +187,30 @@ func fixtureFor(t *testing.T) *fixture {
 	if e != nil {
 		t.Fatal(e)
 	}
-	socket := filepath.Join(root, "mux.sock")
-	muxConfig := filepath.Join(root, "mux.lua")
-	if e = os.WriteFile(muxConfig, []byte(fmt.Sprintf("return { unix_domains = { { name = %q, socket_path = %q } }, mux_server_spawn_initial_tab = false }\n", muxDomain, socket)), 0600); e != nil {
+	bin := filepath.Join(root, "bin")
+	blocks := filepath.Join(root, "blocks")
+	self, e := os.Executable()
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = errors.Join(os.Mkdir(bin, 0700), os.Mkdir(blocks, 0700), os.Symlink(self, filepath.Join(bin, "rex"))); e != nil {
 		t.Fatal(e)
 	}
 	f.env = append(
-		envWithout("WEZTERM_PANE", "WEZTERM_UNIX_SOCKET", "PUEUE_CONFIG_PATH", "TASKRC", "TASKDATA", "SESHY_CONFIG", "SYSINIT_TERMINAL_PROVIDER"),
+		envWithout("REX_BLOCK", "PATH", "PUEUE_CONFIG_PATH", "TASKRC", "TASKDATA", "SYSINIT_TERMINAL_PROVIDER"),
 		"HOME="+root,
 		"XDG_CONFIG_HOME="+filepath.Join(root, "config"),
 		"XDG_STATE_HOME="+filepath.Join(root, "state"),
 		"PUEUE_CONFIG_PATH="+config,
 		"TASKRC="+rc,
 		"TASKDATA="+filepath.Join(root, "tasks"),
-		"TQ_WEZTERM_SOCKET="+socket,
-		"WEZTERM_UNIX_SOCKET="+socket,
+		"PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"),
+		"TQ_FAKE_REX="+blocks,
 		"SHELL="+shell,
-		"SYSINIT_TERMINAL_PROVIDER="+weztermManifest(t, root),
+		"SYSINIT_TERMINAL_PROVIDER="+rexManifest(t, root),
 	)
 	log, e := os.Create(filepath.Join(root, "daemon.log"))
 	if e != nil {
-		t.Fatal(e)
-	}
-	mux := exec.Command("wezterm-mux-server", "--config-file", muxConfig)
-	mux.Env = f.env
-	mux.Stdout = log
-	mux.Stderr = log
-	if e = mux.Start(); e != nil {
 		t.Fatal(e)
 	}
 	f.daemon = exec.Command("pueued")
@@ -220,8 +225,9 @@ func fixtureFor(t *testing.T) *fixture {
 			b, _ := f.command("pueue", "log", "--all")
 			t.Log(string(b))
 		}
-		_ = mux.Process.Signal(syscall.SIGTERM)
-		_ = mux.Wait()
+		for _, block := range f.blocks() {
+			_, _ = f.command("rex", "block", "close", block.BlockID)
+		}
 		_ = f.daemon.Process.Signal(syscall.SIGTERM)
 		_ = f.daemon.Wait()
 		_ = log.Close()
@@ -229,8 +235,7 @@ func fixtureFor(t *testing.T) *fixture {
 	})
 	waitFor(t, func() bool {
 		_, e := os.Stat(filepath.Join(root, "socket"))
-		_, muxErr := os.Stat(socket)
-		return e == nil && muxErr == nil
+		return e == nil
 	})
 	return f
 }
@@ -245,48 +250,48 @@ func (f *fixture) task() string {
 	return rows[0].UUID
 }
 
-func (f *fixture) wezterm(args ...string) []byte {
-	return f.must("wezterm", append([]string{"cli", "--prefer-mux", "--no-auto-start"}, args...)...)
+type fakeBlock struct {
+	BlockID string `json:"block_id"`
+	Label   string `json:"label"`
+}
+
+func (f *fixture) blocks() []fakeBlock {
+	var listing struct {
+		Blocks []fakeBlock `json:"blocks"`
+	}
+	if e := json.Unmarshal(f.must("rex", "block", "ls", "--json"), &listing); e != nil {
+		f.t.Fatal(e)
+	}
+	return listing.Blocks
 }
 
 func (f *fixture) terminalPane(a attempt) (string, bool) {
-	var ref terminalRef
-	if a.usesSharedTerminal() {
-		dir := filepath.Join(f.root, "attempt records")
-		path := filepath.Join(dir, a.ID+".terminal")
-		if a.TerminalProvider != "" {
-			path = providerRefPath(a, dir)
-		}
-		err := read(path, &ref)
-		if errors.Is(err, os.ErrNotExist) {
-			return "", false
-		}
-		if err != nil {
-			f.t.Fatal(err)
-		}
+	var ref rexRef
+	err := read(providerRefPath(a, filepath.Join(f.root, "attempt records")), &ref)
+	if errors.Is(err, os.ErrNotExist) {
+		return "", false
 	}
-	var panes []muxPane
-	if e := json.Unmarshal(f.wezterm("list", "--format", "json"), &panes); e != nil {
-		f.t.Fatal(e)
+	if err != nil {
+		f.t.Fatal(err)
 	}
-	for _, p := range panes {
-		if p.Workspace == a.Terminal && (!a.usesSharedTerminal() || p.PaneID == ref.PaneID) {
-			return strconv.Itoa(p.PaneID), true
+	for _, block := range f.blocks() {
+		if block.BlockID == ref.BlockID {
+			return ref.BlockID, true
 		}
 	}
 	return "", false
 }
 
-func weztermManifest(t *testing.T, root string) string {
+func rexManifest(t *testing.T, root string) string {
 	t.Helper()
-	manifest := filepath.Join(root, "wezterm-provider.json")
+	manifest := filepath.Join(root, "rex-provider.json")
 	actions := map[string]map[string]string{}
 	for _, action := range []string{"terminal.spawn", "terminal.status", "terminal.focus", "terminal.close"} {
 		actions[action] = map[string]string{"description": action}
 	}
 	if err := save(manifest, map[string]any{
-		"version": "provider/v1", "name": "wezterm", "description": "Isolated fixture WezTerm",
-		"command": []string{testBinary, "wezterm-provider"}, "actions": actions,
+		"version": "provider/v1", "name": "rex", "description": "Isolated fixture Rex",
+		"command": []string{testBinary, "rex-provider"}, "actions": actions,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -313,21 +318,13 @@ func TestTerminalAttemptsShareWorkspaceWithoutSharingLifecycle(t *testing.T) {
 	second := f.submit("--terminal", "--", executable(t, "sleep"), "60")
 	f.must("pueue", "start", "--group", "agents")
 	waitFor(t, func() bool { return f.terminalExists(first) && f.terminalExists(second) })
-	var panes []struct {
-		muxPane
-		TabID    int    `json:"tab_id"`
-		TabTitle string `json:"tab_title"`
-	}
-	if err := json.Unmarshal(f.wezterm("list", "--format", "json"), &panes); err != nil {
-		t.Fatal(err)
-	}
-	if len(panes) != 2 || panes[0].Workspace != workspace || panes[1].Workspace != workspace ||
-		panes[0].WindowID != panes[1].WindowID || panes[0].TabID == panes[1].TabID {
-		t.Fatalf("expected distinct tabs in one queue workspace window: %+v", panes)
+	panes := f.blocks()
+	if len(panes) != 2 || panes[0].BlockID == panes[1].BlockID {
+		t.Fatalf("expected distinct blocks for the two attempts: %+v", panes)
 	}
 	for _, a := range []attempt{first, second} {
-		if !strings.Contains(panes[0].TabTitle+" "+panes[1].TabTitle, a.ID[:8]) {
-			t.Fatalf("attempt tab title missing for %s: %+v", a.ID, panes)
+		if !strings.Contains(panes[0].Label+" "+panes[1].Label, a.ID[:8]) {
+			t.Fatalf("attempt label missing for %s: %+v", a.ID, panes)
 		}
 		if got := string(f.queue("attach", a.ID, "--focus-only")); strings.TrimSpace(got) != strconv.Quote(workspace) {
 			t.Fatalf("attach target: %q", got)
@@ -360,14 +357,10 @@ func executable(t *testing.T, name string) string {
 func TestCapturedThreadLink(t *testing.T) {
 	f := fixtureFor(t)
 	bin := filepath.Join(f.root, "bin")
-	if err := os.Mkdir(bin, 0700); err != nil {
-		t.Fatal(err)
-	}
 	atuin := "#!/bin/sh\nif [ \"$*\" = 'threads list --style json' ]; then\n  printf '%s' '[{\"atuin_id\":\"captured-thread-a\"}]'\nelse\n  printf '%s\\n' \"$@\"\nfi\n"
 	if err := os.WriteFile(filepath.Join(bin, "atuin"), []byte(atuin), 0700); err != nil {
 		t.Fatal(err)
 	}
-	f.env = append(f.env, "PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	f.queueError("submit", "--thread", "captured", "--", "true")
 	a := f.submit("--thread", "captured-thread-a", "--cwd", f.root, "--", "true")
 	if a.Thread != "captured-thread-a" {
@@ -541,7 +534,8 @@ func TestTerminalInputAndFailure(t *testing.T) {
 		t.Fatalf("terminal environment: %s (%v)", value, err)
 	}
 	pane, _ := f.terminalPane(a)
-	f.wezterm("send-text", "--pane-id", pane, "--no-paste", "hello\r")
+	f.must("rex", "send", "-b", pane, "hello")
+	f.must("rex", "send-key", "-b", pane, "enter")
 	r := f.finished(a)
 	if !strings.Contains(string(r.Result), `"Failed":7`) && !strings.Contains(string(r.Result), `"Failed": 7`) {
 		t.Fatalf("wrong exit: %s", r.Result)
@@ -561,7 +555,7 @@ func TestFailedTerminalSpawnDoesNotWriteEnvironment(t *testing.T) {
 	if err := save(filepath.Join(dir, a.ID+".json"), a); err != nil {
 		t.Fatal(err)
 	}
-	f.env = append(f.env, "TQ_WEZTERM_SOCKET="+filepath.Join(f.root, "no-server.sock"), "TQ_TEST_QUEUE_CANARY=fixture-only")
+	f.env = append(f.env, "TQ_TEST_QUEUE_CANARY=fixture-only")
 	out, err := f.command(testBinary, "--state", dir, "run", a.ID)
 	if err == nil || !bytes.Contains(out, []byte("terminal spawn failed")) {
 		t.Fatalf("expected spawn failure: %v\n%s", err, out)
@@ -576,7 +570,7 @@ func TestLostTerminalCannotSucceed(t *testing.T) {
 	a := f.submit("--terminal", "--", executable(t, "sleep"), "60")
 	waitFor(t, func() bool { return f.terminalExists(a) })
 	pane, _ := f.terminalPane(a)
-	f.wezterm("kill-pane", "--pane-id", pane)
+	f.must("rex", "block", "close", pane)
 	if f.finished(a).Review {
 		t.Fatal("lost terminal succeeded")
 	}
@@ -712,64 +706,6 @@ func TestAbandonMissingAttemptAllowsRetry(t *testing.T) {
 	var retired attempt
 	if err := read(path, &retired); err != nil || !retired.Cancelled || state(retired.Result) != "Missing" {
 		t.Fatalf("missing attempt record was not preserved: %+v, %v", retired, err)
-	}
-}
-
-func TestSeshyPlan(t *testing.T) {
-	f := fixtureFor(t)
-	config := filepath.Join(f.root, "seshy.json")
-	_ = save(config, map[string]any{"sessionsDir": filepath.Join(f.root, "sessions"), "hooks": map[string]any{"postCreate": []string{}}})
-	f.env = append(f.env, "SESHY_CONFIG="+config)
-	f.must("sy", "new", "queue-fixture", "--empty")
-	var plan struct {
-		Cwd string `json:"cwd"`
-		ID  string `json:"id"`
-	}
-	_ = json.Unmarshal(f.must("sy", "open", "queue-fixture", "--format", "json"), &plan)
-	a := f.submit("--session", "queue-fixture", "--", executable(t, "bash"), "-c", `printf '%s' "$SESHY_SESSION" > session-env`)
-	if plan.ID == "" || a.WorkspaceID != plan.ID {
-		t.Fatalf("workspace id = %q, want %q", a.WorkspaceID, plan.ID)
-	}
-	if !f.finished(a).Review {
-		t.Fatal("session failed")
-	}
-	b, e := os.ReadFile(filepath.Join(plan.Cwd, "session-env"))
-	if e != nil || string(b) != "queue-fixture" {
-		t.Fatalf("wrong session env: %q %v", b, e)
-	}
-}
-
-func TestSeshyRepoPlan(t *testing.T) {
-	f := fixtureFor(t)
-	if !strings.Contains(string(f.must("sy", "open", "--help")), "--repo") {
-		t.Skip("requires Seshy with repository-aware launch plans")
-	}
-	config := filepath.Join(f.root, "seshy.json")
-	if err := save(config, map[string]any{"sessionsDir": filepath.Join(f.root, "sessions")}); err != nil {
-		t.Fatal(err)
-	}
-	f.env = append(f.env, "SESHY_CONFIG="+config)
-	repo := filepath.Join(f.root, "api")
-	f.must("git", "init", "-q", repo)
-	f.must("git", "-C", repo, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--allow-empty", "-qm", "initial")
-	f.must("sy", "new", "original", repo)
-	var plan struct {
-		ID string `json:"id"`
-	}
-	if err := json.Unmarshal(f.must("sy", "open", "original", "--format", "json"), &plan); err != nil {
-		t.Fatal(err)
-	}
-	f.must("sy", "rename", plan.ID, "renamed")
-	a := f.submit("--session", plan.ID, "--repo", "api", "--", executable(t, "bash"), "-c", `printf '%s' "$SESHY_SESSION" > session-env`)
-	if a.WorkspaceID != plan.ID || a.Repository != "api" || !strings.HasSuffix(a.Cwd, "/renamed/api") {
-		t.Fatalf("unexpected selected repository: %+v", a)
-	}
-	if !f.finished(a).Review {
-		t.Fatal("repository attempt failed")
-	}
-	b, err := os.ReadFile(filepath.Join(a.Cwd, "session-env"))
-	if err != nil || string(b) != "renamed" {
-		t.Fatalf("wrong repository environment: %q %v", b, err)
 	}
 }
 

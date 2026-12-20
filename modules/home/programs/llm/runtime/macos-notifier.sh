@@ -40,9 +40,6 @@ if [ "$interactive" = true ]; then
       printf "'%s'" "${1//\'/\'\\\'\'}"
     }
     focus_command="$(quote_argument "$AGENT_NOTIFY_FOCUS_EXE") $(quote_argument "${AGENT_NOTIFY_PANE:-}") $(quote_argument "${AGENT_NOTIFY_SESSION:-}")"
-    if [ -n "${WEZTERM_UNIX_SOCKET:-}" ]; then
-      focus_command="WEZTERM_UNIX_SOCKET=$(quote_argument "$WEZTERM_UNIX_SOCKET") $focus_command"
-    fi
     args+=(-execute "\\$focus_command")
   else
     args+=(-action 'Open session')

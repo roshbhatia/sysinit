@@ -17,10 +17,6 @@ let
 
   paths = builtins.readFile (pkgs.agent-signals-source + "/runtime/paths.sh");
 
-  group = builtins.readFile (pkgs.agent-signals-source + "/runtime/agent-group.sh");
-
-  busyPanes = builtins.readFile (pkgs.agent-signals-source + "/runtime/agent-busy-panes.sh");
-
   joinFragments = lib.concatStringsSep "\n";
 
   iconCommands = lib.concatStringsSep "\n" (
@@ -69,7 +65,12 @@ let
       null;
 
   script = pkgs.mkAgentNotifier {
-    inherit pkgs notifier;
+    inherit notifier;
+    # agent-signals still names WezTerm as a notifier input; an empty stand-in
+    # keeps the nixpkgs build out of the closure.
+    pkgs = pkgs // {
+      wezterm = pkgs.emptyDirectory;
+    };
     settings = lib.recursiveUpdate {
       defaultIcon = "${icons}/agent.png";
       agents = lib.mapAttrs (name: h: {
@@ -88,23 +89,6 @@ let
     '';
   };
 
-  sessionsScript = pkgs.sysinit.writeShellApplication {
-    name = "agent-sessions";
-    runtimeInputs = [
-      pkgs.jq
-      pkgs.coreutils
-      pkgs.wezterm
-      pkgs.seshy
-    ];
-    bashOptions = [ ];
-    text = joinFragments [
-      paths
-      (builtins.replaceStrings [ "@agentSessionsReducer@" ] [ "${./agent-sessions.jq}" ] (
-        builtins.readFile ./agent-sessions.sh
-      ))
-    ];
-  };
-
   reviewScript = pkgs.sysinit.writeShellApplication {
     name = "agent-review";
     runtimeInputs = [
@@ -112,11 +96,9 @@ let
       pkgs.jq
       pkgs.coreutils
       pkgs.gnugrep
-      pkgs.wezterm
     ];
     text = joinFragments [
       paths
-      busyPanes
       (builtins.readFile ./agent-review.sh)
     ];
   };
@@ -135,18 +117,15 @@ let
     ];
   };
 
+  # A notification click raises Rex and focuses the pane when one was recorded.
   focusScript = pkgs.sysinit.writeShellApplication {
     name = "agent-focus";
-    runtimeInputs = [
-      pkgs.wezterm
-      pkgs.jq
-    ]
-    ++ lib.optional (notifier != null) notifier;
+    runtimeInputs = [ pkgs.rex ];
     bashOptions = [ ];
-    text = joinFragments [
-      group
-      (builtins.readFile (pkgs.agent-signals-source + "/runtime/agent-focus.sh"))
-    ];
+    text = ''
+      [ -z "''${1:-}" ] || rex --autostart=false block focus "$1" > /dev/null 2>&1 || true
+      ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin "/usr/bin/open -a Rex 2> /dev/null || true"}
+    '';
   };
 in
 {
@@ -156,7 +135,6 @@ in
     promptScript
     focusScript
     reviewScript
-    sessionsScript
     agentRefine
     appPackage
     ;

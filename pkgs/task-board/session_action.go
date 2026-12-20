@@ -58,7 +58,7 @@ func (row centerRow) canAttachSession() bool {
 	if row.source != nil {
 		return row.hasTerminalProvider() && row.Terminal.Attach != "" && row.Status != "offline"
 	}
-	return row.attachable()
+	return false
 }
 
 var nativeSessionID = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._:-]*$`)
@@ -72,18 +72,6 @@ func (row centerRow) canResumeSession() bool {
 		return (row.hasTerminalProvider() && row.Terminal.Resume != "") || (direct && row.SessionID != "" && !row.canAttachSession())
 	}
 	return row.Status == "saved" && row.Agent != "" && nativeSessionID.MatchString(row.SessionID) && filepath.IsAbs(row.checkout())
-}
-
-// Both reading and focusing must resolve the same live address and owner.
-func sessionPaneArgs(row centerRow, action string) []string {
-	args := []string{"attention", action, row.Address, "--harness", row.Agent, "--session-id", row.SessionID}
-	if checkoutScopedHarness(row.Agent) && filepath.IsAbs(row.checkout()) {
-		args = append(args, "--checkout", filepath.Clean(row.checkout()))
-	}
-	if row.Host != "local" {
-		args = append(args, row.Host)
-	}
-	return args
 }
 
 func attachSessionCommand(row centerRow, resume bool) (*exec.Cmd, error) {
@@ -115,9 +103,6 @@ func attachSessionCommand(row centerRow, resume bool) (*exec.Cmd, error) {
 	if !configuredSessionHost(row.Host) {
 		return nil, fmt.Errorf("unknown session host %q", row.Host)
 	}
-	if !resume {
-		return exec.Command("agents", sessionPaneArgs(row, "--focus")...), nil
-	}
 	harness, err := findSessionHarness(row.Host, row.Agent)
 	if err != nil {
 		return nil, err
@@ -138,9 +123,6 @@ func attachSessionCommand(row centerRow, resume bool) (*exec.Cmd, error) {
 	}
 	if err := confirmNativeResume(row, harness); err != nil {
 		return nil, err
-	}
-	if row.Host == "local" && row.saved != "" && len(harness.Launch.IndexedResumeArgs) == 0 {
-		return exec.Command("agent-workspace", "resume", row.saved, "--conversation", row.SessionID), nil
 	}
 	native := row.SessionID
 	if harness.SessionProvider == "pi-jsonl" && filepath.IsAbs(row.nativePath) {

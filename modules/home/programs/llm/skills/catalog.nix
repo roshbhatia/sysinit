@@ -19,7 +19,6 @@
     diagram-mermaid-render = "docs-render-mermaid";
     docs-write-technical = "docs-write-technical";
     ere-runner = "ere-runner";
-    feature-based-session-manager = "workspace-manage";
     generative-tui = "generative-tui";
     gh-stack = "github-stack-prs";
     inspect-agent-traces = "inspect-agent-traces";
@@ -37,8 +36,6 @@
     shell-script-authoring = "code-write-shell";
     skills-ecosystem-discovery = "skill-discover";
     taskwarrior = "task-manage";
-    terminal-shortcut-authoring = "terminal-shortcut-authoring";
-    ty = "terminal-wezterm";
     untangle-codebase = "code-refactor-architecture";
     worklog = "work-report-activity";
     writing-commit-message = "git-write-commit";

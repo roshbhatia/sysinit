@@ -125,7 +125,7 @@ in
         };
       }
       // lib.optionalAttrs (options.sysinit ? ere) {
-        "devbox.json" = import ../wezterm/devbox {
+        "devbox.json" = import ./devbox {
           inherit lib pkgs;
           center = true;
         };

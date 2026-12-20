@@ -6,24 +6,6 @@ local default = "org.mozilla.firefox"
 local focused = nil
 local clipboard, clipboardWritable = nil, true
 local failedStart = false
-local gui = {
-  pid = function()
-    return 23
-  end,
-  activate = function()
-    focused = 23
-  end,
-  mainWindow = function()
-    return nil
-  end,
-}
-local guis = { {
-  pid = function()
-    return 12
-  end,
-}, gui }
-local clients = { { pid = 23, focused_pane_id = 7, workspace = "work" } }
-local probes = {}
 local palette = nil
 local apps = {
   [1] = "com.tinyspeck.slackmacgap",
@@ -45,9 +27,6 @@ hs = {
   },
   json = {
     decode = function(text)
-      if text == "clients" then
-        return clients
-      end
       if resolvedTargets[text] then
         return resolvedTargets[text]
       end
@@ -73,9 +52,9 @@ hs = {
       end
       return running
     end,
-    applicationsForBundleID = function(bundle)
-      assert(bundle == "com.github.wez.wezterm")
-      return guis
+    launchOrFocusByBundleID = function(bundle)
+      assert(bundle == "com.superlogical.rex")
+      focused = bundle
     end,
   },
   pasteboard = {
@@ -114,8 +93,6 @@ hs = {
       end
       if binary == "/resolver" then
         resolverTasks[#resolverTasks + 1] = task
-      elseif args[3] == "list-clients" then
-        probes[#probes + 1] = task
       else
         tasks[#tasks + 1] = task
       end
@@ -149,8 +126,7 @@ local config = {
   resolver = "/resolver",
   providerDirectory = "/providers",
   browser = "org.mozilla.firefox",
-  wezterm = "/nix/store/wezterm/bin/wezterm",
-  weztermApp = "/nix/store/wezterm/Applications/WezTerm.app",
+  rex = "/profile/bin/rex",
   home = "/Users/test user",
   routes = {
     pull = {
@@ -232,33 +208,11 @@ local function click(url, pid)
   end
 end
 local function pick(index)
-  local before = #probes
   local entry = assert(picks[#picks], "no picker was shown")
   entry.callback(index and assert(entry.spec.rows[index]) or nil)
-  if #probes > before then
-    local probe = probes[#probes]
-    assert(
-      probe.binary == config.wezterm
-        and table.concat(probe.args, " ") == "cli --no-auto-start list-clients --format json"
-    )
-    probe.callback(0, "clients", "")
-  end
 end
 local function spawned(command, url)
-  return table.concat({
-    "cli",
-    "--no-auto-start",
-    "spawn",
-    "--pane-id",
-    "7",
-    "--domain-name",
-    "local",
-    "--cwd",
-    config.home,
-    "--",
-    command,
-    url,
-  }, "\n")
+  return table.concat({ "run", "--cwd", config.home, "--", command, url }, "\n")
 end
 
 for pid = 2, 4 do
@@ -295,10 +249,10 @@ assert(
 )
 
 pick(1)
-assert(tasks[1].binary == config.wezterm, "PR commands must use the running GUI")
+assert(tasks[1].binary == config.rex, "PR commands must open in Rex")
 assert(table.concat(tasks[1].args, "\n") == spawned(dash, pr))
 tasks[1].callback(0, "42", "")
-assert(timers[1].stopped and focused == 23 and #alerts == 0)
+assert(timers[1].stopped and focused == "com.superlogical.rex" and #alerts == 0)
 
 click(pr, 1)
 pick(2)
@@ -318,7 +272,7 @@ local actions = picks[#picks].spec
 assert(actions.placeholder == "owner/repo run 456" and actions.verb == "Watch")
 assert(actions.historyKey == "github.actions" and #actions.rows == 2)
 pick(1)
-assert(tasks[3].binary == config.wezterm)
+assert(tasks[3].binary == config.rex)
 assert(table.concat(tasks[3].args, "\n") == spawned(enhance, runUrl))
 tasks[3].callback(0, "", "")
 click(runUrl, 1)
@@ -341,7 +295,6 @@ assert(#tasks == 5 and focused == nil, "timeout started another GUI")
 
 palette = nil
 click(pr, 1)
-probes[#probes].callback(0, "clients", "")
 assert(alerts[#alerts]:match("Cannot open the pull picker") and #tasks == 6)
 tasks[6].callback(0, "42", "")
 palette = {
@@ -350,7 +303,6 @@ palette = {
   end,
 }
 click(runUrl, 1)
-probes[#probes].callback(0, "clients", "")
 assert(alerts[#alerts]:match("Cannot open the actions picker") and #tasks == 7)
 tasks[7].callback(0, "42", "")
 palette = started
@@ -369,40 +321,6 @@ assert(clipboard == pr and #tasks == 7)
 pick(1)
 assert(#tasks == 8)
 tasks[8].callback(0, "42", "")
-clients = { { pid = 23, workspace = "work" } }
-click(pr, 1)
-pick(1)
-assert(table.concat(tasks[9].args, " "):find("spawn --new-window --workspace work", 1, true))
-tasks[9].callback(0, "43", "")
-
-clients = {}
-click(pr, 1)
-pick(1)
-assert(
-  #tasks == 9 and alerts[#alerts]:match("Cannot identify"),
-  "failed GUI discovery launched WezTerm"
-)
-
-guis = {}
-focused = nil
-click(pr, 1)
-pick(1)
-assert(tasks[10].binary == "/usr/bin/open")
-assert(table.concat(tasks[10].args, "\n") == table.concat({
-  "-a",
-  config.weztermApp,
-  "--args",
-  "start",
-  "--domain",
-  "local",
-  "--cwd",
-  config.home,
-  "--",
-  dash,
-  pr,
-}, "\n"))
-tasks[10].callback(0, "", "")
-assert(focused == nil, "cold start issued a second focus request")
 resolvedTargets.pull = {}
 click(pr, 1)
 assert(alerts[#alerts]:match("No target is configured"))
@@ -442,4 +360,4 @@ assert(alerts[#alerts]:match("provider failed") and #opened == beforeFailure)
 hs.urlevent.httpCallback("https", "github.com", {}, pr, 1)
 resolverTasks[#resolverTasks].callback(0, "not JSON", "")
 assert(alerts[#alerts]:match("invalid JSON"))
-print("URL routing: tab placement, GUI selection, cold start, providers and picker passed")
+print("URL routing: Rex tab placement, providers and picker passed")

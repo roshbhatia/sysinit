@@ -18,13 +18,9 @@ type attempt struct {
 	Argv             []string          `json:"argv"`
 	Cwd              string            `json:"cwd"`
 	Env              map[string]string `json:"env"`
-	Session          string            `json:"session,omitempty"`
-	WorkspaceID      string            `json:"workspace_id,omitempty"`
-	Repository       string            `json:"repository,omitempty"`
 	Thread           string            `json:"thread,omitempty"`
 	Group            string            `json:"group"`
 	Terminal         string            `json:"terminal,omitempty"`
-	SharedTerminal   bool              `json:"shared_terminal,omitempty"`
 	TerminalProvider string            `json:"terminal_provider,omitempty"`
 	Sequence         uint64            `json:"sequence,omitempty"`
 	CreatedAt        time.Time         `json:"created_at,omitzero"`

@@ -34,7 +34,7 @@ func TestProjectBoardUsesOwnerStateAndLatestAttempt(t *testing.T) {
 		{ID: "dated-old", Task: "dated", CreatedAt: older, PueueID: &first},
 		{ID: "dated-new", Task: "dated", CreatedAt: newer, PueueID: &second, Review: true, Cwd: "/checkout"},
 		{ID: "blocked-review", Task: "blocked", Review: true},
-	}, []workspace{{ID: "workspace", Task: "review"}}, map[string]bool{"pr": true}, "test")
+	}, map[string]bool{"pr": true}, "test")
 	for i, want := range []string{"ready,dated,obsolete-tags,old-review,preparing,uncertain", "working", "blocked,wait", "review", "backlog"} {
 		var got []string
 		for _, c := range data.Lanes[i].Cards {
@@ -52,27 +52,21 @@ func TestProjectBoardUsesOwnerStateAndLatestAttempt(t *testing.T) {
 	if data.Lanes[0].Cards[5].Attempt != nil || len(data.Errors) != 1 || !strings.Contains(data.Errors[0], "uncertain") {
 		t.Fatalf("ambiguous legacy attempts should be reported: %+v", data)
 	}
-	if workspaces := data.Lanes[3].Cards[0].Workspaces; len(workspaces) != 1 || workspaces[0].ID != "workspace" {
-		t.Fatalf("incorrect workspace association: %v", workspaces)
-	}
 }
 
 func TestReviewDirectory(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
 		attempt    *attempt
-		workspaces []workspace
 		repo, want string
 	}{
 		{name: "queued checkout", attempt: &attempt{Cwd: "/checkout"}, repo: "/repo", want: "/checkout"},
-		{name: "linked workspace", workspaces: []workspace{{Cwd: "/workspace"}}, repo: "/repo", want: "/workspace"},
 		{name: "plain directory", repo: "/some folder", want: "/some folder"},
 		{name: "missing directory"},
 		{name: "relative directory", repo: "relative"},
-		{name: "ambiguous workspaces", workspaces: []workspace{{Cwd: "/first"}, {Cwd: "/second"}}, repo: "/repo"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c := card{Task: task{Repo: tc.repo}, Attempt: tc.attempt, Workspaces: tc.workspaces}
+			c := card{Task: task{Repo: tc.repo}, Attempt: tc.attempt}
 			got, err := c.reviewDirectory()
 			if got != tc.want || (err != nil) != (tc.want == "") {
 				t.Fatalf("reviewDirectory() = %q, %v; want %q", got, err, tc.want)
@@ -91,7 +85,7 @@ func TestProjectBoardShowsTaskArea(t *testing.T) {
 		{UUID: "conflict", Repo: "/home/example/github/work/team/repo", Tags: []string{"work", "personal"}},
 		{UUID: "neighbor", Repo: "/home/example/github/workbench/repo"},
 		{UUID: "no-repo"},
-	}, nil, nil, nil, nil, "test")
+	}, nil, nil, nil, "test")
 	want := map[string]string{
 		"linear": "work", "work": "work", "personal": "personal", "tagged": "work",
 		"conflict": "unclassified", "neighbor": "unclassified", "no-repo": "unclassified",

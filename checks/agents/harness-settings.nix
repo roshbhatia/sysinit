@@ -36,10 +36,7 @@ let
     &&
       builtins.length (
         lib.concatMap (group: group.hooks) (lib.concatLists (builtins.attrValues document.hooks))
-      ) == 12
-    && lib.any (
-      group: lib.any (hook: lib.hasSuffix "/bin/wezterm-agent-context" hook.command) group.hooks
-    ) document.hooks.SessionStart
+      ) == 11
     && lib.any (
       group: lib.any (hook: lib.hasInfix "/bin/rex __internal session-start" hook.command) group.hooks
     ) document.hooks.SessionStart
@@ -55,7 +52,6 @@ in
 assert lib.any (package: lib.getName package == "goose-desktop") darwinHome.home.packages;
 assert darwinHome.programs.codex.settings.desktop."code-review-sidebar-layout" == "compact";
 assert !(darwinHome.programs.codex.settings.plugins ? "computer-use@openai-bundled");
-assert darwinHome.sysinit.managedFiles.claude-json.content.deepLinkTerminal == "WezTerm";
 assert
   darwinHome.sysinit.managedFiles.claude-desktop.content.preferences == {
     quickEntryShortcut = "off";
@@ -80,7 +76,7 @@ assert hexSettings.raw_dictation_hotkey == "command+option+return";
 assert hexSettings.dictation_hotkey == "command+option+shift+return";
 assert hexSettings.second_dictation_hotkey == "command+`";
 assert hexSettings."labs.second_dictation_shortcut" && hexSettings.shortcut_mode == "toggle";
-assert builtins.elem "WezTerm" (lib.splitString ", " hexSettings."transcription.recognition_hints");
+assert builtins.elem "Rex" (lib.splitString ", " hexSettings."transcription.recognition_hints");
 assert builtins.all managedHooksValid systems;
 assert home.programs.claude-code.settings.permissions.defaultMode == "bypassPermissions";
 assert builtins.any (

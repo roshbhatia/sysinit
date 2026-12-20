@@ -1,41 +1,60 @@
 --- a/command_palette/init.lua
 +++ b/command_palette/init.lua
-@@ -248,4 +248,7 @@
- ---@param cb fun(rows: table[])
- local function pane_rows(cb)
-+  if settings().terminalRows then
-+    return cb(settings().terminalRows())
-+  end
-   local wezterm = settings().wezterm
-   if wezterm == nil then
-@@ -496,7 +499,7 @@
-   if wezterm == nil or shell == nil then
+@@ -486,17 +486,18 @@
+ -- is composed further down.
+ local compose
+ 
+--- Runs a `!` command in a WezTerm window of its own. The shell is re-exec'd
+--- after the command so the window stays with its output rather than closing on
++-- Runs a `!` command in a Rex tab of its own. The shell is re-exec'd
++-- after the command so the tab stays with its output rather than closing on
+ -- the last line of it.
+ ---@param command string
+ local function terminal(command)
+-  local wezterm = settings().wezterm
++  local rex = settings().rex
+   local shell = settings().shell
+-  if wezterm == nil or shell == nil then
++  if rex == nil or shell == nil then
      return
    end
 -  local args = { wezterm, "start", "--cwd", os.getenv("HOME") }
-+  local args = { wezterm, "start", "--new-tab", "--cwd", os.getenv("HOME") }
++  run({ "/usr/bin/open", "-a", "Rex" })
++  local args = { rex, "run", "--cwd", os.getenv("HOME") }
    if command ~= "" then
      recency.touch({ kind = "shell", text = command })
      compose()
-@@ -732,4 +735,6 @@
-   if choice.kind == "app" then
-     run({ "/usr/bin/open", "-a", choice.path })
-+  elseif choice.kind == "terminal-target" then
-+    settings().activateTerminalRow(choice)
-   elseif choice.kind == "pane" then
-     local wezterm = settings().wezterm
-@@ -801,5 +806,5 @@
-   local parts = {}
-   for index, row in ipairs(rows) do
--    parts[index] = (row.text or "") .. "\1" .. (row.detail or "")
-+    parts[index] = (row.id or "") .. "\1" .. (row.text or "") .. "\1" .. (row.detail or "")
+@@ -510,8 +511,8 @@
+       args[#args + 1] = "-lc"
+       args[#args + 1] = command .. "\nexec " .. string.format("%q", shell) .. " -l"
+     end
++    run(args)
    end
-   return table.concat(parts, "\2")
-@@ -907,4 +912,7 @@
-     return
-   end
-+  if settings().terminalRows then
-+    refresh_live()
-+  end
-   panel.show()
+-  run(args)
  end
+ 
+ local function browser_focus()
+@@ -548,12 +549,12 @@
+   {
+     name = "terminal",
+     label = "Terminal",
+-    detail = "Open WezTerm or run a shell command",
++    detail = "Open Rex or run a shell command",
+     glyph = "terminal",
+     commands = {
+       {
+         name = "open",
+-        detail = "Open a WezTerm window",
++        detail = "Open Rex",
+         run = function(_)
+           panel.hide()
+           terminal("")
+@@ -562,7 +563,7 @@
+       {
+         name = "run",
+         argument = "command",
+-        detail = "Run a shell command in a new WezTerm window",
++        detail = "Run a shell command in a new Rex tab",
+         run = function(arg)
+           panel.hide()
+           terminal(arg)

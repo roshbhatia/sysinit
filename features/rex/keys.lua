@@ -1,6 +1,5 @@
--- Keys match the WezTerm layout they replace. Each ctrl chord that an editor,
--- shell, or TUI already owns is passed to that program; its cmd twin always
--- reaches Rex.
+-- Each ctrl chord that an editor, shell, or TUI already owns is passed to that
+-- program; its cmd twin always reaches Rex.
 local TERMINAL = "com.superlogical.terminal"
 
 local EDITORS = { "nvim", "vim", "hx" }
@@ -22,8 +21,6 @@ local TRACE_KEYS = join(APP_KEYS, { "traces", "orc", "diffnav" })
 local TRACE_NAV = join(EDITORS, { "traces", "orc" })
 local TUI_SCROLL = join(READLINE, { "traces", "orc", "slk", "diffnav", "changes" })
 
-local locked = false
-
 local function foreground()
   local ok, result = pcall(rex.block.call, TERMINAL, "process", {})
   if not ok or type(result) ~= "table" then
@@ -35,9 +32,6 @@ end
 
 local function owns(names)
   local name = foreground()
-  if not name then
-    return false
-  end
   for _, candidate in ipairs(names) do
     if name == candidate then
       return true
@@ -46,36 +40,31 @@ local function owns(names)
   return false
 end
 
--- A key handler cannot queue a client action, and a client.perform call from
--- one waits on the client that is waiting for the handler. The handler starts
--- a detached `rex do` instead, which the client answers once the key returns.
-local function perform(action, args)
-  local argv = { sysinit.rex, "do", action }
-  if args then
-    argv[#argv + 1] = "--args"
-    argv[#argv + 1] = rex.json.encode(args)
-  end
-  local _, err = rex.exec.start(argv, { detach = true })
-  if err then
-    rex.log("warn", action .. ": " .. tostring(err))
-  end
-end
+local locked = false
 
--- A cmd chord always reaches Rex. A ctrl chord goes to the focused terminal
--- while shortcuts are locked or a listed program is in the foreground;
--- returning false from the handler sends it there.
-local function smart(key, action, args, passthrough)
-  if not key:find("ctrl+", 1, true) or key:find("cmd+", 1, true) then
-    rex.bind(key, action, args)
-    return
-  end
-  rex.bind(key, function()
-    if locked or (passthrough and owns(passthrough)) then
-      return false
+-- Only an action can queue client actions, so every ctrl chord is bound to
+-- this action instead of a Lua key handler. The chord goes to the focused
+-- terminal while shortcuts are locked or a listed program is in the foreground.
+rex.action({
+  name = "sysinit_key",
+  title = "Shortcut or Program Key",
+  args = { key = "string", action = "string", args = "object?", pass = "array?" },
+  run = function(_, a)
+    if locked or (a.pass and owns(a.pass)) then
+      rex.client.queue("pane.send_key", { key = a.key })
+    else
+      rex.client.queue(a.action, a.args)
     end
-    perform(action, args)
-    return true
-  end)
+  end,
+})
+
+-- A cmd chord always reaches Rex.
+local function smart(key, action, args, passthrough)
+  if key:find("ctrl+", 1, true) and not key:find("cmd+", 1, true) then
+    rex.bind(key, "sysinit_key", { key = key, action = action, args = args, pass = passthrough })
+  else
+    rex.bind(key, action, args)
+  end
 end
 
 local function both(key, action, args, passthrough)
@@ -83,11 +72,17 @@ local function both(key, action, args, passthrough)
   smart("cmd+" .. key, action, args)
 end
 
+-- ctrl+g locks shortcuts until it is pressed again. A key mode would cover
+-- the terminal with its hint list, so the lock is a flag, and a red border
+-- on the active pane marks it.
 rex.action({
   name = "sysinit_toggle_key_lock",
-  title = "Pass Shortcuts to Application",
+  title = "Lock or Unlock Shortcuts",
   run = function()
     locked = not locked
+    rex.client.queue("client.setting.interface.active_panes.active_border_color", {
+      value = locked and "red" or "accent",
+    })
   end,
 })
 rex.bind("ctrl+g", "sysinit_toggle_key_lock")
@@ -177,13 +172,18 @@ smart("ctrl+shift+up", "client.prompt.previous", nil, EDITORS)
 smart("ctrl+shift+down", "client.prompt.next", nil, EDITORS)
 
 -- cmd+k clears the screen and scrollback, as it did before.
-rex.bind("cmd+k", function()
-  if locked or owns(EDITORS) then
-    return false
-  end
-  rex.block.call(TERMINAL, "clear", {})
-  return true
-end)
+rex.action({
+  name = "sysinit_clear",
+  title = "Clear Screen and Scrollback",
+  run = function()
+    if owns(EDITORS) then
+      rex.client.queue("pane.send_key", { key = "cmd+k" })
+    else
+      rex.block.call(TERMINAL, "clear", {})
+    end
+  end,
+})
+rex.bind("cmd+k", "sysinit_clear")
 
 -- cmd+e opens the pane's scrollback in the editor, in a new tab.
 rex.action({

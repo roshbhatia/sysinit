@@ -39,16 +39,15 @@ local app_icons = {
   ["Notion"] = "",
   ["Outlook"] = "󰴢",
   ["Podcasts"] = "",
+  ["Rex"] = "",
   ["Safari"] = "󰀹",
   ["Slack"] = "󰒱",
   ["StrongDM"] = "",
   ["System Preferences"] = "",
   ["System Settings"] = "",
-  ["Wezterm"] = "",
   ["Xcode"] = "",
   ["Zoom"] = "󰍫",
   ["firefox"] = "",
-  ["wezterm-gui"] = "",
   ["zoom.us"] = "󰍫",
 }
 
@@ -60,7 +59,6 @@ local app_display_names = {
   ["SDM"] = "StrongDM",
   ["Visual Studio Code"] = "VS Code",
   ["firefox"] = "Firefox",
-  ["wezterm-gui"] = "Wezterm",
   ["zoom.us"] = "Zoom",
 }
 

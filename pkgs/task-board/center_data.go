@@ -1,8 +1,10 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/url"
 	"os"
@@ -24,28 +26,24 @@ type centerOrigin struct {
 }
 
 type centerRow struct {
-	ID           string `json:"id"`
-	Title        string `json:"title"`
-	Host         string `json:"host"`
-	Workspace    string `json:"workspace"`
-	PaneTitle    string `json:"pane_title"`
-	MuxWorkspace string `json:"pane_workspace"`
-	Agent        string `json:"agent"`
-	Status       string `json:"status"`
-	Reason       string `json:"reason"`
-	Repo         string `json:"repo"`
-	Worktree     string `json:"worktree"`
-	Branch       string `json:"branch"`
-	Since        int64  `json:"since"`
-	Request      string `json:"request"`
-	Address      string `json:"address"`
-	PaneID       int    `json:"pane_id"`
-	Area         string `json:"area"`
-	TaskID       string `json:"task"`
-	SessionID    string `json:"session_id"`
-	Review       string `json:"review_url"`
-	Plan         string `json:"plan"`
-	Terminal     struct {
+	ID        string `json:"id"`
+	Title     string `json:"title"`
+	Host      string `json:"host"`
+	Workspace string `json:"workspace"`
+	Agent     string `json:"agent"`
+	Status    string `json:"status"`
+	Reason    string `json:"reason"`
+	Repo      string `json:"repo"`
+	Worktree  string `json:"worktree"`
+	Branch    string `json:"branch"`
+	Since     int64  `json:"since"`
+	Request   string `json:"request"`
+	Area      string `json:"area"`
+	TaskID    string `json:"task"`
+	SessionID string `json:"session_id"`
+	Review    string `json:"review_url"`
+	Plan      string `json:"plan"`
+	Terminal  struct {
 		Attach string `json:"attach"`
 		Browse string `json:"browse"`
 		Resume string `json:"resume"`
@@ -55,18 +53,7 @@ type centerRow struct {
 	nativePath string
 	capture    string
 	lastReply  string
-	saved      string
 	source     *provider.Manifest
-}
-
-type centerHost struct {
-	Host  string `json:"host"`
-	State string `json:"state"`
-}
-
-type attentionSnapshot struct {
-	Hosts  []centerHost `json:"hosts"`
-	Agents []centerRow  `json:"agents"`
 }
 
 type centerData struct {
@@ -96,12 +83,12 @@ func centerProviders() ([]provider.LoadedManifest, error) {
 
 func centerHosts() []string {
 	var settings struct {
-		Hosts []string `json:"persistentRemoteHosts"`
+		Hosts []string `json:"hosts"`
 	}
 	if configured := os.Getenv("SYSINIT_AGENT_CENTER_HOSTS"); configured != "" {
 		settings.Hosts = strings.Fields(configured)
 	} else {
-		data, err := os.ReadFile(filepath.Join(centerConfigHome(), "wezterm", "config.json"))
+		data, err := os.ReadFile(filepath.Join(centerConfigHome(), "sysinit", "agent-center", "hosts.json"))
 		if err == nil {
 			_ = json.Unmarshal(data, &settings)
 		}
@@ -117,8 +104,6 @@ func centerHosts() []string {
 	}
 	return hosts
 }
-
-var paneAddress = regexp.MustCompile(`^pane:[a-f0-9]{64}:[0-9]+$`)
 
 func (o centerOrigin) directory() string {
 	target, err := url.Parse(o.Pane.Cwd)
@@ -137,11 +122,7 @@ func sameCheckout(repo, directory string) bool {
 }
 
 func (r centerRow) inSession(origin centerOrigin) bool {
-	workspace := r.MuxWorkspace
-	if workspace == "" {
-		workspace = r.Workspace
-	}
-	return origin.Address != "" && r.Host == "local" && workspace != "" && workspace == origin.Pane.Workspace
+	return origin.Address != "" && r.Host == "local" && r.Workspace != "" && r.Workspace == origin.Pane.Workspace
 }
 
 func (r centerRow) checkout() string {
@@ -219,7 +200,7 @@ func addCapturedThreads(rows []centerRow, threads []capturedThread, host, home, 
 		}
 		row := &rows[i]
 		row.capture, row.lastReply, row.messages = thread.Capture, thread.LastReply, thread.Messages
-		if name, _, _ := strings.Cut(strings.TrimSpace(thread.Preview), "\n"); name != "" && row.TaskID == "" && row.PaneTitle == "" {
+		if name, _, _ := strings.Cut(strings.TrimSpace(thread.Preview), "\n"); name != "" && row.TaskID == "" {
 			row.Title = name
 		}
 		if row.Title == "" {
@@ -262,26 +243,19 @@ func centerProviderResult(manifest provider.Manifest, operation string, fields m
 	return call.Result, nil
 }
 
+// The origin is the Rex block the command center was opened from.
 func readCenterOrigin(origin string) (centerOrigin, error) {
-	args := []string{"pane", "context"}
-	if origin != "" {
-		args = append(args, origin)
+	var result centerOrigin
+	result.Address = cmp.Or(origin, os.Getenv("REX_BLOCK"))
+	if result.Address == "" {
+		return result, errors.New("no originating Rex block; run inside Rex or pass --origin")
 	}
-	result, err := readJSON[centerOrigin]("ty", args...)
-	if err == nil && result.Pane.Cwd == "" && origin != "" {
-		if directory, cwdErr := os.Getwd(); cwdErr == nil {
-			cwd := url.URL{Scheme: "file", Path: directory}
-			result.Pane.Cwd = cwd.String()
-		}
+	result.Pane.Workspace = os.Getenv("REX_SESSION")
+	if directory, err := os.Getwd(); err == nil {
+		cwd := url.URL{Scheme: "file", Path: directory}
+		result.Pane.Cwd = cwd.String()
 	}
-	return result, err
-}
-
-func (w workspace) sessionID() string {
-	if w.Codex != nil && w.Codex.ThreadID != "" {
-		return w.Codex.ThreadID
-	}
-	return w.Conversation
+	return result, nil
 }
 
 func (d centerData) findTask(id string) *card {

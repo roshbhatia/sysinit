@@ -27,16 +27,14 @@ in
     name = "devbox-picker";
     script = ./devbox-picker.nu;
     arguments = [
-      ../../features/wezterm/devbox/provider.nu
-      (import ../../features/wezterm/devbox {
+      ../../features/taskwarrior/devbox/provider.nu
+      (import ../../features/taskwarrior/devbox {
         inherit lib pkgs;
         center = true;
       })
     ];
     inputs = [ pkgs.task-board ];
   };
-
-  tq-picker = import ./tq-picker.nix { inherit pkgs; };
 
   conflict-inspection = nuCheck {
     name = "conflict-inspection";
@@ -51,42 +49,6 @@ in
     sources = [ ../lib/process.nu ];
     arguments = [ ../../features/git/review-checkpoint.nu ];
     inputs = [ pkgs.git ];
-  };
-
-  ty = nuCheck {
-    name = "ty-cli";
-    script = ../lib/command-contracts.nu;
-    sources = [ ../lib/process.nu ];
-    arguments = [
-      "help"
-      "${pkgs.sysinit-utils}/bin/ty"
-      "ty catalog"
-    ];
-  };
-
-  leaf-origin = nuCheck {
-    name = "leaf-origin";
-    script = ./leaf-origin.nu;
-    arguments = [
-      (lib.fileset.toSource {
-        root = ../../features/review;
-        fileset = lib.fileset.unions [
-          ../../features/review/leaf-send.nu
-          ../../features/review/leaf-origin.nu
-        ];
-      })
-    ];
-  };
-
-  ty-shortcuts = nuCheck {
-    name = "ty-shortcuts";
-    script = ./ty-shortcuts.nu;
-    inputs = [ pkgs.lua5_4 ];
-    arguments = [
-      "${pkgs.sysinit-ty}/bin/ty"
-      ../../features/wezterm/focus.lua
-      ./ty-focus.lua
-    ];
   };
 
   slack-guard = import ./slack-guard.nix { inherit pkgs; };

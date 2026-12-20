@@ -1,8 +1,6 @@
 {
   pkgs,
   homeConfigurations,
-  darwinConfigurations,
-  nixosConfigurations,
   nuFunctions,
 }:
 let
@@ -60,12 +58,6 @@ in
     inherit pkgs;
     inherit (pkgs) lib;
   };
-
-  wezterm-shell = import ./wezterm-shell.nix {
-    inherit pkgs darwinConfigurations nixosConfigurations;
-  };
-
-  nushell-wezterm = import ./nushell-wezterm.nix { inherit pkgs homeConfigurations nuFunctions; };
 
   nushell-plugin-registration = nuCheck {
     name = "nushell-plugin-registration";

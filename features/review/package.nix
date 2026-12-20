@@ -2,10 +2,7 @@
 let
   source = lib.fileset.toSource {
     root = ../.;
-    fileset = lib.fileset.unions [
-      ./.
-      ../wezterm/mux.nu
-    ];
+    fileset = ./.;
   };
 in
 pkgs.writeShellApplication {
@@ -14,8 +11,7 @@ pkgs.writeShellApplication {
     pkgs.coreutils
     pkgs.flock
     pkgs.git
-    pkgs.sysinit-ty
-    pkgs.wezterm
+    pkgs.rex
   ];
   text = ''
     exec ${pkgs.nushell}/bin/nu --no-config-file ${source}/review/open.nu "$@"

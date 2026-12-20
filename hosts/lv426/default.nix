@@ -35,7 +35,6 @@
       "arrakis"
       "urth"
     ];
-    wezterm.remoteMux = true;
     theme.base16Scheme = personal.rosePine;
     darwin.homebrew.additionalPackages.casks = [
       "google-chrome"

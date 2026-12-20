@@ -447,7 +447,7 @@ func (r centerRow) canRead() bool {
 		_, ok := r.source.Actions["agent-center.transcript"]
 		return ok && r.SessionID != "" && r.Status != "offline"
 	}
-	return (r.Host == "local" || r.remote) && (r.SessionID != "" || paneAddress.MatchString(r.Address))
+	return (r.Host == "local" || r.remote) && r.SessionID != ""
 }
 
 func readNativeConversation(row centerRow) (conversation, error) {
@@ -536,26 +536,18 @@ func readConversation(row centerRow, previous conversation) (conversation, error
 		if nativeAvailable {
 			return c, nil
 		}
-		if !paneAddress.MatchString(row.Address) {
-			if row.capture != "" {
-				if captureErr != nil {
-					return captured, captureErr
-				}
-				return captured, errors.New("no visible messages in the linked capture")
+		if row.capture != "" {
+			if captureErr != nil {
+				return captured, captureErr
 			}
-			if err != nil {
-				return c, err
-			}
-			return c, captureErr
+			return captured, errors.New("no visible messages in the linked capture")
 		}
+		if err != nil {
+			return c, err
+		}
+		return c, captureErr
 	}
-	data, _, err := runCommand("agents", sessionPaneArgs(row, "--read")...)
-	c := conversation{source: "WezTerm pane"}
-	if err == nil {
-		lines := strings.Split(strings.TrimSpace(string(data)), "\n")
-		c.add("Terminal", strings.Join(lines[max(0, len(lines)-14):], "\n"))
-	}
-	return c, err
+	return conversation{}, errors.New("no session linked on this machine")
 }
 
 func (r centerRow) canReply() bool {

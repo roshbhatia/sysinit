@@ -80,10 +80,9 @@ func existingProviderTerminal(a attempt, dir, action string) (terminalResult, er
 }
 
 func hasTerminal(a attempt, dir string) (bool, error) {
-	if a.TerminalProvider != "" {
-		result, err := existingProviderTerminal(a, dir, "status")
-		return result.Live, err
+	if a.TerminalProvider == "" {
+		return false, nil
 	}
-	panes, err := terminalPanes(a, dir)
-	return len(panes) > 0, err
+	result, err := existingProviderTerminal(a, dir, "status")
+	return result.Live, err
 }

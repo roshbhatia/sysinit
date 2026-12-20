@@ -1,6 +1,6 @@
 def --wrapped main [...arguments: string] {
     if $env.NOTIFIER_TEST_COMMAND == focus {
-        {args: $arguments, socket: $env.WEZTERM_UNIX_SOCKET?} | to json | save --force $env.NOTIFIER_CONTEXT
+        {args: $arguments} | to json | save --force $env.NOTIFIER_CONTEXT
 
         return
     }

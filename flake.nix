@@ -111,11 +111,6 @@
       };
     };
 
-    seshy = {
-      url = "github:roshbhatia/seshy/59be631a67b75c2073bacaa5f5344de069ae7dd1";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     scaffold.url = "github:roshbhatia/scaffold/dd926f11c15a6ba2aa0c138d4caff776989db0d9";
 
     ere = {
@@ -155,16 +150,6 @@
       url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Keep the fork's dependency lock so consumers match its CI cache paths.
-    wezterm-fork.url = "github:roshbhatia/wezterm/54ab53bb42a9a40f7e656d74d8a734df823a6dd4?dir=nix";
-    sysinit-wezterm = {
-      url = "github:roshbhatia/sysinit.wezterm/c0af67f99668ba5d794470ab68befab31a2d0092";
-      inputs.session-tree = {
-        url = "github:roshbhatia/session-tree.wezterm/746046ba6cc238d8e4a9965c73849e8807ccae7a";
-        inputs.nixpkgs.follows = "nixpkgs";
-      };
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     sysinit-nvim = {
       url = "github:roshbhatia/sysinit.nvim";
       inputs = {
@@ -186,11 +171,6 @@
     };
     prose-style = {
       url = "github:roshbhatia/prose-style/8d131f507a7a43a99f25cc4e16d97b75cf921a8e";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    tether = {
-      url = "github:roshbhatia/tether/6943abef2b779473a1ca8e143dd74c7d46b2e4a1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

@@ -12,10 +12,9 @@ _tq() {
       _arguments \
         '--task[Full Taskwarrior UUID]:UUID:' \
         '--thread[Exact captured-thread ID]:thread ID:' \
-        '--session[Existing seshy session]:session:' \
         '--cwd[Working directory]:directory:_directories' \
         '--group[Pueue group]:group:(agents builds default)' \
-        '--terminal[Run in a tab in the configured terminal workspace]' \
+        '--terminal[Run in a Rex tab]' \
         '--retry[Create another attempt after completion]' \
         '*:command:_command_names'
       ;;
@@ -26,7 +25,7 @@ _tq() {
       _arguments '1:execution attempt UUID:' '(-)--pager[Open retained output in the pager]' '(-)--follow[Follow live output in the pager]'
       ;;
     attach)
-      _arguments '1:execution attempt UUID:' '--focus-only[Select the tab in the mux]'
+      _arguments '1:execution attempt UUID:' '--focus-only[Focus the Rex block]'
       ;;
     cancel|resume|thread)
       _message 'execution attempt UUID'

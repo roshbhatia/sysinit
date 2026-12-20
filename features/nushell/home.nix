@@ -95,16 +95,9 @@ let
   '';
 
   functionsFile = pkgs.writeText "sysinit-functions.nu" (
-    builtins.replaceStrings
-      [
-        "@seshySessions@"
-        "@timeout@"
-      ]
-      [
-        config.sysinit.paths.resolved.seshySessions
-        "${pkgs.coreutils}/bin/timeout"
-      ]
-      (builtins.readFile ./functions.nu)
+    builtins.replaceStrings [ "@timeout@" ] [ "${pkgs.coreutils}/bin/timeout" ] (
+      builtins.readFile ./functions.nu
+    )
   );
   tasksModule = "${pkgs.writeTextDir "tasks.nu" (builtins.readFile ./tasks.nu)}/tasks.nu";
 
@@ -207,10 +200,6 @@ in
 
         ${nushellLib.pathAdd pathsList}
 
-        ${nushellLib.sourceCompletion pkgs.seshy "sy"}
-        ${nushellLib.sourceCompletion pkgs.tether "tether"}
-        ${nushellLib.sourceCompletion pkgs.tether "tsh"}
-
         ${completersConfig}
 
         use ${nushellLib.externs pkgs} *
@@ -222,7 +211,6 @@ in
 
         use ${functionsFile} *
         use ${tasksModule}
-        use ${./wezterm.nu} *
         use ${./onepassword.nu} *
         use ${./storage.nu} *
         use ${./attribution.nu} *

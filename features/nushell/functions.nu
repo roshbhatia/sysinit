@@ -1,6 +1,4 @@
 # Ported from the zsh tree so a nushell pane keeps the same command surface.
-# @seshySessions@ is substituted from the shared path option at build time.
-const SESHY_ROOT = "@seshySessions@"
 
 def sysinit-ls-icon [kind: string] {
     match $kind {
@@ -139,100 +137,6 @@ export def prq [--dry-run, --refresh(-f)] {
     }
 }
 
-def sysinit-seshy-session [dir: string] {
-    if ($dir | str starts-with $"($SESHY_ROOT)/") {
-        $dir | path relative-to $SESHY_ROOT | split row "/" | first
-    } else {
-        ""
-    }
-}
-
-def sysinit-seshy-names [] {
-    if (which sy | is-empty) {
-        print -e "seshy: sy not found on PATH"
-
-        return []
-    }
-
-    let out = (^sy list --names | complete)
-
-    if $out.exit_code != 0 {
-        return []
-    }
-
-    $out.stdout
-    | lines
-    | where {|name| $name | is-not-empty }
-}
-
-export def --env s [name?: string] {
-    if ($name | is-empty) {
-        print -e "seshy: usage: s <session>"
-
-        return
-    }
-
-    let out = (^sy --greedy $name | complete)
-    let target = $out.stdout | str trim
-
-    if $out.exit_code != 0 or ($target | is-empty) {
-        print -e $"seshy: no session matches ($name)"
-
-        return
-    }
-
-    cd $target
-}
-
-export def sl [] {
-    sysinit-seshy-names
-}
-
-export def --env si [] {
-    let names = (sysinit-seshy-names)
-
-    if ($names | is-empty) {
-        return
-    }
-
-    let picked = (
-    $names
-    | str join (char newline)
-    | ^fzf --height 40% --reverse --prompt "session> "
-    | str trim
-  )
-
-    if ($picked | is-empty) {
-        return
-    }
-
-    s $picked
-}
-
-def sysinit-set-user-var [name: string, value: string] {
-    print -n $"(ansi -o $'($name)=($value | encode base64)')(char bel)"
-}
-
-export def wezcopy [...args: string] {
-    let data = if ($args | is-empty) {
-        $in | into string
-    } else {
-        $args | str join " "
-    }
-
-    sysinit-set-user-var "1337;SetUserVar=wez_copy" $data
-}
-
-export def weznot [message: string] {
-    sysinit-set-user-var "1337;SetUserVar=wez_not" $message
-}
-
-# wezmon needs `eval`, which nushell does not have, so it stays a zsh function
-# and this is the shim. argv rides in as positional words, so quoting survives.
-export def --wrapped wezmon [...args: string] {
-    ^zsh -ic 'wezmon "$@"' wezmon ...$args
-}
-
 export def "path.print" [] {
     $env.PATH | to text | ^bat --style=numbers,grid --language=txt
 }
@@ -277,53 +181,14 @@ export def --env nuvim [] {
 }
 
 export-env {
-    if (($env.TERM_PROGRAM? | default "" | str lowercase) == "wezterm") or ($env.WEZTERM_PANE? | is-not-empty) {
-        $env.config.hooks.pre_execution = (
-            $env.config.hooks.pre_execution?
-            | default []
-            | append {||
-                sysinit-set-user-var "1337;SetUserVar=WEZTERM_PROG" (commandline)
-            }
-        )
-
-        $env.config.hooks.pre_prompt = (
-            $env.config.hooks.pre_prompt?
-            | default []
-            | append {||
-                sysinit-set-user-var "1337;SetUserVar=WEZTERM_PROG" ""
-                sysinit-set-user-var "1337;SetUserVar=WEZTERM_USER" ($env.USER? | default "")
-                sysinit-set-user-var "1337;SetUserVar=WEZTERM_HOST" ($env.WEZTERM_HOSTNAME? | default (sys host | get hostname))
-                sysinit-set-user-var "1337;SetUserVar=WEZTERM_IN_TMUX" (if ($env.TMUX? | is-empty) { "0" } else { "1" })
-                if $env.SYSINIT_PUBLISHED_PANE? != $env.WEZTERM_PANE? {
-                    try {
-                        ^ty pane publish
-                        $env.SYSINIT_PUBLISHED_PANE = $env.WEZTERM_PANE
-                    }
-                }
-            }
-        )
-    }
-
-    $env.config.hooks.env_change.PWD = (
-  $env.config.hooks.env_change.PWD?
-  | default []
-  | append {||
-    let session = (sysinit-seshy-session $env.PWD)
-    if ($session | is-empty) {
-      hide-env --ignore-errors SYSINIT_WORKSPACE
-    } else {
-      $env.SYSINIT_WORKSPACE = $"($SESHY_ROOT)/($session)"
-    }
-  }
-)
 
     # `pre_execution` only marks work, so interactive readers never race a terminal capture.
     $env.config.hooks.pre_execution = (
   $env.config.hooks.pre_execution?
   | default []
   | append {||
-    if ($env.ASK_CAPTURE? | default "1") == "1" and ($env.WEZTERM_PANE? | is-not-empty) {
-      $env.ASK_CAPTURE_ID = ($env.WEZTERM_PANE | into string)
+    if ($env.ASK_CAPTURE? | default "1") == "1" and ($env.REX_BLOCK? | is-not-empty) {
+      $env.ASK_CAPTURE_ID = $env.REX_BLOCK
       $env.ASK_CAPTURE_PENDING = "1"
     }
   }
@@ -333,19 +198,19 @@ export-env {
   $env.config.hooks.pre_prompt?
   | default []
   | append {||
-    if ($env.ASK_CAPTURE? | default "1") == "1" and ($env.WEZTERM_PANE? | is-not-empty) {
-      $env.ASK_CAPTURE_ID = ($env.WEZTERM_PANE | into string)
+    if ($env.ASK_CAPTURE? | default "1") == "1" and ($env.REX_BLOCK? | is-not-empty) {
+      $env.ASK_CAPTURE_ID = $env.REX_BLOCK
       let initialized = ($env.ASK_CAPTURE_INITIALIZED? | default "0") == "1"
       let command_finished = ($env.ASK_CAPTURE_PENDING? | default "0") == "1"
 
       if (
         (not $initialized or $command_finished)
         and (which ask | is-not-empty)
-        and (which wezterm | is-not-empty)
+        and (which rex | is-not-empty)
       ) {
         do --ignore-errors {
           let snapshot = (
-            ^@timeout@ 0.25 wezterm cli --no-auto-start get-text --pane-id $env.WEZTERM_PANE
+            ^@timeout@ 0.25 rex --autostart=false capture --block $env.REX_BLOCK
             | complete
           )
           if $snapshot.exit_code == 0 {

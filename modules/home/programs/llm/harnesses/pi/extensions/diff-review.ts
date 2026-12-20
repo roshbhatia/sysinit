@@ -38,14 +38,13 @@ function notify(
 }
 
 function splitCommand(command: string[], cwd: string): string[] | undefined {
-  if (process.env["WEZTERM_PANE"]) {
+  if (process.env["REX_BLOCK"]) {
     return [
-      "wezterm",
-      "cli",
-      "--no-auto-start",
-      "split-pane",
-      "--right",
-      "--percent",
+      "rex",
+      "run",
+      "--split",
+      "right",
+      "--ratio",
       SPLIT_PERCENT,
       "--cwd",
       cwd,
@@ -112,7 +111,7 @@ async function open(pi: ExtensionAPI, ctx: ExtensionContext): Promise<void> {
   if (!split) {
     notify(
       ctx,
-      `diff review: no WezTerm pane. Run: ${VIEWER_COMMAND.join(" ")}`,
+      `diff review: no Rex pane. Run: ${VIEWER_COMMAND.join(" ")}`,
       "warning",
     );
     return;

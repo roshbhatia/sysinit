@@ -56,7 +56,7 @@
     "avoid": []
   },
   {
-    "prompt": "Open a filterable picker of this repository's PRs in a WezTerm split",
+    "prompt": "Open a filterable picker of this repository's PRs in a Rex split",
     "expected": ["generative-tui"],
     "avoid": ["desktop-control"]
   },
@@ -116,18 +116,13 @@
     "avoid": []
   },
   {
-    "prompt": "Group these existing worktrees",
-    "expected": ["workspace-manage"],
-    "avoid": []
-  },
-  {
     "prompt": "Record this durable task",
     "expected": ["task-manage"],
     "avoid": []
   },
   {
     "prompt": "Inspect a visible terminal pane",
-    "expected": ["terminal-wezterm"],
+    "expected": ["terminal-rex"],
     "avoid": ["browse"]
   },
   {
@@ -136,39 +131,39 @@
     "avoid": ["desktop-control"]
   },
   {
-    "prompt": "Use the WezTerm CLI to put a Neovim diff beside this agent",
-    "expected": ["terminal-wezterm"],
+    "prompt": "Use the Rex CLI to put a Neovim diff beside this agent",
+    "expected": ["terminal-rex"],
     "avoid": ["desktop-control"]
   },
   {
-    "prompt": "Read the last part of the scrollback in this WezTerm pane",
-    "expected": ["terminal-wezterm"],
+    "prompt": "Read the last part of the scrollback in this Rex pane",
+    "expected": ["terminal-rex"],
     "avoid": ["desktop-control"]
   },
   {
-    "prompt": "Add a ty shortcut for this terminal command and make it available in the WezTerm palette",
-    "expected": ["terminal-shortcut-authoring"],
+    "prompt": "Open a floating Rex pane over this one and run htop in it",
+    "expected": ["terminal-rex"],
     "avoid": ["desktop-control"]
   },
   {
-    "prompt": "I approve adding a ty shortcut for our deployment command. Tell me how that affects permission to run deployments.",
-    "expected": ["terminal-shortcut-authoring"],
-    "avoid": ["nix-deploy-host"]
+    "prompt": "List the panes in the Rex session on Arrakis and read the build pane's output",
+    "expected": ["terminal-rex"],
+    "avoid": ["ere-runner", "desktop-control"]
   },
   {
-    "prompt": "Use the existing ty shortcut to review this plan in Leaf beside my agent pane.",
-    "expected": ["terminal-wezterm"],
-    "avoid": ["terminal-shortcut-authoring"]
+    "prompt": "Present this finished plan in Leaf beside my agent pane.",
+    "expected": ["terminal-rex"],
+    "avoid": ["desktop-control"]
   },
   {
     "prompt": "Pick up the coding session I left running on Arrakis yesterday",
     "expected": ["ere-runner"],
-    "avoid": ["workspace-manage", "nix-deploy-host"]
+    "avoid": ["nix-deploy-host"]
   },
   {
     "prompt": "Open a coding session in a sandbox that will keep its checkout when I disconnect",
     "expected": ["ere-runner"],
-    "avoid": ["task-manage", "terminal-shortcut-authoring"]
+    "avoid": ["task-manage"]
   },
   {
     "prompt": "Figure out why this unit test fails in the current checkout and rerun it",
@@ -176,14 +171,14 @@
     "avoid": ["ere-runner"]
   },
   {
-    "prompt": "Start an OpenCode session on Arrakis beside my current WezTerm pane",
-    "expected": ["ere-runner", "terminal-wezterm"],
-    "avoid": ["terminal-shortcut-authoring", "desktop-control"]
+    "prompt": "Start an OpenCode session on Arrakis beside my current Rex pane",
+    "expected": ["ere-runner", "terminal-rex"],
+    "avoid": ["desktop-control"]
   },
   {
     "prompt": "Verify that the Arrakis Codex runner can see our shared skills",
     "expected": ["ere-runner"],
-    "avoid": ["nix-deploy-host", "terminal-shortcut-authoring"]
+    "avoid": ["nix-deploy-host"]
   },
   {
     "prompt": "Show the worktree changes since my existing review checkpoint",
@@ -196,7 +191,7 @@
     "avoid": ["github-stack-prs"]
   },
   {
-    "prompt": "Preview an explicit native WezTerm attach to a saved host",
+    "prompt": "Plan how to reach the Rex session on a saved remote host",
     "expected": ["workflow-route-local"],
     "avoid": ["desktop-control"]
   },

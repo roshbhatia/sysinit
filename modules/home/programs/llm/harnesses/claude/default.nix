@@ -54,7 +54,6 @@ let
   subagents = kit.llmLib.instructions.subagentDefs (config.sysinit.llm.optionalSubagents or [ ]);
 
   disabledBuiltinServers = config.sysinit.llm.mcp.disabledBuiltinServers;
-  useWezTerm = pkgs.stdenv.hostPlatform.isDarwin && (config.programs.sysinit-wezterm.enable or false);
   slackAllowedChannels = config.sysinit.llm.mcp.slackAllowedSendChannels;
 
   claudeMcpServers = lib.mapAttrs (
@@ -269,11 +268,6 @@ in
               }
               {
                 type = "command";
-                command = "${profileBin}/wezterm-agent-context";
-                timeout = 3;
-              }
-              {
-                type = "command";
                 command = "${profileBin}/rex __internal session-start --agent claude --feature-session-naming=false";
                 timeout = 5;
               }
@@ -357,16 +351,12 @@ in
 
   sysinit.managedFiles = {
     claude-json = {
-      enable = disabledBuiltinServers != [ ] || useWezTerm;
+      enable = disabledBuiltinServers != [ ];
       path = ".claude.json";
       format = "json";
-      content =
-        lib.optionalAttrs (disabledBuiltinServers != [ ]) {
-          disabledMcpServers = disabledBuiltinServers;
-        }
-        // lib.optionalAttrs useWezTerm {
-          deepLinkTerminal = "WezTerm";
-        };
+      content = lib.optionalAttrs (disabledBuiltinServers != [ ]) {
+        disabledMcpServers = disabledBuiltinServers;
+      };
       enforce = lib.optional (disabledBuiltinServers != [ ]) "disabledMcpServers";
       createIfMissing = false;
     };

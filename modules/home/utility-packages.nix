@@ -46,7 +46,6 @@ in
     ])
   ]
   ++ lib.optionals (profile == "workstation") [
-    (script "connect" ../../features/wezterm/connect.nu [ pkgs.wezterm ])
     (script "set-background" ../../features/theme/set-background.nu (
       [
         pkgs.fzf

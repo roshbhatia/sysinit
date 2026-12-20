@@ -11,7 +11,7 @@
   };
   sysinit.llm.instructions.skillRoutes = [
     {
-      intent = "Render a skill's results as an interactive terminal view or ask for a selection in WezTerm";
+      intent = "Render a skill's results as an interactive terminal view or ask for a selection in Rex";
       skills = [ "generative-tui" ];
     }
   ];

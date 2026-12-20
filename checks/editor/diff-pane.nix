@@ -12,6 +12,5 @@ nuCheck {
   arguments = [
     ../../features
     ../fixtures/review-tools.nu
-    "${import ../../features/wezterm/ty-source.nix { inherit (pkgs) lib; }}/wezterm/ty.nu"
   ];
 }

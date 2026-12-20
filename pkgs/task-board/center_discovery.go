@@ -88,9 +88,6 @@ func (m center) acceptSessionSource(msg sessionSourceLoaded) (tea.Model, tea.Cmd
 		row := &m.data.rows[i]
 		if c := m.data.findTask(row.TaskID); c != nil {
 			row.Area = c.Area
-			if row.saved != "" {
-				row.Title = c.Task.Description
-			}
 		}
 	}
 	m.selection = 0

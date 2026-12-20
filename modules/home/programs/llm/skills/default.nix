@@ -7,12 +7,10 @@ let
   package = import ../lib/skill-package.nix { inherit lib root; };
   inherit (import ./catalog.nix) names optIn;
   compatibility = {
-    review-worktree-diff = "Requires managed Neovim and WezTerm with agent-diff.";
+    review-worktree-diff = "Requires managed Neovim and Rex with agent-diff.";
     review-change-groups = "Requires Changes.";
     inspect-agent-traces = "Requires Traces.";
     terminal-rex = "Requires Rex and its rex command.";
-    terminal-wezterm = "Requires WezTerm and the sysinit ty command.";
-    workspace-manage = "Requires Git and the seshy sy command.";
     task-manage = "Requires the managed Taskwarrior database. Queued execution also requires task-queue and Pueue.";
     workflow-run-conductor = "Requires the Microsoft Conductor CLI.";
   };

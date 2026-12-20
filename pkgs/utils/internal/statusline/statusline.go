@@ -7,8 +7,6 @@ import (
 	"os"
 	"os/exec"
 	"strings"
-
-	"github.com/roshbhatia/go-utils/paths"
 )
 
 const Summary = "render the claude status line"
@@ -54,9 +52,9 @@ func Run(_ []string) int {
 		if branch := gitBranch(dir); branch != "" {
 			parts = append(parts, "git:"+branch)
 		}
-		if session := seshySession(dir); session != "" {
-			parts = append(parts, "seshy:"+session)
-		}
+	}
+	if session := os.Getenv("REX_SESSION"); session != "" {
+		parts = append(parts, "rex:"+session)
 	}
 
 	fmt.Print(strings.Join(parts, separator))
@@ -79,13 +77,4 @@ func gitBranch(dir string) string {
 		return ""
 	}
 	return strings.TrimRight(string(out), "\n")
-}
-
-func seshySession(dir string) string {
-	root := paths.SeshySessions()
-	rest := strings.TrimPrefix(dir, root+"/")
-	if rest == dir {
-		return ""
-	}
-	return strings.SplitN(rest, "/", 2)[0]
 }

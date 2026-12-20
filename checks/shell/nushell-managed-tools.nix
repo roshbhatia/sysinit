@@ -3,37 +3,19 @@ let
   nushellLib = import ../../features/nushell/lib.nix { inherit lib; };
   managedProfile = pkgs.buildEnv {
     name = "nushell-managed-tools-profile";
-    paths = [
-      pkgs.seshy
-    ];
-    pathsToLink = [
-      "/bin"
-      "/share/nushell"
-    ];
+    paths = [ pkgs.jq ];
+    pathsToLink = [ "/bin" ];
   };
 
   userShims = pkgs.runCommand "nushell-unmanaged-tool-shims" { } ''
     mkdir -p "$out/bin"
-    for name in sy; do
-      printf '#!${pkgs.runtimeShell}\nprintf "unmanaged %%s\\n" "$0"\n' > "$out/bin/$name"
-      chmod +x "$out/bin/$name"
-    done
+    printf '#!${pkgs.runtimeShell}\nprintf "unmanaged %%s\\n" "$0"\n' > "$out/bin/jq"
+    chmod +x "$out/bin/jq"
   '';
-
-  completionConfig = pkgs.writeText "nushell-managed-tool-completions.nu" (
-    nushellLib.sourceCompletion pkgs.seshy "sy"
-  );
 in
 (import ../lib/native.nix { inherit pkgs; }) {
   name = "nushell-managed-tools";
   commands = [
-    [
-      "nu"
-      "--no-config-file"
-      "${./managed-tool-files.nu}"
-      "${pkgs.seshy}/share/nushell/vendor/autoload/sy.nu"
-      "${managedProfile}/share/nushell/vendor/autoload/sy.nu"
-    ]
     [
       "nu"
       "--no-config-file"
@@ -52,26 +34,9 @@ in
           error make {msg: "managed path order mismatch"}
         }
 
-        let sy = (which sy | first | get path | into string)
-        if $sy != "${managedProfile}/bin/sy" {
-          error make {msg: $"sy resolved to ($sy)"}
-        }
-        if (^sy --version | str trim) != "sy version ${lib.getVersion pkgs.seshy}" {
-          error make {msg: "managed sy version mismatch"}
-        }
-
-      ''
-    ]
-    [
-      "nu"
-      "--config"
-      "${completionConfig}"
-      "-c"
-      ''
-
-        let help_text = (help sy | to text)
-        if not ($help_text | str contains "sy delete") {
-          error make {msg: "help sy did not load Seshy completions"}
+        let jq = (which jq | first | get path | into string)
+        if $jq != "${managedProfile}/bin/jq" {
+          error make {msg: $"jq resolved to ($jq)"}
         }
 
       ''

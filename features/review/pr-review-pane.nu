@@ -1,20 +1,14 @@
-# Closing the floating review returns to the underlying terminal.
+# Closing the review tab returns to the originating terminal.
 def --wrapped main [--pane: string, --cwd: path, ...arguments: string] {
-    let target = $pane | default $env.WEZTERM_PANE?
-    if $target == null { error make {msg: 'Select a WezTerm pane with --pane'} }
-    let context = ^ty pane context $target | from json
-    let directory = $cwd | default (
-        $context.pane.cwd
-        | url parse
-        | get path
-        | url decode
-    )
+    let target = $pane | default $env.REX_BLOCK?
+    if $target == null { error make {msg: 'Select a Rex pane with --pane'} }
+    let directory = $cwd | default $env.PWD
     let args = if $arguments.0? == '--' {
         $arguments | skip 1
     } else {
         $arguments
     }
     let executable = which pr-review | first | get path
-    let id = ^ty pane spawn $context.address --direction float --cwd $directory -- $executable --tui ...$args | from json --strict | get pane_id
-    {pane_id: $id, source_pane: $context.address} | to json --raw
+    let id = ^rex run --cwd $directory --label review --json -- $executable --tui ...$args | from json --strict | get block_ids.0
+    {pane_id: $id, source_pane: $target} | to json --raw
 }

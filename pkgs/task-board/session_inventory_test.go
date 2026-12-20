@@ -6,7 +6,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/roshbhatia/go-utils/provider"
@@ -14,8 +13,8 @@ import (
 
 func TestSessionInventoryMergesOnlyEvidenceForSameOwner(t *testing.T) {
 	source := &provider.Manifest{Name: "devbox"}
-	saved := centerRow{Host: "local", Agent: "claude", SessionID: "abc/def#1", Status: "saved", capture: "capture", saved: "workspace", nativePath: "native-file", Since: 3}
-	live := centerRow{Host: "local", Agent: "claude", SessionID: saved.SessionID, Status: "working", Address: "pane:" + strings.Repeat("a", 64) + ":4", Since: 2}
+	saved := centerRow{Host: "local", Agent: "claude", SessionID: "abc/def#1", Status: "saved", capture: "capture", nativePath: "native-file", Since: 3}
+	live := centerRow{Host: "local", Agent: "claude", SessionID: saved.SessionID, Status: "working", Since: 2}
 	remote := saved
 	remote.Host = "arrakis"
 	other := saved
@@ -27,7 +26,7 @@ func TestSessionInventoryMergesOnlyEvidenceForSameOwner(t *testing.T) {
 	if len(rows) != 5 {
 		t.Fatalf("got %d rows", len(rows))
 	}
-	if merged := rows[0]; merged.Status != "working" || merged.Address != live.Address || merged.capture != saved.capture || merged.saved != saved.saved || merged.nativePath != "native-file" {
+	if merged := rows[0]; merged.Status != "working" || merged.capture != saved.capture || merged.nativePath != "native-file" {
 		t.Fatal(merged)
 	}
 	refs := []string{sessionRefFor(rows[0]), sessionRefFor(rows[1]), sessionRefFor(rows[2]), sessionRefFor(rows[3]), sessionRefFor(rows[4])}
@@ -36,7 +35,7 @@ func TestSessionInventoryMergesOnlyEvidenceForSameOwner(t *testing.T) {
 		t.Fatal(refs)
 	}
 	live.SessionID = ""
-	if ref := sessionRefFor(live); !strings.HasPrefix(ref, "pane/local/claude/pane:") {
+	if ref := sessionRefFor(live); ref != "" {
 		t.Fatal(ref)
 	}
 }
@@ -161,9 +160,8 @@ func TestResolveOnlyQueriesNamedHarness(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
 	commands := map[string]string{
-		"agent-workspace": "echo '[]'", "atuin": "echo '[]'",
+		"atuin": "echo '[]'",
 		"agents": `case "$*" in
-  'attention --json') echo '{"hosts":[{"host":"local","state":"fresh"}]}' ;;
   'native-index --harness=goose --id=abc') echo '{"schema":"sysinit.native-sessions/v1","sessions":[{"harness":"goose","id":"abc","cwd":"/tmp/repo"}]}' ;;
   *) echo "unexpected discovery: $*" >&2; exit 9 ;;
 esac`}

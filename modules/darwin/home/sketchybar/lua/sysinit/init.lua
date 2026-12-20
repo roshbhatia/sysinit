@@ -8,7 +8,6 @@ sbar.add("event", "rift_mode_changed")
 require("sysinit.pkg.widgets.logo").setup()
 require("sysinit.pkg.widgets.rift_mode").setup()
 require("sysinit.pkg.widgets.front_app").setup()
-require("sysinit.pkg.widgets.agent_sessions").setup()
 require("sysinit.pkg.widgets.workspaces").setup()
 require("sysinit.pkg.widgets.menu").setup()
 

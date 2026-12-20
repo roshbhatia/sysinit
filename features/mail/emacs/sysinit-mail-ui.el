@@ -36,7 +36,7 @@
 (which-key-setup-side-window-bottom)
 
 (defun sysinit-mail-terminal-background (&optional frame)
-  "Use the terminal background so WezTerm controls opacity."
+  "Use the terminal background so the terminal controls opacity."
   (let ((frame (or frame (selected-frame))))
     (unless (display-graphic-p frame)
       (dolist (face '(default fringe notmuch-search-matching-authors

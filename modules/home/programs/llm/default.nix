@@ -88,19 +88,11 @@ in
       skills = [ "code-search" ];
     }
     {
-      intent = "Drive the Rex terminal from the CLI: find or read a pane, run a command beside it, or act in a remote Rex session";
+      intent = "Drive the Rex terminal from the CLI: find or read a pane, run a command beside it, present a finished plan in Leaf, or act in a remote Rex session";
       skills = [ "terminal-rex" ];
     }
     {
-      intent = "Run an existing ty shortcut, present a finished plan in Leaf, drive WezTerm from the CLI, or control a Neovim editor";
-      skills = [ "terminal-wezterm" ];
-    }
-    {
-      intent = "Register or change a ty shortcut definition, or assess what its registration authorizes";
-      skills = [ "terminal-shortcut-authoring" ];
-    }
-    {
-      intent = "Open or reuse a live Neovim working-tree diff in WezTerm (load `terminal-wezterm` as well when targeting a specific pane or preserving focus)";
+      intent = "Open or reuse a live Neovim working-tree diff in Rex (load `terminal-rex` as well when targeting a specific pane or preserving focus)";
       skills = [ "review-worktree-diff" ];
     }
     {
@@ -108,14 +100,14 @@ in
       skills = [ "ere-runner" ];
     }
     {
-      intent = "Open or resume a remote coding-agent session beside a specific WezTerm pane";
+      intent = "Open or resume a remote coding-agent session beside a specific Rex pane";
       skills = [
         "ere-runner"
-        "terminal-wezterm"
+        "terminal-rex"
       ];
     }
     {
-      intent = "Review or hand off an agent conversation, inspect GitHub PR state or checkpoint changes, or plan a remote shell or native WezTerm attach";
+      intent = "Review or hand off an agent conversation, inspect GitHub PR state or checkpoint changes, or plan a remote shell or remote Rex session";
       skills = [ "workflow-route-local" ];
     }
     {
@@ -171,7 +163,6 @@ in
     ./harnesses
     ../../../../features/review/home.nix
     ../../../../features/terminal-ui/home.nix
-    ../../../../features/workspace/home.nix
   ];
 
   xdg = {
@@ -220,7 +211,6 @@ in
       notify.promptScript
       notify.focusScript
       notify.reviewScript
-      notify.sessionsScript
     ]
     ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin notify.appPackage;
   };

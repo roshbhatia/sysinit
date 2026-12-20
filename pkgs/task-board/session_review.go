@@ -263,7 +263,7 @@ func reviewSession(row centerRow) (sessionReview, error) {
 func reviewSessionWith(row centerRow, reader func(centerRow) (conversation, error)) (sessionReview, error) {
 	r := sessionReview{Host: row.Host, Harness: row.Agent, SessionID: row.SessionID,
 		Checkout: row.checkout(), Title: clean(row.Title), Status: clean(row.Status), Messages: []reviewMessage{}, Tests: []reviewTest{}}
-	if r.Host == "" || (row.SessionID == "" && !paneAddress.MatchString(row.Address) && row.source == nil) {
+	if r.Host == "" || (row.SessionID == "" && row.source == nil) {
 		return r, errors.New("session has no owner or readable identity")
 	}
 	if row.source != nil && row.source.Name == "hosted" {

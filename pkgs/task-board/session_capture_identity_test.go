@@ -3,7 +3,6 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"slices"
 	"testing"
 )
 
@@ -31,16 +30,5 @@ func TestReviewOnlyReadsLinkedCaptureInItsCheckout(t *testing.T) {
 	row.Repo = "/B"
 	if c, err := capturedConversation(row); err != nil || len(c.events) != 1 || c.events[0].text != "only B" {
 		t.Fatal("owner's capture unavailable", c, err)
-	}
-}
-
-func TestSessionPaneActionsCarryScopedIdentity(t *testing.T) {
-	withCheckoutScopedHarnesses(t)
-	row := centerRow{Host: "arrakis", Agent: "pi", SessionID: "custom", Repo: "/checkout", Address: "pane:fixture"}
-	for _, verb := range []string{"--focus", "--read"} {
-		want := []string{"attention", verb, row.Address, "--harness", "pi", "--session-id", "custom", "--checkout", "/checkout", "arrakis"}
-		if got := sessionPaneArgs(row, verb); !slices.Equal(got, want) {
-			t.Fatalf("got %v, want %v", got, want)
-		}
 	}
 }

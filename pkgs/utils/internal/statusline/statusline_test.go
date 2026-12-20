@@ -2,7 +2,6 @@ package statusline
 
 import (
 	"os"
-	"path/filepath"
 	"testing"
 )
 
@@ -16,24 +15,6 @@ func TestWholePercentDropsTheFraction(t *testing.T) {
 	} {
 		if got := wholePercent(in); got != want {
 			t.Errorf("wholePercent(%q) = %q, want %q", in, got, want)
-		}
-	}
-}
-
-func TestSeshySessionNamesOnlyDirectoriesInsideASession(t *testing.T) {
-	t.Setenv("HOME", "/home/someone")
-	t.Setenv("XDG_STATE_HOME", "/home/someone/.local/state")
-	t.Setenv("SYSINIT_PATHS_MANIFEST", filepath.Join(t.TempDir(), "absent.json"))
-	root := "/home/someone/.local/state/seshy/sessions"
-	if got := seshySession(root + "/zulu/repo/src"); got != "zulu" {
-		t.Errorf("seshySession = %q, want zulu", got)
-	}
-	if got := seshySession(root + "/zulu"); got != "zulu" {
-		t.Errorf("seshySession on the session root = %q, want zulu", got)
-	}
-	for _, dir := range []string{"/home/someone/code/repo", root, root + "-other/zulu"} {
-		if got := seshySession(dir); got != "" {
-			t.Errorf("seshySession(%q) = %q, want empty", dir, got)
 		}
 	}
 }

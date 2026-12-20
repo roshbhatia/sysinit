@@ -115,12 +115,6 @@ nix = "libgit2"
 
 # ------------------------------------------------------------------- session
 
-# Mosh client for the wezterm remote-attach mosh transport, and mosh-server on
-# hosts that accept a mosh attach (arrakis).
+# Mosh client, and mosh-server on hosts that accept a mosh attach (arrakis).
 [[tool]]
 nix = "mosh"
-
-# `tsh` selects a foreground SSH or Mosh connection from what both ends support.
-# `tether` is its plumbing. One package installs both binaries.
-[[tool]]
-nix = "tether"

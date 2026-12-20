@@ -8,10 +8,9 @@
   "Neovim"
   "NixOS"
   "Nushell"
+  "Rex"
   "Roshan Bhatia"
-  "Seshy"
   "Spacelift"
   "Sysinit"
   "Tailscale"
-  "WezTerm"
 ]

@@ -16,8 +16,6 @@ import ../lib/native.nix { inherit pkgs; } {
     [
       "lua"
       ./nixos-launcher.lua
-      (menu "sessions")
-      (menu "panes")
       (menu "tabs")
       (menu "windows")
     ]

@@ -1,14 +1,6 @@
 def --wrapped main [...arguments: string] {
     match $env.UTILITY_TEST_COMMAND {
-        wezterm => {
-            if ($env.UTILITY_TEST_CONNECT_FAIL? | default '') != '' {
-                print --stderr 'fixture failure'
-
-                exit 23
-            }
-
-            print --no-newline snapshot
-        }
+        rex => { print --no-newline snapshot }
         sudo => {
             (($arguments | str join ' ') + "\n") | save --append $env.CALLS
 

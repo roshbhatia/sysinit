@@ -17,13 +17,10 @@ def --wrapped main [
     let spec = $files.0 | path expand --strict
     ^terminal-ui check $spec
 
-    let target = $pane | default ($env.WEZTERM_PANE? | default '')
-    if $target == '' { error make {msg: 'Provide --pane or run from a WezTerm pane'} }
-    let context = ^ty pane context $target | from json --strict
+    let target = $pane | default ($env.REX_BLOCK? | default '')
+    if $target == '' { error make {msg: 'Provide --pane or run from a Rex pane'} }
     let workspace = if $cwd != null {
         $cwd | path expand --strict
-    } else if $pane != null {
-        $context.pane.cwd | url parse | get path | url decode | path expand --strict
     } else {
         $env.PWD
     }
@@ -40,12 +37,12 @@ def --wrapped main [
         ]
     }
     let environment = if $breakdown != null and $env.SYSINIT_PR_REVIEW_CLI? != null {
-        [env $"SYSINIT_PR_REVIEW_CLI=($env.SYSINIT_PR_REVIEW_CLI)"]
+        [--env $"SYSINIT_PR_REVIEW_CLI=($env.SYSINIT_PR_REVIEW_CLI)"]
     } else {
         []
     }
-    let opened = ^ty pane spawn $context.address --cwd $workspace --direction float -- ...$environment $renderer ...$view | from json --strict
-    let response = {pane_id: $opened.pane_id, source_pane: $context.address, result: $result}
+    let opened = ^rex run --cwd $workspace --label view --json ...$environment -- $renderer ...$view | from json --strict
+    let response = {pane_id: $opened.block_ids.0, source_pane: $target, result: $result}
 
     if $wait == null { return ($response | to json --raw) }
 

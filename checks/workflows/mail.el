@@ -311,7 +311,7 @@
                       :body ((:id 1 :content-type "multipart/mixed"
                                   :content ((:id 2 :content-type "image/png"
                                                  :content-binary nil)))))))
-    (setenv "WEZTERM_PANE" nil)
+    (setenv "REX_BLOCK" nil)
     (setf (plist-get (car (sysinit-mail-image-parts (plist-get message :body))) :content-binary)
           (base64-decode-string "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII="))
     (unwind-protect
@@ -372,7 +372,7 @@
 (ert-deftest mail-inline-kitty-image ()
   (let ((process-environment (copy-sequence process-environment))
         (kitty-graphics-async-conversion nil))
-    (setenv "TERM_PROGRAM" "WezTerm")
+    (setenv "TERM_PROGRAM" "ghostty")
     (setenv "TMUX" nil)
     (cl-letf (((symbol-function 'send-string-to-terminal) #'ignore))
       (unwind-protect

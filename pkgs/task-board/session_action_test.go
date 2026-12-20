@@ -30,24 +30,10 @@ func TestSessionActionsUseExactRegistryArguments(t *testing.T) {
 	if err != nil || cmd.Dir != repo || !slices.Equal(cmd.Args, []string{"test-harness", "resume", "--id", "thread-12"}) {
 		t.Fatalf("resume: %#v %v", cmd, err)
 	}
-	row.saved = "workspace-id"
-	cmd, err = attachSessionCommand(row, true)
-	if err != nil || !slices.Equal(cmd.Args, []string{"agent-workspace", "resume", "workspace-id", "--conversation", "thread-12"}) {
-		t.Fatalf("saved workspace: %#v %v", cmd, err)
-	}
 	if _, err := attachSessionCommand(row, false); err == nil {
 		t.Fatal("attach offered to start a saved session")
 	}
-	row.Status = "working"
-	row.Address = "pane:" + strings.Repeat("a", 64) + ":1"
-	cmd, err = attachSessionCommand(row, false)
-	if err != nil || !slices.Equal(cmd.Args, []string{"agents", "attention", "--focus", row.Address, "--harness", "demo", "--session-id", "thread-12"}) {
-		t.Fatalf("attach: %#v %v", cmd, err)
-	}
-	if _, err := attachSessionCommand(row, true); err == nil {
-		t.Fatal("resume offered a second process for a live pane")
-	}
-	row.Status, row.Address, row.SessionID = "saved", "", "--last"
+	row.SessionID = "--last"
 	if _, err := attachSessionCommand(row, true); err == nil {
 		t.Fatal("resume accepted an option as a session ID")
 	}

@@ -35,186 +35,46 @@ func envWithout(keys ...string) []string {
 	return out
 }
 
-const (
-	muxDomain      = "unix"
-	queueWorkspace = "task-queue"
-)
+const queueWorkspace = "task-queue"
 
-func (a attempt) usesSharedTerminal() bool {
-	return a.SharedTerminal || a.Terminal == queueWorkspace
-}
-
-func muxSocket() string {
-	socket := os.Getenv("TQ_WEZTERM_SOCKET")
-	if socket == "" {
-		// The socket path configured by the sysinit-wezterm module.
-		home, _ := os.UserHomeDir()
-		socket = filepath.Join(home, ".local", "state", "wezterm", "mux.sock")
-	}
-	return socket
-}
-
-func wezterm(args ...string) *exec.Cmd {
-	c := exec.Command("wezterm", append([]string{"cli", "--prefer-mux", "--no-auto-start"}, args...)...)
-	// WezTerm serializes the CLI's environment when spawning a command.
-	c.Env = []string{"WEZTERM_UNIX_SOCKET=" + muxSocket()}
-	for _, key := range []string{
-		"HOME", "USER", "LOGNAME", "PATH", "SHELL", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE",
-		"XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_RUNTIME_DIR", "XDG_STATE_HOME", "WEZTERM_CONFIG_FILE",
-	} {
-		if value, ok := os.LookupEnv(key); ok {
-			c.Env = append(c.Env, key+"="+value)
-		}
-	}
-	return c
-}
-
-type muxPane struct {
-	PaneID    int    `json:"pane_id"`
-	WindowID  int    `json:"window_id"`
-	Workspace string `json:"workspace"`
-}
-
-type terminalRef struct {
-	PaneID int    `json:"pane_id"`
-	Mux    string `json:"mux"`
-}
-
-// Pane numbers are local to one mux server and can be reused after a restart.
-func muxIdentity() (string, error) {
-	info, err := os.Stat(muxSocket())
-	if err != nil {
-		return "", err
-	}
-	stat := info.Sys().(*syscall.Stat_t)
-	return fmt.Sprintf("%d:%d:%d", stat.Dev, stat.Ino, info.ModTime().UnixNano()), nil
-}
-
-func muxPanes() ([]muxPane, error) {
-	b, e := wezterm("list", "--format", "json").Output()
-	if e != nil {
-		return nil, fmt.Errorf("terminal mux unavailable: %w", e)
-	}
-	var panes []muxPane
-	if e = json.Unmarshal(b, &panes); e != nil {
-		return nil, e
-	}
-	return panes, nil
-}
-
-func terminalPanes(a attempt, dir string) ([]muxPane, error) {
-	if a.Terminal == "" {
-		return nil, nil
-	}
-	if a.usesSharedTerminal() {
-		var ref terminalRef
-		if err := read(filepath.Join(dir, a.ID+".terminal"), &ref); err != nil {
-			if errors.Is(err, os.ErrNotExist) {
-				return nil, nil
-			}
-			return nil, err
-		}
-		pane, live, err := weztermPane(ref)
-		if err != nil || !live {
-			return nil, err
-		}
-		return []muxPane{pane}, nil
-	}
-	panes, err := muxPanes()
-	if err != nil {
-		return nil, err
-	}
-	var matches []muxPane
-	for _, pane := range panes {
-		if pane.Workspace == a.Terminal {
-			matches = append(matches, pane)
-		}
-	}
-	return matches, nil
-}
+var errNoTerminalProvider = errors.New("attempt has no terminal provider")
 
 func killTerminal(a attempt, dir string) error {
-	if a.TerminalProvider != "" {
-		_, err := existingProviderTerminal(a, dir, "close")
-		return err
+	if a.TerminalProvider == "" {
+		return nil
 	}
-	panes, e := terminalPanes(a, dir)
-	if e != nil {
-		return e
-	}
-	for _, pane := range panes {
-		if e = wezterm("kill-pane", "--pane-id", strconv.Itoa(pane.PaneID)).Run(); e != nil {
-			return e
-		}
-	}
-	return nil
+	_, err := existingProviderTerminal(a, dir, "close")
+	return err
 }
 
 func attachTerminal(a attempt, dir string, focusOnly bool) error {
-	if a.TerminalProvider != "" {
-		result, err := existingProviderTerminal(a, dir, "focus")
-		if err != nil {
-			return err
-		}
-		if !result.Live {
-			return errors.New("attempt has no live terminal")
-		}
-		if focusOnly {
-			if result.Workspace != "" {
-				return output(result.Workspace)
-			}
-			return output(a.Terminal)
-		}
-		if len(result.Argv) != 0 {
-			return viewCommand(result.Argv[0], result.Argv[1:]...)
-		}
-		return nil
+	if a.TerminalProvider == "" {
+		return errNoTerminalProvider
 	}
-	panes, err := terminalPanes(a, dir)
+	result, err := existingProviderTerminal(a, dir, "focus")
 	if err != nil {
 		return err
 	}
-	if len(panes) == 0 {
+	if !result.Live {
 		return errors.New("attempt has no live terminal")
 	}
-	pane := panes[0]
-	if a.usesSharedTerminal() {
-		if err = wezterm("activate-pane", "--pane-id", strconv.Itoa(pane.PaneID)).Run(); err != nil {
-			return err
-		}
-	}
 	if focusOnly {
-		return output(pane.Workspace)
+		if result.Workspace != "" {
+			return output(result.Workspace)
+		}
+		return output(a.Terminal)
 	}
-	argv := weztermAttachArgs(pane.Workspace)
-	return viewCommand(argv[0], argv[1:]...)
+	if len(result.Argv) != 0 {
+		return viewCommand(result.Argv[0], result.Argv[1:]...)
+	}
+	return nil
 }
 
 func spawnTerminal(a attempt, dir, self string) error {
-	if a.TerminalProvider != "" {
-		return openProviderTerminal(a, dir, self)
+	if a.TerminalProvider == "" {
+		return errNoTerminalProvider
 	}
-	shared := a.usesSharedTerminal()
-	if shared {
-		guard, err := lock(filepath.Join(dir, "terminal.lock"), false)
-		if err != nil {
-			return err
-		}
-		defer func() { _ = guard.Close() }()
-	}
-	ref, err := spawnWezTerm(terminalInput{
-		Workspace: a.Terminal,
-		Cwd:       a.Cwd,
-		Title:     terminalTitle(a),
-		Argv:      []string{self, "--state", dir, "terminal-child", a.ID},
-	}, shared)
-	if err != nil || !shared {
-		return err
-	}
-	if err := save(filepath.Join(dir, a.ID+".terminal"), ref); err != nil {
-		return errors.Join(err, wezterm("kill-pane", "--pane-id", strconv.Itoa(ref.PaneID)).Run())
-	}
-	return nil
+	return openProviderTerminal(a, dir, self)
 }
 
 func exitCode(e error) int {
@@ -268,7 +128,11 @@ func execute(a attempt, dir string, terminal bool) (int, error) {
 		defer func() { _ = guard.Close() }()
 	}
 	c := exec.Command(a.Argv[0], a.Argv[1:]...)
-	c.Env = envWithout("CODEX_THREAD_ID", "CLAUDECODE", "WEZTERM_PANE")
+	// A queued command does not run in the submitter's block; a terminal child owns its own.
+	c.Env = envWithout("CODEX_THREAD_ID", "CLAUDECODE")
+	if !terminal {
+		c.Env = envWithout("CODEX_THREAD_ID", "CLAUDECODE", "REX_BLOCK")
+	}
 	c.Stdin = os.Stdin
 	c.Stdout = os.Stdout
 	c.Stderr = os.Stderr
@@ -379,11 +243,7 @@ func terminalRun(a attempt, dir string) (int, error) {
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, syscall.SIGTERM, syscall.SIGINT)
 	defer signal.Stop(signals)
-	interval := 200 * time.Millisecond
-	if a.TerminalProvider != "" {
-		interval = time.Second
-	}
-	ticker := time.NewTicker(interval)
+	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
 	exitRecord := filepath.Join(dir, a.ID+".exit")
 	var result struct {

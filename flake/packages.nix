@@ -14,7 +14,7 @@ let
       "task-board"
       "task-queue"
       "tq"
-      "tq-terminal-wezterm"
+      "tq-terminal-rex"
     ]
   );
   candidates = pkgs // {
@@ -34,7 +34,6 @@ in
       "changes-providers"
       "traces"
       "traces-providers"
-      "seshy"
       "calldiff"
       "sysinit-utils"
       "sysinit-agents"

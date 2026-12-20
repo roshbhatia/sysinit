@@ -10,7 +10,10 @@ let
   format = pkgs.formats.toml { };
   home = config.home-manager.users.${config.sysinit.user.username};
   user = config.sysinit.user.username;
-  weztermApp = "${home.home.homeDirectory}/${home.targets.darwin.copyApps.directory}/WezTerm.app";
+  rex = "${home.home.profileDirectory}/bin/rex";
+  newTerminal = pkgs.writeShellScript "rift-new-terminal" ''
+    ${rex} --autostart=false do client.window.new > /dev/null 2>&1 || exec /usr/bin/open -a Rex
+  '';
   sketchybar = "${pkgs.sketchybar}/bin/sketchybar";
   riftCli = "${pkgs.rift}/bin/rift-cli";
   transientView = pkgs.writeShellApplication {
@@ -124,13 +127,7 @@ let
     "Alt + Down" = "descend";
     "Alt + Space" = "toggle_focus_floating";
     "Alt + Enter" = {
-      exec = [
-        "${pkgs.sysinit-utils}/bin/wezspawn"
-        "--wezterm"
-        "${pkgs.wezterm}/bin/wezterm"
-        "--gui-app"
-        weztermApp
-      ];
+      exec = [ "${newTerminal}" ];
     };
 
     "Alt + E" = viewCommand [
@@ -279,7 +276,7 @@ let
       prevent_wrapping = false;
       app_rules = [
         {
-          app_id = "com.github.wez.wezterm";
+          app_id = "com.superlogical.rex";
           floating = false;
           focus = true;
         }

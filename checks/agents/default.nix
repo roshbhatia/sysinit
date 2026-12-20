@@ -41,8 +41,6 @@ in
 
   opencode = import ./opencode.nix { inherit pkgs; };
 
-  agent-sessions = import ./agent-sessions.nix { inherit pkgs; };
-
   mcp-client-routing = import ./mcp-routing.nix { inherit pkgs; };
 
   mcp-harness-suppression = import ./mcp-harness-suppression.nix { inherit pkgs; };

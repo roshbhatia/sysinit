@@ -19,12 +19,11 @@ func TestCenterDetailsAndBack(t *testing.T) {
 	m := newCenter("", "", false)
 	m.data.rows = []centerRow{{
 		ID: "one", Agent: "codex", Title: "Navigation", Request: "Make pane navigation visible",
-		Reason: "go test ./task-board", Status: "working", Host: "local", Workspace: "sysinit",
-		Address: "pane:" + strings.Repeat("a", 64) + ":1",
+		Reason: "go test ./task-board", Status: "working", Host: "local", Workspace: "sysinit", SessionID: "thread",
 	}}
 	next, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
 	m = next.(center)
-	for _, want := range []string{"Make pane navigation visible", "Enter Review", "a Attach"} {
+	for _, want := range []string{"Make pane navigation visible", "Enter Review"} {
 		if !strings.Contains(m.View(), want) {
 			t.Fatalf("overview is missing %q", want)
 		}
@@ -151,7 +150,7 @@ func TestCenterSessionUsesExactLinksAndSeparatesScopes(t *testing.T) {
 	m.data.origin.Pane.Workspace = "origin"
 	m.data.origin.Pane.Cwd = "file:///checkout/subdir"
 	m.data.rows = []centerRow{
-		{ID: "live", Host: "local", Workspace: "reported session", MuxWorkspace: "origin", Area: "personal", TaskID: "linked"},
+		{ID: "live", Host: "local", Workspace: "origin", Area: "personal", TaskID: "linked"},
 		{ID: "other-host", Host: "arrakis", Workspace: "origin", Area: "personal"},
 		{ID: "linked-host", Host: "arrakis", Workspace: "different", Area: "personal", TaskID: "linked"},
 		{ID: "saved", Repo: "/checkout", Area: "work", Status: "saved"},
@@ -545,7 +544,7 @@ func FuzzSavedSessionNavigation(f *testing.F) {
 	f.Add([]byte{3, 1, 0, 4}, uint8(1), uint8(1))
 	f.Fuzz(func(t *testing.T, events []byte, width, height uint8) {
 		m := newCenter("", "", false)
-		m.data.rows = []centerRow{{ID: "saved", saved: "thread", Agent: "claude", SessionID: "thread", Host: "local", Status: "saved", Address: "pane:" + strings.Repeat("a", 64) + ":1"}}
+		m.data.rows = []centerRow{{ID: "saved", Agent: "claude", SessionID: "thread", Host: "local", Status: "saved"}}
 		if len(events) > 80 {
 			events = events[:80]
 		}

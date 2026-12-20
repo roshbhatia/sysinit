@@ -22,8 +22,6 @@ let
       final.nushell
       final.taskwarrior-cli
       final.pueue
-      final.wezterm
-      final.seshy
     ];
     postCheck = ''
       go test ./task-board -run '^$' -fuzz '^FuzzSavedSessionNavigation$' -fuzztime=150x -parallel=2
@@ -35,51 +33,6 @@ let
     meta.platforms = final.lib.platforms.unix;
   };
 
-  select =
-    {
-      pname,
-      package,
-      binary,
-      names,
-      completionNames ? [ ],
-      completionPaths ? [ ],
-      meta,
-    }:
-    final.runCommand "${pname}-${final.lib.getVersion package}"
-      {
-        inherit meta;
-        nativeBuildInputs = final.lib.optional (completionNames != [ ]) final.installShellFiles;
-        passthru = { inherit package; };
-      }
-      (
-        ''
-          mkdir -p "$out/bin"
-          ${final.lib.concatMapStringsSep "\n" (name: ''
-            ln -s "${package}/bin/${binary}" "$out/bin/${name}"
-          '') names}
-          if [ -d "${package}/share" ]; then
-            mkdir -p "$out/share"
-            cp -rs "${package}/share/." "$out/share/"
-          fi
-          ${final.lib.concatMapStringsSep "\n" (path: ''
-            test -s "$out/share/${path}"
-          '') completionPaths}
-        ''
-        +
-          final.lib.optionalString
-            (completionNames != [ ] && final.stdenv.buildPlatform.canExecute final.stdenv.hostPlatform)
-            ''
-              for name in ${final.lib.escapeShellArgs completionNames}; do
-                bash_completion="$TMPDIR/$name.bash"
-                zsh_completion="$TMPDIR/_$name"
-                HOME="$TMPDIR" "${package}/bin/${binary}" completion bash > "$bash_completion"
-                HOME="$TMPDIR" "${package}/bin/${binary}" completion zsh > "$zsh_completion"
-                installShellCompletion --cmd "$name" \
-                  --bash "$bash_completion" \
-                  --zsh "$zsh_completion"
-              done
-            ''
-      );
 in
 {
   inherit sysinit-gotools;
@@ -93,37 +46,15 @@ in
     runtimeInputs = [
       final.taskwarrior-cli
       final.gh
-      final.agent-workspace
       final.jq
     ];
     text = ''
-      export SYSINIT_TERMINAL_PROVIDER="''${SYSINIT_TERMINAL_PROVIDER:-${final.tq-terminal-wezterm}/share/sysinit/terminal-providers/wezterm.json}"
+      export SYSINIT_TERMINAL_PROVIDER="''${SYSINIT_TERMINAL_PROVIDER:-${final.tq-terminal-rex}/share/sysinit/terminal-providers/rex.json}"
       exec ${sysinit-gotools}/bin/task-board "$@"
     '';
     meta = {
-      description = "Taskwarrior Kanban with linked queue attempts and workspaces";
+      description = "Taskwarrior Kanban with linked queue attempts";
       mainProgram = "task-board";
-      platforms = final.lib.platforms.unix;
-    };
-  };
-
-  seshy = select {
-    pname = "seshy";
-    package = final.seshy-cli;
-    binary = "sy";
-    names = [
-      "sy"
-      "seshy"
-    ];
-    completionPaths = [
-      "bash-completion/completions/sy.bash"
-      "fish/vendor_completions.d/sy.fish"
-      "nushell/vendor/autoload/sy.nu"
-      "zsh/site-functions/_sy"
-    ];
-    meta = {
-      description = "Minimal session manager for multi-repo, worktree-based work";
-      mainProgram = "sy";
       platforms = final.lib.platforms.unix;
     };
   };
@@ -203,15 +134,11 @@ in
       );
 
   agent-diff = final.callPackage ../features/review/package.nix { };
-  leaf-pane = final.callPackage ../features/review/leaf-pane.nix {
-    agent-sessions = (final.callPackage ../modules/home/programs/llm/runtime { }).sessionsScript;
-  };
+  leaf-pane = final.callPackage ../features/review/leaf-pane.nix { };
   agent-review-link = final.callPackage ../features/review/review-link.nix { };
   github-projections = final.callPackage ../features/review/projections.nix { };
   pr-review-pane = final.callPackage ../features/review/pr-review-pane.nix { };
   pr-review = final.callPackage ../features/review/pr-review.nix { };
-  agent-workspace = final.callPackage ../features/workspace/package.nix { };
-  sysinit-ty = final.callPackage ../features/wezterm/ty.nix { };
 
   sysinit-utils =
     let
@@ -242,7 +169,6 @@ in
         mkdir -p "$out/bin"
         makeWrapper "${sysinit-gotools}/bin/utils" "$out/bin/utils" \
           --prefix PATH : "${runtimePath}"
-        ln -s "${final.wezspawn}/bin/wezspawn" "$out/bin/wezspawn"
         makeWrapper "${sysinit-gotools}/bin/utils" "$out/bin/agent-statusline" \
           --argv0 agent-statusline --prefix PATH : "${runtimePath}"
         ${final.lib.concatStringsSep "\n" (
@@ -250,6 +176,5 @@ in
             ln -s "${binary}" "$out/bin/${name}"
           '') external
         )}
-        ln -s "${final.sysinit-ty}/bin/ty" "$out/bin/ty"
       '';
 }

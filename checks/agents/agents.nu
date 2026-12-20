@@ -53,40 +53,6 @@ def --wrapped main [...args: string] {
             chmod +x ($bin | path join $command)
         }
 
-        let local_address = $'pane:(("a" | fill --character "a" --width 64)):7'
-        let remote_address = $'pane:(("b" | fill --character "b" --width 64)):7'
-        let attention_fixture = '#!NU --no-config-file
-def --wrapped main [...args: string] {
-    let local_pane = {pane_id: 7, tty_name: "/dev/pts/7", address: $env.LOCAL_ADDRESS, workspace: project}
-    let remote_pane = {pane_id: 7, tty_name: "/dev/pts/8", address: $env.REMOTE_ADDRESS, workspace: "remote workspace"}
-    let report = {|pane, agent, status, workspace|
-        let checkout = if $env.FIXTURE_PANE_SWITCH? != null and ($env.FIXTURE_PANE_SWITCH | path exists) { "/other" } else { "/selected" }
-        {discovery_state: fresh, agents: [($pane | select pane_id | merge {agent: $agent, status: $status, repo: $checkout, session_id: fixture-thread, tty: $pane.tty_name, workspace: $workspace})]}
-        | to json --raw | print
-    }
-    if ($args | is-empty) {
-        do $report $local_pane pi done project
-    } else if $args == [pane read $env.LOCAL_ADDRESS] {
-        if $env.FIXTURE_PANE_SWITCH? != null { touch $env.FIXTURE_PANE_SWITCH }
-        print "synthetic terminal capture"
-    } else if $args == [panes --addresses] {
-        {panes: [$local_pane]} | to json --raw | print
-    } else if $args.1? == present or (($args | last) | str contains "ty pane focus") {
-        ($args | to json --raw) + "\n" | save --append $env.ATTENTION_LOG
-    } else if $args.5? == arrakis {
-        do $report $remote_pane codex waiting remote
-        {panes: [$remote_pane]} | to json --raw | print
-    } else {
-        exit 255
-    }
-}'
-
-        for command in [agent-sessions ssh ty] {
-            let path = $bin | path join $command
-            $attention_fixture | str replace NU $nu.current-exe | save $path
-            chmod +x $path
-        }
-
         {
             favorites: [missing codex]
             localOnlyRepositories: [org/work]
@@ -134,13 +100,9 @@ def --wrapped main [...args: string] {
             ]
         } | to json | save ($config | path join sysinit agents.json)
 
-        let log = $root | path join attention.log
         with-env {
             XDG_CONFIG_HOME: $config
             PATH: ($env.PATH | prepend $bin)
-            LOCAL_ADDRESS: $local_address
-            REMOTE_ADDRESS: $remote_address
-            ATTENTION_LOG: $log
         } {
             cd $worktree
             let available = ^$nu.current-exe --no-config-file $script list | from json --strict
@@ -158,29 +120,23 @@ def --wrapped main [...args: string] {
             assert equal ($info.harnesses | get runtime.state) [unavailable failed reported]
             assert equal ($info.harnesses | get runtime.exit_code) [null 2 0]
             assert equal $info.history null
-            assert equal ($info.live.agents | get agent) [pi]
 
             let pi = ^$nu.current-exe --no-config-file $script info fixture-pi --json | from json --strict
             assert equal ($pi.harnesses | get name) [pi]
             assert equal $pi.harnesses.0.runtime.executable ($bin | path join fixture-pi)
             assert equal $pi.harnesses.0.runtime.version 'fixture-pi 1.2.3'
             assert equal $pi.harnesses.0.launch.resumeArgs [--resume]
-            assert equal $pi.live.hosts [{host: local, state: fresh}]
-            assert equal ($pi.live.agents | get address) [$local_address]
             assert equal $pi.history.state reported
             assert equal $pi.history.sessions.0.id session-1
 
             let overview = ^$nu.current-exe --no-config-file $script info
             assert ($overview | str contains 'Harness')
-            assert ($overview | str contains 'Live')
             let detail = ^$nu.current-exe --no-config-file $script info pi
-            assert ($detail | str contains 'Live panes')
             assert ($detail | str contains 'Recent sessions')
             assert ($detail | str contains 'Fixture session')
             assert ($detail | str contains 'session-1')
 
             let no_live = ^$nu.current-exe --no-config-file $script info codex --json | from json --strict
-            assert equal $no_live.live.agents []
             assert equal $no_live.history.state unsupported
 
             let unknown = ^$nu.current-exe --no-config-file $script info unknown | complete
@@ -265,34 +221,6 @@ def --wrapped main [...args: string] {
             let exact = ^$nu.current-exe -n $script native-index --harness pi --id session-1 | from json
             assert equal ($exact.sessions | get id) [session-1]
             assert equal $exact.sessions.0.cwd $worktree
-
-            let pane = ^$nu.current-exe -n $script attention --read $local_address --harness pi --session-id fixture-thread --checkout /selected
-            assert equal ($pane | str trim) 'synthetic terminal capture'
-            let wrong_host = ^$nu.current-exe -n $script attention --focus $local_address --harness pi --session-id fixture-thread arrakis | complete
-            assert ($wrong_host.exit_code != 0)
-            let wrong_checkout = ^$nu.current-exe -n $script attention --focus $local_address --harness pi --session-id fixture-thread --checkout /other | complete
-            assert ($wrong_checkout.exit_code != 0)
-            with-env {FIXTURE_PANE_SWITCH: ($root | path join switched)} {
-                let stale_read = ^$nu.current-exe -n $script attention --read $local_address --harness pi --session-id fixture-thread --checkout /selected | complete
-                assert ($stale_read.exit_code != 0)
-                assert equal $stale_read.stdout ''
-            }
-
-            let attention = ^$nu.current-exe --no-config-file $script attention --json arrakis offline | from json --strict
-            assert equal ($attention.agents | get host) [arrakis local]
-            assert equal ($attention.agents | get pane_id) [7 7]
-            assert equal ($attention.agents | get address) [$remote_address $local_address]
-            let stale = ^$nu.current-exe -n $script attention --focus $remote_address --harness codex --session-id previous-thread arrakis | complete
-            assert ($stale.exit_code != 0)
-            assert ($stale.stderr | str contains 'another conversation')
-            ^$nu.current-exe --no-config-file $script attention --focus $remote_address --harness codex --session-id fixture-thread arrakis
-            let routed = open --raw $log | lines | each {|line| $line | from json --strict }
-            assert equal ($routed.0 | last 2) [
-                arrakis
-                $"sh -c 'export WEZTERM_UNIX_SOCKET=\"$HOME/.local/state/wezterm/mux.sock\"; ty pane publish --tty ($remote_address) && ty pane focus ($remote_address)'"
-            ]
-            assert equal $routed.1 [pane present arrakis $remote_address 'remote workspace']
-            assert equal ($attention.hosts | where host == offline | get 0.state) unavailable
 
             let unavailable = ^$nu.current-exe --no-config-file $script missing | complete
             assert ($unavailable.exit_code != 0)

@@ -7,7 +7,7 @@ import { createEffect, createRoot } from "solid-js";
 export default {
   id: "sysinit.session",
   setup(ctx) {
-    if (!process.env.WEZTERM_PANE) return;
+    if (!process.env.REX_BLOCK) return;
     const directory = join(
       process.env.XDG_STATE_HOME || join(homedir(), ".local/state"),
       "opencode",

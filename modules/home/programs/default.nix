@@ -60,8 +60,6 @@ in
         features.otelCollector
         features.otelTui
         features.queue
-        features.seshy
-        features.tether
         features.terraform
         features.traces
         features.yazi
@@ -72,7 +70,6 @@ in
         features.hex
         features.mail
         features.rex
-        features.wezterm
       ];
     }
     ++ lib.optional theme features.theme;

@@ -3,14 +3,14 @@
   writeShellApplication,
   coreutils,
   nushell,
-  sysinit-ty,
+  rex,
   terminal-ui,
 }:
 writeShellApplication {
   name = "terminal-ui-present";
   runtimeInputs = [
     coreutils
-    sysinit-ty
+    rex
     terminal-ui
   ];
   text = ''

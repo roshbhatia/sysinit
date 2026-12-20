@@ -11,8 +11,6 @@
 
     firefox.enable = false;
 
-    wezterm.enable = false;
-
     waybar.addCss = false;
   };
 }

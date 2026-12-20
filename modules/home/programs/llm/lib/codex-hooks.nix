@@ -34,7 +34,6 @@ in
     SessionStart = [
       {
         hooks = [
-          ((commandHook "${profileBin}/wezterm-agent-context") // { timeout = 3; })
           (
             (commandHook "${profileBin}/rex __internal session-start --agent codex --feature-session-naming=false")
             // {

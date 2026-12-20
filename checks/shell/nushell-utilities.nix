@@ -13,12 +13,5 @@ nativeCheck {
       "-c"
       "use ${../../features/cli/ere-setup.nu} configure; use ${../../features/taskwarrior/task-context.nu} [backup restore]; use ${../../modules/darwin/home/cache-maintain.nu} [maintain allocated-bytes]; source ${./nushell-utilities.nu}"
     ]
-    [
-      "nu"
-      "--no-config-file"
-      "${../workflows/ty.nu}"
-      "${import ../../features/wezterm/ty-source.nix { inherit lib; }}/wezterm/ty.nu"
-      "${../../features/nushell/wezterm.nu}"
-    ]
   ];
 }

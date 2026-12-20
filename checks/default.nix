@@ -9,16 +9,9 @@
 }:
 let
   nuFunctions = pkgs.writeText "sysinit-functions.nu" (
-    builtins.replaceStrings
-      [
-        "@seshySessions@"
-        "@timeout@"
-      ]
-      [
-        "/tmp/seshy-sessions"
-        "${pkgs.coreutils}/bin/timeout"
-      ]
-      (builtins.readFile ../features/nushell/functions.nu)
+    builtins.replaceStrings [ "@timeout@" ] [ "${pkgs.coreutils}/bin/timeout" ] (
+      builtins.readFile ../features/nushell/functions.nu
+    )
   );
 in
 (import ./agents {
@@ -54,8 +47,6 @@ in
   inherit
     pkgs
     homeConfigurations
-    darwinConfigurations
-    nixosConfigurations
     nuFunctions
     ;
 })

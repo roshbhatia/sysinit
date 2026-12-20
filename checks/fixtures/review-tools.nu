@@ -87,27 +87,17 @@ def main --wrapped [tool: string, ...arguments: string] {
                 $arguments | to json | save --force editor.json
             }
         }
-        wezterm => {
-            let action = $arguments.2
-
-            match $action {
-                list-clients => {
-                    print (if $env.REVIEW_NO_CLIENTS? == '1' { '[]' } else { '[{"client_id":1}]' })
+        rex => {
+            match ($arguments | first 2) {
+                [block, ls] => {
+                    {
+                        blocks: (open ($root | path join panes.json))
+                    } | to json --raw | print
                 }
-                list => {
-                    open ($root | path join panes.json) | to json --raw | print
+                [block, focus] => {
+                    $arguments | to json | save --force ($root | path join activation.json)
                 }
-                spawn if "--floating-pane" not-in $arguments => {
-                    $arguments | to json | save --force ($root | path join spawn.json)
-
-                    open ($root | path join panes.json) | append {pane_id: 9, tab_id: 3, cwd: ''} | to json | save --force ($root | path join panes.json)
-
-                    print 9
-                }
-                send-text => {
-                    $input | save --force ($root | path join paste.txt)
-                }
-                spawn | split-pane => {
+                _ => {
                     $arguments | to json | save --force ($root | path join split.json)
 
                     let index = (
@@ -120,15 +110,12 @@ def main --wrapped [tool: string, ...arguments: string] {
 
                     touch ($arguments | get $index)
 
-                    open ($root | path join panes.json) | append {pane_id: 8, tab_id: 2} | to json | save --force ($root | path join panes.json)
+                    open ($root | path join panes.json) | append {block_id: 'block:8'} | to json | save --force ($root | path join panes.json)
 
-                    print 8
-                }
-                activate-pane => {
-                    $arguments | to json | save --force ($root | path join activation.json)
-                }
-                zoom-pane => {
-                    $arguments | to json | save --force ($root | path join zoom.json)
+                    {
+                        anchor_id: 'block:7'
+                        block_ids: ['block:8']
+                    } | to json --raw | print
                 }
             }
         }

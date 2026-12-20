@@ -61,7 +61,8 @@
   };
 
   users.users.${values.user.username} = {
-    linger = values.wezterm.remoteMux or false;
+    # The personal Rex server outlives login sessions.
+    linger = values.rex.server or false;
     isNormalUser = true;
     extraGroups = [
       "wheel"

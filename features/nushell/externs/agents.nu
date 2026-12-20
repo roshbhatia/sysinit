@@ -32,18 +32,6 @@ export extern "agents info" [
   --help(-h)
 ]
 
-# Show live agents and optionally focus a pane.
-export extern "agents attention" [
-  --json                         # Write JSON
-  --focus: string                # Focus a live pane by mux address
-  --read: string                 # Read an agent pane after checking its owner
-  --checkout: string             # Require this checkout in the selected pane
-  --harness: string              # Require this harness in the selected pane
-  --session-id: string           # Require this native conversation in the selected pane
-  --help(-h)
-  ...hosts: string
-]
-
 # Open the Agent Command Center in the current pane.
 export extern "agents center" [
   --origin: string
@@ -60,7 +48,6 @@ export extern "agents board" [
   --project: string
   --repo: string
   --all
-  --workspaces
   --json
   --help(-h)
   ...terms: string

@@ -5,12 +5,10 @@ let
   probeInputs = lib.fileset.toSource {
     root = ../../.;
     fileset = lib.fileset.unions [
-      ../../features/wezterm/connect.nu
       ../../features/cli/fzf-preview.nu
       ../../features/network/dns-flush.nu
       ../../features/theme/set-background.nu
       ../../features/shell/zsh/integrations/ask.zsh
-      ../../features/shell/zsh/integrations/seshy-wezterm.zsh
       ../../modules/darwin/home/sketchybar/lua/sysinit/pkg/core/display.lua
       ../../modules/darwin/home/hammerspoon/lua/sysinit/pkg/utils/json_loader.lua
       ../../modules/darwin/sketchybar-health.nu

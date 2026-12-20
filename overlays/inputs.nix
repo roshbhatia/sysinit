@@ -67,18 +67,11 @@ in
   gate-cli = inputs.gate.packages.${final.stdenv.hostPlatform.system}.gate;
 
   gate-providers = inputs.gate.packages.${final.stdenv.hostPlatform.system}.extras;
-  wezterm = inputs.wezterm-fork.packages.${final.stdenv.hostPlatform.system}.default;
-  sysinit-wezterm-source = inputs.sysinit-wezterm.outPath;
-  sysinit-wezterm-lua = inputs.sysinit-wezterm.lib.luaSource final;
-  wezspawn = inputs.sysinit-wezterm.packages.${final.stdenv.hostPlatform.system}.wezspawn;
+  rex = inputs.rex.packages.${final.stdenv.hostPlatform.system}.default;
   sysinit-nvim-source = inputs.sysinit-nvim.outPath;
   hunk = inputs.hunk.packages.${final.stdenv.hostPlatform.system}.default;
   agent-notes = inputs.agent-notes.packages.${final.stdenv.hostPlatform.system}.default;
-  seshy-picker = inputs.seshy.packages.${final.stdenv.hostPlatform.system}.provider-wezterm;
-  tether-picker = inputs.tether.packages.${final.stdenv.hostPlatform.system}.provider-wezterm;
-  zoxide-picker = inputs.sysinit-wezterm.packages.${final.stdenv.hostPlatform.system}.provider-zoxide;
   vale-styles = inputs.prose-style.packages.${final.stdenv.hostPlatform.system}.default;
-  tether = inputs.tether.packages.${final.stdenv.hostPlatform.system}.default;
   citelock = inputs.citelock.packages.${final.stdenv.hostPlatform.system}.default;
   changes-cli = inputs.changes.packages.${final.stdenv.hostPlatform.system}.default;
   changes-providers = inputs.changes.packages.${final.stdenv.hostPlatform.system}.extras;
@@ -87,7 +80,6 @@ in
   changes-provider-local-notes =
     inputs.changes.packages.${final.stdenv.hostPlatform.system}.provider-local-notes;
   changes-neovim-plugin = inputs.changes.packages.${final.stdenv.hostPlatform.system}.neovim-plugin;
-  seshy-cli = inputs.seshy.packages.${final.stdenv.hostPlatform.system}.default;
   traces-cli = tracesPackages.default;
   ere = inputs.ere.packages.${final.stdenv.hostPlatform.system}.default;
   traces-providers = final.symlinkJoin {

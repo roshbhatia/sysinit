@@ -129,25 +129,12 @@ def resolve-link [uri: string] {
     }
 }
 
-def dispatch-review [encoded: string] {
-    let request = $encoded | decode hex | decode utf-8 | from json --strict
-    let address = $request.address
-    if $address =~ '^pane:[0-9a-f]{64}:\d+$' {
-        $env.WEZTERM_UNIX_SOCKET = $env.HOME | path join .local state wezterm mux.sock
-    } else if $address !~ '^\d+$' {
-        error make {msg: 'Expected a pane ID or mux-scoped address'}
-    }
-
-    let context = {address: $address, fullscreen: $request.fullscreen?}
-    if $request.uri? != null {
-        let target = resolve-link $request.uri
-        let turn = if $target.turn == null { [] } else { [--turn $target.turn] }
-        let invocation = $context | insert cwd $target.directory | to json --raw | encode hex
-        exec ty shortcut nvim review --context $invocation ...$turn
-    }
-
-    let invocation = $context | merge {cwd: $request.cwd, path: $request.path?} | to json --raw | encode hex
-    exec ty shortcut $request.provider $request.name --context $invocation
+# A clicked link arrives without a pane, so the review belongs to the focused one.
+def dispatch-review [uri: string] {
+    let target = resolve-link $uri
+    let turn = if $target.turn == null { [] } else { [--turn $target.turn] }
+    let pane = ^rex block inspect --json | from json --strict | get block_id
+    exec agent-diff --pane-id $pane --cwd $target.directory --review ...$turn
 }
 
 def turn-link [baseline: record, tree: string] {
@@ -175,8 +162,7 @@ def open-plan [plan: string, origin: string, cwd: path] {
     let path = $directory | path join plan.md
     $plan | save $path
     try {
-        let context = {address: $origin, cwd: $cwd, path: $path} | to json --raw | encode hex
-        let opened = ^timeout 5s ty shortcut leaf plan --context $context | from json --strict
+        let opened = ^timeout 5s leaf-pane plan --pane $origin --cwd $cwd -- $path | from json --strict
         $"Plan opened in Leaf. Leaf review result: ($opened.result)"
     } catch {|failure|
         rm $path
@@ -196,7 +182,7 @@ def notice [links: list<record>, title: string, --plan-notice: string] {
             _ => $"($title) · ($files) files"
         }
 
-        let label = if ($env.WEZTERM_PANE? | default '') =~ '^\d+$' {
+        let label = if ($env.REX_BLOCK? | is-not-empty) {
             $"($scope) · ⌘-click below"
         } else {
             $scope
@@ -217,7 +203,7 @@ def main [
     --hook
     --harness: string = 'legacy'
     --auto-open # Open finished plans in Leaf.
-    --dispatch # Run a GUI review request inside the host's native mux.
+    --dispatch # Open a clicked review link beside the focused Rex pane.
     --resolve
     --json
     --prune
@@ -254,18 +240,11 @@ def main [
     try {
         let payload = $input | from json --strict
         let event = normalize $payload $harness
-        let pane = $env.WEZTERM_PANE? | default ''
-        let in_wezterm = $auto_open and $pane =~ '^\d+$'
-        let plan = if $in_wezterm {
+        let pane = $env.REX_BLOCK? | default ''
+        let plan = if $auto_open and $pane != '' {
             try { finished-plan $payload $harness } catch {|failure| print -e $"agent-review-link: ($failure.msg)" }
         }
-        let origin = if $plan != null and ($plan | str trim | is-not-empty) {
-            try {
-                let address = ^timeout 1s ty pane address $pane | from json --strict | get address
-                ^timeout 1s ty pane publish --tty $address | complete | ignore
-                $address
-            }
-        }
+        let origin = if $plan != null and ($plan | str trim | is-not-empty) { $pane }
         let plan_notice = if $origin != null {
             open-plan $plan $origin ($payload.cwd? | default $env.PWD)
         }

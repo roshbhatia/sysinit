@@ -88,7 +88,7 @@ func newCenter(origin, title string, fullscreen bool) center {
 		machines: centerHosts(), loads: map[string]sessionSourceLoaded{}, origin: origin, title: title, fullscreen: fullscreen, width: 80, height: 24,
 		loading: true, preview: true, draft: textinput.New(), search: search, inspector: viewport.New(32, 6),
 		board: model{
-			filters: filters{All: true, Context: "none", Workspaces: true},
+			filters: filters{All: true, Context: "none"},
 			input:   boardSearch, notes: viewport.New(80, 20), busy: true,
 		},
 	}
@@ -289,7 +289,7 @@ func (m center) conversationTarget() string {
 		return ""
 	}
 	if r := m.selected(); r != nil && r.canRead() {
-		return strings.Join([]string{sessionRefFor(*r), r.ID, r.Address, r.capture, r.nativePath}, "\x00")
+		return strings.Join([]string{sessionRefFor(*r), r.ID, r.capture, r.nativePath}, "\x00")
 	}
 	return ""
 }
@@ -756,10 +756,6 @@ func execCenter(binary string, args ...string) tea.Cmd {
 	}
 }
 
-func (row centerRow) attachable() bool {
-	return row.Status != "offline" && row.Status != "saved" && paneAddress.MatchString(row.Address) && (row.Host == "local" || hostAlias.MatchString(row.Host))
-}
-
 func (row centerRow) isRuntime() bool { return row.source != nil && row.SessionID == "" }
 
 func (row centerRow) hasTerminalProvider() bool {
@@ -810,7 +806,7 @@ func (m center) actions(row centerRow, c *card) []centerAction {
 	}
 	if row.Host == "local" {
 		review, plan := centerLinks(row, c)
-		pane := os.Getenv("WEZTERM_PANE")
+		pane := cmp.Or(m.data.origin.Address, os.Getenv("REX_BLOCK"))
 		sizing := []string{}
 		if m.fullscreen {
 			sizing = []string{"--fullscreen"}
@@ -827,13 +823,13 @@ func (m center) actions(row centerRow, c *card) []centerAction {
 				if resolved.Turn == "" {
 					return centerMessage{"The link does not identify a saved turn."}
 				}
-				args := append([]string{"shortcut", "nvim", "review", "--pane-id", pane, "--cwd", resolved.Directory, "--turn", resolved.Turn}, sizing...)
-				return execCenter("ty", args...)()
+				args := append([]string{"--json", "--pane-id", pane, "--cwd", resolved.Directory, "--turn", resolved.Turn}, sizing...)
+				return execCenter("agent-diff", args...)()
 			}})
 		}
 		if filepath.IsAbs(plan) && filepath.Ext(plan) == ".md" && pane != "" {
-			args := append([]string{"shortcut", "leaf", "plan", "--pane", pane, "--cwd", filepath.Dir(plan)}, sizing...)
-			actions = append(actions, centerAction{"p", "Open plan in Leaf", execCenter("ty", append(args, "--", plan)...)})
+			args := append([]string{"plan", "--pane", pane, "--cwd", filepath.Dir(plan)}, sizing...)
+			actions = append(actions, centerAction{"p", "Open plan in Leaf", execCenter("leaf-pane", append(args, "--", plan)...)})
 		}
 	}
 	if c != nil {

@@ -2,14 +2,14 @@
   lib,
   nushell,
   pr-review,
-  sysinit-ty,
+  rex,
   writeShellApplication,
 }:
 writeShellApplication {
   name = "pr-review-pane";
   runtimeInputs = [
     pr-review
-    sysinit-ty
+    rex
   ];
   text = ''
     exec ${lib.getExe nushell} --no-config-file ${./pr-review-pane.nu} "$@"

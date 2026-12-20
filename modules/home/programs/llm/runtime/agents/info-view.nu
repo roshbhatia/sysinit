@@ -3,16 +3,11 @@ def display-text [] {
 }
 
 export def show-info [info: record, detail: bool] {
-    let live = $info.live.agents
-    let discovered = $info.live.hosts | any {|host| $host.state == fresh }
-
     if not $detail {
         return ($info.harnesses | each {|harness|
-            let active = $live | where agent == $harness.name | length
             {
                 Harness: $harness.label
                 Version: ($harness.runtime.version | default $harness.runtime.state)
-                Live: (if $discovered { $active | into string } else { '—' })
                 History: (if $harness.sessionProvider? != null { 'native' } else { '—' })
             }
         } | table --theme light --index false)
@@ -46,16 +41,6 @@ export def show-info [info: record, detail: bool] {
         })
         }
     ] | where Value != null | table --theme light --index false | print
-
-    print ''
-    print 'Live panes'
-    if ($live | is-not-empty) {
-        $live | each {|pane|
-            {State: $pane.status, Workspace: ($pane.workspace | display-text), Pane: $pane.pane_id}
-        } | table --theme light --index false | print
-    } else {
-        print (if $discovered { 'None' } else { 'Discovery unavailable' })
-    }
 
     print ''
     print 'Recent sessions'

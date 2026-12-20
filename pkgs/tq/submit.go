@@ -15,8 +15,6 @@ import (
 
 type submission struct {
 	taskID   string
-	session  string
-	repo     string
 	thread   string
 	cwd      string
 	group    string
@@ -34,8 +32,6 @@ func parseSubmission(args []string) (submission, error) {
 		}
 	}
 	f.StringVar(&plan.taskID, "task", "", "Full Taskwarrior UUID")
-	f.StringVar(&plan.session, "session", "", "Existing seshy session name or workspace ID")
-	f.StringVar(&plan.repo, "repo", "", "Repository entry within --session")
 	f.StringVar(&plan.thread, "thread", "", "Exact Atuin captured-thread ID")
 	f.StringVar(&plan.cwd, "cwd", "", "Working directory")
 	f.StringVar(&plan.group, "group", "agents", "Pueue group")
@@ -47,12 +43,6 @@ func parseSubmission(args []string) (submission, error) {
 	plan.argv = f.Args()
 	if len(plan.argv) == 0 {
 		return plan, errors.New("pass an explicit command after --")
-	}
-	if plan.session != "" && plan.cwd != "" {
-		return plan, errors.New("choose --session or --cwd")
-	}
-	if plan.repo != "" && plan.session == "" {
-		return plan, errors.New("--repo requires --session")
 	}
 	return plan, nil
 }
@@ -82,37 +72,11 @@ func submit(plan submission, dir string, records []attempt) (int, error) {
 		if e != nil {
 			return 1, e
 		}
-		if t.Repo == "" && cwd == "" && plan.session == "" {
-			return 1, errors.New("task has no repo; specify --cwd or --session")
+		if t.Repo == "" && cwd == "" {
+			return 1, errors.New("task has no repo; specify --cwd")
 		}
 	}
 	env := map[string]string{}
-	var workspaceID string
-	if plan.session != "" {
-		var session struct {
-			Version string            `json:"version"`
-			ID      string            `json:"id"`
-			Cwd     string            `json:"cwd"`
-			Command []string          `json:"command"`
-			Env     map[string]string `json:"environment"`
-		}
-		arguments := []string{"open", plan.session, "--format", "json"}
-		if plan.repo != "" {
-			arguments = append(arguments, "--repo", plan.repo)
-		}
-		if e = jsonCall(&session, "sy", arguments...); e != nil {
-			return 1, e
-		}
-		if session.Version != "seshy.open/v1" || len(session.Command) != 0 {
-			return 1, errors.New("unsupported seshy launch plan")
-		}
-		cwd = session.Cwd
-		env = session.Env
-		workspaceID = session.ID
-	}
-	if env == nil {
-		env = map[string]string{}
-	}
 	for _, key := range []string{"PATH", "TASKRC", "TASKDATA", "PUEUE_CONFIG_PATH"} {
 		if _, exists := env[key]; !exists {
 			if value, present := os.LookupEnv(key); present {
@@ -155,25 +119,21 @@ func submit(plan submission, dir string, records []attempt) (int, error) {
 		}
 	}
 	a := attempt{
-		ID:          uuid(),
-		Task:        taskID,
-		Argv:        plan.argv,
-		Cwd:         cwd,
-		Env:         env,
-		Session:     plan.session,
-		WorkspaceID: workspaceID,
-		Repository:  plan.repo,
-		Thread:      plan.thread,
-		Group:       plan.group,
-		Sequence:    lastSequence + 1,
-		Result:      json.RawMessage(`"Preparing"`),
+		ID:       uuid(),
+		Task:     taskID,
+		Argv:     plan.argv,
+		Cwd:      cwd,
+		Env:      env,
+		Thread:   plan.thread,
+		Group:    plan.group,
+		Sequence: lastSequence + 1,
+		Result:   json.RawMessage(`"Preparing"`),
 	}
 	if plan.terminal {
 		a.Terminal = os.Getenv("TQ_TERMINAL_WORKSPACE")
 		if a.Terminal == "" {
 			a.Terminal = queueWorkspace
 		}
-		a.SharedTerminal = true
 		path := os.Getenv(terminalprovider.Selection)
 		if path == "" {
 			return 1, fmt.Errorf("set %s to submit a terminal attempt", terminalprovider.Selection)

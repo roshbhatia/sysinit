@@ -24,7 +24,6 @@
   ./rex
   ./review
   ./screen-sharing
-  ./seshy
   ./shell
   ./ssh
   ./system-upgrade
@@ -32,9 +31,6 @@
   ./taskwarrior
   ./telemetry
   ./terminal-ui
-  ./tether
   ./theme
-  ./wezterm
-  ./workspace
   ./yazi
 ]

@@ -279,12 +279,6 @@ func (m model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 			} else {
 				m.confirm = true
 			}
-		case key.Matches(msg, workspaceKey):
-			if len(c.Workspaces) != 1 {
-				m.message = "Select a task with exactly one linked workspace."
-				return m, nil
-			}
-			return m, tea.ExecProcess(exec.Command("agent-workspace", "resume", c.Workspaces[0].ID), func(err error) tea.Msg { return acted{err} })
 		case key.Matches(msg, logs):
 			if c.Attempt == nil || c.Attempt.PueueID == nil {
 				m.message = "This task has no linked Pueue job."
@@ -330,12 +324,11 @@ func main() {
 	flag.StringVar(&selected.Project, "project", "", "Taskwarrior project")
 	flag.StringVar(&selected.Repo, "repo", "", "Taskwarrior repo field")
 	flag.BoolVar(&selected.All, "all", false, "Use the context without inferring the current repository")
-	flag.BoolVar(&selected.Workspaces, "workspaces", false, "Include links from agent-workspace")
 	output := flag.Bool("json", false, "Write the board as JSON")
 	centerMode := flag.Bool("center", false, "Open the agent command center")
 	providers := flag.Bool("list-providers", false, "List configured agent center provider capabilities as JSON")
 	machine := flag.String("host", "", "Initially show sessions on this configured machine")
-	origin := flag.String("origin", "", "Originating WezTerm pane for the command center")
+	origin := flag.String("origin", "", "Originating Rex block for the command center (default REX_BLOCK)")
 	paneTitle := flag.String("title", "", "Set the command center pane title")
 	fullscreen := flag.Bool("fullscreen", false, "Use fullscreen review placement when opening previews")
 	flag.Parse()

@@ -66,7 +66,6 @@ in
   environment = {
     variables.TERMINFO_DIRS = lib.mkForce [
       "${pkgs.ncurses}/share/terminfo"
-      "${pkgs.wezterm.terminfo}/share/terminfo"
       "/usr/share/terminfo"
     ];
     shells = [

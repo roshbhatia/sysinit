@@ -37,8 +37,8 @@ func main() {
 }
 
 func run(args []string) (int, error) {
-	if len(args) == 1 && args[0] == "wezterm-provider" {
-		return 0, serveWezTerm()
+	if len(args) == 1 && args[0] == "rex-provider" {
+		return 0, serveRex()
 	}
 	home, e := os.UserHomeDir()
 	if e != nil {

@@ -1,10 +1,8 @@
-use ./leaf-origin.nu origin-agent
-
 const usage = "Usage: leaf-pane open|pr [--pane ID] [--cwd PATH] [--fullscreen] -- [file, URL, or PR]
        leaf-pane plan [--pane ID] [--cwd PATH] [--fullscreen] [--wait DURATION] -- plan.md
        leaf-pane review|branch [--pane ID] [--cwd PATH] [--fullscreen] [--wait DURATION] -- [diff options]
 
-Open Leaf over the selected WezTerm tab. Review views also return the local verdict path.
+Open Leaf in a new Rex tab. Review views also return the local verdict path.
 "
 
 def --wrapped main [
@@ -38,14 +36,11 @@ def --wrapped main [
         error make {msg: "Pass only the plan path or diff source and options. leaf-pane manages delivery."}
     }
 
-    let target = $pane | default ($env.WEZTERM_PANE? | default '')
-    if $target == '' { error make {msg: "Provide --pane or run from a WezTerm pane"} }
+    let target = $pane | default ($env.REX_BLOCK? | default '')
+    if $target == '' { error make {msg: "Provide --pane or run from a Rex pane"} }
 
-    let context = ^ty pane context $target | from json --strict
     let workspace = if $cwd != null {
         $cwd | path expand --strict
-    } else if $pane != null {
-        $context.pane.cwd | url parse | get path | url decode | path expand --strict
     } else {
         $env.PWD
     }
@@ -57,21 +52,10 @@ def --wrapped main [
     }
     let leaf = which leaf | first | get path
     let leaf_view = if $view == branch { 'review' } else { $view }
-    let origin = (try { origin-agent $context.pane }) | to json --raw
-    let command = [
-        "--" env
-        $"LEAF_AGENT_SENDER=($env.SYSINIT_LEAF_SENDER)"
-        $"LEAF_AGENT_PANE=($context.address)"
-        $"SYSINIT_LEAF_ORIGIN=($origin)"
-    ] ++ (
-        if ($env.WEZTERM_UNIX_SOCKET? | is-not-empty) { [$"WEZTERM_UNIX_SOCKET=($env.WEZTERM_UNIX_SOCKET)"] } else { [] }
-    ) ++ [$leaf $leaf_view] ++ (if $review { [--result $result] } else { [] }) ++ (if $view == branch { [--branch] } else { [] }) ++ $leaf_args
-    let opened = (
-        ^ty pane spawn $context.address --cwd $workspace --direction float ...$command
-        | from json --strict
-    )
+    let command = [$leaf $leaf_view] ++ (if $review { [--result $result] } else { [] }) ++ (if $view == branch { [--branch] } else { [] }) ++ $leaf_args
+    let opened = ^rex run --cwd $workspace --label leaf --json -- ...$command | from json --strict
 
-    let response = {pane_id: $opened.pane_id, source_pane: $context.address}
+    let response = {pane_id: $opened.block_ids.0, source_pane: $target}
     let response = if $review {
         $response | insert result $result
     } else {

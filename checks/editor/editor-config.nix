@@ -1,7 +1,5 @@
 { pkgs }:
 let
-  weztermRoot = pkgs.sysinit-wezterm-source;
-  weztermLua = pkgs.sysinit-wezterm-lua;
   nvimRoot = pkgs.sysinit-nvim-source;
 in
 (import ../lib/native.nix { inherit pkgs; }) {
@@ -13,7 +11,6 @@ in
     pkgs.deadnix
     pkgs.statix
     pkgs.nodejs_22
-    pkgs.wezterm
   ];
   environment = {
     SYSINIT_NVIM_CONFIG = nvimRoot;
@@ -35,12 +32,6 @@ in
       "runtime plugin/plenary.vim"
       "-c"
       "PlenaryBustedDirectory ${nvimRoot}/checks/neovim { minimal_init = '${nvimRoot}/checks/neovim.lua', sequential = true }"
-    ]
-    [
-      "lua"
-      "${weztermRoot}/checks/wezterm.lua"
-      "${weztermLua}"
-      "${weztermRoot}/checks/fixtures/wezterm-plugin"
     ]
     [
       "lua"
@@ -67,17 +58,6 @@ in
       "${pkgs.command-palette-source}/tests/actions.mjs"
       "${pkgs.command-palette-source}/command_palette/page/actions.js"
       "${pkgs.command-palette-source}/command_palette/page/panel.html"
-    ]
-    [
-      "nu"
-      "--no-config-file"
-      "${(import ../lib/probe-source.nix { inherit (pkgs) lib; }) ./editor-config.nu [
-        ../lib/process.nu
-      ]}"
-      "${weztermLua}"
-      "${weztermRoot}"
-      "${weztermRoot}/checks/fixtures/wezterm/config.json"
-      "${weztermRoot}/checks/fixtures/wezterm/env.json"
     ]
   ];
 }

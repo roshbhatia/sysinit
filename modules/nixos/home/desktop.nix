@@ -10,7 +10,6 @@ let
   themeColors = themeLib.colorsOf config;
   c = themeColors;
   mod = "Mod1";
-  agentRuntime = import ../../home/programs/llm/runtime { inherit pkgs lib; };
 
   wallpaper = pkgs.fetchurl {
     url = "https://wallpapercave.com/wp/wp12329549.png";
@@ -50,21 +49,6 @@ let
     (toString wallpaper)
   ];
 
-  waybarAgentSessionsFilter = pkgs.writeText "waybar-agent-sessions.jq" (
-    builtins.readFile ./desktop/waybar-agent-sessions.jq
-  );
-  waybarAgentSessionsName = "sysinit-waybar-agent-sessions";
-  waybarAgentSessions = pkgs.writeTextFile {
-    name = waybarAgentSessionsName;
-    destination = "/bin/${waybarAgentSessionsName}";
-    executable = true;
-    text = renderTemplate ./desktop/waybar-agent-sessions.sh.tmpl {
-      agentSessions = "${agentRuntime.sessionsScript}/bin/agent-sessions";
-      filter = waybarAgentSessionsFilter;
-      jq = "${pkgs.jq}/bin/jq";
-    };
-  };
-
   waybarStyle = renderCssTemplate ./desktop/waybar.css.tmpl {
     inherit (c)
       base00
@@ -97,7 +81,6 @@ in
 
       config = {
         modifier = mod;
-        terminal = "${pkgs.wezterm}/bin/wezterm start";
         menu = "${pkgs.walker}/bin/walker";
 
         fonts = {
@@ -217,8 +200,6 @@ in
         ];
 
         keybindings = lib.mkForce {
-          "${mod}+Return" = "exec ${pkgs.sysinit-utils}/bin/wezspawn --wezterm ${pkgs.wezterm}/bin/wezterm";
-
           "Mod4+space" = "exec ${pkgs.walker}/bin/walker";
 
           "Mod4+Shift+space" = "exec ${pkgs.walker}/bin/walker -m 1password";
@@ -355,7 +336,6 @@ in
             "custom/logo"
             "sway/mode"
             "sway/window"
-            "custom/agent-sessions"
           ];
           modules-center = [ "sway/workspaces" ];
           modules-right = [
@@ -367,12 +347,6 @@ in
           "custom/logo" = {
             format = "󱄅";
             tooltip = false;
-          };
-
-          "custom/agent-sessions" = {
-            interval = 2;
-            return-type = "json";
-            exec = "${waybarAgentSessions}/bin/${waybarAgentSessionsName}";
           };
 
           "sway/mode" = {
@@ -453,15 +427,12 @@ in
       size = 16;
       gtk.enable = true;
     };
-    file.".local/share/nemo/actions/open-terminal.nemo_action".source =
-      ./desktop/open-terminal.nemo_action;
   };
 
   dconf.settings = {
     "org/gnome/desktop/interface" = {
       color-scheme = lib.mkForce "prefer-dark";
     };
-    "org/cinnamon/desktop/default-applications/terminal".exec = "wezterm";
     "org/nemo/preferences" = {
       show-hidden-files = false;
       show-advanced-permissions = true;

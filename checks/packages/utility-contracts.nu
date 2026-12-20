@@ -9,7 +9,7 @@ def main [root: path, fixture: path] {
 
     try {
         for name in [
-            wezterm
+            rex
             sudo
             ask
             fd
@@ -29,12 +29,7 @@ def main [root: path, fixture: path] {
 
         let calls = $scratch | path join calls
 
-        with-env {PATH: ($env.PATH | prepend $scratch), WEZTERM_PANE: fixture, ASK_CAPTURE: '1', CALLS: $calls} {
-            with-env {UTILITY_TEST_CONNECT_FAIL: '1'} {
-                let connected = invoke $nu.current-exe [--no-config-file ($root | path join features wezterm connect.nu) fixture]
-                assert equal $connected.exit_code 23
-                assert ($connected.stderr | str contains 'fixture failure')
-            }
+        with-env {PATH: ($env.PATH | prepend $scratch), REX_BLOCK: fixture, ASK_CAPTURE: '1', CALLS: $calls} {
             let dns = $root | path join features network dns-flush.nu
             for case in [
                 {platform: macos, expected: ['dscacheutil -flushcache' 'killall -HUP mDNSResponder']}
@@ -51,17 +46,6 @@ def main [root: path, fixture: path] {
                 assert equal $result.exit_code 7
                 assert equal (open --raw $calls | lines | length) 1
             }
-            let source = $scratch | path join seshy.zsh
-            open --raw ($root | path join features shell zsh integrations seshy-wezterm.zsh)
-                | str replace --all '@seshySessions@' "'/tmp/custom sessions'" | save $source
-            let forwarded = invoke zsh [-f -c 'source "$1"; weznot() { :; }; capture() { printf "<%s>\n" "$@"; return 19; }; wezmon capture "one two" "" "literal; echo BAD"' fixture $source]
-            assert equal $forwarded.exit_code 19 $forwarded.stderr
-            assert equal $forwarded.stdout "<one two>\n<>\n<literal; echo BAD>\n"
-            let plain = invoke zsh [-f -c 'source "$1"; wezmon printf "%s" data' fixture $source]
-            assert equal $plain.exit_code 0 $plain.stderr
-            assert equal $plain.stdout data
-            let session = invoke zsh [-f -c 'source "$1"; _seshy_session_name "/tmp/custom sessions/project/repo"' fixture $source]
-            assert equal $session.stdout "project\n"
             let hook = $scratch | path join hook.zsh
             open --raw ($root | path join features shell zsh integrations ask.zsh)
                 | str replace --all '@timeout@' timeout | save $hook

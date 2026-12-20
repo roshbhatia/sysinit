@@ -31,7 +31,6 @@ import ../lib/nushell.nix { inherit pkgs; } {
   inputs = [
     pkgs.pueue
     pkgs.taskwarrior-cli
-    pkgs.seshy
     pkgs.bash
     pkgs.zsh
     pkgs.carapace

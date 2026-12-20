@@ -31,8 +31,6 @@ in
 
     scaffold.enable = lib.mkEnableOption "the Scaffold and Temporal CLIs and the agent session opener on this host";
 
-    workspace.enable = lib.mkEnableOption "agent workspace session, observer, and feedback integration";
-
     harnessPackages = mkOption {
       type = types.listOf (types.enum packagedHarnesses);
       default = packagedHarnesses;

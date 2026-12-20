@@ -33,8 +33,6 @@ func sessionRefFor(row centerRow) string {
 		if scoped {
 			parts = append(parts, filepath.Clean(row.checkout()))
 		}
-	case paneAddress.MatchString(row.Address):
-		parts = []string{"pane", row.Host, row.Agent, row.Address}
 	default:
 		return ""
 	}
@@ -63,10 +61,6 @@ func parseSessionRef(ref string) ([]string, error) {
 		if len(parts) == 5 && checkoutScopedHarness(parts[2]) && filepath.IsAbs(parts[4]) && filepath.Clean(parts[4]) == parts[4] {
 			return parts, nil
 		}
-	case "pane":
-		if len(parts) == 4 {
-			return parts, nil
-		}
 	case "provider":
 		if len(parts) == 5 {
 			return parts, nil
@@ -83,14 +77,10 @@ func resolveSessionRef(ref string) (centerRow, error) {
 	var rows []centerRow
 	var diagnostics []string
 	switch parts[0] {
-	case "session", "pane":
+	case "session":
 		host := parts[1]
 		if !configuredSessionHost(host) {
 			return centerRow{}, fmt.Errorf("session host %q is not configured", host)
-		}
-		if parts[0] == "pane" {
-			rows, diagnostics = discoverMachineActivity(host)
-			break
 		}
 		checkout := ""
 		if len(parts) == 5 {
@@ -187,47 +177,7 @@ func discoverMachineSessions(machine string) ([]centerRow, []string) {
 
 func discoverMachineActivity(machine string) ([]centerRow, []string) {
 	home, _ := os.UserHomeDir()
-	var reads []func() ([]centerRow, []string)
-	reads = append(reads, func() ([]centerRow, []string) {
-		args := []string{"attention", "--json"}
-		if machine != "local" {
-			args = append(args, machine)
-		}
-		snapshot, err := readJSON[attentionSnapshot]("agents", args...)
-		if err != nil {
-			return nil, []string{machine + " live panes: " + err.Error()}
-		}
-		var rows []centerRow
-		var diagnostics []string
-		for _, h := range snapshot.Hosts {
-			if h.Host == machine && h.State != "fresh" {
-				diagnostics = append(diagnostics, machine+" live panes: "+h.State)
-			}
-		}
-		for _, row := range snapshot.Agents {
-			if row.Host != machine {
-				continue
-			}
-			row.remote = machine != "local"
-			row.ID = row.Address
-			if row.ID == "" {
-				row.ID = fmt.Sprintf("%s:%d", machine, row.PaneID)
-			}
-			parts := strings.Split(row.PaneTitle, " | ")
-			if len(parts) >= 4 && strings.EqualFold(parts[len(parts)-2], row.Agent) {
-				row.PaneTitle = strings.Join(parts[1:len(parts)-2], " | ")
-			}
-			if strings.EqualFold(row.PaneTitle, row.Agent) {
-				row.PaneTitle = ""
-			}
-			row.Title = cmp.Or(row.Title, row.PaneTitle, row.Request, row.checkout(), row.Workspace, row.Agent)
-			if machine == "local" {
-				row.Area = (task{Repo: row.checkout()}).area(home)
-			}
-			rows = append(rows, row)
-		}
-		return rows, diagnostics
-	}, func() ([]centerRow, []string) {
+	rows, diagnostics := readSessionSources(func() ([]centerRow, []string) {
 		threads, err := readAtJSON[[]capturedThread](machine, "atuin", "threads", "list", "--this-host", "--style", "json")
 		if err != nil {
 			return nil, []string{machine + " captured conversations: " + err.Error()}
@@ -239,23 +189,6 @@ func discoverMachineActivity(machine string) ([]centerRow, []string) {
 		}
 		return addCapturedThreads(nil, threads, machine, home, machine), nil
 	})
-	if machine == "local" {
-		reads = append(reads, func() ([]centerRow, []string) {
-			workspaces, err := readJSON[[]workspace]("agent-workspace", "list")
-			if err != nil {
-				return nil, []string{"local saved workspaces: " + err.Error()}
-			}
-			var rows []centerRow
-			for _, w := range workspaces {
-				if w.ID == "" || w.sessionID() == "" {
-					continue
-				}
-				rows = append(rows, centerRow{ID: "saved:" + w.ID, Title: filepath.Base(w.Cwd), TaskID: w.Task, Host: machine, Agent: w.Agent, Status: "saved", Repo: w.Cwd, Area: (task{Repo: w.Cwd}).area(home), SessionID: w.sessionID(), saved: w.ID})
-			}
-			return rows, nil
-		})
-	}
-	rows, diagnostics := readSessionSources(reads...)
 	for _, saved := range savedHandoffRows() {
 		if saved.Host == machine && saved.source == nil {
 			rows = append(rows, saved)
@@ -359,7 +292,6 @@ func mergeSessionEvidence(a, b centerRow) centerRow {
 	a.Worktree = cmp.Or(a.Worktree, b.Worktree)
 	a.Branch = cmp.Or(a.Branch, b.Branch)
 	a.Area = cmp.Or(a.Area, b.Area)
-	a.saved = cmp.Or(a.saved, b.saved)
 	a.nativePath = cmp.Or(a.nativePath, b.nativePath)
 	a.Review = cmp.Or(a.Review, b.Review)
 	a.Plan = cmp.Or(a.Plan, b.Plan)
@@ -378,9 +310,6 @@ func sessionSummary(row centerRow) map[string]any {
 	}
 	if row.source != nil {
 		out["provider"] = row.source.Name
-	}
-	if row.Address != "" {
-		out["address"] = row.Address
 	}
 	if row.capture != "" {
 		out["capture_id"] = row.capture

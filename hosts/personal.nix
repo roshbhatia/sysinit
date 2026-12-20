@@ -48,7 +48,6 @@ in
     inherit username hardware;
     values = {
       rex.server = true;
-      wezterm.remoteMux = true;
       git = git // {
         ssh = {
           use1PasswordAgent = false;

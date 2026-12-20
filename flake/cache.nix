@@ -29,8 +29,7 @@ let
     "sysinit-gotools"
     "sysinit-agents"
     "task-queue"
-    "tq-terminal-wezterm"
-    "seshy"
+    "tq-terminal-rex"
     "changes"
     "changes-providers"
     "changes-provider-git-notes"
@@ -42,7 +41,6 @@ let
     "ask-providers"
     "gate-cli"
     "gate-providers"
-    "tether"
     "citelock"
     "sysinit-utils"
     "nuvim"
@@ -56,9 +54,6 @@ let
     "acp-amp"
     "git-ai-gate"
     "agent-notes"
-    "seshy-picker"
-    "tether-picker"
-    "zoxide-picker"
   ];
 
   linuxCacheAttrs = [

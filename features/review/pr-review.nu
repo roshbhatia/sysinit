@@ -378,7 +378,9 @@ def bounded-offset [position: int, maximum: int] {
 
 # The cropped views overlap so adjacent jobs stay visible while moving.
 def graph-screen [text: path, image, page] {
-    let graphical = $image != null and ($env.TERM_PROGRAM? in [WezTerm iTerm.app] or $env.WEZTERM_PANE? != null)
+    let graphical = $image != null and ($env.TERM_PROGRAM? == iTerm.app or $env.REX_BLOCK? != null)
+    # Rex draws Kitty graphics; iTerm has its own inline image protocol.
+    let protocol = if $env.REX_BLOCK? != null { '-pk' } else { '-pi' }
     let lines = if $graphical {
         []
     } else {
@@ -409,9 +411,9 @@ def graph-screen [text: path, image, page] {
             if $graphical {
                 if $detail {
                     let anchor = $anchors | get $y | get $x
-                    ^magick $image -gravity $anchor -crop '50%x50%+0+0' +repage png:- | ^timg -pi -U -g $geometry -
+                    ^magick $image -gravity $anchor -crop '50%x50%+0+0' +repage png:- | ^timg $protocol -U -g $geometry -
                 } else {
-                    ^timg -pi -U -g $geometry $image
+                    ^timg $protocol -U -g $geometry $image
                 }
             } else {
                 let start = $x

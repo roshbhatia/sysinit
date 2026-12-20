@@ -9,12 +9,9 @@ let
   themeLib = import ../theme/colors.nix { inherit lib; };
   c = themeLib.colorsOf config;
 
-  wezterm = "${pkgs.wezterm}/bin/wezterm";
   swaymsg = "${pkgs.sway}/bin/swaymsg";
   jq = "${pkgs.jq}/bin/jq";
   fftabs = "${pkgs.sysinit-utils}/bin/firefox-tabs";
-
-  sy = "/etc/profiles/per-user/${config.home.username}/bin/sy";
 
   menuPrelude = builtins.readFile ./menus/menu-prelude.lua;
 
@@ -52,17 +49,6 @@ in
       history = true
     '';
 
-    "elephant/menus/panes.lua".text = renderMenu ./menus/panes.lua {
-      "@jq@" = jq;
-      "@wezterm@" = wezterm;
-    };
-
-    "elephant/menus/sessions.lua".text = renderMenu ./menus/sessions.lua {
-      "@jq@" = jq;
-      "@sy@" = sy;
-      "@ty@" = "${pkgs.sysinit-utils}/bin/ty";
-    };
-
     "elephant/menus/tabs.lua".text = renderMenu ./menus/tabs.lua {
       "@firefox-tabs@" = fftabs;
       "@jq@" = jq;
@@ -85,21 +71,17 @@ in
       default = [
         "desktopapplications",
         "menus:windows",
-        "menus:panes",
-        "menus:sessions",
         "menus:tabs",
         "calc",
       ]
       empty = [
         "desktopapplications",
         "menus:windows",
-        "menus:panes",
-        "menus:sessions",
       ]
       max_results = 50
 
       [placeholders]
-      "default" = { input = "Search apps, windows, panes, tabs, : for emoji, ! to run", list = "No results" }
+      "default" = { input = "Search apps, windows, tabs, : for emoji, ! to run", list = "No results" }
       "symbols" = { input = "Search emoji by name", list = "No emoji" }
       "runner" = { input = "Run a command", list = "No command" }
       "files" = { input = "Search files and folders by path", list = "No paths" }

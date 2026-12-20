@@ -1,5 +1,5 @@
-root=${1:-${SESHY_SESSION_PATH:-$PWD}}
-session=${SESHY_SESSION:-$(basename "$root")}
+root=${1:-$PWD}
+session=$(basename "$root")
 
 if [ ! -d "$root" ]; then
   printf 'agent-review: %s is not a directory; skipping the readiness check\n' "$root" >&2
@@ -107,25 +107,6 @@ if [ "$examined" -eq 0 ]; then
   printf '  no repository examined; readiness is unknown\n'
   printf '\nsession %s: readiness could not be determined\n' "$session"
   exit 2
-fi
-
-wz=$(command -v wezterm 2> /dev/null || true)
-
-if [ -z "$wz" ]; then
-  printf '  agents: skipped, the live pane set is unknown outside WezTerm\n'
-else
-  live=$("$wz" cli --no-auto-start list --format json 2> /dev/null | jq -r '.[].pane_id' 2> /dev/null) || live=""
-  if [ -z "$live" ]; then
-    printf '  agents: skipped, the live pane set could not be read\n'
-  else
-    bp=0
-    agent_busy_panes "$session" "$live" || bp=$?
-    case "$bp" in
-      0) printf '  agents: none active in this session\n' ;;
-      1) unfinished=1 ;;
-      *) printf '  agents: skipped, the state reader failed\n' ;;
-    esac
-  fi
 fi
 
 if [ "$unfinished" -ne 0 ]; then

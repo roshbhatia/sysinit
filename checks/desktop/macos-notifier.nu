@@ -46,11 +46,11 @@ def main [source: path, fixture: path] {
             assert equal ($basic.arguments | get ($title + 1)) '\[Codex]'
             assert equal ($basic.arguments | get ($image + 1)) '\/icons/codex.png'
             let session = "project's task\nnext line"
-            with-env {AGENT_NOTIFY_FOCUS_EXE: $focus, AGENT_NOTIFY_PANE: '42', AGENT_NOTIFY_SESSION: $session, WEZTERM_UNIX_SOCKET: '/tmp/mux socket'} {
+            with-env {AGENT_NOTIFY_FOCUS_EXE: $focus, AGENT_NOTIFY_PANE: '42', AGENT_NOTIFY_SESSION: $session} {
                 let focused = notify $script [--title Codex --message Done --timeout '5']
                 assert ('-action' not-in $focused.arguments)
                 assert ('-execute' in $focused.arguments)
-                assert equal (open $context) {args: ['42' $session], socket: '/tmp/mux socket'}
+                assert equal (open $context) {args: ['42' $session]}
             }
             assert equal (notify $script [--remove agent:42] | get arguments) [-remove '\agent:42']
         }
