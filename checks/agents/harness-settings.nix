@@ -36,9 +36,12 @@ let
     &&
       builtins.length (
         lib.concatMap (group: group.hooks) (lib.concatLists (builtins.attrValues document.hooks))
-      ) == 11
+      ) == 12
     && lib.any (
       group: lib.any (hook: lib.hasSuffix "/bin/wezterm-agent-context" hook.command) group.hooks
+    ) document.hooks.SessionStart
+    && lib.any (
+      group: lib.any (hook: lib.hasInfix "/bin/rex __internal session-start" hook.command) group.hooks
     ) document.hooks.SessionStart
     && builtins.any (
       group: (group.matcher or "") == "^apply_patch$" && hasReviewLink "codex" [ group ]

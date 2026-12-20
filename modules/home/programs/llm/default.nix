@@ -88,6 +88,10 @@ in
       skills = [ "code-search" ];
     }
     {
+      intent = "Drive the Rex terminal from the CLI: find or read a pane, run a command beside it, or act in a remote Rex session";
+      skills = [ "terminal-rex" ];
+    }
+    {
       intent = "Run an existing ty shortcut, present a finished plan in Leaf, drive WezTerm from the CLI, or control a Neovim editor";
       skills = [ "terminal-wezterm" ];
     }

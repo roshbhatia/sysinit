@@ -272,6 +272,11 @@ in
                 command = "${profileBin}/wezterm-agent-context";
                 timeout = 3;
               }
+              {
+                type = "command";
+                command = "${profileBin}/rex __internal session-start --agent claude --feature-session-naming=false";
+                timeout = 5;
+              }
             ];
           }
         ];

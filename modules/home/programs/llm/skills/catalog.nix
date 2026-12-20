@@ -30,6 +30,7 @@
     pr-walkthrough = "pr-walkthrough";
     progress = "progress";
     resolve-merge-conflicts = "resolve-merge-conflicts";
+    rex = "terminal-rex";
     spec-driven-implementation = "spec-driven-implementation";
     review-change-groups = "review-change-groups";
     search-code-routing = "code-search";
