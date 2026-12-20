@@ -1782,11 +1782,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797734565,
-        "narHash": "sha256-5GdpqIswSEn5SkI5GcWPPjWEfBAEbqSYAOn+lKFzbZU=",
+        "lastModified": 1797736224,
+        "narHash": "sha256-/VmqNSZZpNHMk5IUHxqZdd7dGH9Rc4T/iPp+/w1gVsY=",
         "owner": "roshbhatia",
         "repo": "sysinit.nvim",
-        "rev": "db4b05f620e06302a71ed046c285820a4c88b240",
+        "rev": "b0c4d7ceb059810adcb126e2ba3b9c67b3c79966",
         "type": "github"
       },
       "original": {
