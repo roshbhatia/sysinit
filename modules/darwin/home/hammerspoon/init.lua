@@ -18,6 +18,7 @@ local function bindHotkeys()
   require("sysinit.pkg.core.startup").setup()
   require("sysinit.plugins.ui.screenshots").setup()
   require("sysinit.plugins.ui.launcher").setup()
+  require("sysinit.plugins.ui.scratchpad").setup()
 end
 
 if hs.accessibilityState() then

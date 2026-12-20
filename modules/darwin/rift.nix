@@ -10,9 +10,9 @@ let
   format = pkgs.formats.toml { };
   home = config.home-manager.users.${config.sysinit.user.username};
   user = config.sysinit.user.username;
-  rex = "${home.home.profileDirectory}/bin/rex";
+  rexApp = "${home.home.profileDirectory}/bin/rex-app";
   newTerminal = pkgs.writeShellScript "rift-new-terminal" ''
-    ${rex} --autostart=false do client.window.new > /dev/null 2>&1 || exec /usr/bin/open -a Rex
+    ${rexApp} client.window.new > /dev/null 2>&1 || exec /usr/bin/open -a Rex
   '';
   sketchybar = "${pkgs.sketchybar}/bin/sketchybar";
   riftCli = "${pkgs.rift}/bin/rift-cli";

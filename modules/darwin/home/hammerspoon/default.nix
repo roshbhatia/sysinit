@@ -77,6 +77,9 @@ let
     recencyFile = "${home}/.local/state/sysinit/launcher_recency.json";
     emojiFile = "${home}/.local/state/sysinit/launcher_emoji.json";
     rex = "${config.home.profileDirectory}/bin/rex";
+    rexApp = "${config.home.profileDirectory}/bin/rex-app";
+    riftCli = "${pkgs.rift}/bin/rift-cli";
+    terminalShell = import ../../../shared/terminal-shell.nix config;
     fftabs = "${pkgs.firefox-tabs}/bin/firefox-tabs";
     firefoxProfileRoot = "${home}/Library/Application Support/Firefox/Profiles";
     bat = "${pkgs.bat}/bin/bat";

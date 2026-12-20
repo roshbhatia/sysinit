@@ -137,6 +137,7 @@ end
 -- Windows and sessions
 smart("cmd+n", "client.window.new")
 smart("cmd+shift+n", "session.new")
+smart("cmd+s", "session.switch")
 smart("cmd+ctrl+f", "client.window.fullscreen.toggle")
 smart("cmd+b", "client.sidebar.toggle")
 

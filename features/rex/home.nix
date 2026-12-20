@@ -44,6 +44,9 @@ let
   };
 
   rex = lib.getExe' config.programs.rex.package "rex";
+  rexApp = pkgs.writeShellScriptBin "rex-app" ''
+    exec ${lib.getExe pkgs.nushell} --no-config-file ${./app.nu} --rex ${rex} "$@"
+  '';
 in
 {
   imports = [ inputs.rex.homeManagerModules.default ];
@@ -79,6 +82,8 @@ in
     }
   );
 
+  home.packages = [ rexApp ];
+
   xdg.configFile = {
     "rex/keys.lua".source = ./keys.lua;
     "rex/appearance.lua".source = ./appearance.lua;
@@ -91,7 +96,7 @@ in
   # each client, so both are applied when a server and client are running.
   home.activation.rexReload = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     if ${rex} --autostart=false config reload > /dev/null 2>&1; then
-      ${rex} --autostart=false do sysinit_apply_appearance > /dev/null 2>&1 || true
+      ${lib.getExe rexApp} sysinit_apply_appearance > /dev/null 2>&1 || true
     fi
   '';
 }
