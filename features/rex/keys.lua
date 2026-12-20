@@ -42,26 +42,63 @@ end
 
 local locked = false
 
+-- Neovim sets its title to "nvim[hl] file", naming the directions in which
+-- it still has a window. The title also arrives from Neovim over ssh, where
+-- the foreground process is only ssh. Returns nil when no such title is set.
+local function editor_takes(letter)
+  local ok, result = pcall(rex.block.call, TERMINAL, "title", {})
+  if not ok or type(result) ~= "table" then
+    return nil
+  end
+  local edges = (result.title or ""):match("^nvim%[([hjkl]*)%]")
+  if not edges then
+    return nil
+  end
+  return edges:find(letter, 1, true) ~= nil
+end
+
 -- Only an action can queue client actions, so every ctrl chord is bound to
 -- this action instead of a Lua key handler. The chord goes to the focused
 -- terminal while shortcuts are locked or a listed program is in the foreground.
 rex.action({
   name = "sysinit_key",
   title = "Shortcut or Program Key",
-  args = { key = "string", action = "string", args = "object?", pass = "array?" },
+  args = {
+    key = "string",
+    action = "string",
+    args = "object?",
+    pass = "array?",
+    edge = "string?",
+  },
   run = function(_, a)
-    if locked or (a.pass and owns(a.pass)) then
+    local program = locked
+    if not program and a.edge then
+      program = editor_takes(a.edge)
+    end
+    if program == nil then
+      program = a.pass ~= nil and owns(a.pass)
+    end
+    if program then
       rex.client.queue("pane.send_key", { key = a.key })
-    else
+    elseif a.action:find(".", 1, true) then
       rex.client.queue(a.action, a.args)
+    else
+      -- A name without a dot is an action from this configuration.
+      rex.invoke(a.action, a.args)
     end
   end,
 })
 
 -- A cmd chord always reaches Rex.
-local function smart(key, action, args, passthrough)
+local function smart(key, action, args, passthrough, edge)
   if key:find("ctrl+", 1, true) and not key:find("cmd+", 1, true) then
-    rex.bind(key, "sysinit_key", { key = key, action = action, args = args, pass = passthrough })
+    rex.bind(key, "sysinit_key", {
+      key = key,
+      action = action,
+      args = args,
+      pass = passthrough,
+      edge = edge,
+    })
   else
     rex.bind(key, action, args)
   end
@@ -90,43 +127,27 @@ rex.bind("ctrl+g", "sysinit_toggle_key_lock")
 -- Panes
 smart("ctrl+s", "pane.split.down")
 smart("ctrl+v", "pane.split.right")
-smart("ctrl+shift+s", "pane.split.down")
-smart("ctrl+shift+v", "pane.split.right")
-smart("cmd+shift+v", "pane.split.right")
 smart("ctrl+m", "pane.zoom")
 smart("ctrl+n", "pane.focus_next", nil, TRACE_KEYS)
 smart("cmd+f", "pane.new_floating")
 smart("cmd+ctrl+p", "pane.go_to")
-smart("ctrl+shift+f", "pane.go_to")
+smart("ctrl+f", "thumbs", nil, EDITORS)
 
 for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
-  smart("ctrl+" .. key, "pane.focus." .. direction, nil, TRACE_NAV)
+  smart("ctrl+" .. key, "pane.focus." .. direction, nil, TRACE_NAV, key)
   smart("ctrl+shift+" .. key, "pane.resize", { direction = direction, amount = 3 }, EDITORS)
-  rex.bind("resize/" .. key, "pane.resize", { direction = direction, amount = 3 })
 end
-for _, direction in ipairs({ "left", "right", "up", "down" }) do
-  smart("cmd+ctrl+" .. direction, "pane.resize", { direction = direction, amount = 3 })
-end
-rex.mode("resize", { exclusive = true })
-rex.action({
-  name = "sysinit_resize_mode",
-  title = "Resize Panes",
-  run = function()
-    rex.client.queue("client.mode.enter", { name = "resize" })
-  end,
-})
-
-both("w", "client.close")
-smart("ctrl+shift+w", "client.close")
-smart("cmd+shift+w", "client.close")
+-- ctrl+w closes the pane, and the tab with its last pane. Closing a window
+-- leaves its session running, as detaching did in WezTerm.
+smart("ctrl+w", "client.close")
+smart("cmd+w", "client.tab.close")
+smart("cmd+shift+w", "client.window.close")
 
 -- Tabs
 smart("ctrl+tab", "client.tab.next", nil, { "opencode" })
 smart("ctrl+shift+tab", "client.tab.previous", nil, { "opencode" })
 smart("ctrl+t", "client.tab.new")
 smart("cmd+t", "client.tab.new")
-smart("ctrl+shift+t", "client.tab.new", nil, { "opencode" })
-smart("cmd+shift+t", "client.tab.new")
 smart("cmd+shift+r", "client.tab.rename")
 smart("ctrl+shift+,", "client.tab.move.backward")
 smart("ctrl+shift+.", "client.tab.move.forward")
@@ -143,8 +164,6 @@ smart("cmd+b", "client.sidebar.toggle")
 
 -- Palette, config, clipboard
 smart("cmd+r", "client.config.reload")
-smart("cmd+;", "client.palette.toggle")
-smart("cmd+shift+;", "client.palette.toggle")
 smart("ctrl+;", "client.palette.toggle")
 smart("ctrl+shift+p", "client.palette.toggle")
 smart("cmd+shift+p", "client.palette.toggle")
@@ -153,12 +172,11 @@ smart("ctrl+shift+c", "pane.copy")
 smart("cmd+v", "pane.paste")
 
 -- Font size
-both("-", "client.font.decrease")
-both("=", "client.font.increase")
-both("0", "client.font.reset")
+smart("cmd+-", "client.font.decrease")
+smart("cmd+=", "client.font.increase")
+smart("cmd+0", "client.font.reset")
 
 -- Search and copy mode
-smart("ctrl+escape", "pane.copy_mode.enter")
 smart("ctrl+shift+x", "pane.copy_mode.enter")
 smart("ctrl+/", "client.find.open", nil, EDITORS)
 smart("cmd+/", "client.find.open")

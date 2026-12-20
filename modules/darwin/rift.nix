@@ -129,6 +129,13 @@ let
     "Alt + Enter" = {
       exec = [ "${newTerminal}" ];
     };
+    # i3's `scratchpad show`: Rex's quick terminal floats over any app.
+    "Alt + Minus" = {
+      exec = [
+        rexApp
+        "client.quick_terminal.toggle"
+      ];
+    };
 
     "Alt + E" = viewCommand [
       "layout"

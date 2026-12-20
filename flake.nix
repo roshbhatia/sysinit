@@ -150,6 +150,10 @@
       url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    rex-thumbs = {
+      url = "github:chaosteil/rex-thumbs/9ce32328986cd5a95263c71f649051306edba7e9";
+      flake = false;
+    };
     sysinit-nvim = {
       url = "github:roshbhatia/sysinit.nvim";
       inputs = {

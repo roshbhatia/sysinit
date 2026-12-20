@@ -1409,6 +1409,23 @@
         "url": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
       }
     },
+    "rex-thumbs": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795463080,
+        "narHash": "sha256-tiLZZkxFL56KTH5qDbCdYRHxJY8UYAL6kFz1vBtAJ0s=",
+        "owner": "chaosteil",
+        "repo": "rex-thumbs",
+        "rev": "9ce32328986cd5a95263c71f649051306edba7e9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "chaosteil",
+        "repo": "rex-thumbs",
+        "rev": "9ce32328986cd5a95263c71f649051306edba7e9",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "agent-notes": "agent-notes",
@@ -1445,6 +1462,7 @@
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
         "rex": "rex",
+        "rex-thumbs": "rex-thumbs",
         "rust-overlay": "rust-overlay",
         "scaffold": "scaffold",
         "scenefx": "scenefx",

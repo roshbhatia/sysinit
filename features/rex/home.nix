@@ -30,6 +30,7 @@ let
 
   settings = {
     inherit rex;
+    thumbs = "${inputs.rex-thumbs}";
     theme = "${config.xdg.configHome}/rex/themes/sysinit";
     font = themeConfig.font.monospace;
     # Rex matches family names exactly; the plain family falls through to an
@@ -45,7 +46,7 @@ let
 
   rex = lib.getExe' config.programs.rex.package "rex";
   rexApp = pkgs.writeShellScriptBin "rex-app" ''
-    exec ${lib.getExe pkgs.nushell} --no-config-file ${./app.nu} --rex ${rex} "$@"
+    REX_APP_CLI=${rex} exec ${lib.getExe pkgs.nushell} --no-config-file ${./app.nu} "$@"
   '';
 in
 {
@@ -55,6 +56,8 @@ in
     enable = true;
     config = ''
       sysinit = rex.json.decode([==[${builtins.toJSON settings}]==])
+      -- Hint-based copy, as tmux-thumbs; keys.lua owns its key.
+      dofile(sysinit.thumbs .. "/init.lua").setup({ key = false })
       require("keys")
       require("appearance")
       for _, host in ipairs(sysinit.hosts) do
@@ -70,6 +73,9 @@ in
   targets.darwin.defaults."com.superlogical.rex" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
     {
       "Workspace.listSearchVimMotions" = true;
+      # The quick terminal floats where it was last placed instead of at an edge.
+      "Workspace.quickTerminalPin" = "off";
+      "Workspace.quickTerminalToolbarBehavior" = "hidden";
     }
     // lib.optionalAttrs themeConfig.transparency.enable {
       "Workspace.experiments.isAdvancedAppearanceEnabled" = true;
