@@ -1,0 +1,32 @@
+lib/builders/pkgs.nix
+  s_68d66ae9c48b43::t_5d656cbb0a5d81 31
+  s_68d66ae9c48b43::t_9f53931627b1f5 32,36
+hosts/urth/hardware.nix
+  s_68d66ae9c48b43::t_8474e4fa3a196b 21-25
+modules/nixos/default.nix
+  s_68d66ae9c48b43::t_ac459b33fa1fdd 11-12
+hosts/urth/default.nix
+  s_68d66ae9c48b43::t_442dc0039ede44 7-10
+modules/nixos/llama.nix
+  s_68d66ae9c48b43::t_9ba3383e87a79b 1-8,11-38,41-82
+  s_68d66ae9c48b43::t_b3776255794faa 9-10
+  s_68d66ae9c48b43::t_a1a45528f5e271 39-40
+hosts/arrakis/default.nix
+  s_68d66ae9c48b43::t_fdb33ecb680c2e 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ff82438982f5b68d480d3613b0839833738ab9fa",
+  "prompts": {},
+  "sessions": {
+    "s_68d66ae9c48b43": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "de9a42f9-fc80-432b-9ccb-e25fde382c3f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

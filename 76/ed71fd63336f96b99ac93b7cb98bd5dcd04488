@@ -1,0 +1,60 @@
+features/mail/README.md
+  s_3589c136bca124::t_7a673a13c6216d 99,106-143,161-162,166,169,171-178,180-182
+  s_3589c136bca124::t_0e0fc8d42d7d74 7,9-10,16-17,25,33,37,39,42,62-63,101,186-187,213-214
+features/mail/emacs/sysinit-mail-sync.el
+  s_3589c136bca124::t_f4fb60306e981e 37-38,41-43
+  s_3589c136bca124::t_282ae6fe77f1a7 50
+features/mail/emacs/sysinit-mail-accounts.el
+  s_3589c136bca124::t_20352683adcf20 75
+features/mail/emacs/sysinit-mail-actions.el
+  s_3589c136bca124::t_b88403d86a41da 6-9
+features/mail/emacs/sysinit-mail-views.el
+  s_3589c136bca124::t_b4bfc36e94367c 37,47,56,91,98,107
+features/mail/emacs/sysinit-mail-keys.el
+  s_3589c136bca124::t_282ae6fe77f1a7 19,103,125
+features/mail/email.nu
+  s_3589c136bca124::t_a10d708ebae5ce 1,5-7,22-23,32,35-39,59,64-65,67,71,73-75,77,79-84,86,89,91-92,98,106,109-125,127-139,142-145,148-157,163,166-168,171-175,178,184-188,190-199,201-215,217-256,258-268,270,272-276,278,280-283,285-292,296-300,302-323,326-329,334-353,359-369,372-373,375-425,427-428,430-441,450-470,472,474-475,478-484,494-496,498-504
+  s_3589c136bca124::t_61a5157c9c1e29 126,200
+  s_3589c136bca124::t_c0bd3345c2c0e3 8,21
+  s_3589c136bca124::t_44c6dbd28b1b88 189,271,277,324-325,374
+  s_3589c136bca124::t_5d307ca860e2ac 9-20,68-70,99-100,104,140,176,179-183,216,257,269,279,284,293-295,301,330-333,354-358,426,429,442-449,471,473,476-477,497
+checks/workflows/mail.el
+  s_3589c136bca124::t_f83118f5080190 33,46,53,74-75,82,88,95,98-99,108,144,201,247
+  s_3589c136bca124::t_fec3b50c079024 254-257,261
+  s_3589c136bca124::t_8af8f542753cc4 283-285,291
+  s_3589c136bca124::t_dab16e74fcd97e 43,180
+  s_3589c136bca124::t_4569a697afc542 277
+  s_3589c136bca124::t_bd68ff37196435 299-306
+  s_3589c136bca124::t_40c13922c2cde7 195-196
+checks/workflows/mail-sync.nu
+  s_3589c136bca124::t_bb747141591484 37-38,40-43,45,81
+  s_3589c136bca124::t_5d307ca860e2ac 9-11,28-30,48-53,56-60,123-128,146
+  s_3589c136bca124::t_8f37a241258f15 1-8,12-27,31-36,39,44,46-47,54-55,61-80,82-122,129-145,147-150
+features/mail/emacs/sysinit-mail-core.el
+  s_3589c136bca124::t_20352683adcf20 31
+features/mail/emacs/sysinit-mail-ui.el
+  s_3589c136bca124::t_20352683adcf20 61
+checks/workflows/default.nix
+  s_3589c136bca124::t_81ef643bc8d698 11-17
+features/mail/home.nix
+  s_3589c136bca124::t_95dbb636744eb8 97-111,134-135,138-139
+  s_3589c136bca124::t_5d307ca860e2ac 118-120,125-129
+  s_3589c136bca124::t_ac811554038be7 77,81
+  s_3589c136bca124::t_3da2969a892e08 53-65,94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "76ed71fd63336f96b99ac93b7cb98bd5dcd04488",
+  "prompts": {},
+  "sessions": {
+    "s_3589c136bca124": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bfc88730-377c-4d3c-b292-fd97eeb5b42e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
