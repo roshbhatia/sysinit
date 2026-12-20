@@ -1,0 +1,193 @@
+checks/agents/harness-settings.nix
+  s_10d65cf4c3be8c::t_aec0a648f78bd1 39,79
+checks/agents/skill-routing-cases.json
+  s_10d65cf4c3be8c::t_fe2275a82abfc4 59,125,134-135,139-140,144-145,149-151,154-156,161,166,174-176,181,194
+checks/default.nix
+  s_10d65cf4c3be8c::t_da07b565f5461a 12-14
+checks/desktop/macos-notifier.nu
+  s_10d65cf4c3be8c::t_eaeaa8f1be8a1f 49,53
+checks/desktop/nixos-launcher.lua
+  s_10d65cf4c3be8c::t_0841f23c969264 36,41
+checks/desktop/url-routing.lua
+  s_10d65cf4c3be8c::t_5a7de94ed88c0a 55-57,129,215,252,255,275,363
+checks/editor/diff-pane.nu
+  s_10d65cf4c3be8c::t_826c14237bec44 3,17,19,39,44,50-51,53,58,68,71,83,95,101,134,141,146,151,155,157,159,164,166,181,214
+checks/fixtures/notifier-command.nu
+  s_10d65cf4c3be8c::t_d72049daa7bdf2 3
+checks/fixtures/review-tools.nu
+  s_10d65cf4c3be8c::t_c85f620b7954e8 90-95,97-98,100,113,115-118
+checks/fixtures/utility-command.nu
+  s_10d65cf4c3be8c::t_8b2519a0f4ae5e 3
+checks/packages/utility-contracts.nu
+  s_10d65cf4c3be8c::t_6841b2bcd4236b 12,32
+checks/shell/nushell-managed-tools.nix
+  s_10d65cf4c3be8c::t_65bd1ac347a0a7 6-7,12-13,37-39
+checks/workflows/default.nix
+  s_10d65cf4c3be8c::t_8a064800f911d1 30-31
+checks/workflows/mail.el
+  s_10d65cf4c3be8c::t_d8131c66bbbfe4 314,375
+features/hex/vocabulary.nix
+  s_10d65cf4c3be8c::t_c3ef951ca1d90b 11
+features/launcher/nixos.nix
+  s_10d65cf4c3be8c::t_a8b8dbf71be43e 84
+features/mail/emacs/sysinit-mail-images.el
+  s_10d65cf4c3be8c::t_3b7b6eac18fd38 19,39,41-42,44
+features/mail/emacs/sysinit-mail-ui.el
+  s_10d65cf4c3be8c::t_7ac175df2a75ed 39
+features/nushell/functions.nu
+  s_10d65cf4c3be8c::t_17d07e3e4156b1 190-191,201-202,209,213
+features/nushell/home.nix
+  s_10d65cf4c3be8c::t_8059aa129f02c3 98-100
+features/queue/_tq
+  s_10d65cf4c3be8c::t_fb5e532abc73a2 17,28
+features/review/leaf-pane.nix
+  s_10d65cf4c3be8c::t_c960198ac15513 6,11-15,17
+features/review/leaf-pane.nu
+  s_10d65cf4c3be8c::t_7d72ee752208ad 5,39-40,55-56,58
+features/review/open.nu
+  s_10d65cf4c3be8c::t_49ec5fc2f2111f 18,26,304,317,322,324,358,382,385-386,388-389,450,473,504,508,520,527,535-537,539-546,562-563,567-570,573,579,601
+features/review/package.nix
+  s_10d65cf4c3be8c::t_11b0f9404118e5 5,14
+features/review/pr-review-pane.nix
+  s_10d65cf4c3be8c::t_c543f0af30ffe1 5,12
+features/review/pr-review-pane.nu
+  s_10d65cf4c3be8c::t_6b48dcf2c7f849 1,3-5,12-13
+features/review/pr-review.nu
+  s_10d65cf4c3be8c::t_0c8938d8686186 381-383,414,416
+features/review/review-link.nix
+  s_10d65cf4c3be8c::t_26a73beff15cea 18,21
+features/review/review-link.nu
+  s_10d65cf4c3be8c::t_8ac418cf6692d9 132-137,165,185,206,243-244,247
+features/rex/home.nix
+  s_10d65cf4c3be8c::t_5a0fe4d31637f5 67-80,86-87
+features/rex/keys.lua
+  s_10d65cf4c3be8c::t_f61f2f2bc57d9e 1-2,43,45-61,63-65,75-77,80,83-85,175-186
+features/shell/zsh/integrations/ask.zsh
+  s_10d65cf4c3be8c::t_12a5a56ee4e642 4,9-10,12-13
+features/taskwarrior/home.nix
+  s_10d65cf4c3be8c::t_fd1d1709091508 128
+features/terminal-ui/home.nix
+  s_10d65cf4c3be8c::t_24d7e436b2adb2 14
+features/terminal-ui/present.nix
+  s_10d65cf4c3be8c::t_99710095b42824 6,13
+features/terminal-ui/present.nu
+  s_10d65cf4c3be8c::t_497059b95b9514 20-21,40,44-45
+flake.lock
+  s_10d65cf4c3be8c::t_eb67dcce9c85e5 1815
+flake/cache.nix
+  s_10d65cf4c3be8c::t_13fdfc0604d458 32
+flake/packages.nix
+  s_10d65cf4c3be8c::t_17790b5c8d50b4 17
+modules/darwin/home/default-apps.nix
+  s_10d65cf4c3be8c::t_e550f3d0ae05ad 142-145,150,152-153
+modules/darwin/home/hammerspoon/command-palette-terminal-source.patch
+  s_10d65cf4c3be8c::t_866bef40185e26 3-18,22-23,27-31,33,35-60
+modules/darwin/home/hammerspoon/default.nix
+  s_10d65cf4c3be8c::t_a0f907ba3c0924 79
+modules/darwin/home/hammerspoon/lua/sysinit/pkg/url_routing.lua
+  s_10d65cf4c3be8c::t_5ccfb3f41768a8 112-113,115,118
+modules/darwin/home/hammerspoon/url-routing.nix
+  s_10d65cf4c3be8c::t_6385df658d42b9 57,221
+modules/darwin/home/neovim-file-opener.swift
+  s_10d65cf4c3be8c::t_b9a4f2ee3846c3 104-114,116-121,123-125,127
+modules/darwin/home/sketchybar/lua/sysinit/pkg/widgets/front_app.lua
+  s_10d65cf4c3be8c::t_d4c915389c482c 42
+modules/darwin/rift.nix
+  s_10d65cf4c3be8c::t_7ac739db4be388 13-16,130,279
+modules/home/programs/llm/default.nix
+  s_10d65cf4c3be8c::t_826388c05653dd 91,95,103,106,110
+modules/home/programs/llm/harnesses/claude/default.nix
+  s_10d65cf4c3be8c::t_72ecb71de42a80 354,357-359
+modules/home/programs/llm/harnesses/opencode/plugins/sysinit-session.ts
+  s_10d65cf4c3be8c::t_596730da2b3884 10
+modules/home/programs/llm/harnesses/pi/extensions/diff-review.ts
+  s_10d65cf4c3be8c::t_77bca76e31e39e 41,43-47,114
+modules/home/programs/llm/lib/instructions.nix
+  s_10d65cf4c3be8c::t_d357b3cab62e23 27
+modules/home/programs/llm/runtime/agent-prompt.sh
+  s_10d65cf4c3be8c::t_3e3b6389571e31 1
+modules/home/programs/llm/runtime/agent-review.sh
+  s_10d65cf4c3be8c::t_e6565254b0deb5 1-2
+modules/home/programs/llm/runtime/agents/launch.nu
+  s_10d65cf4c3be8c::t_a921197f4d6000 10,57
+modules/home/programs/llm/runtime/default.nix
+  s_10d65cf4c3be8c::t_888d3aec821129 68-73,120,123,125-128
+modules/home/programs/llm/skills/default.nix
+  s_10d65cf4c3be8c::t_be086ab5580ef3 10
+modules/home/tools.toml
+  s_10d65cf4c3be8c::t_04e327de5689df 118
+modules/nixos/common/default.nix
+  s_10d65cf4c3be8c::t_cca48cea40f0a7 64-65
+overlays/inputs.nix
+  s_10d65cf4c3be8c::t_267d76db7c7546 70
+overlays/leaf.nix
+  s_10d65cf4c3be8c::t_b8284f1abeb874 21
+overlays/sysinit-gotools.nix
+  s_10d65cf4c3be8c::t_0c4e88cd323d26 52,56,137
+overlays/tq-picker/default.nix
+  s_10d65cf4c3be8c::t_02254c29e5c1b9 32-35,37-38,41-43,54
+pkgs/task-board/center.go
+  s_10d65cf4c3be8c::t_ae97ef1918d4de 91,292,809,826-827,831-832
+pkgs/task-board/center_data.go
+  s_10d65cf4c3be8c::t_44188ca509d523 4,7,29-46,86,91,125,203,246,248-251,253-256,258
+pkgs/task-board/center_test.go
+  s_10d65cf4c3be8c::t_927fa1c03ee2b1 22,26,153,547
+pkgs/task-board/conversation.go
+  s_10d65cf4c3be8c::t_b5a3e2e290a141 450,539-541,543,545-548,550
+pkgs/task-board/data.go
+  s_10d65cf4c3be8c::t_c1d4228b82f917 50-52,81,102,149,223,234,323
+pkgs/task-board/data_test.go
+  s_10d65cf4c3be8c::t_adee28e2ab91ab 37,69,88
+pkgs/task-board/main.go
+  s_10d65cf4c3be8c::t_87e20439374c39 331
+pkgs/task-board/session_action.go
+  s_10d65cf4c3be8c::t_840066c6242e46 61
+pkgs/task-board/session_action_test.go
+  s_10d65cf4c3be8c::t_1ca362b493f480 36
+pkgs/task-board/session_inventory.go
+  s_10d65cf4c3be8c::t_71e8dda722f26b 80,180
+pkgs/task-board/session_inventory_test.go
+  s_10d65cf4c3be8c::t_2ad6adfbc32d21 16-17,29,38,163
+pkgs/task-board/session_review.go
+  s_10d65cf4c3be8c::t_a39d159b07b311 266
+pkgs/task-board/view.go
+  s_10d65cf4c3be8c::t_0ea3b4cf201704 29-44,234
+pkgs/task-board/view_test.go
+  s_10d65cf4c3be8c::t_d5cbe5a4ce3662 20,73
+pkgs/tq/main.go
+  s_10d65cf4c3be8c::t_8645a0f6118b43 40-41
+pkgs/tq/main_test.go
+  s_10d65cf4c3be8c::t_a5a7304604005e 52-58,86-88,190-196,200,207-208,210,228-230,238,253-255,258-260,262,265-279,285,287,293-294,321-323,326-327,537-538,558,573
+pkgs/tq/pty_darwin_test.go
+  s_10d65cf4c3be8c::t_cd992c5cf03618 1-30
+pkgs/tq/pty_linux_test.go
+  s_10d65cf4c3be8c::t_4421e5ccfc8248 1-23
+pkgs/tq/rex-provider.go
+  s_10d65cf4c3be8c::t_6a5e1382f5abcf 14-15,18-24,26-29,31-36,39,42-45,49-55,57-58,60,63,65-66,68,83,87,95-96,98,100,104,119
+pkgs/tq/rex_fake_test.go
+  s_10d65cf4c3be8c::t_c023b66e4e6675 1-147
+pkgs/tq/submit.go
+  s_10d65cf4c3be8c::t_339c924831bccf 75-76,122-130
+pkgs/tq/terminal-provider.go
+  s_10d65cf4c3be8c::t_9ff8616db49126 83-84,86-87
+pkgs/tq/terminal.go
+  s_10d65cf4c3be8c::t_4e581d260434e1 38,40,43-44,46-47,51-52,54,58,61-63,65,67-68,70,74-75,77,131-135,246
+pkgs/utils/internal/statusline/statusline.go
+  s_10d65cf4c3be8c::t_a2b8a4a26eeca1 55-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "badd98feef5d267b51d9819f718eb0923d0526bb",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
