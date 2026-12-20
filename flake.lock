@@ -1513,6 +1513,7 @@
         "pyproject-nix": "pyproject-nix",
         "rust-overlay": "rust-overlay",
         "scaffold": "scaffold",
+        "scenefx": "scenefx",
         "seshy": "seshy",
         "stylix": "stylix",
         "swayfx": "swayfx",
@@ -1615,14 +1616,14 @@
           "swayfx",
           "nixpkgs"
         ],
-        "systems": "systems_5"
+        "systems": "systems_4"
       },
       "locked": {
-        "lastModified": 1793478752,
-        "narHash": "sha256-0YT2DYCEYmzhQqYRVr2JtkJwEhs8vsASFmBkNLfXVKk=",
+        "lastModified": 1796115305,
+        "narHash": "sha256-vtbNnulPCxHtOopiFJFG9k9VXIXh0V2N1G+iXyBa2WM=",
         "owner": "wlrfx",
         "repo": "scenefx",
-        "rev": "bef6e5e2566096cc0fd1b543c7830b4a1cd1d3b6",
+        "rev": "40c7188fe44e0701987ae690f7bbef7376efa8d4",
         "type": "github"
       },
       "original": {
@@ -1730,7 +1731,7 @@
           "nixpkgs"
         ],
         "nur": "nur_2",
-        "systems": "systems_4",
+        "systems": "systems_5",
         "tinted-kitty": "tinted-kitty",
         "tinted-schemes": "tinted-schemes",
         "tinted-tmux": "tinted-tmux",
@@ -1755,7 +1756,9 @@
       "inputs": {
         "flake-utils": "flake-utils_2",
         "nixpkgs": "nixpkgs_6",
-        "scenefx": "scenefx",
+        "scenefx": [
+          "scenefx"
+        ],
         "systems": "systems_6"
       },
       "locked": {
@@ -1866,6 +1869,21 @@
     },
     "systems_4": {
       "locked": {
+        "lastModified": 1689347949,
+        "narHash": "sha256-12tWmuL2zgBgZkdoB6qXZsgJEH9LR3oUgpaQq2RbI80=",
+        "owner": "nix-systems",
+        "repo": "default-linux",
+        "rev": "31732fcf5e8fea42e59c2488ad31a0e651500f68",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default-linux",
+        "type": "github"
+      }
+    },
+    "systems_5": {
+      "locked": {
         "lastModified": 1774449309,
         "narHash": "sha256-brhZ8DmuGtzkCYHJg4HEd602amKm89Y9ytsFZ5uWD1w=",
         "owner": "nix-systems",
@@ -1877,21 +1895,6 @@
         "owner": "nix-systems",
         "ref": "future-26.11",
         "repo": "default",
-        "type": "github"
-      }
-    },
-    "systems_5": {
-      "locked": {
-        "lastModified": 1689347949,
-        "narHash": "sha256-12tWmuL2zgBgZkdoB6qXZsgJEH9LR3oUgpaQq2RbI80=",
-        "owner": "nix-systems",
-        "repo": "default-linux",
-        "rev": "31732fcf5e8fea42e59c2488ad31a0e651500f68",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-systems",
-        "repo": "default-linux",
         "type": "github"
       }
     },

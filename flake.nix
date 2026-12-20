@@ -71,7 +71,17 @@
     };
 
     # SwayFX's pinned libinput matches the scroll methods its IPC supports.
-    swayfx.url = "github:WillPower3309/swayfx";
+    swayfx = {
+      url = "github:WillPower3309/swayfx";
+      inputs.scenefx.follows = "scenefx";
+    };
+
+    # Top-level so it updates past swayfx's pin; bef6e5e fails to compile its gradient shader on Mesa.
+    scenefx = {
+      url = "github:wlrfx/scenefx";
+      inputs.nixpkgs.follows = "swayfx/nixpkgs";
+      inputs.flake-utils.follows = "swayfx/flake-utils";
+    };
 
     rust-overlay = {
       url = "github:oxalica/rust-overlay";

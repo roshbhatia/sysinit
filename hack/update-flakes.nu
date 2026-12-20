@@ -35,6 +35,7 @@ def main [--root: path, --group: string = all] {
         nix-gaming
         comin
         swayfx
+        scenefx
         rust-overlay
         pyproject-nix
         uv2nix
