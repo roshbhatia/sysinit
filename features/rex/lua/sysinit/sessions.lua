@@ -93,6 +93,32 @@ rex.action({
   end,
 })
 
+-- Rex runs an action on this machine, whichever server holds the focused
+-- session, and names that server in ctx.server. The app looks a queued
+-- session up on this machine only, so for a session of another server that
+-- server asks the app, as one of its own clients.
+local function show(ctx, api, session_id, window_id)
+  local args = { session_id = session_id, window_id = window_id }
+  if not ctx.server then
+    rex.client.queue("session.select", args)
+    return
+  end
+  for _, client in ipairs(assert(api.call("client.list")).clients or {}) do
+    local shows = false
+    for _, shown in ipairs(client.session_ids or {}) do
+      shows = shows or shown == ctx.session_id
+    end
+    if shows and client.info and client.info.kind == "app" then
+      assert(api.call("client.perform", {
+        client_id = client.client_id,
+        action = "session.select",
+        args = args,
+      }))
+      return
+    end
+  end
+end
+
 -- Rex's own "Go to Tab" counts the tabs of every session in the sidebar.
 -- This counts only the tabs of the focused session, on whichever host.
 rex.action({
@@ -101,27 +127,26 @@ rex.action({
   category = "Session",
   args = { index = "integer" },
   run = function(ctx, a)
-    -- The action runs on the server that holds the session, a devbox included.
-    local view = assert(rex.call("session.view", { session_id = ctx.session_id }))
+    local api = ctx.server and rex.server(ctx.server) or rex
+    local view = assert(api.call("session.view", { session_id = ctx.session_id }))
     local tab = (view.windows or {})[a.index]
     if tab then
-      -- The app shows its own choice of tab, so the app is asked, not the server.
-      rex.client.queue("session.select", { session_id = ctx.session_id, window_id = tab.window_id })
+      show(ctx, api, ctx.session_id, tab.window_id)
     end
   end,
 })
 
--- Sessions of this machine, in the order the sidebar lists them.
+-- Sessions of the focused session's host, in the order the sidebar lists them.
 rex.action({
   name = "sysinit_session_goto",
-  title = "Go to Session by Number",
+  title = "Go to Session of This Host by Number",
   category = "Session",
   args = { index = "integer" },
-  run = function(_, a)
-    local sessions = assert(rex.call("session.list")).sessions or {}
-    local session = sessions[a.index]
+  run = function(ctx, a)
+    local api = ctx.server and rex.server(ctx.server) or rex
+    local session = (assert(api.call("session.list")).sessions or {})[a.index]
     if session then
-      rex.client.queue("session.select", { session_id = session.session_id })
+      show(ctx, api, session.session_id)
     end
   end,
 })

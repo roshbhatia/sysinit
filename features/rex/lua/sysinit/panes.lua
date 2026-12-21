@@ -8,7 +8,9 @@ rex.action({
   title = "Toggle Floating Pane",
   category = "Pane",
   run = function(ctx)
-    local view = assert(rex.call("session.view", { session_id = ctx.session_id }))
+    -- The action runs on this machine; ctx.server names the session's server.
+    local api = ctx.server and rex.server(ctx.server) or rex
+    local view = assert(api.call("session.view", { session_id = ctx.session_id }))
     for _, window in ipairs(view.windows or {}) do
       if window.window_id == view.active_window_id then
         for _, layer in ipairs(window.layers or {}) do
