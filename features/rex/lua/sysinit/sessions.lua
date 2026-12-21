@@ -140,56 +140,33 @@ rex.action({
 })
 
 -- Sessions of this machine and then of each connected host, by host name.
-local function every_session(ctx)
-  local found = {}
-  local function add(server, sessions)
-    for _, session in ipairs(sessions or {}) do
-      found[#found + 1] = { server = server, session_id = session.session_id }
-    end
-  end
-  if ctx.server then
-    -- Only the command line still reaches this machine's server.
-    local listed = rex.exec({ sysinit.rex, "session", "list", "--json" })
-    add(nil, listed and listed.ok and rex.json.decode(listed.stdout).sessions)
-  else
-    add(nil, assert(rex.call("session.list")).sessions)
-  end
-  for _, name in ipairs(rex.servers()) do
-    -- A host that does not answer has no sessions to go to.
-    local ok, listed = pcall(rex.server(name).call, "session.list")
-    add(name, ok and listed and listed.sessions)
-  end
-  return found
-end
-
 rex.action({
   name = "sysinit_session_goto",
   title = "Go to Session by Number",
   category = "Session",
   args = { index = "integer" },
   run = function(ctx, a)
-    local target = every_session(ctx)[a.index]
+    local found = {}
+    local function add(server, sessions)
+      for _, session in ipairs(sessions or {}) do
+        found[#found + 1] = { server = server, session_id = session.session_id }
+      end
+    end
+    if ctx.server then
+      -- Only the command line still reaches this machine's server.
+      local listed = rex.exec({ sysinit.rex, "session", "list", "--json" })
+      add(nil, listed and listed.ok and rex.json.decode(listed.stdout).sessions)
+    else
+      add(nil, assert(rex.call("session.list")).sessions)
+    end
+    for _, name in ipairs(rex.servers()) do
+      -- A host that does not answer has no sessions to go to.
+      local ok, listed = pcall(rex.server(name).call, "session.list")
+      add(name, ok and listed and listed.sessions)
+    end
+    local target = found[a.index]
     if target then
       show(ctx, target.server, target.session_id)
-    end
-  end,
-})
-
--- The session after or before the focused one in the same order, around the
--- ends.
-rex.action({
-  name = "sysinit_session_step",
-  title = "Go to the Next or Previous Session",
-  category = "Session",
-  args = { by = "integer" },
-  run = function(ctx, a)
-    local found = every_session(ctx)
-    for index, session in ipairs(found) do
-      if session.session_id == ctx.session_id and session.server == ctx.server then
-        local target = found[(index - 1 + a.by) % #found + 1]
-        show(ctx, target.server, target.session_id)
-        return
-      end
     end
   end,
 })

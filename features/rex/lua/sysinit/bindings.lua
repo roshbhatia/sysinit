@@ -83,10 +83,6 @@ keymap.map({
   { "cmd+n", "sysinit_new_window" },
   { "cmd+shift+t", "sysinit_new_session" },
   { "cmd+s", "session.switch" },
-  -- As ctrl+tab steps through tabs. Rex takes these before the program in
-  -- the pane, so ctrl+[ no longer reaches it as Escape.
-  { "ctrl+]", "sysinit_session_step", args = { by = 1 } },
-  { "ctrl+[", "sysinit_session_step", args = { by = -1 } },
   -- The tabs move between the sidebar on the left and the toolbar above the
   -- panes; Rex has no layout with tabs at the bottom.
   { "cmd+b", "client.tab_style.toggle" },
