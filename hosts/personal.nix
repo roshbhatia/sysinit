@@ -10,6 +10,8 @@ let
 
 in
 rec {
+  rexTailnet = "stork-eel.ts.net";
+
   # Every machine that runs a Rex server. Each one lists the others.
   rexHosts = [
     "arrakis"
@@ -59,8 +61,11 @@ rec {
     desktop = true;
     inherit username hardware;
     values = {
-      rex.server = true;
-      rex.hosts = rexHosts;
+      rex = {
+        server = true;
+        hosts = rexHosts;
+        tailnet = rexTailnet;
+      };
       git = git // {
         ssh = {
           use1PasswordAgent = false;

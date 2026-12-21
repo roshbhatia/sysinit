@@ -65,7 +65,12 @@ let
       in
       {
         label = name;
-        endpoints = lib.optional (!(host.ssh or false)) "${name}-rex" ++ [ "ssh://${name}" ];
+        endpoints =
+          lib.optional (!(host.ssh or false)) (
+            # The short name resolves only where MagicDNS search domains apply.
+            if rexValues ? tailnet then "https://${name}-rex.${rexValues.tailnet}" else "${name}-rex"
+          )
+          ++ [ "ssh://${name}" ];
       }
     ) (builtins.filter (host: (host.name or host) != hostName) (rexValues.hosts or [ ]));
   }
