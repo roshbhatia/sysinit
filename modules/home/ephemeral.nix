@@ -23,6 +23,10 @@ in
     features.seshy
   ];
 
+  # The theme reaches desktop programs through dconf, which needs a session
+  # bus. A host like this has no desktop and often no bus.
+  dconf.enable = false;
+
   # A pane inherits the Rex server's environment. A host that is not NixOS
   # knows nothing of the Nix profile, and Nushell reads no profile script that
   # would add it, so whatever starts the server on the host starts this.
