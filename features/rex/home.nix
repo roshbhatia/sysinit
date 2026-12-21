@@ -208,7 +208,10 @@ in
     }
   );
 
-  home.packages = [ rexApp ];
+  # An app that reaches a Linux server through ssh also arrives on its unix
+  # socket, so the wrapper cannot tell it from a local app there. A server
+  # has no app of its own, and its theme path does not exist on the client.
+  home.packages = lib.optional pkgs.stdenv.hostPlatform.isDarwin rexApp;
 
   # Sent before every prompt, not once: a program that resets the colours
   # (OSC 104, 110, 111) returns the pane to the client's theme.
@@ -238,7 +241,8 @@ in
   # each client, so both are applied when a server and client are running.
   home.activation.rexReload = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     if ${rex} --autostart=false config reload > /dev/null 2>&1; then
-      ${lib.getExe rexApp} sysinit_apply_appearance > /dev/null 2>&1 || true
+      ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin "${lib.getExe rexApp} sysinit_apply_appearance > /dev/null 2>&1 || true"}
+      :
     fi
   '';
 }
