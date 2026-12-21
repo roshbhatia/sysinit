@@ -1,0 +1,19 @@
+features/rex/keys.lua
+  s_10d65cf4c3be8c::t_601308fe868db8 141-142
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0dbca2f05b7b5b4f575038225e8d9ddcb6a9012c",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
