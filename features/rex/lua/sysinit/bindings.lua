@@ -68,9 +68,10 @@ keymap.map({
   { "cmd+v", "sysinit_paste" },
   -- Hint-based copy: a letter on each URL, path, and hash on the screen.
   { "cmd+shift+f", "thumbs" },
-  -- Copy mode moves with Vim keys; y copies and leaves it.
-  { "ctrl+escape", "pane.copy_mode.enter" },
-  { "ctrl+shift+x", "pane.copy_mode.enter" },
+  -- Copy mode moves with Vim keys; y copies and leaves it, and space leads
+  -- to the link actions in copy.lua.
+  { "ctrl+escape", "sysinit_copy_mode" },
+  { "ctrl+shift+x", "sysinit_copy_mode" },
 })
 
 for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do

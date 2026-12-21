@@ -59,6 +59,12 @@ let
     fontSize = 11;
     shell = import ../../modules/shared/terminal-shell.nix config;
     sy = lib.getExe pkgs.seshy;
+    # copy.lua writes a chosen link to the clipboard with it.
+    copy =
+      if pkgs.stdenv.hostPlatform.isDarwin then
+        [ "/usr/bin/pbcopy" ]
+      else
+        [ (lib.getExe' pkgs.wl-clipboard "wl-copy") ];
     # Agent harnesses by the name they start as; bindings.lua passes them the
     # ctrl chords their prompts use.
     harnesses = map (harness: harness.command) (builtins.attrValues harnesses);
