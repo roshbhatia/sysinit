@@ -13,6 +13,7 @@
     "agentEdits": "$HOME/.local/state/agents/edits",
     "agentTranscripts": "$HOME/.local/state/agents/transcripts",
     "agentWorklog": "$HOME/.local/state/agents/worklog.jsonl",
+    "seshySessions": "$HOME/.local/state/seshy/sessions",
     "llmSkills": "$HOME/.local/state/sysinit/llm/skills",
     "otelTelemetry": "$HOME/.local/state/sysinit/otel/telemetry.jsonl",
     "manifest": "$HOME/.local/state/sysinit/paths.json"

@@ -34,6 +34,7 @@ in
       "changes-providers"
       "traces"
       "traces-providers"
+      "seshy"
       "calldiff"
       "sysinit-utils"
       "sysinit-agents"

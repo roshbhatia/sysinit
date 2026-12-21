@@ -15,6 +15,7 @@ updates:
       - dependency-name: "changes"
       - dependency-name: "gate"
       - dependency-name: "citelock"
+      - dependency-name: "seshy"
       - dependency-name: "traces"
     commit-message:
       prefix: "chore(deps)"

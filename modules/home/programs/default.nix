@@ -60,6 +60,7 @@ in
         features.otelCollector
         features.otelTui
         features.queue
+        features.seshy
         features.terraform
         features.traces
         features.yazi

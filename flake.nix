@@ -111,6 +111,11 @@
       };
     };
 
+    seshy = {
+      url = "github:roshbhatia/seshy/59be631a67b75c2073bacaa5f5344de069ae7dd1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     scaffold.url = "github:roshbhatia/scaffold/dd926f11c15a6ba2aa0c138d4caff776989db0d9";
 
     ere = {

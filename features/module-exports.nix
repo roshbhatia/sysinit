@@ -24,6 +24,7 @@
   ./rex
   ./review
   ./screen-sharing
+  ./seshy
   ./shell
   ./ssh
   ./system-upgrade

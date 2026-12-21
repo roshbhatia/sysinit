@@ -80,6 +80,7 @@ in
   changes-provider-local-notes =
     inputs.changes.packages.${final.stdenv.hostPlatform.system}.provider-local-notes;
   changes-neovim-plugin = inputs.changes.packages.${final.stdenv.hostPlatform.system}.neovim-plugin;
+  seshy = inputs.seshy.packages.${final.stdenv.hostPlatform.system}.default;
   traces-cli = tracesPackages.default;
   ere = inputs.ere.packages.${final.stdenv.hostPlatform.system}.default;
   traces-providers = final.symlinkJoin {

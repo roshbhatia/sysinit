@@ -30,6 +30,7 @@ let
     "sysinit-agents"
     "task-queue"
     "tq-terminal-rex"
+    "seshy"
     "changes"
     "changes-providers"
     "changes-provider-git-notes"
