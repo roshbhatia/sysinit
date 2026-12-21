@@ -1,0 +1,23 @@
+flake.lock
+  s_10d65cf4c3be8c::t_f0235efd4f9528 290-291,294,300
+flake.nix
+  s_10d65cf4c3be8c::t_004ee63ab848cc 147
+modules/darwin/home/hammerspoon/default.nix
+  s_10d65cf4c3be8c::t_cbe87a64e34ab0 176
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c0a2f2cdf2f41973ef617f2f3c4a4e9d03bb9b0e",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
