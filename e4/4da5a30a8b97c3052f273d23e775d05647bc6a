@@ -1,0 +1,21 @@
+modules/darwin/home/default-apps.nix
+  s_10d65cf4c3be8c::t_93ce82c89a9cc6 147
+modules/darwin/home/neovim-file-opener.swift
+  s_10d65cf4c3be8c::t_0944755b36508d 19-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e44da5a30a8b97c3052f273d23e775d05647bc6a",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
