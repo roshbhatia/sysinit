@@ -117,6 +117,8 @@ let
     "toml"
     "nix"
     "cue"
+    # A file that holds an agent review link; the app dispatches the link.
+    "review"
   ];
   extensionPlist = lib.concatMapStringsSep "\n" (
     extension: "<string>${extension}</string>"

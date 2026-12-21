@@ -114,7 +114,17 @@ func launch(_ executable: String, _ arguments: [String]) {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
   func application(_ application: NSApplication, open urls: [URL]) {
-    let files = urls.filter(\.isFileURL).map(\.path)
+    // Rex makes only web and file links clickable, so the review hook prints
+    // the URL of a file that holds the review link.
+    let reviews = urls.filter { $0.isFileURL && $0.pathExtension == "review" }
+    for file in reviews {
+      if let link = try? String(contentsOf: file, encoding: .utf8)
+        .trimmingCharacters(in: .whitespacesAndNewlines), link.hasPrefix("review://")
+      {
+        launch("@REVIEW_LINK@", ["--dispatch", link])
+      }
+    }
+    let files = urls.filter { $0.isFileURL && $0.pathExtension != "review" }.map(\.path)
     if let first = files.first {
       let workingDirectory = URL(fileURLWithPath: first).deletingLastPathComponent().path
       launch("@REX_RUN@", ["--cwd", workingDirectory, "--", "@NVIM@", "--"] + files)

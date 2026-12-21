@@ -153,7 +153,32 @@ def dispatch-review [uri: string] {
     let target = resolve-link $uri
     let turn = if $target.turn == null { [] } else { [--turn $target.turn] }
     let pane = focused-block
-    exec agent-diff --pane-id $pane --cwd $target.directory --review ...$turn
+    let opened = ^agent-diff --pane-id $pane --cwd $target.directory --review --json ...$turn | from json --strict
+
+    # The app keeps showing its current tab when the CLI makes another or
+    # focuses a pane in one, so it is told to show the review's.
+    if (which rex-app | is-not-empty) {
+        let block = ^rex block inspect $opened.pane_id --json | from json --strict
+        ^rex-app session.select $"session_id=($block.session_id)" $"window_id=($block.block.window_id)" | complete | ignore
+    }
+}
+
+# Rex makes a `file://` URL clickable, and no other form of a review link. The
+# link is therefore also written to a `.review` file, which the opener app
+# from modules/darwin/home/default-apps.nix owns, and the notice shows that
+# file's URL. A click opens the file; the app reads the link and dispatches it.
+def link-file [uri: string] {
+    if $nu.os-info.name != macos or ($env.REX_BLOCK? | is-empty) { return }
+
+    let directory = link-directory | path dirname | path join open
+    let name = $uri | parse --regex '(?<id>[0-9a-f]{16})\?turn=(?<turn>[0-9a-f]{16})$' | get 0
+    let path = $directory | path join $'($name.id)-($name.turn).review'
+
+    mkdir $directory
+    ls $directory | where modified < ((date now) - 30day) | each {|stale| rm --force $stale.name } | ignore
+    $uri | save --force $path
+
+    $'file://($path)'
 }
 
 def turn-link [baseline: record, tree: string] {
@@ -169,8 +194,11 @@ def turn-link [baseline: record, tree: string] {
         $changed.stdout | split row (char nul) | where {|path| $path != ''} | length
     }
 
+    let uri = $"($link)?turn=($turn)"
+
     {
-        uri: $"($link)?turn=($turn)"
+        uri: $uri
+        file: (link-file $uri)
         turn: $turn
         files: $files
     }
@@ -201,12 +229,12 @@ def notice [links: list<record>, title: string, --plan-notice: string] {
             _ => $"($title) · ($files) files"
         }
 
-        let label = if ($env.REX_BLOCK? | is-not-empty) {
+        let label = if $link.file? != null {
             $"($scope) · ⌘-click below"
         } else {
             $scope
         }
-        [$rule $label $link.uri $rule]
+        [$rule $label ($link.file? | default $link.uri) $rule]
     } | flatten
     if $lines == [] and $plan_notice == null {
         return
