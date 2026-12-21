@@ -30,6 +30,19 @@ let
     )
   );
 
+  # A terminal program sets its own pane's colours with OSC 4, 10, 11 and 12, and
+  # Rex shows them in that pane alone. A server cannot know which client is
+  # looking, so every host colours its own panes: a pane on another host wears
+  # that host's palette inside the local app's theme.
+  paneColours = lib.concatStrings (
+    lib.imap0 (index: color: "\\e]4;${toString index};${color}\\a") (palette.ansi ++ palette.brights)
+    ++ [
+      "\\e]10;${palette.foreground}\\a"
+      "\\e]11;${palette.background}\\a"
+      "\\e]12;${palette.cursor_bg}\\a"
+    ]
+  );
+
   settings = {
     inherit rex;
     agentDiff = "${config.home.profileDirectory}/bin/agent-diff";
@@ -186,6 +199,16 @@ in
   );
 
   home.packages = [ rexApp ];
+
+  # Sent before every prompt, not once: a program that resets the colours
+  # (OSC 104, 110, 111) returns the pane to the client's theme.
+  programs.nushell.extraConfig = lib.mkAfter ''
+    if ($env.REX_BLOCK? | is-not-empty) {
+      $env.config.hooks.pre_prompt = (
+        $env.config.hooks.pre_prompt? | default [ ] | append {|| print --no-newline "${paneColours}" }
+      )
+    }
+  '';
 
   xdg.configFile = {
     "rex/keys.lua".source = ./keys.lua;
