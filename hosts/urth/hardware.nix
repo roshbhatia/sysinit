@@ -1,11 +1,25 @@
 { inputs, pkgs, ... }:
 
 {
-  imports = [
-    inputs.disko.nixosModules.disko
-    inputs.nixos-hardware.nixosModules.framework-desktop-amd-ai-max-300-series
-    ./disko.nix
-  ];
+  imports = [ inputs.nixos-hardware.nixosModules.framework-desktop-amd-ai-max-300-series ];
+
+  # Both drives sit behind a PCIe SATA card, so sdX names shift; use labels.
+  fileSystems = {
+    "/" = {
+      device = "/dev/disk/by-label/urth-root";
+      fsType = "ext4";
+    };
+    "/boot" = {
+      device = "/dev/disk/by-label/URTH-EFI";
+      fsType = "vfat";
+      options = [ "umask=0077" ];
+    };
+    "/data" = {
+      device = "/dev/disk/by-label/urth-data";
+      fsType = "ext4";
+      options = [ "nofail" ];
+    };
+  };
 
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;
