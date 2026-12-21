@@ -13,6 +13,32 @@
       services.comin.enable = true;
       homebrew.enable = true;
       homebrew.onActivation.cleanup = "uninstall";
+
+      # Grouped by purpose, with a small spacer between groups.
+      system.defaults.dock.persistent-apps =
+        let
+          spacer = {
+            spacer.small = true;
+          };
+        in
+        [
+          # Terminal and browsers
+          "/Applications/Rex.app"
+          "/Applications/Firefox.app"
+          "/Applications/Google Chrome.app"
+          spacer
+          # Personal
+          "/Applications/Vesktop.app"
+          "/System/Applications/Messages.app"
+          "/System/Applications/Music.app"
+          "/Applications/VLC.app"
+          spacer
+          # Access and system
+          "/Applications/1Password.app"
+          "/Applications/Hammerspoon.app"
+          "/System/Applications/Utilities/Activity Monitor.app"
+          "/System/Applications/System Settings.app"
+        ];
     }
   ];
   inherit (personal) username;
