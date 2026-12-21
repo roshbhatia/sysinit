@@ -105,6 +105,25 @@ in
 
     };
 
+    opencode = {
+      model = mkOption {
+        type = types.str;
+        default = "openai/gpt-5.5";
+        description = "Default OpenCode model, as `provider/model`.";
+      };
+
+      allowedProviders = mkOption {
+        type = types.nullOr (types.listOf types.str);
+        default = null;
+        example = [ "github-copilot" ];
+        description = ''
+          Provider IDs OpenCode may use on this host. When set, every other
+          provider is denied by a `provider.use` permission rule and its
+          configuration is left out. Null allows every provider.
+        '';
+      };
+    };
+
     amp.remoteExecution = mkOption {
       type = types.bool;
       default = false;

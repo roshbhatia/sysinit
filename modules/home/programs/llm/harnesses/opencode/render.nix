@@ -1,4 +1,9 @@
-{ pkgs, lib }:
+{
+  pkgs,
+  lib,
+  model ? "openai/gpt-5.5",
+  allowedProviders ? null,
+}:
 let
   llmLib = import ../../lib { inherit lib; };
   sharedKeys = import ../../lib/keys.nix;
@@ -39,6 +44,7 @@ let
     "mcp"
     "providers"
     "permissions"
+    "policies"
     "formatter"
     "plugins"
     "skills"
@@ -66,6 +72,8 @@ let
   permissionRule = action: resource: effect: {
     inherit action resource effect;
   };
+
+  providerAllowed = name: allowedProviders == null || lib.elem name allowedProviders;
 in
 {
   inherit
@@ -104,7 +112,7 @@ in
       portable_shell_scanner = true;
     };
 
-    model = "openai/gpt-5.5";
+    inherit model;
 
     default_agent = "build";
 
@@ -136,6 +144,12 @@ in
     ]
     ++ map (cmd: permissionRule "shell" cmd "deny") llmLib.allowlist.destructiveDenyGlobs;
 
+    # A later policy wins, so the deny comes before the providers it excepts.
+    policies = lib.optionals (allowedProviders != null) (
+      [ (permissionRule "provider.use" "*" "deny") ]
+      ++ map (name: permissionRule "provider.use" name "allow") allowedProviders
+    );
+
     formatter = {
       deadnix = {
         command = [
@@ -152,7 +166,7 @@ in
       "./plugins/sysinit-output.js"
     ];
 
-    providers = {
+    providers = lib.filterAttrs (name: _: providerAllowed name) {
       openai = {
         settings = {
           reasoningEffort = "medium";

@@ -17,7 +17,7 @@ let
     skillsRoot = "~/.claude/skills";
   };
 
-  render = import ./render.nix { inherit pkgs lib; };
+  render = import ./render.nix ({ inherit pkgs lib; } // (config.sysinit.llm.opencode or { }));
   rewriter = import ../../runtime/output-rewrite { inherit pkgs lib; };
   plugins = pkgs.runCommand "opencode-sysinit-plugins" { nativeBuildInputs = [ pkgs.bun ]; } ''
     cp -r ${./plugins} ./plugins
