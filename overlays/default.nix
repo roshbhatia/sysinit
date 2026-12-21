@@ -74,7 +74,6 @@
   (import ./git-ai.nix)
   (import ./git-ai-gate.nix)
   (import ./tq-picker)
-  (import ./alerter.nix)
   (import ./jankyborders)
   (import ./sheets.nix)
   (import ./leaf.nix)

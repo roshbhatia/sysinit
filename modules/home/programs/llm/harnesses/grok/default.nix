@@ -38,11 +38,9 @@ let
     ];
     PostToolUse = [ (mkHook gateHook) ];
     Stop = [
-      (mkHook ''${profileBin}/agent-notify grok done ${profileBin}/agent-focus "" "$PWD"'')
       (mkHook ''${profileBin}/agent-state grok done "your move"'')
     ];
     SessionEnd = [
-      (mkHook "${profileBin}/agent-state grok exit")
       (mkHook worklogHook)
     ];
   };

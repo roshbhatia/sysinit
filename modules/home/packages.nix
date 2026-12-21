@@ -138,7 +138,6 @@ in
         yamllint
       ]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
-        alerter
         pngpaste
       ]
       ++ lib.optional (builtins.elem "workflow-run-conductor" config.sysinit.llm.enabledOptInSkills) conductor-cli

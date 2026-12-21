@@ -65,7 +65,3 @@ fi
 
 mv -f "$out.tmp" "$out"
 echo "agent-refine: wrote $out"
-
-if command -v agent-notify > /dev/null 2>&1; then
-  agent-notify claude "done" > /dev/null 2>&1 || true
-fi

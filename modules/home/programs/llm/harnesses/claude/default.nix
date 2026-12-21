@@ -268,18 +268,6 @@ in
             ];
           }
         ];
-        Notification = [
-          {
-            matcher = "";
-            hooks = [
-              {
-                type = "command";
-                command = "${profileBin}/agent-prompt claude attention ${profileBin}/agent-focus";
-                async = true;
-              }
-            ];
-          }
-        ];
         Stop = [
           {
             matcher = "";

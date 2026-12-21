@@ -66,16 +66,7 @@ let
 
   llmLibForCoverage = import ./lib { inherit lib; };
 
-  notify = import ./runtime {
-    inherit pkgs lib;
-    notificationSettings = config.sysinit.llm.notifications.settings;
-    iconOverrides = config.sysinit.llm.notifications.icons;
-    notificationAppPath =
-      if pkgs.stdenv.hostPlatform.isDarwin then
-        "${config.home.homeDirectory}/${config.targets.darwin.copyApps.directory}/CLI Agents.app"
-      else
-        null;
-  };
+  runtime = import ./runtime { inherit pkgs lib; };
 in
 {
   sysinit.llm.instructions.skillRoutes = lib.mkBefore [
@@ -171,11 +162,7 @@ in
   ];
 
   xdg = {
-    dataFile = notify.iconFiles;
     configFile = {
-      "agent-notify/config.json".source = notify.configFile;
-      "agent-notify/schema.json".source = notify.schema;
-      "agent-notify/assets.json".source = notify.assetManifest;
       "sysinit/skills.json".source = pkgs.sysinit.writeJSON "skills-catalog.json" {
         roots = lib.unique (map (h: h.skillRoot) (builtins.attrValues (import ./harnesses/registry.nix)));
         descriptions =
@@ -211,16 +198,10 @@ in
       pkgs.meat
       pkgs.sysinit-utils
       pkgs.sysinit-agents
-      notify.script
-      notify.agentRefine
-      notify.promptScript
-      notify.focusScript
-      notify.reviewScript
-    ]
-    ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin notify.appPackage;
+      runtime.agentRefine
+      runtime.reviewScript
+    ];
   };
-
-  sysinit.llm.notifications.settings.events.done.enabled = lib.mkDefault false;
 
   programs.mcp = {
     enable = true;

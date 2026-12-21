@@ -9,7 +9,6 @@ const define = (plugin) => plugin;
 mock.module("@opencode/plugin", () => ({ Plugin: { define } }));
 mock.module("@opencode/plugin/tui", () => ({ Plugin: { define } }));
 mock.module(`${process.env.OPENCODE_PLUGIN_DIR}/sysinit-process.ts`, () => ({
-  resolveExecutable: (name) => `/bin/${name}`,
   spawnQuiet: (...args) => calls.push(args),
 }));
 const notify = (
@@ -41,7 +40,7 @@ test("resumed sessions notify without a session.created event", () => {
   const cleanup = notify.setup(context);
   listeners.get("session.idle")({ data: { sessionID: "resumed" } });
   expect(calls[0]).toEqual(["agent-state", ["opencode", "done", "your move"]]);
-  expect(calls[1][1]).toEqual(["opencode", "done", "/bin/agent-focus"]);
+  expect(calls).toHaveLength(1);
   cleanup();
   expect(removed).toHaveLength(3);
 });

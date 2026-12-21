@@ -20,8 +20,6 @@ in
     ];
   };
 
-  notification-assets = import ./notification-assets.nix { inherit pkgs; };
-
   firefox = import ./firefox.nix { inherit pkgs darwinConfigurations nixosConfigurations; };
 
   url-routing = nativeCheck {
@@ -34,16 +32,6 @@ in
         ../../modules/darwin/home/hammerspoon/lua/sysinit/pkg/url_routing.lua
       ]
     ];
-  };
-
-  macos-notifier = nuCheck {
-    name = "macos-notifier-test";
-    script = ./macos-notifier.nu;
-    arguments = [
-      ../../modules/home/programs/llm/runtime/macos-notifier.sh
-      ../fixtures/notifier-command.nu
-    ];
-    inputs = [ pkgs.bash ];
   };
 
   hammerspoon-startup = import ./hammerspoon-startup.nix { inherit pkgs; };

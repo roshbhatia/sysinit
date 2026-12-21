@@ -7,7 +7,6 @@
     module = ./amp.nix;
     context = "~/.config/amp/AGENTS.md";
     skillLoader = true;
-    ownIcon = false;
     notify = "scrape";
     editBus = false;
     bridge = null;
@@ -45,7 +44,6 @@
     context = "~/.claude/CLAUDE.md";
     contextStyle = "~/.claude/output-styles/${(import ../lib/output-style.nix).name}.md";
     skillLoader = true;
-    ownIcon = true;
     notify = "hook";
     editBus = true;
     bridge = null;
@@ -111,7 +109,6 @@
     module = ./codex.nix;
     context = "~/.codex/AGENTS.md";
     skillLoader = false;
-    ownIcon = true;
     notify = "hook";
     editBus = true;
     bridge = null;
@@ -197,7 +194,6 @@
     module = ./copilot-cli.nix;
     context = "~/.copilot/copilot-instructions.md";
     skillLoader = true;
-    ownIcon = true;
     notify = "scrape";
     editBus = false;
     bridge = null;
@@ -230,7 +226,6 @@
     module = ./devin.nix;
     context = "~/.config/devin/AGENTS.md";
     skillLoader = true;
-    ownIcon = false;
     notify = "scrape";
     editBus = false;
     bridge = null;
@@ -266,7 +261,6 @@
     module = ./gemini;
     context = "~/.gemini/config/AGENTS.md";
     skillLoader = true;
-    ownIcon = true;
     notify = "scrape";
     editBus = false;
     bridge = null;
@@ -297,7 +291,6 @@
     module = ./grok;
     context = "~/.grok/AGENTS.md";
     skillLoader = true;
-    ownIcon = false;
     notify = "hook";
     editBus = true;
     bridge = null;
@@ -332,7 +325,6 @@
     module = ./goose.nix;
     context = "~/.config/goose/.goosehints";
     skillLoader = true;
-    ownIcon = false;
     notify = "scrape";
     editBus = false;
     bridge = null;
@@ -378,7 +370,6 @@
     module = ./opencode;
     context = "~/.config/opencode/AGENTS.md";
     skillLoader = true;
-    ownIcon = true;
     notify = "hook";
     editBus = true;
     bridge = ./opencode/plugins/sysinit-notify.ts;
@@ -415,7 +406,6 @@
     module = ./pi;
     context = "~/.pi/agent/AGENTS.md";
     skillLoader = true;
-    ownIcon = true;
     notify = "hook";
     editBus = true;
     bridge = ./pi/extensions/sysinit-notify.ts;
@@ -457,7 +447,6 @@
       "instructions"
     ];
     skillLoader = true;
-    ownIcon = false;
     notify = "scrape";
     editBus = false;
     bridge = null;

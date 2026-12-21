@@ -50,7 +50,6 @@ in
 {
   agent-signals-source = inputs.agent-signals.outPath;
   agent-state = inputs.agent-signals.packages.${final.stdenv.hostPlatform.system}.default;
-  mkAgentNotifier = inputs.agent-signals.lib.mkNotifier;
   firefox-tabs = inputs.firefox-tabs.packages.${final.stdenv.hostPlatform.system}.default;
   worker = inputs.worker.packages.${final.stdenv.hostPlatform.system}.default;
   workspace-cli = inputs.changes.packages.${final.stdenv.hostPlatform.system}.ws;

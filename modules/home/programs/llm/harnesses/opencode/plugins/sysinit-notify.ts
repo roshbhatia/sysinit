@@ -1,5 +1,5 @@
 import type { Plugin } from "@opencode/plugin/tui";
-import { resolveExecutable, spawnQuiet } from "./sysinit-process.ts";
+import { spawnQuiet } from "./sysinit-process.ts";
 
 export default {
   id: "sysinit.notify",
@@ -20,15 +20,6 @@ export default {
         failed ? "waiting" : "done",
         failed ? "needs attention" : "your move",
       ]);
-      spawnQuiet(
-        "agent-notify",
-        [
-          "opencode",
-          failed ? "approval" : "done",
-          resolveExecutable("agent-focus"),
-        ],
-        "{}",
-      );
     }
 
     const stops = [

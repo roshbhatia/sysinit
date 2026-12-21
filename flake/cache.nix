@@ -25,7 +25,6 @@ let
     "hererocks"
     "sheets"
     "leaf-reader"
-    "alerter"
     "sysinit-gotools"
     "sysinit-agents"
     "task-queue"

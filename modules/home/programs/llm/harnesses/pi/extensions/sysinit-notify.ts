@@ -71,10 +71,5 @@ export default function (pi: ExtensionAPI) {
 
   pi.on("agent_settled", () => {
     state("done", "your move");
-    spawnQuiet("agent-notify", ["pi", "done", resolve("agent-focus")], "{}");
-  });
-
-  pi.on("session_shutdown", () => {
-    state("exit");
   });
 }

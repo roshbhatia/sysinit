@@ -48,18 +48,6 @@ in
       default = [ ];
       description = "Additional specialized agents to expose in Claude Code and OpenCode.";
     };
-    notifications = {
-      settings = mkOption {
-        type = types.attrsOf types.anything;
-        default = { };
-        description = "Composable agent-notify/v1 policy overrides, validated against the agent-signals JSON schema during the build.";
-      };
-      icons = mkOption {
-        type = types.attrsOf types.path;
-        default = { };
-        description = "SVG overrides keyed by harness ID; agent overrides the generic fallback.";
-      };
-    };
     instructions = {
       additionalSkillDescriptions = mkOption {
         type = types.attrsOf types.str;
