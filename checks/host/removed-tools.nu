@@ -1,13 +1,9 @@
 # Fails when a tracked file names a tool this repository removed, so a
-# reference cannot return unnoticed. A file listed in `allowed` keeps its
-# mentions for the reason beside it.
+# reference cannot return unnoticed. Only this file and the lock file, which
+# records upstream history, may name them.
 const banned = '(?i)wezterm|wezspawn|sysinit\.ty\b|\bty (pane|shortcuts?|open)\b|\btether\b|terminal-wezterm|llama\.cpp|llama-server|SYSINIT_NAV|IS_NVIM|agent-sessions\.(sh|jq)|attention\.nu'
 
 const allowed = [
-    # The patch removes these lines from the upstream command palette.
-    'modules/darwin/home/hammerspoon/command-palette-terminal-source.patch'
-    # The external agent-signals input still takes a WezTerm package argument.
-    'modules/home/programs/llm/runtime/default.nix'
     'checks/host/removed-tools.nu'
     'flake.lock'
 ]
