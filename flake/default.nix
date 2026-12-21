@@ -188,11 +188,11 @@ in
       packages =
         import ./packages.nix { inherit pkgs; }
         // lib.optionalAttrs (system == "x86_64-linux") {
-          urth-installer =
+          vorgossos-installer =
             (import ./installer {
               inherit inputs;
               inherit (personal) authorizedKeys;
-              target = nixosConfigurations.urth;
+              target = nixosConfigurations.vorgossos;
             }).config.system.build.isoImage;
         };
       devShells = import ./dev-shells.nix { inherit pkgs; };
