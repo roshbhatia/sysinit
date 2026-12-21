@@ -620,7 +620,11 @@ def "main open-locked" [input: string] {
             api
             call
             session.float_block
-            ({session_id: $session, block_id: $pane} | to json --raw)
+            ({
+                session_id: $session
+                block_id: $pane
+                bounds: [0.05, 0.05, 0.9, 0.9]
+            } | to json --raw)
         ] | ignore
     }
 

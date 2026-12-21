@@ -14,6 +14,7 @@ def --wrapped main [...args: string]: nothing -> nothing {
         }
     )
     if ($local | is-empty) {
+        print --stderr 'rex-app: the Rex app on this machine is not connected to its server'
         exit 1
     }
     ^$rex --autostart=false -C ($local | first | get client_id) do ...$args

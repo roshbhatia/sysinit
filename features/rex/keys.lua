@@ -226,13 +226,13 @@ rex.bind("cmd+k", "sysinit_clear")
 rex.action({
   name = "sysinit_edit_scrollback",
   title = "Edit Scrollback",
-  run = function()
+  run = function(ctx)
     local screen = rex.block.call(TERMINAL, "format", {})
     local path = os.tmpname() .. ".txt"
     local file = assert(io.open(path, "w"))
     file:write(screen.content or "")
     file:close()
-    rex.exec({ sysinit.rex, "run", "--", os.getenv("EDITOR") or "nvim", path })
+    rex.exec({ sysinit.rex, "run", "--session", ctx.session_id, "--", "nvim", path })
   end,
 })
 rex.bind("cmd+e", "sysinit_edit_scrollback")
