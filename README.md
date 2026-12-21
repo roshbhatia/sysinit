@@ -174,7 +174,7 @@ The center uses the pane in `REX_BLOCK` as context.
   and actions available on that session. Details show recent messages
   and tool calls, newest first. Codex reads its rollout file on the owning machine. OpenCode
   reads its session API. Other local harnesses use the Atuin capture.
-  Leaf renders linked plans. Reviewr opens explicitly
+  Leaf renders linked plans. Diffview opens explicitly
   linked saved turns.
 - `b` opens Atuin’s native Threads picker on the selected machine for search,
   resume, and fork. Exit the picker to return to the center. Remote history,

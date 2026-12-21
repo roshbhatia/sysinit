@@ -99,25 +99,36 @@ def main [script: path, fixture: path] {
 
             let changed_split = open ($root | path join split.json)
             assert ($changed_split | window 2 | any {|pair| $pair == [--split right] })
-            assert (($changed_split | last) | str ends-with '.open(nil, "block:7")')
+            assert (($changed_split | last) | str contains 'require("diffview").open(')
             assert (not ('-u' in $changed_split))
             assert (open --raw ($root | path join source-jump.txt) | str contains '"line":4')
+            let changed_index = ($changed_split | enumerate | where item == --listen | first | get index) + 1
+            rm --force ($changed_split | get $changed_index)
+            [{block_id: 'block:7'}] | to json | save --force ($root | path join panes.json)
 
             let second = $project | path join 'untracked.lua'
             'new file' | save $second
             let second_link = ^$nu.current-exe --no-config-file $script --cwd $project --allow-directory --file $second --json | complete
             assert equal $second_link.exit_code 0 $second_link.stderr
-            assert ($second_link.stdout | from json | get reused)
+            assert (not ($second_link.stdout | from json | get reused))
             assert (open --raw ($root | path join source-jump.txt) | str contains 'untracked.lua')
+            let second_split = open ($root | path join split.json)
+            let second_index = ($second_split | enumerate | where item == --listen | first | get index) + 1
+            rm --force ($second_split | get $second_index)
+            [{block_id: 'block:7'}] | to json | save --force ($root | path join panes.json)
 
+            # The whole worktree is a Diffview of the uncommitted changes.
             let review = ^$nu.current-exe --no-config-file $script --cwd $project | complete
             assert equal $review.exit_code 0 $review.stderr
-            assert ($review.stdout | str starts-with Reused)
+            assert ($review.stdout | str starts-with Opened)
             let review_split = open ($root | path join split.json)
-            assert (($review_split | last) | str ends-with '.open(nil, "block:7")')
+            assert equal ($review_split | last) 'DiffviewOpen HEAD'
+            assert (not ($review_split | any {|arg| $arg | str contains reviewr }))
+            rm --force ($root | path join refreshed)
             let review_retry = ^$nu.current-exe --no-config-file $script --cwd $project --review | complete
             assert equal $review_retry.exit_code 0 $review_retry.stderr
-            assert ($root | path join review-refreshed | path exists)
+            assert ($review_retry.stdout | str starts-with Reused)
+            assert ($root | path join refreshed | path exists)
             let review_index = ($review_split | enumerate | where item == --listen | first | get index) + 1
             rm --force ($review_split | get $review_index)
 
@@ -139,25 +150,27 @@ def main [script: path, fixture: path] {
             assert equal ($snapshot.stderr | lines | each {|line| $line | from json | get phase }) [pane-spawn editor-readiness]
             let snapshot_split = open ($root | path join split.json)
             assert ('--split' not-in $snapshot_split)
-            assert (($snapshot_split | last) | str contains ([$before $after] | to json --raw | to json --raw)) ($snapshot_split | last)
+            assert ($snapshot_split | window 2 | any {|pair| $pair == [--session 'block:7'] })
+            # A turn is a Diffview of its two trees.
+            assert equal ($snapshot_split | last) $'DiffviewOpen ($before)..($after)'
             let metadata = $root | path join state agent-diff links retention ($project | hash sha256)
             mkdir $metadata
             $turn | save ($metadata | path join last-completed)
             let snapshot_retry = ^$nu.current-exe --no-config-file $script --cwd $project --last-turn --background | complete
             assert equal $snapshot_retry.exit_code 0 $snapshot_retry.stderr
             assert ($snapshot_retry.stdout | str starts-with Reused)
-            let refreshed = $root | path join review-refreshed
-            rm --force $refreshed
-            let working = ^$nu.current-exe --no-config-file $script --cwd $project --pane-id block:8 --review --background --json | complete
+            # A background request leaves a turn that was opened by hand in view.
+            let reopened = $root | path join review-reopened.txt
+            let working = ^$nu.current-exe --no-config-file $script --cwd $project --review --background --json | complete
             assert equal $working.exit_code 0 $working.stderr
             let same = $working.stdout | from json
             assert $same.reused
             assert equal $same.pane_id 'block:8'
-            assert not ($refreshed | path exists)
-            let manual = ^$nu.current-exe --no-config-file $script --cwd $project --pane-id block:8 --review --json | complete
+            assert not ($reopened | path exists)
+            let manual = ^$nu.current-exe --no-config-file $script --cwd $project --review --json | complete
             assert equal $manual.exit_code 0 $manual.stderr
             assert equal ($manual.stdout | from json | get pane_id) 'block:8'
-            assert ($refreshed | path exists)
+            assert (open --raw $reopened | str contains "'DiffviewOpen HEAD'")
             let snapshot_index = ($snapshot_split | enumerate | where item == --listen | first | get index) + 1
             rm --force ($snapshot_split | get $snapshot_index)
 
@@ -211,5 +224,5 @@ def main [script: path, fixture: path] {
 
     rm --recursive --force $root
 
-    print 'Diffview and Reviewr creation, native flock, headless RPC, reuse and unborn HEAD passed'
+    print 'Diffview creation for a worktree and a turn, native flock, headless RPC, reuse and unborn HEAD passed'
 }

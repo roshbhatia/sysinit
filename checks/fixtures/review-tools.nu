@@ -65,14 +65,10 @@ def main --wrapped [tool: string, ...arguments: string] {
                     $expression if ($expression | str contains 'get_current_view()') => {
                         print (if ($root | path join diffview-inactive | path exists) { 0 } else { 1 })
                     }
-                    $expression if ($expression | str contains '.select(') => {
-                        if ($expression | str contains '"refresh":true') {
-                            touch ($root | path join review-refreshed)
-                        }
-
-                        print 1
+                    $expression if ($expression | str contains "'DiffviewClose', 'DiffviewOpen ") => {
+                        $expression | save --force ($root | path join review-reopened.txt)
                     }
-                    $expression if ($expression | str contains '.jump(_A.position, _A.review)') => {
+                    $expression if ($expression | str contains '.jump(_A.position)') => {
                         $expression | save --force ($root | path join source-jump.txt)
 
                         print 1

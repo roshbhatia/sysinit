@@ -83,22 +83,26 @@ def rpc [socket: path, expression: string] {
     ]
 }
 
-def select-review [socket: path, refresh: bool, range?: list<string>] {
-    let lua = 'require("sysinit_workbench.review").select(_A.refresh, _A.range)'
-    let range_fields = if $range != null { {range: $range} } else { {} }
-    let args = (
-        {refresh: $refresh}
-        | merge $range_fields
-        | to json --raw
-        | str replace --all "'" "''"
-    )
+# A review shows a recorded turn or the working tree. One that shows the other
+# is replaced; one that shows the working tree is read again.
+def show-review [socket: path, range: list<string>, replace: bool] {
+    if not $replace {
+        return (rpc $socket "execute('checktime | DiffviewRefresh')")
+    }
 
-    rpc $socket ("luaeval('" + $lua + "', json_decode('" + $args + "'))")
+    let revision = if ($range | is-empty) {
+        'HEAD'
+    } else {
+        $range | str join '..'
+    }
+
+    # DiffviewClose takes no command after a bar.
+    rpc $socket $"execute\(['checktime', 'DiffviewClose', 'DiffviewOpen ($revision)'])"
 }
 
-def jump-to-source [socket: path, position: record, review: bool] {
-    let lua = 'require("sysinit_workbench.source").jump(_A.position, _A.review) and 1 or 0'
-    let args = {position: $position, review: $review} | to json --raw | str replace --all "'" "''"
+def jump-to-source [socket: path, position: record] {
+    let lua = 'require("sysinit_workbench.source").jump(_A.position) and 1 or 0'
+    let args = {position: $position} | to json --raw | str replace --all "'" "''"
     let expression = "luaeval('" + $lua + "', json_decode('" + $args + "'))"
     let result = rpc $socket $expression
 
@@ -171,7 +175,8 @@ def resolve-target [options: record] {
 
     let directory = $directory_mode or $unchanged_file
 
-    let review = if ($options.review or $options.file == null or $options.allow_directory) and not $directory and $options.base == null and $options.note_session == null {
+    # A review is the whole worktree: a recorded turn or the uncommitted changes.
+    let review = if $options.file == null and not $directory and $options.base == null and $options.note_session == null {
         $options.turn_review or (run-command [
             git
             -C
@@ -226,25 +231,13 @@ def editor-command [
     revision: string
     note_session
     note_command
-    range: list<string>
-    owner: string # Rex block that receives review feedback
+    range: list<string> # The two trees of a recorded turn.
 ] {
     let nvim = [nvim --cmd 'let g:sysinit_pr_review = v:true' --listen $socket]
 
-    if $target.review {
-        let args = if ($range | is-not-empty) {
-            'vim.json.decode(' + ($range | to json --raw | to json --raw) + ')'
-        } else {
-            'nil'
-        }
-
-        [
-            ...$nvim
-            -c
-            (
-                'lua require("sysinit_workbench.review_terminal").open(' + $args + ', ' + ($owner | to json --raw) + ')'
-            )
-        ]
+    if $target.review and ($range | is-not-empty) {
+        # Both sides are trees that include the untracked files of their moment.
+        [...$nvim -c $'DiffviewOpen ($range | str join '..')']
     } else if $target.directory {
         let browse = $target.baseline == null and $target.position == null
 
@@ -340,7 +333,7 @@ def main [
     --last-turn # Open the latest completed turn for this worktree.
     --directory
     --allow-directory
-    --review
+    --review # Accepted for callers that name the default.
     --file: string
     --line: int
     --column: int
@@ -370,7 +363,6 @@ def main [
         allow_directory: $allow_directory
         base: $base
         turn_review: $turn_review
-        review: $review
         file: $file
         line: $line
         column: $column
@@ -410,21 +402,6 @@ def main [
 
     mkdir $state
 
-    let parent = if $review {
-        let live_panes = panes
-        if ($live_panes | where block_id == $parent | is-empty) { error make {msg: 'The invoking pane is no longer live.'} }
-
-        # A review opened from inside Reviewr keeps the original feedback destination.
-        $live_panes | each {|pane|
-            let key = review-key [$root $pane.block_id $connection reviewr]
-            let saved = saved-pane $state $key
-            if $saved.pane? == $parent {
-                $pane.block_id
-            }
-        } | first 1 | get 0? | default $parent
-    } else {
-        $parent
-    }
     let key_parts = [
         $root
         $parent
@@ -432,7 +409,7 @@ def main [
     ]
 
     let key_parts = if $review {
-        $key_parts | append reviewr
+        $key_parts | append review
     } else if $directory {
         $key_parts | append [
             directory
@@ -514,7 +491,14 @@ def "main open-locked" [input: string] {
                 let refresh = if $request.directory {
                     rpc $socket "execute('checktime | redraw')"
                 } else if $request.review {
-                    if ($plan.range | is-not-empty) { select-review $socket true $plan.range } else { select-review $socket true }
+                    let visible = rpc $socket $diffview_ready
+                    let shown = $visible.exit_code == 0 and ($visible.stdout | str trim) == '1'
+
+                    (show-review
+                        $socket
+                        $plan.range
+                        (not $shown or ($saved.range? | default []) != $plan.range)
+                    )
                 } else {
                     let visible = rpc $socket $diffview_ready
 
@@ -525,16 +509,27 @@ def "main open-locked" [input: string] {
                     rpc $socket "execute('checktime | DiffviewRefresh')"
                 }
 
-                if $refresh.exit_code != 0 or ($request.review and $request.position == null and ($refresh.stdout | str trim) != '1') {
+                if $refresh.exit_code != 0 {
                     error make {msg: 'The diff editor could not refresh yet. Run /diff again.'}
+                }
+
+                if $request.review {
+                    $saved | upsert range $plan.range | to json | save --force $record
                 }
             }
 
-            if $request.position != null { jump-to-source $socket $request.position $request.review }
+            if $request.position != null { jump-to-source $socket $request.position }
 
             if not $plan.background {
-                $saved | upsert manual_turn $manual_turn | to json | save --force $record
-                command-output [rex block focus $live.0.block_id] | ignore
+                (saved-pane $plan.state $plan.key) | upsert manual_turn $manual_turn | to json | save --force $record
+                command-output [
+                    rex
+                    block
+                    focus
+                    $live.0.block_id
+                    --session
+                    $plan.parent
+                ] | ignore
             }
 
             if $plan.json {
@@ -584,7 +579,8 @@ def "main open-locked" [input: string] {
             '60'
         ]
         'float' => [--block $plan.parent --split right]
-        _ => []
+        # A command from outside a pane has no session of its own.
+        _ => [--session $plan.parent]
     }
     let editor = (editor-command
         $request
@@ -594,7 +590,6 @@ def "main open-locked" [input: string] {
         $plan.note_session
         $plan.note_command
         $plan.range
-        $plan.parent
     )
 
     let spawn_started = date now
@@ -632,7 +627,12 @@ def "main open-locked" [input: string] {
 
     let readiness_started = date now
 
-    {pane: $pane, root: $root, manual_turn: $manual_turn} | to json | save --force $record
+    {
+        pane: $pane
+        root: $root
+        manual_turn: $manual_turn
+        range: $plan.range
+    } | to json | save --force $record
 
     # A review of a long agent turn can take several seconds to load.
     let deadline = (date now) + 20sec
@@ -641,8 +641,6 @@ def "main open-locked" [input: string] {
         if ($socket | path exists) {
             let ready = if $request.directory {
                 rpc $socket 'getcwd()'
-            } else if $request.review {
-                select-review $socket false
             } else {
                 rpc $socket $diffview_ready
             }
@@ -652,7 +650,7 @@ def "main open-locked" [input: string] {
             if $ready.exit_code == 0 and ($ready.stdout | str trim) == $expected {
                 review-timing 'editor-readiness' $readiness_started
 
-                if $request.position != null { jump-to-source $socket $request.position $request.review }
+                if $request.position != null { jump-to-source $socket $request.position }
 
                 if $plan.json {
                     {pane_id: $pane, socket: $socket, reused: false} | to json --raw | print

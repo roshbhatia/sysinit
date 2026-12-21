@@ -7,7 +7,7 @@ let
   package = import ../lib/skill-package.nix { inherit lib root; };
   inherit (import ./catalog.nix) names optIn;
   compatibility = {
-    review-worktree-diff = "Requires managed Neovim and Rex with agent-diff.";
+    review-worktree-diff = "Requires managed Neovim with Diffview and Rex with agent-diff.";
     review-change-groups = "Requires Changes.";
     inspect-agent-traces = "Requires Traces.";
     workspace-manage = "Requires Git and the seshy sy command.";
