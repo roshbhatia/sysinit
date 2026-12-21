@@ -265,7 +265,6 @@ smart("cmd+s", "session.switch")
 -- the panes; Rex has no layout with tabs at the bottom.
 smart("cmd+b", "client.tab_style.toggle")
 smart("cmd+i", "client.sidebar.activity.toggle")
-smart("cmd+j", "sysinit_review")
 
 -- Palette, config, clipboard
 smart("cmd+r", "client.config.reload")

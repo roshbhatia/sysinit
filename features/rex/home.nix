@@ -45,7 +45,6 @@ let
 
   settings = {
     inherit rex;
-    agentDiff = "${config.home.profileDirectory}/bin/agent-diff";
     thumbs = "${inputs.rex-thumbs}";
     theme = "${config.xdg.configHome}/rex/themes/sysinit";
     font = themeConfig.font.monospace;
@@ -97,7 +96,6 @@ in
       require("paste")
       require("keys")
       require("work")
-      require("review")
       -- Neovim restores its own session by directory; Rex only has to start it again.
       rex.set("resume.trust.nvim", { command = { "nvim" } })
       require("appearance")
@@ -227,7 +225,6 @@ in
     "rex/keys.lua".source = ./keys.lua;
     "rex/prune.lua".source = ./prune.lua;
     "rex/paste.lua".source = ./paste.lua;
-    "rex/review.lua".source = ./review.lua;
     "rex/appearance.lua".source = ./appearance.lua;
     "rex/work.lua".source = ./work.lua;
     "rex/themes/sysinit".source = ghosttyTheme;
