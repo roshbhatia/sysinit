@@ -65,6 +65,8 @@ in
   xdg.configFile = lib.mkMerge [
     {
       "opencode/plugins/sysinit-session/tui.js".source = "${plugins}/sysinit-session.js";
+      # The CLI compiles a directory plugin's JSX itself.
+      "opencode/plugins/sysinit-review/tui.tsx".source = ./plugins/sysinit-review.tsx;
       "opencode/plugins/sysinit-output.js".source = "${plugins}/sysinit-output.js";
       "opencode/sysinit-diff.js".source = "${plugins}/sysinit-diff.js";
       "opencode/plugins/sysinit-edits.js".source = "${plugins}/sysinit-edits.js";

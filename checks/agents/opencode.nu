@@ -18,6 +18,7 @@ def main [manifest: path] {
         let configuration = $root | path join .config
 
         mkdir ($plugins | path join plugins)
+        cp $fixture.review ($plugins | path join plugins sysinit-review.tsx)
         cp $fixture.process ($plugins | path join sysinit-process.ts)
         cp $fixture.edits ($plugins | path join plugins sysinit-edits.ts)
         cp $fixture.probe ($root | path join opencode-plugins.test.js)
