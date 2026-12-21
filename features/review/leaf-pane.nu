@@ -53,7 +53,8 @@ def --wrapped main [
     let leaf = which leaf | first | get path
     let leaf_view = if $view == branch { 'review' } else { $view }
     let command = [$leaf $leaf_view] ++ (if $review { [--result $result] } else { [] }) ++ (if $view == branch { [--branch] } else { [] }) ++ $leaf_args
-    let opened = ^rex run --cwd $workspace --label leaf --json -- ...$command | from json --strict
+    # A block ID names its session, which a command outside a pane lacks.
+    let opened = ^rex run --session $target --cwd $workspace --label leaf --json -- ...$command | from json --strict
 
     let response = {pane_id: $opened.block_ids.0, source_pane: $target}
     let response = if $review {

@@ -18,6 +18,7 @@ pkgs.writeShellApplication {
     pkgs.agent-diff
     pkgs.coreutils
     pkgs.git
+    pkgs.leaf-pane
     pkgs.rex
   ];
   text = ''

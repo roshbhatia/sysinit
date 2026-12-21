@@ -9,6 +9,7 @@ def --wrapped main [--pane: string, --cwd: path, ...arguments: string] {
         $arguments
     }
     let executable = which pr-review | first | get path
-    let id = ^rex run --cwd $directory --label review --json -- $executable --tui ...$args | from json --strict | get block_ids.0
+    # A block ID names its session, which a command outside a pane lacks.
+    let id = ^rex run --session $target --cwd $directory --label review --json -- $executable --tui ...$args | from json --strict | get block_ids.0
     {pane_id: $id, source_pane: $target} | to json --raw
 }
