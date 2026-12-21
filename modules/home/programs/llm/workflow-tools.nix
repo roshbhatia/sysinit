@@ -7,6 +7,13 @@
 }:
 let
   system = pkgs.stdenv.hostPlatform.system;
+  temporalCli = inputs.scaffold.inputs.nixpkgs.legacyPackages.${system}.temporal-cli;
+  # temporal-cli also ships bin/test, which would shadow /bin/test on PATH.
+  temporal = pkgs.runCommand "temporal-${temporalCli.version}" { meta.mainProgram = "temporal"; } ''
+    mkdir -p "$out/bin"
+    ln -s ${temporalCli}/bin/temporal "$out/bin/temporal"
+    ln -s ${temporalCli}/share "$out/share"
+  '';
   skills = {
     scaffold-author = inputs.scaffold + "/skills/scaffold-author/SKILL.md";
     scaffold-operate = inputs.scaffold + "/skills/scaffold-operate/SKILL.md";
@@ -39,7 +46,7 @@ in
       ) roots
     );
     packages = lib.optionals config.sysinit.llm.scaffold.enable [
-      inputs.scaffold.inputs.nixpkgs.legacyPackages.${system}.temporal-cli
+      temporal
       inputs.scaffold.packages.${system}.default
       (pkgs.callPackage (inputs.scaffold + "/extras/agents-session") { })
     ];
