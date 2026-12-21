@@ -1,0 +1,33 @@
+checks/desktop/url-routing.lua
+  s_10d65cf4c3be8c::t_dc70a683f3c1ac 132,231
+checks/workflows/pr-workflow.nu
+  s_10d65cf4c3be8c::t_3c2bb444278b53 90,92,95
+features/github/gh-pr-diff.nu
+  s_10d65cf4c3be8c::t_babde99cdb0b30 25,39
+features/github/home.nix
+  s_10d65cf4c3be8c::t_7abd0861d3b1b9 63-64,73
+modules/darwin/home/hammerspoon/url-providers/default.nix
+  s_10d65cf4c3be8c::t_789621ac04369d 24-26,28-29
+modules/darwin/home/hammerspoon/url-routing.nix
+  s_10d65cf4c3be8c::t_568c413019c3eb 166
+modules/home/programs/llm/skills/local-workflows/references/pull-requests.md
+  s_10d65cf4c3be8c::t_dd47caab25c763 11-13
+modules/home/programs/llm/skills/review-change-groups/SKILL.md
+  s_10d65cf4c3be8c::t_88a9d3642cfafd 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4ef41398233823e424536e0eb931bd0d1ddbe480",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
