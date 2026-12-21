@@ -23,7 +23,6 @@ let
       tui = tuiConfig;
       specification = spec;
       alias = aliasSpec;
-      notify = ../../modules/home/programs/llm/harnesses/opencode/plugins/sysinit-notify.ts;
       process = ../../modules/home/programs/llm/harnesses/opencode/plugins/sysinit-process.ts;
       edits = ../../modules/home/programs/llm/harnesses/opencode/plugins/sysinit-edits.ts;
       probe = ./opencode-plugins.test.js;

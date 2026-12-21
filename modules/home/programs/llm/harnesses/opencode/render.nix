@@ -277,7 +277,6 @@ in
       replay_limit = 200;
     };
     plugins = [
-      "./sysinit-notify.js"
       "./sysinit-diff.js"
     ];
 

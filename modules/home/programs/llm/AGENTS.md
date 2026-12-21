@@ -15,6 +15,6 @@
   Use `checks/agents/skill-routing-cases.json` for manual selection checks; static checks
   cannot establish model adherence.
 - `lib/rex.nix` reproduces what `rex skill setup` installs; `rex skill status`
-  compares it byte for byte. Claude Code and Codex report OSC 7501 program
+  compares it byte for byte. Claude Code, Codex, and OpenCode report OSC 7501 program
   status to Rex themselves, so give them no `agent-state` hooks.
 - Verify native harness settings through the affected behavior as well as parsing.
