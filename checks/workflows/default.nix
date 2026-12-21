@@ -23,19 +23,6 @@ in
 
   tq-browser = import ./tq-browser.nix { inherit pkgs; };
 
-  devbox-picker = nuCheck {
-    name = "devbox-picker";
-    script = ./devbox-picker.nu;
-    arguments = [
-      ../../features/taskwarrior/devbox/provider.nu
-      (import ../../features/taskwarrior/devbox {
-        inherit lib pkgs;
-        center = true;
-      })
-    ];
-    inputs = [ pkgs.task-board ];
-  };
-
   conflict-inspection = nuCheck {
     name = "conflict-inspection";
     script = ./conflict-inspection.nu;
@@ -48,6 +35,14 @@ in
     script = ./review-checkpoint.nu;
     sources = [ ../lib/process.nu ];
     arguments = [ ../../features/git/review-checkpoint.nu ];
+    inputs = [ pkgs.git ];
+  };
+
+  review-link-hook = nuCheck {
+    name = "review-link-hook";
+    script = ./review-link-hook.nu;
+    sources = [ ../lib/process.nu ];
+    arguments = [ (lib.getExe pkgs.agent-review-link) ];
     inputs = [ pkgs.git ];
   };
 

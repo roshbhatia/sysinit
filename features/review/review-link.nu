@@ -218,9 +218,8 @@ def open-plan [plan: string, origin: string, cwd: path] {
     }
 }
 
-def notice [links: list<record>, title: string, --plan-notice: string] {
-    let rule = '----------------------------------------'
-    let lines = $links | each {|link|
+def notice-lines [links: list<record>, title: string] {
+    $links | each {|link|
         let files = $link.files?
 
         let scope = match $files {
@@ -234,11 +233,31 @@ def notice [links: list<record>, title: string, --plan-notice: string] {
         } else {
             $scope
         }
-        [$rule $label ($link.file? | default $link.uri) $rule]
-    } | flatten
-    if $lines == [] and $plan_notice == null {
+        [$label ($link.file? | default $link.uri)]
+    }
+}
+
+# Copilot shows a hook's progress lines and reads no `systemMessage`.
+def notice [
+    links: list<record>
+    title: string
+    --plan-notice: string
+    --harness: string = 'legacy'
+] {
+    let rule = '----------------------------------------'
+    let blocks = notice-lines $links $title
+    if $blocks == [] and $plan_notice == null {
         return
     }
+    if $harness == copilot {
+        return (
+            $blocks
+            | flatten
+            | each {|line| {type: progress, message: $line} | to json --raw }
+            | str join "\n"
+        )
+    }
+    let lines = $blocks | each {|block| [$rule ...$block $rule] } | flatten
 
     {
         systemMessage: ($lines | prepend (if $plan_notice == null { [] } else { [$plan_notice] }) | str join "\n")
@@ -249,6 +268,7 @@ def main [
     target: string = '.'
     --hook
     --harness: string = 'legacy'
+    --event-name: string # Names the hook event when the payload does not.
     --auto-open # Open finished plans in Leaf.
     --dispatch # Open a clicked review link beside the focused Rex pane.
     --resolve
@@ -285,7 +305,7 @@ def main [
     let input = $in
 
     try {
-        let payload = $input | from json --strict
+        let payload = $input | from json --strict | if $event_name == null { $in } else { upsert hook_event_name $event_name }
         let event = normalize $payload $harness
         let pane = $env.REX_BLOCK? | default ''
         let plan = if $auto_open and $pane != '' {
@@ -298,12 +318,15 @@ def main [
 
         if $event == null {
             if $plan_notice != null { return ({systemMessage: $plan_notice} | to json --raw) }
-            return
+            return (if $harness == gemini { '{}' })
         }
 
         let pending = link-directory | path join turns
         let marker = $pending | path join ($event.session | hash sha256)
         let baseline_path = $'($marker).baseline.json'
+        # Antigravity shows nothing from a Stop hook, so the notice waits here
+        # for the next prompt, whose hook can show markdown to the user.
+        let deferred_path = $'($marker).notice'
 
         let baselines = if $event.phase != 'start' and ($baseline_path | path exists) {
             let saved = open $baseline_path
@@ -340,7 +363,17 @@ def main [
                 ^chmod 700 (link-directory)
                 $baselines ++ $added | to json --raw | save --force $baseline_path
             }
-            return
+            if $harness != gemini { return }
+            if not ($deferred_path | path exists) { return '{}' }
+            let deferred = open --raw $deferred_path
+            rm --force $deferred_path
+            return (
+                {
+                    injectSteps: [
+                        {systemMessage: {systemMessage: '', metadata: {user_markdown: $deferred}}}
+                    ]
+                } | to json --raw
+            )
         }
 
         if $event.phase == 'stop' {
@@ -358,7 +391,14 @@ def main [
                 $link
             } | compact
             rm --force $baseline_path $marker
-            return (notice $links 'Review turn edits' --plan-notice $plan_notice)
+            if $harness == gemini {
+                let deferred = notice-lines $links 'Review previous turn edits' | flatten
+                if ($deferred | is-not-empty) {
+                    $deferred | str join "\n\n" | save --force $deferred_path
+                }
+                return '{}'
+            }
+            return (notice $links 'Review turn edits' --plan-notice $plan_notice --harness $harness)
         }
 
         let edited_roots = if $harness == codex { patch-roots $payload $event.cwd } else { [] }

@@ -1,5 +1,16 @@
+# Antigravity runs PreInvocation before every model call; the first one of a
+# turn stands for the submitted prompt.
+def event-name [event: record, harness: string] {
+    let name = $event.hook_event_name? | default $event.hookEventName?
+    if $harness == gemini and $name == PreInvocation {
+        if ($event.invocationNum? | default 0) == 0 { 'UserPromptSubmit' }
+    } else {
+        $name
+    }
+}
+
 export def normalize [event: record, harness: string] {
-    let phase = match $event.hook_event_name? {
+    let phase = match (event-name $event $harness) {
         UserPromptSubmit => 'start'
         Stop => 'stop'
         PreToolUse => {
@@ -32,7 +43,7 @@ export def normalize [event: record, harness: string] {
         _ => { return }
     }
 
-    let session = $event.session_id? | default ''
+    let session = $event.session_id? | default $event.sessionId? | default $event.conversationId? | default ''
 
     if $session == '' { return }
 
