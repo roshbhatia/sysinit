@@ -86,7 +86,7 @@ jobs:
 
   darwin-template:
     runs-on: macos-15
-    timeout-minutes: 180
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -100,7 +100,7 @@ jobs:
         env:
           NIX_CONFIG: "access-tokens = github.com=${{ github.token }}"
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           source="git+file://$GITHUB_WORKSPACE?rev=$GITHUB_SHA&shallow=1"
           template=$(mktemp -d "$RUNNER_TEMP/sysinit-template.XXXXXX")
           cd "$template"
@@ -127,6 +127,10 @@ jobs:
               sudo mv -n "$file" "$file.before-nix-darwin"
             fi
           done
+          # The signer trusts its certificate, and macOS asks for that in a dialog
+          # that nobody answers on a hosted runner.
+          sudo security authorizationdb write com.apple.trust-settings.user allow
+          sudo security authorizationdb write com.apple.trust-settings.admin allow
           activate() {
             sudo env "NIX_CONFIG=$NIX_CONFIG" "$closure/sw/bin/darwin-rebuild" switch \
               --no-write-lock-file "${override[@]}" --flake "path:$template#yourhostname"
