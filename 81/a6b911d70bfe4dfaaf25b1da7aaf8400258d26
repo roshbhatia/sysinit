@@ -1,0 +1,21 @@
+flake/default.nix
+  s_10d65cf4c3be8c::t_b32e2ece40059e 79
+modules/home/ephemeral.nix
+  s_10d65cf4c3be8c::t_9ea52de945ff1f 16-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "81a6b911d70bfe4dfaaf25b1da7aaf8400258d26",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
