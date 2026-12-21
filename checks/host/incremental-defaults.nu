@@ -103,6 +103,88 @@ def main [helper: path, command: path] {
     assert equal $repeated_delete.exit_code 0 $repeated_delete.stderr
     assert ($repeated_delete.stdout | str contains 'updated 0 macOS defaults')
 
+    let app = $root | path join 'Installed App.app'
+    let later = $root | path join Later.app
+
+    mkdir $app
+
+    let tile = {|path| {
+        tile-data: {
+            file-data: {_CFURLString: $path, _CFURLStringType: 0}
+        }
+    } }
+    let spacer = {
+        tile-data: {}
+        tile-type: small-spacer-tile
+    }
+    let tiles = [
+        [
+            com.apple.dock
+            {
+                persistent-apps: [
+                    (do $tile $app)
+                    $spacer
+                    (do $tile $later)
+                ]
+            }
+        ]
+    ]
+    let restarts = events | where operation == restart | length
+
+    let placed = do $run $tiles
+
+    assert equal $placed.exit_code 0 $placed.stderr
+    assert ($placed.stdout | str contains 'updated 1 macOS defaults')
+    assert equal (
+        open --raw $env.DEFAULTS_TEST_STATE
+        | from json
+        | get $dock
+        | get persistent-apps
+        | length
+    ) 2
+
+    # The Dock rewrites the tiles it reads.
+    let enriched = [
+        {
+            GUID: 1
+            tile-type: file-tile
+            tile-data: {
+                file-label: 'Installed App'
+                file-data: {
+                    _CFURLString: $"file://($app | url encode)/"
+                    _CFURLStringType: 15
+                }
+            }
+        }
+        {
+            tile-type: small-spacer-tile
+            tile-data: {file-label: ''}
+        }
+    ]
+    let state = open --raw $env.DEFAULTS_TEST_STATE | from json
+
+    $state | upsert $dock (($state | get $dock) | upsert persistent-apps $enriched) | to json | save --force $env.DEFAULTS_TEST_STATE
+
+    let settled = do $run $tiles
+
+    assert equal $settled.exit_code 0 $settled.stderr
+    assert ($settled.stdout | str contains 'updated 0 macOS defaults')
+    assert equal (events | where operation == restart | length) ($restarts + 1)
+
+    mkdir $later
+
+    let installed = do $run $tiles
+
+    assert equal $installed.exit_code 0 $installed.stderr
+    assert ($installed.stdout | str contains 'updated 1 macOS defaults')
+    assert equal (
+        open --raw $env.DEFAULTS_TEST_STATE
+        | from json
+        | get $dock
+        | get persistent-apps
+        | length
+    ) 3
+
     for mode in [denied invalid] {
         let before = open --raw $env.DEFAULTS_TEST_STATE
         let count = events | length
@@ -170,5 +252,5 @@ def main [helper: path, command: path] {
         print 'native macOS defaults: typed writes, idempotence and deletion passed'
     }
 
-    print 'incremental defaults: grouping, plist values, drift, removals, restart and failure boundaries passed'
+    print 'incremental defaults: grouping, plist values, drift, removals, Dock tiles, restart and failure boundaries passed'
 }
