@@ -17,11 +17,18 @@ rex.action({
     local open = { sysinit.agentDiff, "--pane-id", ctx.block_id, "--cwd", program.cwd, "--review" }
     local turn =
       rex.exec({ open[1], open[2], open[3], open[4], open[5], "--last-turn", "--review" })
-    if not (turn and turn.ok) then
-      local changes = rex.exec(open)
-      if not (changes and changes.ok) then
-        error(changes and changes.stderr or "agent-diff did not start", 0)
-      end
+    if turn and turn.ok then
+      return
+    end
+    -- Only a directory without a recorded turn falls back to the uncommitted
+    -- changes; any other failure has already opened a pane.
+    local reason = turn and turn.stderr or "agent-diff did not start"
+    if not reason:find("No completed turn review", 1, true) then
+      error(reason, 0)
+    end
+    local changes = rex.exec(open)
+    if not (changes and changes.ok) then
+      error(changes and changes.stderr or "agent-diff did not start", 0)
     end
   end,
 })

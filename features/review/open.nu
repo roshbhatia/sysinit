@@ -22,6 +22,31 @@ def command-output [arguments: list<string>] {
     $result.stdout | str trim
 }
 
+# Where a diff opens beside the invoking pane: to the right when both halves
+# keep a comfortable width, below when the pane is tall instead, and floating
+# over the window when it is neither.
+def placement [parent: string] {
+    let size = try {
+        command-output [
+            rex
+            block
+            call
+            --block
+            $parent
+            size
+        ] | from json --strict
+    } catch {
+        return 'right'
+    }
+    if $size.columns >= 180 {
+        'right'
+    } else if $size.rows >= 60 {
+        'below'
+    } else {
+        'float'
+    }
+}
+
 # `rex block ls` lists one session, and a clicked review link runs outside
 # every pane, so the blocks of all sessions are collected.
 def panes [] {
@@ -540,18 +565,26 @@ def "main open-locked" [input: string] {
 
     let state_home = $plan.state | path dirname
 
-    # Reviews take a tab of their own. Other diffs sit beside the invoking pane.
-    let layout = if $request.review or $plan.fullscreen {
-        []
-    } else {
-        [
+    let place = if $plan.fullscreen { 'tab' } else { placement $plan.parent }
+    let layout = match $place {
+        'right' => [
             --block
             $plan.parent
             --split
             right
             --ratio
-            '45'
+            '50'
         ]
+        'below' => [
+            --block
+            $plan.parent
+            --split
+            below
+            --ratio
+            '60'
+        ]
+        'float' => [--block $plan.parent --split right]
+        _ => []
     }
     let editor = (editor-command
         $request
@@ -580,13 +613,25 @@ def "main open-locked" [input: string] {
         ...$editor
     ]) | from json --strict | get block_ids.0
 
+    if $place == 'float' {
+        let session = command-output [rex block inspect $pane --json] | from json --strict | get session_id
+        command-output [
+            rex
+            api
+            call
+            session.float_block
+            ({session_id: $session, block_id: $pane} | to json --raw)
+        ] | ignore
+    }
+
     review-timing 'pane-spawn' $spawn_started
 
     let readiness_started = date now
 
     {pane: $pane, root: $root, manual_turn: $manual_turn} | to json | save --force $record
 
-    let deadline = (date now) + 4sec
+    # A review of a long agent turn can take several seconds to load.
+    let deadline = (date now) + 20sec
 
     while (date now) < $deadline {
         if ($socket | path exists) {

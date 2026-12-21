@@ -48,7 +48,7 @@ def main [script: path, fixture: path] {
             let split = open ($root | path join split.json)
             assert equal ($split | last) DiffviewOpen
             assert ($split | window 2 | any {|pair| $pair == [--split right] })
-            assert ($split | window 2 | any {|pair| $pair == [--ratio '45'] })
+            assert ($split | window 2 | any {|pair| $pair == [--ratio '50'] })
             assert ($split | window 2 | any {|pair| $pair == [--cmd 'let g:sysinit_pr_review = v:true'] })
             let reused = ^$nu.current-exe --no-config-file $script --cwd $project | complete
             assert equal $reused.exit_code 0 $reused.stderr
@@ -98,7 +98,7 @@ def main [script: path, fixture: path] {
             assert equal $changed_link.exit_code 0 $changed_link.stderr
 
             let changed_split = open ($root | path join split.json)
-            assert ('--split' not-in $changed_split)
+            assert ($changed_split | window 2 | any {|pair| $pair == [--split right] })
             assert (($changed_split | last) | str ends-with '.open(nil, "block:7")')
             assert (not ('-u' in $changed_split))
             assert (open --raw ($root | path join source-jump.txt) | str contains '"line":4')
