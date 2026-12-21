@@ -26,6 +26,7 @@
   ./screen-sharing
   ./seshy
   ./shell
+  ./slk
   ./ssh
   ./system-upgrade
   ./tailscale

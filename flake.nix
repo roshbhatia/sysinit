@@ -188,6 +188,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    slk = {
+      url = "github:gammons/slk/v0.64.1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nuvim = {
       url = "github:roshbhatia/nu_plugin_nvim/main";
       inputs.nixpkgs.follows = "nixpkgs";

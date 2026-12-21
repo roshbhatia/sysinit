@@ -71,6 +71,7 @@ in
         features.hex
         features.mail
         features.rex
+        features.slk
       ];
     }
     ++ lib.optional theme features.theme;

@@ -44,6 +44,7 @@ let
     "citelock"
     "sysinit-utils"
     "nuvim"
+    "slk"
     "ioskeleyMono"
     "wumpusMono"
     "bookerly"
