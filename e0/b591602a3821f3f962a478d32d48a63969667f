@@ -1,0 +1,23 @@
+features/review/leaf-pane.nu
+  s_10d65cf4c3be8c::t_72ce4906b6077f 56-57
+features/review/pr-review-pane.nu
+  s_10d65cf4c3be8c::t_5a32e220a73290 12-13
+features/review/review-link.nix
+  s_10d65cf4c3be8c::t_ae33ed910b97af 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e0b591602a3821f3f962a478d32d48a63969667f",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
