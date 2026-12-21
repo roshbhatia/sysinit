@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    tailscale-nixpkgs.url = "github:NixOS/nixpkgs/d8b8a6de1fab544cd5e31a8b01558aff71cba89b";
+    tailscale-nixpkgs.url = "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575";
     flake-parts = {
       url = "github:hercules-ci/flake-parts/63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc";
       inputs.nixpkgs-lib.follows = "nixpkgs";
@@ -119,7 +119,7 @@
     scaffold.url = "github:roshbhatia/scaffold/dd926f11c15a6ba2aa0c138d4caff776989db0d9";
 
     ere = {
-      url = "github:roshbhatia/ere/dd96a384b736ac20665aa54f53330e71b764b0c4";
+      url = "github:roshbhatia/ere/027e98d77fd3b350c314f5bce091a72965c334e4";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

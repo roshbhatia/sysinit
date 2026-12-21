@@ -92,16 +92,16 @@ let
     webAccess = pkgs.buildNpmPackage {
       pname = "pi-web-access";
       passthru.npmName = "pi-web-access";
-      version = "0.48.0";
+      version = "0.49.0";
       src = fetchNpmPkg {
         name = "pi-web-access";
-        version = "0.48.0";
-        hash = "sha256-jEsoEm+Yre+vzbjCYpSsY1tID4Z6AiEZPuq86BkKLx8=";
+        version = "0.49.0";
+        hash = "sha256-kIibPjEaN4KzjHGs1HNLmrEHKVML9ts5AE61ZiYrWnI=";
       };
       postPatch = ''
         cp ${./locks/pi-web-access.lock.json} package-lock.json
       '';
-      npmDepsHash = "sha256-5qPDamXFMbkRgqwyFK29PvRoIhti62Imze2Lul6HZ+Y=";
+      npmDepsHash = "sha256-DBEhMAQ3no60QHkz8il/Jr1Z9CCUagYAfRNXqpG169U=";
       npmFlags = [
         "--ignore-scripts"
         "--legacy-peer-deps"
@@ -114,15 +114,15 @@ let
       '';
     };
 
-    btw = mkFetchedNpmPackage "pi-btw" "0.8.1" "sha256-dFZcjS7H74QnrjxYyoKZbaBD/cCbav+G900z5hfBEfQ=";
+    btw = mkFetchedNpmPackage "pi-btw" "0.11.0" "sha256-q0eqktMbChWzVOXxz+Ry5holaP6n3chv64K0eV/vx1o=";
 
     piRetry =
       mkFetchedNpmPackage "@narumitw/pi-retry" "0.31.0"
         "sha256-ZsuEnt7D7chVVNqZmMkwglkbIVe67BbcVS9I3iaNuaI=";
 
     piVcc =
-      mkFetchedNpmPackage "@monotykamary/pi-vcc" "0.8.17"
-        "sha256-EfiUJDIRVPgNDTCLw8/GDdNBoieh19xO1eI9cmcjcfs=";
+      mkFetchedNpmPackage "@monotykamary/pi-vcc" "0.8.19"
+        "sha256-g7h20UEbEGW+wWGrieWTGBH/rhWxmYcqtDX2rz+1C0Q=";
 
     piPermissionSystem =
       (mkBuiltNpmPackage "@gotgenes/pi-permission-system" "42.2.1"
@@ -146,29 +146,29 @@ let
         "sha256-S5bqq5L6rr08OQ3S8UMru8uagRmMhEWYs1Emwaa5r/o=";
 
     plannotator =
-      mkBuiltNpmPackage "@plannotator/pi-extension" "0.29.3"
-        "sha256-EkGNFNE4hmpLBiqdz2LiX8pIy/HiwCxhKoZAoG1pfzc="
-        "sha256-JJrgm3gR+dQvILgCrxb2fmC52ED/G2IR5hja4fJ3dAU="
+      mkBuiltNpmPackage "@plannotator/pi-extension" "0.29.46"
+        "sha256-4Mi6IgmjYmxPi/F8AcZ+ICfEvxRz7YvoVFLX/NTT9TM="
+        "sha256-7i7uJNliJhSSjQR7QETO8IlU2IbS/OBh1eRaZtkOFMg="
         ./locks/plannotator.lock.json;
 
     piReverseLast =
-      mkBuiltNpmPackage "@firstpick/pi-extension-reverse-last" "0.2.2"
-        "sha256-HHfLaCw2UCRkDRGK19tJlojiROXxx49vF1Kf5Cn/BYM="
-        "sha256-FGPkUpAyfzD9VKfKgbepUUtVJbILiByEWiLfojh21PI="
+      mkBuiltNpmPackage "@firstpick/pi-extension-reverse-last" "0.2.4"
+        "sha256-2dcNJ6ief4v2wcrK4DxbgIzHAFPJTTmyFmybO3z4n3Q="
+        "sha256-EEsBqbKe4xJPRk9VRmdbQVdV0ImICG1ickt7bkXMAYE="
         ./locks/pi-reverse-last.lock.json;
 
     diff = pkgs.buildNpmPackage {
       pname = "pi-diff";
       passthru.npmName = "@heyhuynhgiabuu/pi-diff";
-      version = "0.9.3";
+      version = "0.10.0";
       src = pkgs.fetchurl {
-        url = "https://registry.npmjs.org/@heyhuynhgiabuu/pi-diff/-/pi-diff-0.9.3.tgz";
-        hash = "sha256-FmRaccPvV0IpRNsLavrG29dPjfpVnbDn96wVDJlRh9g=";
+        url = "https://registry.npmjs.org/@heyhuynhgiabuu/pi-diff/-/pi-diff-0.10.0.tgz";
+        hash = "sha256-iUzz9pVZDt5bkH4Gv2sc/U6JBGsE197gToJ5myXvtJE=";
       };
       postPatch = ''
         cp ${./locks/pi-diff.lock.json} package-lock.json
       '';
-      npmDepsHash = "sha256-a7lMtLuJFiwRnCwcY3IO3tJ87n0XnbrMMvUOLGoO49A=";
+      npmDepsHash = "sha256-ih22Uqs4bgie/mjomBGZcqzCn6bmLourEg9NggnmcGg=";
       npmFlags = "--ignore-scripts";
       dontNpmBuild = true;
       installPhase = ''

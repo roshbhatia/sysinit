@@ -1,11 +1,11 @@
 final: _prev: {
   rift = final.stdenvNoCC.mkDerivation {
     pname = "rift";
-    version = "0.7.2";
+    version = "0.9.2";
 
     src = final.fetchurl {
-      url = "https://github.com/acsandmann/rift/releases/download/v0.7.2/rift-universal-macos-0.7.2.tar.gz";
-      hash = "sha256-fzZKWe6IkPgYLQyGMADpHlvZVrqI5Mrnd18IG0cH3UI=";
+      url = "https://github.com/acsandmann/rift/releases/download/v0.9.2/rift-universal-macos-0.9.2.tar.gz";
+      hash = "sha256-LC/qT/Eca4o6wm7tPV/V+81OOlmFXl21CdJ1vfaLclg=";
     };
     sourceRoot = ".";
 

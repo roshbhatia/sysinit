@@ -260,16 +260,16 @@ let
 
   piAcp = pkgs.buildNpmPackage {
     pname = "pi-acp";
-    version = "0.0.35";
+    version = "0.0.36";
     src = fetchNpmPkg {
       name = "pi-acp";
-      version = "0.0.35";
-      hash = "sha256-tRJ4CuhLUx+z2UnIjjn1f2BoCynms71OmCK+1AJ90tA=";
+      version = "0.0.36";
+      hash = "sha256-/ADfSKHXqVXk2fkSusUpWpn4pAPtypgqLITCpio/aZs=";
     };
     postPatch = ''
       cp ${./locks/pi-acp.lock.json} package-lock.json
     '';
-    npmDepsHash = "sha256-XecAEUTmYeo26oXkfqrfwTE45FqpoIbAZYpY4KUmrmg=";
+    npmDepsHash = "sha256-iNMoKnh8Mb5iSK+f/C9LRaOujcDgZ0s/AZb2ZePMBl4=";
     npmFlags = "--ignore-scripts";
     dontNpmBuild = true;
   };
