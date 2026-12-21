@@ -109,8 +109,8 @@ rex.action({
     local listed = assert(rex.exec(argv))
     local tab = (rex.json.decode(listed.stdout).windows or {})[a.index]
     if tab then
-      local api = ctx.server and rex.server(ctx.server) or rex
-      api.call("session.focus_window", { session_id = ctx.session_id, window_id = tab.window_id })
+      -- The app shows its own choice of tab, so the app is asked, not the server.
+      rex.client.queue("session.select", { session_id = ctx.session_id, window_id = tab.window_id })
     end
   end,
 })
