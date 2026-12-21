@@ -6,7 +6,7 @@
 }:
 let
   bundleIdentifier = "org.sysinit.neovim-file-opener";
-  app = "${config.home.homeDirectory}/Applications/Sysinit Neovim.app";
+  app = "${config.home.homeDirectory}/Applications/Neovim.app";
   extensions = [
     "gitattributes"
     "gitconfig"
@@ -130,7 +130,7 @@ let
       <key>CFBundleDevelopmentRegion</key><string>en</string>
       <key>CFBundleExecutable</key><string>sysinit-neovim-file-opener</string>
       <key>CFBundleIdentifier</key><string>${bundleIdentifier}</string>
-      <key>CFBundleName</key><string>Sysinit Neovim</string>
+      <key>CFBundleName</key><string>Neovim</string>
       <key>CFBundlePackageType</key><string>APPL</string>
       <key>CFBundleShortVersionString</key><string>1</string>
       <key>CFBundleVersion</key><string>1</string>
