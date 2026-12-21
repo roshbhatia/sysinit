@@ -1,0 +1,27 @@
+flake/default.nix
+  s_10d65cf4c3be8c::t_0c2f2a9e989419 191,195
+hosts/default.nix
+  s_10d65cf4c3be8c::t_082422570b5137 7
+hosts/vorgossos/default.nix
+  s_10d65cf4c3be8c::t_c154186df0ccba 1-13
+hosts/vorgossos/disko.nix
+  s_10d65cf4c3be8c::t_34535e927d7fdf 1-39
+hosts/vorgossos/hardware.nix
+  s_10d65cf4c3be8c::t_5df3d2796ac8d5 1-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "60b1b7636ec0866166a352b03a10c61fa6680f58",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
