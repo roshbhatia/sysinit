@@ -1,0 +1,21 @@
+.github/workflows/build-cache.yml
+  s_10d65cf4c3be8c::t_4427fa58e26f3f 51-54
+.github/workflows/check.yml
+  s_10d65cf4c3be8c::t_b8d757a446eb69 63,69,72-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "de4e2e96b0dc831aba5ec1479bdb92a86b7d4043",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
