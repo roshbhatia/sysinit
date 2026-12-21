@@ -208,7 +208,7 @@ in
         type = types.attrsOf (types.attrsOf types.attrs);
         default = { };
         example = {
-          opencode.agentgateway.url = "http://127.0.0.1:18081/mcp";
+          opencode.agentgateway.url = "http://127.0.0.1:18080/mcp";
         };
         description = ''
           Per-harness replacements for a server's definition, keyed by harness
