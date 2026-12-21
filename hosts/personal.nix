@@ -12,12 +12,13 @@ in
 rec {
   rexTailnet = "stork-eel.ts.net";
 
-  # Every machine that runs a Rex server. Each one lists the others.
+  # The personal machines that run a Rex server. Each one lists the others.
+  # A work machine is never listed here: it may reach these hosts, and they
+  # must not reach it. Its own flake adds this list to its hosts.
   rexHosts = [
     "arrakis"
     "urth"
     "lv426"
-    "hyperion"
     {
       name = "vorgossos";
       ssh = true;
