@@ -223,15 +223,25 @@ in
   # has no app of its own, and its theme path does not exist on the client.
   home.packages = lib.optional pkgs.stdenv.hostPlatform.isDarwin rexApp;
 
-  # Sent before every prompt, not once: a program that resets the colours
-  # (OSC 104, 110, 111) returns the pane to the client's theme.
-  programs.nushell.extraConfig = lib.mkAfter ''
-    if ($env.REX_BLOCK? | is-not-empty) {
-      $env.config.hooks.pre_prompt = (
-        $env.config.hooks.pre_prompt? | default [ ] | append {|| print --no-newline "${paneColours}" }
-      )
-    }
-  '';
+  programs = {
+    # Sent before every prompt, not once: a program that resets the colours
+    # (OSC 104, 110, 111) returns the pane to the client's theme.
+    nushell.extraConfig = lib.mkAfter ''
+      if ($env.REX_BLOCK? | is-not-empty) {
+        $env.config.hooks.pre_prompt = (
+          $env.config.hooks.pre_prompt? | default [ ] | append {|| print --no-newline "${paneColours}" }
+        )
+      }
+    '';
+
+    # A session opened from another machine starts the login shell, which is
+    # zsh on macOS; only a local pane gets the app's startup command.
+    zsh.initContent = lib.mkOrder 100 ''
+      if [[ -o interactive && -n $REX_BLOCK && $SHLVL -eq 1 ]]; then
+        exec ${lib.escapeShellArgs settings.shell}
+      fi
+    '';
+  };
 
   xdg.configFile = {
     "rex/sysinit".source = ./lua/sysinit;
