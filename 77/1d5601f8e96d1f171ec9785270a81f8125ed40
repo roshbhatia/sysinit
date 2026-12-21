@@ -1,0 +1,27 @@
+features/rex/home.nix
+  s_10d65cf4c3be8c::t_3f7dd57f22de37 34,64,67,155-160,177-178
+features/rex/keys.lua
+  s_10d65cf4c3be8c::t_ce276bfefc78b6 123-126,138-140,169
+features/rex/prune.lua
+  s_10d65cf4c3be8c::t_bf3afc3fbe45e7 1-50
+features/rex/review.lua
+  s_10d65cf4c3be8c::t_1141fbbb70589a 1-27
+features/rex/work.lua
+  s_10d65cf4c3be8c::t_d058114481839e 28-50,54,56,69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "771d5601f8e96d1f171ec9785270a81f8125ed40",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
