@@ -58,6 +58,8 @@ in
     sway = {
       enable = true;
       package = pkgs.sysinit-swayfx;
+      # The NixOS default adds foot, swayidle, swaylock and wmenu, which nothing here starts.
+      extraPackages = [ ];
       xwayland.enable = true;
     };
 
