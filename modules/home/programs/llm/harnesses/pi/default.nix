@@ -96,6 +96,10 @@ let
       source = ./extensions/diff-review.ts;
       force = true;
     };
+    ".pi/agent/extensions/review-link.ts" = {
+      source = ./extensions/review-link.ts;
+      force = true;
+    };
     ".pi/agent/extensions/citation-tools.ts" = {
       source = ./extensions/citation-tools.ts;
       force = true;
