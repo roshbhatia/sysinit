@@ -65,6 +65,8 @@ let
     recencyFile = "${home}/.local/state/sysinit/launcher_recency.json";
     emojiFile = "${home}/.local/state/sysinit/launcher_emoji.json";
     rex = "${config.home.profileDirectory}/bin/rex";
+    rexApp = "${config.home.profileDirectory}/bin/rex-app";
+    rexRun = "${config.home.profileDirectory}/bin/rex-run";
     fftabs = "${pkgs.firefox-tabs}/bin/firefox-tabs";
     firefoxProfileRoot = "${home}/Library/Application Support/Firefox/Profiles";
     bat = "${pkgs.bat}/bin/bat";
@@ -121,6 +123,11 @@ let
       {
         label = "Lock screen";
         run = "pmset displaysleepnow";
+      }
+      {
+        label = "Open effort";
+        # The effort picker opens in Rex, so Rex comes forward first.
+        run = "/usr/bin/open -b com.superlogical.rex; ${config.home.profileDirectory}/bin/rex-app sysinit_work";
       }
       {
         label = "Reload Hammerspoon";
