@@ -22,7 +22,7 @@ in
     kinds = [ "actions" ];
   };
   octo = {
-    name = "Neovim (Octo)";
+    name = "Neovim";
     detail = "Review pull requests and GitHub threads";
     command = [
       "${bin}/gh-pr-diff"

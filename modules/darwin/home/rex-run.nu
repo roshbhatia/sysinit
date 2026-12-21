@@ -1,4 +1,4 @@
-# Run a command in a new Rex tab from outside a Rex pane, then bring Rex forward.
+# Run a command in a new Rex tab from outside a Rex pane, then show that tab.
 #
 # Rex names a default session only while one exists. With more, the app records
 # the session it last focused, and a session that is gone falls back to the
@@ -21,6 +21,10 @@ def --wrapped main [...args]: nothing -> nothing {
     }
     let target = if $session == null { [] } else { [--session $session] }
 
-    ^$rex run ...$target ...$args
+    # The app keeps showing its current tab when the CLI makes another, so it
+    # is told to show the new one.
+    let made = ^$rex run ...$target --json ...$args | from json
+    let block = ^$rex block inspect ($made.block_ids | first) --json | from json
+    ^$env.REX_RUN_APP session.select $"session_id=($block.session_id)" $"window_id=($block.block.window_id)" | complete | ignore
     ^/usr/bin/open -b com.superlogical.rex
 }
