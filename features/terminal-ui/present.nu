@@ -41,7 +41,8 @@ def --wrapped main [
     } else {
         []
     }
-    let opened = ^rex run --cwd $workspace --label view --json ...$environment -- $renderer ...$view | from json --strict
+    # A block id names its session, which `rex run` needs once several exist.
+    let opened = ^rex run --session $target --cwd $workspace --label view --json ...$environment -- $renderer ...$view | from json --strict
     let response = {pane_id: $opened.block_ids.0, source_pane: $target, result: $result}
 
     if $wait == null { return ($response | to json --raw) }
