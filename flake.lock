@@ -2036,11 +2036,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793680044,
-        "narHash": "sha256-+8b0n/UC4x79nmQjPPVVGXAFVlxEz+GVpsuX7B9JwTY=",
+        "lastModified": 1797458059,
+        "narHash": "sha256-LbzELFGnpffA94T0bO9RD5ExTiu6GjQxtiNtix2PqNE=",
         "owner": "roshbhatia",
         "repo": "worker",
-        "rev": "a8ee5040183dcc2d017c033efda08b484b53af22",
+        "rev": "00a9e26762e212c190fe6a65575a5093ac1dc8c6",
         "type": "github"
       },
       "original": {
