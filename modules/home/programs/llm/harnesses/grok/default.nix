@@ -75,7 +75,13 @@ in
       };
       permission.deny = llmLib.allowlist.formatForClaude llmLib.allowlist.destructiveDenyGlobs;
       mcp_servers = llmLib.mcp.formatForCursor (kit.mcpServers.serversFor "grok");
-      ui.vim_mode = true;
+      ui = {
+        vim_mode = true;
+        # Follow the terminal palette, which carries the per-host colours.
+        theme = "terminal";
+        auto_dark_theme = "terminal";
+        auto_light_theme = "terminal";
+      };
     };
     enforce = [
       [
