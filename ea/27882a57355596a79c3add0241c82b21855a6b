@@ -1,0 +1,33 @@
+checks/desktop/url-routing.lua
+  s_10d65cf4c3be8c::t_94ba3a83e776fa 124,210,241,244,247,267,278,285
+modules/darwin/home/default-apps.nix
+  s_10d65cf4c3be8c::t_f9520078be6b18 150,152
+modules/darwin/home/default.nix
+  s_10d65cf4c3be8c::t_9a0faa8e39d1f2 8
+modules/darwin/home/hammerspoon/lua/sysinit/pkg/url_routing.lua
+  s_10d65cf4c3be8c::t_27e5a91fb42a18 113-114
+modules/darwin/home/hammerspoon/url-routing.nix
+  s_10d65cf4c3be8c::t_8f508aa5ef089b 221
+modules/darwin/home/neovim-file-opener.swift
+  s_10d65cf4c3be8c::t_9992ebd1e920d6 120
+modules/darwin/home/rex-run.nix
+  s_10d65cf4c3be8c::t_334d5ead1736a8 1-16
+modules/darwin/home/rex-run.nu
+  s_10d65cf4c3be8c::t_81e7ce5233a69d 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ea27882a57355596a79c3add0241c82b21855a6b",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
