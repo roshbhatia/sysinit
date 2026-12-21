@@ -60,6 +60,7 @@ in
         export use ${./externs/tools.nu} *
         export use ${./externs/agents.nu} *
         export use ${./externs/completions.nu} *
+        export use ${./externs/rex-cli.nu} *
       ''
     );
   completers =
