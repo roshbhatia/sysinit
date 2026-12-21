@@ -1,0 +1,21 @@
+modules/home/programs/llm/harnesses/pi/default.nix
+  s_10d65cf4c3be8c::t_f9e0b162002d4d 99-102
+modules/home/programs/llm/harnesses/pi/extensions/review-link.ts
+  s_10d65cf4c3be8c::t_3d7839562c2b5e 1-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "adbc3c12b774fcf1b48518d70c7360b019f050a7",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
