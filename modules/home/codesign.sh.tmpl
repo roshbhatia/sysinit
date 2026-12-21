@@ -1,4 +1,6 @@
-export PATH="/usr/bin:/bin:/usr/sbin:$PATH"
+# The packaged OpenSSL must stay ahead of the system one, which rejects
+# the options used here.
+export PATH="$PATH:/usr/bin:/bin:/usr/sbin"
 
 exec 2> >(tee -a /tmp/sysinit-codesign.log >&2)
 echo "--- $(date '+%Y-%m-%d %H:%M:%S') mode=${1:-user} uid=$(id -u)" >&2
@@ -26,7 +28,7 @@ ensure_identity() {
   echo "sysinit-codesign: creating the signing identity" >&2
 
   if [ ! -f "$PW_FILE" ]; then
-    LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 40 > "$PW_FILE"
+    openssl rand -hex 20 > "$PW_FILE"
     chmod 600 "$PW_FILE"
   fi
   local pw work
