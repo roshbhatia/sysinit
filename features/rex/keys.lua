@@ -122,7 +122,7 @@ rex.action({
 rex.bind("ctrl+g", "sysinit_toggle_key_lock")
 
 -- Rex's own cmd shortcuts stay as shipped, less the ones prune.lua removes:
--- cmd+f finds, cmd+d and cmd+shift+d split, cmd+p goes to anything, cmd+up
+-- cmd+d and cmd+shift+d split, cmd+p goes to anything, cmd+up
 -- and cmd+down jump between prompts, cmd+pageup and cmd+pagedown scroll.
 -- This file adds the ctrl layer and the few cmd keys that differ.
 
@@ -131,7 +131,33 @@ smart("ctrl+s", "pane.split.down")
 smart("ctrl+v", "pane.split.right")
 smart("ctrl+m", "pane.zoom")
 smart("ctrl+n", "pane.focus_next", nil, TRACE_KEYS)
-smart("ctrl+f", "thumbs", nil, EDITORS)
+-- cmd+f and ctrl+f show or hide the window's floating panes, and make the
+-- first one when there is none. The quick terminal on alt+minus is separate:
+-- it floats over every app.
+rex.action({
+  name = "sysinit_float_toggle",
+  title = "Toggle Floating Pane",
+  category = "Pane",
+  run = function()
+    local view = assert(rex.call("session.view"))
+    for _, window in ipairs(view.windows or {}) do
+      if window.window_id == view.active_window_id then
+        for _, layer in ipairs(window.layers or {}) do
+          if layer.kind ~= "tiled" then
+            rex.client.queue("pane.minimize_all_floating")
+            return
+          end
+        end
+      end
+    end
+    rex.client.queue("pane.new_floating")
+  end,
+})
+rex.bind("cmd+f", "sysinit_float_toggle")
+smart("ctrl+f", "sysinit_float_toggle", nil, EDITORS)
+-- Find moves to the slash, as in Vim.
+rex.bind("cmd+/", "client.find.open")
+smart("ctrl+/", "client.find.open", nil, EDITORS)
 for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
   smart("ctrl+" .. key, "pane.focus." .. direction, nil, TRACE_NAV, key)
   smart("ctrl+shift+" .. key, "pane.resize", { direction = direction, amount = 3 }, EDITORS)

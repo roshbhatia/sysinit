@@ -32,7 +32,6 @@ local shipped = {
   "alt+cmd+w",
   "alt+cmd+u",
   -- Sidebar and toolbar: cmd+b and cmd+i.
-  "cmd+/",
   "cmd+.",
   "alt+cmd+f",
   "alt+cmd+t",
