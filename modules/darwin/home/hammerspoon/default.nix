@@ -125,9 +125,9 @@ let
         run = "pmset displaysleepnow";
       }
       {
-        label = "Open sesh";
-        # The sesh picker opens in Rex, so Rex comes forward first.
-        run = "/usr/bin/open -b com.superlogical.rex; ${config.home.profileDirectory}/bin/rex-app sysinit_sesh";
+        label = "New session";
+        # The session picker opens in Rex, so Rex comes forward first.
+        run = "/usr/bin/open -b com.superlogical.rex; ${config.home.profileDirectory}/bin/rex-app sysinit_new_session";
       }
       {
         label = "Reload Hammerspoon";

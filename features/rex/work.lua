@@ -70,41 +70,108 @@ local function target(sesh)
   return { session_id = created.session_id, window_id = created.initial_windows[1].window_id }
 end
 
+-- Opens a sesh by name without asking, which is how
+-- `rex-app sysinit_sesh name=SESH` opens one from a shell.
+local function open_sesh(name)
+  local known = false
+  for _, sesh in ipairs(rex.json.decode(sy("list", "--json")) or {}) do
+    known = known or sesh.name == name
+  end
+  if not known then
+    sy("new", name, "--empty")
+  end
+  return target(name)
+end
+
+-- A provider feeds the New Session picker. `rows` lists what it can open and
+-- `open` returns what `session.select` takes. Another source of sessions,
+-- such as a remote host, is one more entry here.
+local providers = {
+  rex = {
+    title = "Rex session",
+    rows = function()
+      return {}
+    end,
+    open = function(name)
+      local home = os.getenv("HOME")
+      local created =
+        assert(rex.call("session.create", { label = name, initial_windows = { tab(name, home) } }))
+      return { session_id = created.session_id }
+    end,
+  },
+  sesh = {
+    title = "Seshy sesh",
+    rows = function()
+      local seshes = rex.json.decode(sy("list", "--json")) or {}
+      table.sort(seshes, function(x, y)
+        return x.lastModified > y.lastModified
+      end)
+      local rows = {}
+      for index, sesh in ipairs(seshes) do
+        rows[index] = { name = sesh.name, detail = sesh.repoCount .. " repos", icon = "folder" }
+      end
+      return rows
+    end,
+    open = open_sesh,
+  },
+}
+local ORDER = { "rex", "sesh" }
+
 -- Only an action may ask a question in the palette or queue a client action,
--- so the key is bound to this action. With `name` it asks nothing, which is
--- how `rex-app sysinit_sesh name=SESH` opens a sesh from a shell.
+-- so the keys are bound to these actions.
 rex.action({
   name = "sysinit_sesh",
   title = "Open Sesh",
   category = "Session",
-  args = { name = "string?" },
+  args = { name = "string" },
   run = function(_, a)
-    local seshes = rex.json.decode(sy("list", "--json")) or {}
-    table.sort(seshes, function(x, y)
-      return x.lastModified > y.lastModified
-    end)
-    local known, items = {}, {}
-    for index, sesh in ipairs(seshes) do
-      known[sesh.name] = true
-      items[index] = { id = sesh.name, icon = "folder", detail = sesh.repoCount .. " repos" }
+    rex.client.queue("session.select", open_sesh(a.name))
+  end,
+})
+
+rex.action({
+  name = "sysinit_new_session",
+  title = "New Session",
+  category = "Session",
+  run = function()
+    local items = { { id = "rex\0", title = "Empty session", icon = "terminal", detail = "Rex" } }
+    for _, key in ipairs(ORDER) do
+      for _, row in ipairs(providers[key].rows()) do
+        items[#items + 1] =
+          { id = key .. "\0" .. row.name, title = row.name, icon = row.icon, detail = row.detail }
+      end
     end
-    local choice = a.name
-      or rex.ui.pick({
-        title = "Open sesh",
-        placeholder = "Sesh, or a name for a new one",
-        items = items,
-        allow_other = true,
-      })
-    -- Typed text comes back as a table, so it cannot be mistaken for an id.
-    if type(choice) == "table" then
-      choice = choice.text:match("^%s*(.-)%s*$")
-    end
-    if not choice or choice == "" then
+    local choice = rex.ui.pick({
+      title = "New session",
+      placeholder = "Pick one, or type a name for a new one",
+      items = items,
+      allow_other = true,
+    })
+    if not choice then
       return
     end
-    if not known[choice] then
-      sy("new", choice, "--empty")
+    local key, name
+    if type(choice) == "table" then
+      -- Typed text names something new; the provider is asked for next.
+      name = choice.text:match("^%s*(.-)%s*$")
+      if name == "" then
+        return
+      end
+      local kinds = {}
+      for index, provider in ipairs(ORDER) do
+        kinds[index] = { id = provider, title = providers[provider].title .. " named " .. name }
+      end
+      key = rex.ui.pick({ title = "Create " .. name .. " as", items = kinds })
+      if not key then
+        return
+      end
+    else
+      key, name = choice:match("^(.-)%z(.*)$")
     end
-    rex.client.queue("session.select", target(choice))
+    if key == "rex" and name == "" then
+      rex.client.queue("session.new")
+      return
+    end
+    rex.client.queue("session.select", providers[key].open(name))
   end,
 })
