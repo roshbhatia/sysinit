@@ -47,6 +47,8 @@ in
       export HOME="$TMPDIR/home"
       mkdir -p "$HOME/.config/rex"
       touch "$HOME/.config/rex/init.lua"
+      # The installer asks Rex to reload its config; the build has no server.
+      export LEAF_REX=${final.coreutils}/bin/true
       ${final.lib.getExe final.leaf-reader} rex install
       install -Dm644 "$HOME/.config/rex/plugins/leaf/init.lua" "$out/init.lua"
     '';
