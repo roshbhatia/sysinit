@@ -1,0 +1,19 @@
+modules/home/programs/llm/harnesses/grok/gate-hook.nu
+  s_10d65cf4c3be8c::t_6a85b001febada 4-5,12-13,15,22,32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "52cf4eda545b00d86325ad398219786cf8597195",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
