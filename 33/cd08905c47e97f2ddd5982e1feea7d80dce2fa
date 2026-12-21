@@ -1,0 +1,41 @@
+README.md
+  s_10d65cf4c3be8c::t_c2022ba9cbe2b6 94,96-98,100-120,129-134,141-142,153,159-160
+checks/agents/agents.nu
+  s_10d65cf4c3be8c::t_95cdcab6f57b7e 22,50-104,217-289
+checks/fixtures/nushell-extern-cases.nuon
+  s_10d65cf4c3be8c::t_4a3a7eb039d7b0 24
+checks/shell/nushell-externs.nu
+  s_10d65cf4c3be8c::t_babac9a8b224db 109-110
+features/nushell/externs/agents.nu
+  s_10d65cf4c3be8c::t_92fec52642ae47 12,47-59,61-67,73,76-82,101-109
+modules/home/programs/llm/runtime/agents/inventory.lua
+  s_10d65cf4c3be8c::t_9c5c8139639f79 1-31
+modules/home/programs/llm/runtime/agents/launch.nu
+  s_10d65cf4c3be8c::t_9ade0a39db9706 5,8-11,15,21,23-25,106-114,116-136,139-146,149,151-158,167-171,174-185,215-229,371-374
+modules/home/programs/llm/runtime/agents/rex.nu
+  s_10d65cf4c3be8c::t_5487fcdb970282 1-313
+modules/home/programs/llm/skills/ere-runner/SKILL.md
+  s_10d65cf4c3be8c::t_3de280bbbfd7b9 31
+modules/home/programs/llm/skills/local-workflows/SKILL.md
+  s_10d65cf4c3be8c::t_21742288878a45 25-26
+modules/home/programs/llm/skills/local-workflows/references/execution-and-terminals.md
+  s_10d65cf4c3be8c::t_5e6a52ecc755f3 48-51,56-59
+modules/home/programs/llm/skills/local-workflows/references/verify-session.md
+  s_10d65cf4c3be8c::t_d3bfe4803efdeb 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "33cd08905c47e97f2ddd5982e1feea7d80dce2fa",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
