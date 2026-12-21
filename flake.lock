@@ -386,11 +386,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797487853,
-        "narHash": "sha256-VIwO+hqaTPucB9gInsZNw3VCpLr+irPc+nq6IVZhpAc=",
+        "lastModified": 1797831594,
+        "narHash": "sha256-g3pRPnE1Tp53eoaaEpDQSryDX2CSKh25rW2f+Hz+l78=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "a4a30114d91417e1cb2e211418eb8a952cbfd760",
+        "rev": "3e14a26897708a94c42a5ffdf1a5b5b20a46138f",
         "type": "github"
       },
       "original": {
@@ -402,11 +402,11 @@
     "elephant-goldfish-model": {
       "flake": false,
       "locked": {
-        "lastModified": 1797345334,
-        "narHash": "sha256-VBivA0lcSCY8i1rfDAo11VeoAGHTJSgHdKRj1NRrkBk=",
+        "lastModified": 1797740821,
+        "narHash": "sha256-3iULcX743ub8eDyp1hQsWcMDUU2DZZAHPxVedcDBbAU=",
         "owner": "google",
         "repo": "elephant-goldfish-model",
-        "rev": "9e9b7175c6f0ec0eaa4650d87530375bd3d6aba8",
+        "rev": "3eeb6e990fce6b160e68811fb7534247c6a26a80",
         "type": "github"
       },
       "original": {
@@ -445,11 +445,11 @@
       },
       "locked": {
         "dir": "pkgs/firefox-addons",
-        "lastModified": 1797319917,
-        "narHash": "sha256-TCsZly45EkQwpUHXwaXAt+CZhaoDAtOJtLdbufgAy1Q=",
+        "lastModified": 1797825775,
+        "narHash": "sha256-jyWxfKEy76DB6YelLoBD+hHZllVOgApF6eOqzj9HMVQ=",
         "owner": "rycee",
         "repo": "nur-expressions",
-        "rev": "d8d1ec35a248d1a213f286975672f309ae0fa462",
+        "rev": "4399af791cdd56a245a302d60b1f5b01ebba9876",
         "type": "gitlab"
       },
       "original": {
@@ -958,11 +958,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797357672,
-        "narHash": "sha256-D0j8gRFphBqeCZcM0/fRmT02jP11fgo0SQFSeLYcisc=",
+        "lastModified": 1797627656,
+        "narHash": "sha256-f1y6h4bf14d5NWDjZH4wmFc3UEvhcX0rBP8GyOKpcFY=",
         "owner": "ryoppippi",
         "repo": "nix-claude-code",
-        "rev": "e3cc2d6d271027eda5c72b36fd24b775e39dfaf9",
+        "rev": "f1f389bd786dd5e2c55a831d2cb5a59bccdf80be",
         "type": "github"
       },
       "original": {
@@ -1980,11 +1980,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793680044,
-        "narHash": "sha256-+8b0n/UC4x79nmQjPPVVGXAFVlxEz+GVpsuX7B9JwTY=",
+        "lastModified": 1797458059,
+        "narHash": "sha256-LbzELFGnpffA94T0bO9RD5ExTiu6GjQxtiNtix2PqNE=",
         "owner": "roshbhatia",
         "repo": "worker",
-        "rev": "a8ee5040183dcc2d017c033efda08b484b53af22",
+        "rev": "00a9e26762e212c190fe6a65575a5093ac1dc8c6",
         "type": "github"
       },
       "original": {
