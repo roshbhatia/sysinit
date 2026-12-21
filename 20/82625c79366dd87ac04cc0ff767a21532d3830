@@ -1,0 +1,25 @@
+modules/home/programs/llm/harnesses/claude/default.nix
+  s_10d65cf4c3be8c::t_90255b43cee374 13,308-327
+modules/home/programs/llm/harnesses/opencode/render.nix
+  s_10d65cf4c3be8c::t_cdbc271690d175 4,221-229
+modules/home/programs/llm/harnesses/pi/default.nix
+  s_10d65cf4c3be8c::t_1e8d365eb4221f 12,310-313
+modules/home/programs/llm/lib/keys.nix
+  s_10d65cf4c3be8c::t_c7a83650696dea 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2082625c79366dd87ac04cc0ff767a21532d3830",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
