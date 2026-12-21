@@ -28,7 +28,7 @@ let
     "ast-grep/SKILL.md" = "${astGrepSkillRoot}/ast-grep/SKILL.md";
     "ast-grep/references/rule_reference.md" =
       "${astGrepSkillRoot}/ast-grep/references/rule_reference.md";
-    "ast-grep-outline/SKILL.md" = "${astGrepSkillRoot}/outline/SKILL.md";
+    "ast-grep-outline/SKILL.md" = "${astGrepSkillRoot}/ast-grep-outline/SKILL.md";
   };
 
   vendoredSkillFiles = astGrepSkillFiles // {
