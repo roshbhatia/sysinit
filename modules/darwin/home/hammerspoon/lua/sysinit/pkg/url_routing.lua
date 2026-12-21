@@ -110,12 +110,11 @@ local function openBrowser(url, bundle)
 end
 
 local function launch(config, command, url)
-  run(config.rex, { "run", "--cwd", config.home, "--", command, url }, function(code, _, stderr)
+  -- rex-run picks the session and brings Rex forward once the tab exists.
+  run(config.rexRun, { "--cwd", config.home, "--", command, url }, function(code, _, stderr)
     if code ~= 0 then
       report("Cannot open review in Rex: " .. stderr)
-      return
     end
-    hs.application.launchOrFocusByBundleID("com.superlogical.rex")
   end)
 end
 

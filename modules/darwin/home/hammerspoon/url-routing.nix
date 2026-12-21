@@ -218,7 +218,7 @@ in
         providerDirectory = "${providerDirectory}";
         resolver = "${pkgs.sysinit-gotools}/bin/url-route";
         home = config.home.homeDirectory;
-        rex = "${config.home.profileDirectory}/bin/rex";
+        rexRun = "${config.home.profileDirectory}/bin/rex-run";
       };
     };
 }

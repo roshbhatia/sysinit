@@ -147,9 +147,9 @@ let
   '';
   source = pkgs.writeText "sysinit-neovim-file-opener.swift" (
     builtins.replaceStrings
-      [ "@REX@" "@REVIEW_LINK@" "@NVIM@" "@BUNDLE_ID@" "@EXTENSIONS@" ]
+      [ "@REX_RUN@" "@REVIEW_LINK@" "@NVIM@" "@BUNDLE_ID@" "@EXTENSIONS@" ]
       [
-        "${config.home.profileDirectory}/bin/rex"
+        "${config.home.profileDirectory}/bin/rex-run"
         "${config.home.profileDirectory}/bin/agent-review-link"
         "${config.home.profileDirectory}/bin/nvim"
         bundleIdentifier

@@ -5,6 +5,7 @@
     ./desktop.nix
     ./default-apps.nix
     ./firefox.nix
+    ./rex-run.nix
     ../../../features/obsidian/home.nix
   ];
 }

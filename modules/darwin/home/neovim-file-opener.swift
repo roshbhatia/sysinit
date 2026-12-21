@@ -117,8 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let files = urls.filter(\.isFileURL).map(\.path)
     if let first = files.first {
       let workingDirectory = URL(fileURLWithPath: first).deletingLastPathComponent().path
-      launch("@REX@", ["run", "--cwd", workingDirectory, "--", "@NVIM@", "--"] + files)
-      launch("/usr/bin/open", ["-a", "Rex"])
+      launch("@REX_RUN@", ["--cwd", workingDirectory, "--", "@NVIM@", "--"] + files)
     }
     // A clicked review link opens beside the focused Rex pane.
     for link in urls where link.scheme == "review" {

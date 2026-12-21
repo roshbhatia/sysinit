@@ -3,7 +3,6 @@ local tasks, timers, opened, alerts, registered, picks = {}, {}, {}, {}, {}, {}
 local resolverTasks = {}
 local resolvedTargets = {}
 local default = "org.mozilla.firefox"
-local focused = nil
 local clipboard, clipboardWritable = nil, true
 local failedStart = false
 local palette = nil
@@ -51,10 +50,6 @@ rawset(_G, "hs", {
         }
       end
       return running
-    end,
-    launchOrFocusByBundleID = function(bundle)
-      assert(bundle == "com.superlogical.rex")
-      focused = bundle
     end,
   },
   pasteboard = {
@@ -126,7 +121,7 @@ local config = {
   resolver = "/resolver",
   providerDirectory = "/providers",
   browser = "org.mozilla.firefox",
-  rex = "/profile/bin/rex",
+  rexRun = "/profile/bin/rex-run",
   home = "/Users/test user",
   routes = {
     pull = {
@@ -212,7 +207,7 @@ local function pick(index)
   entry.callback(index and assert(entry.spec.rows[index]) or nil)
 end
 local function spawned(command, url)
-  return table.concat({ "run", "--cwd", config.home, "--", command, url }, "\n")
+  return table.concat({ "--cwd", config.home, "--", command, url }, "\n")
 end
 
 for pid = 2, 4 do
@@ -243,16 +238,13 @@ assert(spec.rows[4].detail == pr)
 local beforeCopy = #opened
 pick(4)
 assert(clipboard == pr, "copy did not use the canonical PR URL")
-assert(
-  #tasks == 0 and #opened == beforeCopy and focused == nil,
-  "copy opened or focused an application"
-)
+assert(#tasks == 0 and #opened == beforeCopy, "copy opened an application")
 
 pick(1)
-assert(tasks[1].binary == config.rex, "PR commands must open in Rex")
+assert(tasks[1].binary == config.rexRun, "PR commands must open in Rex")
 assert(table.concat(tasks[1].args, "\n") == spawned(dash, pr))
 tasks[1].callback(0, "42", "")
-assert(timers[1].stopped and focused == "com.superlogical.rex" and #alerts == 0)
+assert(timers[1].stopped and #alerts == 0)
 
 click(pr, 1)
 pick(2)
@@ -272,7 +264,7 @@ local actions = picks[#picks].spec
 assert(actions.placeholder == "owner/repo run 456" and actions.verb == "Watch")
 assert(actions.historyKey == "github.actions" and #actions.rows == 2)
 pick(1)
-assert(tasks[3].binary == config.rex)
+assert(tasks[3].binary == config.rexRun)
 assert(table.concat(tasks[3].args, "\n") == spawned(enhance, runUrl))
 tasks[3].callback(0, "", "")
 click(runUrl, 1)
@@ -281,17 +273,16 @@ assert(opened[#opened][1] == runUrl and opened[#opened][2] == config.browser and
 
 click(pr, 999)
 pick(1)
-focused = nil
 tasks[4].callback(1, "", "query failed")
 assert(alerts[#alerts]:match("query failed"))
-assert(#tasks == 4 and focused == nil, "a launcher failure started or focused another GUI")
+assert(#tasks == 4, "a launcher failure started another GUI")
 
 click(pr, 1)
 pick(1)
 timers[#timers].callback()
 assert(tasks[5].terminated)
 tasks[5].callback(15, "", "terminated")
-assert(#tasks == 5 and focused == nil, "timeout started another GUI")
+assert(#tasks == 5, "timeout started another GUI")
 
 palette = nil
 click(pr, 1)
