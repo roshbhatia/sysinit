@@ -7,12 +7,16 @@ local program = require("sysinit.program")
 local EDITORS = program.EDITORS
 local TRACE_KEYS = program.join(EDITORS, { "slk", "traces", "orc", "diffnav" })
 local TRACE_NAV = program.join(EDITORS, { "traces", "orc" })
--- An agent harness in the foreground keeps ctrl+w for its prompt and ctrl+u
--- and ctrl+d for its transcript. Every other chord stays with Rex; ctrl+g
--- sends them to the harness.
+-- An agent harness in the foreground keeps ctrl+w for its prompt. Every
+-- other chord stays with Rex; ctrl+g sends them to the harness.
 local PROMPTS = program.join(EDITORS, sysinit.harnesses)
-local TUI_SCROLL =
-  program.join(PROMPTS, { "traces", "orc", "slk", "diffnav", "changes", "less", "man", "bat" })
+-- Programs that scroll their own view with the scroll chords. A harness is
+-- listed only when its configuration binds them: at any other prompt ctrl+d
+-- ends the program.
+local TUI_SCROLL = program.join(
+  EDITORS,
+  { "opencode", "pi", "traces", "orc", "slk", "diffnav", "changes", "less", "man", "bat" }
+)
 
 keymap.map({
   -- Panes
@@ -31,13 +35,26 @@ keymap.map({
   { "cmd+/", "client.find.open" },
   { "ctrl+/", "client.find.open", pass = EDITORS },
 
-  -- Scrollback. A program that scrolls itself keeps ctrl+u and ctrl+d; a
-  -- shell does not, so ctrl+d no longer ends it. Lock the shortcuts with
-  -- ctrl+g to send the keys themselves.
-  { "ctrl+u", "client.scroll.lines", args = { count = -30 }, pass = TUI_SCROLL },
-  { "ctrl+d", "client.scroll.lines", args = { count = 30 }, pass = TUI_SCROLL },
-  { "ctrl+shift+u", "client.scroll.top", pass = TUI_SCROLL },
-  { "ctrl+shift+d", "client.scroll.bottom", pass = TUI_SCROLL },
+  -- Scrollback. A program that scrolls itself keeps the chords; a shell does
+  -- not, so ctrl+d no longer ends it. Claude Code reads ctrl+d as exit and
+  -- scrolls its fullscreen transcript with the paging keys, so it gets those.
+  -- Lock the shortcuts with ctrl+g to send the keys themselves.
+  {
+    "ctrl+u",
+    "client.scroll.lines",
+    args = { count = -30 },
+    pass = TUI_SCROLL,
+    send = { claude = "pageup" },
+  },
+  {
+    "ctrl+d",
+    "client.scroll.lines",
+    args = { count = 30 },
+    pass = TUI_SCROLL,
+    send = { claude = "pagedown" },
+  },
+  { "ctrl+shift+u", "client.scroll.top", pass = TUI_SCROLL, send = { claude = "ctrl+home" } },
+  { "ctrl+shift+d", "client.scroll.bottom", pass = TUI_SCROLL, send = { claude = "ctrl+end" } },
   { "cmd+k", "sysinit_clear" },
   { "cmd+e", "sysinit_edit_scrollback" },
 
@@ -49,7 +66,7 @@ keymap.map({
 
   -- Windows and sessions
   { "cmd+n", "sysinit_new_window" },
-  { "cmd+shift+n", "sysinit_new_session" },
+  { "cmd+shift+t", "sysinit_new_session" },
   { "cmd+s", "session.switch" },
   -- The tabs move between the sidebar on the left and the toolbar above the
   -- panes; Rex has no layout with tabs at the bottom.

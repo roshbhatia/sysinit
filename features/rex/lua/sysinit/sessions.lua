@@ -37,7 +37,7 @@ end
 -- so the keys are bound to these actions.
 rex.action({
   name = "sysinit_new_session",
-  title = "New Session",
+  title = "New Session From",
   category = "Session",
   run = function()
     local items = {}

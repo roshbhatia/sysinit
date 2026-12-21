@@ -48,7 +48,7 @@ local shipped = {
   -- ctrl+;. The rest are palette entries.
   "cmd+d",
   "shift+cmd+d",
-  "shift+cmd+t",
+  "shift+cmd+n",
   "cmd+g",
   "shift+cmd+g",
   "cmd+p",

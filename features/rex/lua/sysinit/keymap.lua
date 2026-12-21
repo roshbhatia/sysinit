@@ -30,6 +30,7 @@ rex.action({
     action = "string",
     args = "object?",
     pass = "array?",
+    send = "object?",
     edge = "string?",
   },
   run = function(_, a)
@@ -41,7 +42,10 @@ rex.action({
     if passed == nil then
       passed = a.pass ~= nil and program.owns(a.pass)
     end
-    if passed then
+    local sent = not passed and a.send and a.send[program.foreground()]
+    if sent then
+      rex.client.queue("pane.send_key", { key = sent })
+    elseif passed then
       rex.client.queue("pane.send_key", { key = a.key })
     elseif a.action:find(".", 1, true) then
       rex.client.queue(a.action, a.args)
@@ -53,8 +57,10 @@ rex.action({
 })
 
 -- Binds one row of a keymap:
---   { key, action, args = {...}, pass = {programs}, edge = "h", always = true }
--- `pass` names the programs that keep the key, and `edge` the direction
+--   { key, action, args = {...}, pass = {programs}, send = {program = key},
+--     edge = "h", always = true }
+-- `pass` names the programs that keep the key, `send` the programs that get
+-- another key in its place, and `edge` the direction
 -- Neovim is asked about before the key moves between Rex panes. A row with
 -- `always` skips the lock.
 function M.bind(row)
@@ -68,6 +74,7 @@ function M.bind(row)
     action = action,
     args = row.args,
     pass = row.pass,
+    send = row.send,
     edge = row.edge,
   })
 end
