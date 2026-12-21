@@ -1,0 +1,19 @@
+features/neovim/home.nix
+  s_a01dcec2c6d6d1::t_46a9c5fc64c8d3 4-5,17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cf18e255ccc67547147b1bbded5ce77e3c861287",
+  "prompts": {},
+  "sessions": {
+    "s_a01dcec2c6d6d1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2962a-b191-7ef0-bd7e-e71c410c5c58",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
