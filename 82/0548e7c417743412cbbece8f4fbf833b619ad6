@@ -1,0 +1,25 @@
+checks/workflows/default.nix
+  s_10d65cf4c3be8c::t_248d490a05c7b0 41-48
+checks/workflows/review-link-hook.nu
+  s_10d65cf4c3be8c::t_700db1bafd7067 1-51
+features/review/hook-event.nu
+  s_10d65cf4c3be8c::t_9bc261d3b5044e 1-11,13,46
+features/review/review-link.nu
+  s_10d65cf4c3be8c::t_8d32223844faf4 221-222,236-249,252-260,271,308,321,327-329,366-376,394-401
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "820548e7c417743412cbbece8f4fbf833b619ad6",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
