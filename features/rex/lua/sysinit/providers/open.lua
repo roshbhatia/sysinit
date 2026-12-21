@@ -4,7 +4,8 @@
 local sessions = require("sysinit.sessions")
 local hosts = require("sysinit.providers.rex")
 
--- A row's name carries the host and the session, split by a tab.
+-- A row's name is the session, after its host and a space when it is not on
+-- this machine. Neither part holds a space.
 sessions.register({
   name = "open",
   title = "Open Sessions",
@@ -13,7 +14,7 @@ sessions.register({
     local rows = {}
     for _, session in ipairs(assert(rex.call("session.list")).sessions or {}) do
       rows[#rows + 1] = {
-        name = "\t" .. session.session_id,
+        name = session.session_id,
         title = session.label or session.session_id,
         detail = hosts.here,
         icon = "terminal",
@@ -26,7 +27,7 @@ sessions.register({
         pcall(hosts.cli, "-S", host, "--timeout", "3s", "session", "list", "--json")
       for _, session in ipairs(ok and listed.sessions or {}) do
         rows[#rows + 1] = {
-          name = host .. "\t" .. session.session_id,
+          name = host .. " " .. session.session_id,
           title = session.label or session.session_id,
           detail = host,
           icon = entry.host.icon,
@@ -36,10 +37,11 @@ sessions.register({
     return rows
   end,
   open = function(name)
-    local host, session_id = name:match("^(.-)\t(.+)$")
+    local host, session_id = name:match("^(%S+) (session:%S+)$")
+    session_id = session_id or name:match("^session:%S+$")
     if not session_id then
       error("pick a session from the list", 0)
     end
-    return hosts.show(host ~= "" and host or nil, session_id)
+    return hosts.show(host, session_id)
   end,
 })
