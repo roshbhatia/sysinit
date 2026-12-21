@@ -1,0 +1,19 @@
+modules/darwin/home/sketchybar/lua/sysinit/pkg/widgets/front_app.lua
+  s_10d65cf4c3be8c::t_2119a86f1e86ae 11,17-21,24,27-30,32-33,37-38,42-45,47-49,51,55-58,60-61,68-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d22048bd313fc40844d84b97be8805c7b122aa00",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
