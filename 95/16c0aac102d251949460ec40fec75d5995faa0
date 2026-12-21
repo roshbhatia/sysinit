@@ -1,0 +1,21 @@
+checks/host/incremental-defaults.nu
+  s_10d65cf4c3be8c::t_22773a8a48dbff 106-187,255
+modules/darwin/defaults-incremental.nu
+  s_10d65cf4c3be8c::t_c177a6f2c0e575 1-17,44-62,64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9516c0aac102d251949460ec40fec75d5995faa0",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
