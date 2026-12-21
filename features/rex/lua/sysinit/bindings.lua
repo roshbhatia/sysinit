@@ -97,6 +97,7 @@ keymap.map({
   { "cmd+v", "sysinit_paste", always = true },
   -- Hint-based copy: a letter on each URL, path, and hash on the screen.
   { "cmd+shift+f", "thumbs" },
+  { "ctrl+shift+/", "thumbs" },
   -- Copy mode moves with Vim keys; y copies and leaves it, and space leads
   -- to the link actions in copy.lua.
   { "ctrl+escape", "sysinit_copy_mode" },
