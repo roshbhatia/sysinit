@@ -101,13 +101,9 @@ rex.action({
   category = "Session",
   args = { index = "integer" },
   run = function(ctx, a)
-    local argv = { sysinit.rex, "window", "ls", "--json", "--session", ctx.session_id }
-    if ctx.server then
-      table.insert(argv, 2, "-S")
-      table.insert(argv, 3, ctx.server)
-    end
-    local listed = assert(rex.exec(argv))
-    local tab = (rex.json.decode(listed.stdout).windows or {})[a.index]
+    -- The action runs on the server that holds the session, a devbox included.
+    local view = assert(rex.call("session.view", { session_id = ctx.session_id }))
+    local tab = (view.windows or {})[a.index]
     if tab then
       -- The app shows its own choice of tab, so the app is asked, not the server.
       rex.client.queue("session.select", { session_id = ctx.session_id, window_id = tab.window_id })
