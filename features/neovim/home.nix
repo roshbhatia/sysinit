@@ -1,6 +1,8 @@
 {
   config,
   inputs,
+  lib,
+  pkgs,
   ...
 }:
 {
@@ -12,4 +14,5 @@
     enable = true;
     configPath = config.sysinit.neovim.configPath;
   };
+  programs.neovim.extraPackages = lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.stdenv.cc;
 }
