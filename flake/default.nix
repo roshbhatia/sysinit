@@ -157,6 +157,10 @@ let
         path = ../templates/discrete;
         description = "Template for discrete host repository consuming sysinit";
       };
+      ephemeral = {
+        path = ../templates/ephemeral;
+        description = "Container image of a short-lived development host";
+      };
     };
 
     overlays = {
