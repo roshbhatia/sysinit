@@ -189,8 +189,8 @@ rex.action({
 rex.bind("cmd+n", "sysinit_new_window")
 smart("cmd+shift+n", "session.new")
 smart("cmd+s", "session.switch")
--- work.lua opens a Seshy effort as a session with one tab per repository.
-smart("cmd+o", "sysinit_work")
+-- work.lua opens a Seshy sesh as a Rex session with one tab per repository.
+smart("cmd+o", "sysinit_sesh")
 smart("cmd+b", "client.sidebar.toggle")
 smart("cmd+i", "client.sidebar.activity.toggle")
 smart("cmd+j", "sysinit_review")

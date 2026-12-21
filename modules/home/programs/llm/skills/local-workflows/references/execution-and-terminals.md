@@ -88,7 +88,7 @@ Nix owns Atuin settings and its daemon; change sysinit source rather than runnin
 | Need | Entry point | Owns |
 | --- | --- | --- |
 | Durable work and acceptance criteria | `taskwarrior`; read the `task-manage` skill | Task UUID, dependencies, annotations, verified completion |
-| Effort and worktree lifecycle | `sy`; read `workspace-manage` | Effort membership and the lifecycle of Seshy-owned worktrees |
+| Sesh and worktree lifecycle | `sy`; read `workspace-manage` | Sesh membership and the lifecycle of Seshy-owned worktrees |
 | Local session and pane API | `rex`; read the `rex` skill | Rex sessions, tabs, and panes |
 | Explicit queued execution | `task-queue`; read the submission section of `taskwarrior` | Attempt UUID, exact argv/cwd, Taskwarrior linkage and review state |
 | Queue scheduling and output inspection | Pueue underneath `task-queue` | Job ID, scheduling, process output and exit status |
@@ -107,7 +107,7 @@ long-running visible command beside the current pane.
 ## Compose a task and workspace
 
 1. Inspect the relevant Taskwarrior UUID, ownership, dependencies, and prior attempts.
-2. Reuse the selected checkout. `sy current --path --quiet` looks up its effort;
+2. Reuse the selected checkout. `sy current --path --quiet` looks up its sesh;
    a checkout outside Seshy can still be used directly. Do not create a worktree
    merely to run a command. Read `workspace-manage` before changing worktrees
    or registering an app-owned checkout by reference.

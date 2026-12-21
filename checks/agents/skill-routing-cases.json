@@ -126,7 +126,7 @@
     "avoid": ["ere-runner"]
   },
   {
-    "prompt": "Which of my Seshy efforts still hold uncommitted work, and which are safe to delete?",
+    "prompt": "Which of my Seshy seshes still hold uncommitted work, and which are safe to delete?",
     "expected": ["workspace-manage"],
     "avoid": ["rex"]
   },

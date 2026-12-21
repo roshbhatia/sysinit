@@ -83,7 +83,7 @@ in
       skills = [ "rex" ];
     }
     {
-      intent = "Create, group, inventory, or clean up Git worktrees and Seshy efforts, or open an effort as a Rex session";
+      intent = "Create, group, inventory, or clean up Git worktrees and Seshy seshes, or open a sesh as a Rex session";
       skills = [ "workspace-manage" ];
     }
     {

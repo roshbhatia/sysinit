@@ -1,13 +1,13 @@
 ---
 name: feature-based-session-manager
-description: Manage Seshy efforts and their Git worktrees. Use for worktree ownership, creating or grouping checkouts for one unit of work, opening an effort in Rex, or planning safe cleanup.
+description: Manage Seshy seshes and their Git worktrees. Use for worktree ownership, creating or grouping checkouts for one unit of work, opening a sesh in Rex, or planning safe cleanup.
 allowed-tools: Bash(sy:*)
 ---
 
 # Seshy workspaces
 
-Use `sy` for feature workspaces and Git worktree inventory. A Seshy session, called an effort here, is a named
-directory that groups one worktree per repository for one unit of work. Seshy owns efforts and worktrees and knows
+Use `sy` for feature workspaces and Git worktree inventory. A Seshy session, called a sesh here, is a named
+directory that groups one worktree per repository for one unit of work. Seshy owns seshes and worktrees and knows
 nothing about the terminal; Rex owns terminal sessions, tabs, and layout.
 Git linked worktrees already share objects and history. Each checkout still has its own files, index, dependencies, and build output.
 
@@ -52,20 +52,20 @@ sy add investigation /path/to/existing-worktree --reference
 Use `sy current --path --quiet` for workspace lookup. Do not derive session identity from a private path convention.
 `sy` with no arguments lists sessions. `sy new` without repositories or `--empty` can invoke the picker.
 
-## Open an effort in Rex
+## Open a sesh in Rex
 
-The Rex session for an effort has the effort's name as its label and one tab per repository, labelled with the
-repository's name and started in its worktree. An effort with no repositories gets one tab in its directory.
+The Rex session for a sesh has the sesh's name as its label and one tab per repository, labelled with the
+repository's name and started in its worktree. A sesh with no repositories gets one tab in its directory.
 
-- In Rex, `cmd+o` or "Open Effort" in the palette lists efforts, most recent first. Typed text that names no effort
+- In Rex, `cmd+o` or "Open Sesh" in the palette lists seshes, most recent first. Typed text that names no sesh
   creates an empty one with `sy new <name> --empty`.
-- From a shell, `rex-app sysinit_work name=<effort>` does the same without asking.
+- From a shell, `rex-app sysinit_sesh name=<sesh>` does the same without asking.
 - If a Rex session with that label exists, it is selected and left unchanged. Tabs are created only with the session,
   so after `sy add`, open the new worktree in a tab yourself; load the `rex` skill for tab and pane commands.
-- Closing or killing the Rex session leaves the effort and its worktrees untouched. Deleting an effort does not close
+- Closing or killing the Rex session leaves the sesh and its worktrees untouched. Deleting a sesh does not close
   its Rex session.
 
-Opening an effort changes what the user sees. Do it when the user asks for it.
+Opening a sesh changes what the user sees. Do it when the user asks for it.
 
 ## Reduce checkout size
 
