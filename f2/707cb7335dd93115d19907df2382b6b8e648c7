@@ -1,0 +1,33 @@
+checks/agents/skill-routing-cases.json
+  s_10d65cf4c3be8c::t_8bb66a308a4c25 118-132,176
+modules/home/programs/llm/default.nix
+  s_10d65cf4c3be8c::t_380803d13c8a42 94-97
+modules/home/programs/llm/lib/instructions.nix
+  s_10d65cf4c3be8c::t_13ae7a499dc9c7 27
+modules/home/programs/llm/skills/catalog.nix
+  s_10d65cf4c3be8c::t_27ea65d3719ae2 22
+modules/home/programs/llm/skills/default.nix
+  s_10d65cf4c3be8c::t_ad0e79773c365e 13
+modules/home/programs/llm/skills/feature-based-session-manager/SKILL.md
+  s_10d65cf4c3be8c::t_5293a5736a4d00 1-130
+modules/home/programs/llm/skills/local-workflows/SKILL.md
+  s_10d65cf4c3be8c::t_e744e7d9900a77 15
+modules/home/programs/llm/skills/local-workflows/references/execution-and-terminals.md
+  s_10d65cf4c3be8c::t_9a99f1092ffeac 91,110-113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f2707cb7335dd93115d19907df2382b6b8e648c7",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
