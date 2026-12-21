@@ -39,7 +39,6 @@ in
             "uv"
             "rg"
             "ssh"
-            "just"
             "codex"
             "claude"
             "bat"
