@@ -11,7 +11,10 @@ let
   profileBin = "${config.home.profileDirectory}/bin";
   rexIntegration = import ../../lib/rex.nix { inherit lib; };
   sharedKeys = import ../../lib/keys.nix;
-  reviewHook = "${profileBin}/agent-review-link --hook --harness claude --auto-open";
+  reviewHook = kit.reviewHook {
+    harness = "claude";
+    autoOpen = true;
+  };
   commandPath =
     llmLib.commandPath.renderHomeFor pkgs.stdenv.hostPlatform.isDarwin profileBin
       config.home.homeDirectory;

@@ -28,6 +28,16 @@
     {
       inherit llmLib skillsLib mcpServers;
 
+      # The per-turn review link hook. It reads Claude Code's hook payload and
+      # answers a turn that changed files with a `systemMessage`.
+      reviewHook =
+        {
+          harness,
+          autoOpen ? false,
+        }:
+        "${config.home.profileDirectory}/bin/agent-review-link --hook --harness ${harness}"
+        + lib.optionalString autoOpen " --auto-open";
+
       mkInstructions =
         {
           harness,
