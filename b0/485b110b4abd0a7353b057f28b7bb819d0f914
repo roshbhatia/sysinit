@@ -1,0 +1,41 @@
+.github/dependabot.yml
+  s_10d65cf4c3be8c::t_e7590901e50153 18
+features/hex/vocabulary.nix
+  s_10d65cf4c3be8c::t_acfff3c2851839 13
+features/module-exports.nix
+  s_10d65cf4c3be8c::t_54783d06827bd9 27
+features/seshy/default.nix
+  s_10d65cf4c3be8c::t_1b8212776823e5 1-3
+features/seshy/home.nix
+  s_10d65cf4c3be8c::t_f43e24415d010a 1-42
+flake.lock
+  s_10d65cf4c3be8c::t_658152377cadad 1347-1363,1486,1498-1514,1580-1602,1891
+flake.nix
+  s_10d65cf4c3be8c::t_871a6128c26c6e 114-118
+flake/cache.nix
+  s_10d65cf4c3be8c::t_e85fc19ac79f54 33
+flake/packages.nix
+  s_10d65cf4c3be8c::t_67098751093585 37
+modules/home/programs/default.nix
+  s_10d65cf4c3be8c::t_3748ca292b71b6 63
+modules/shared/options/paths-layout.json
+  s_10d65cf4c3be8c::t_a724b12fe09333 16
+overlays/inputs.nix
+  s_10d65cf4c3be8c::t_9d76881e8d73da 83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b0485b110b4abd0a7353b057f28b7bb819d0f914",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
