@@ -8,7 +8,10 @@ def --wrapped main [...args: string]: nothing -> nothing {
     let clients = (^$rex --autostart=false client ls --json | from json | get clients)
     let local = (
         $clients
-        | where {|client| ($client.info?.kind? == "app") and ($client.principal?.transport? == "unix") }
+        | where {|client|
+            # A restarted app leaves its old client listed as lost for a while.
+            ($client.info?.kind? == "app") and ($client.principal?.transport? == "unix") and ($client.connection_state? == "connected")
+        }
     )
     if ($local | is-empty) {
         exit 1
