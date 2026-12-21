@@ -9,6 +9,15 @@ let
   kit = llmLib.harnessKit.mkKit { inherit lib pkgs config; };
   profileBin = "${config.home.profileDirectory}/bin";
   worklogHook = llmLib.worklog.mkHook { inherit pkgs config; };
+  reviewHook = {
+    hooks = [
+      {
+        type = "command";
+        command = kit.reviewHook { harness = "grok"; };
+        timeout = 30;
+      }
+    ];
+  };
   gateHook = "${lib.getExe pkgs.nushell} --no-config-file --stdin ${./gate-hook.nu} ${lib.getExe pkgs.gate-cli}";
 
   mkHook = command: {
@@ -23,6 +32,7 @@ let
     UserPromptSubmit = [
       (mkHook "${profileBin}/agent-state grok working submit")
       (mkHook gateHook)
+      reviewHook
     ];
     PreToolUse = [
       {
@@ -39,6 +49,7 @@ let
     PostToolUse = [ (mkHook gateHook) ];
     Stop = [
       (mkHook ''${profileBin}/agent-state grok done "your move"'')
+      reviewHook
     ];
     SessionEnd = [
       (mkHook worklogHook)
