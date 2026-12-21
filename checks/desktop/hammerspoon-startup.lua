@@ -1,6 +1,6 @@
 local stored, pending, hidden = nil, nil, 0
 local boot = "first-boot"
-hs = {
+rawset(_G, "hs", {
   execute = function()
     return boot, true
   end,
@@ -49,7 +49,7 @@ hs = {
       }
     end,
   },
-}
+})
 local startup = dofile(arg[1])
 startup.setup()
 assert(stored == boot and pending == nil and hidden == 0)

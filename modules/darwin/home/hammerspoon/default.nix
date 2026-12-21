@@ -56,18 +56,6 @@ let
     "base0F"
   ];
   themeConfig = {
-
-    palette = {
-      bg_primary = "#${c.base00}";
-      bg_secondary = "#${c.base01}";
-      bg_tertiary = "#${c.base02}";
-      bg_overlay = "#${c.base03}";
-      fg_primary = "#${c.base05}";
-      fg_muted = "#${c.base04}";
-      primary = "#${c.base0D}";
-      accent = "#${c.base0E}";
-    };
-
     base16 = lib.listToAttrs (map (name: lib.nameValuePair name "#${c.${name}}") slots);
     inherit (config.sysinit.theme) transparency;
   };
@@ -132,17 +120,14 @@ let
     commands = [
       {
         label = "Lock screen";
-        about = "command";
         run = "pmset displaysleepnow";
       }
       {
         label = "Reload Hammerspoon";
-        about = "command";
         run = "/opt/homebrew/bin/hs -c 'hs.reload()'";
       }
       {
         label = "Sleep";
-        about = "command";
         run = "pmset sleepnow";
       }
     ];

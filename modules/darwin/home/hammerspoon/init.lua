@@ -12,8 +12,6 @@ require("hs.ipc")
 
 require("sysinit.pkg.url_routing").setup()
 
-require("sysinit.pkg.theme")
-
 local function bindHotkeys()
   require("sysinit.pkg.core.startup").setup()
   require("sysinit.plugins.ui.screenshots").setup()

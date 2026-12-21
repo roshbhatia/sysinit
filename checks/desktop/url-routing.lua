@@ -18,7 +18,7 @@ local started = {
     picks[#picks + 1] = { spec = spec, callback = callback }
   end,
 }
-hs = {
+rawset(_G, "hs", {
   printf = function() end,
   alert = {
     show = function(message)
@@ -109,7 +109,7 @@ hs = {
       return timer
     end,
   },
-}
+})
 palette = started
 local environment = setmetatable({
   require = function(name)
