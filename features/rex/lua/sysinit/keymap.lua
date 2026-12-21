@@ -5,9 +5,23 @@ local program = require("sysinit.program")
 
 local M = {}
 
--- Only an action can queue client actions, so every ctrl chord is bound to
--- this action instead of a Lua key handler. The chord goes to the focused
--- terminal while a listed program is in the foreground.
+-- The lock is kept in a file so a config reload does not clear it while the
+-- red border, a setting the app keeps, still shows it.
+local LOCK = os.getenv("HOME") .. "/.local/state/sysinit/rex-locked"
+
+local function lock_read()
+  local file = io.open(LOCK, "r")
+  if file then
+    file:close()
+  end
+  return file ~= nil
+end
+
+local locked = lock_read()
+
+-- Only an action can queue client actions, so every key is bound to this
+-- action instead of a Lua key handler. The key goes to the focused terminal
+-- while the shortcuts are locked or a listed program is in the foreground.
 rex.action({
   name = "sysinit_key",
   title = "Shortcut or Program Key",
@@ -20,8 +34,8 @@ rex.action({
   },
   run = function(_, a)
     ---@type boolean?
-    local passed = nil
-    if a.edge then
+    local passed = locked or nil
+    if not passed and a.edge then
       passed = program.editor_takes(a.edge)
     end
     if passed == nil then
@@ -38,31 +52,24 @@ rex.action({
   end,
 })
 
--- Every key bound here is recorded so the locked mode can take it back.
-local bound = {}
-
-local function bind(key, action, args)
-  bound[#bound + 1] = key
-  rex.bind(key, action, args)
-end
-
 -- Binds one row of a keymap:
---   { key, action, args = {...}, pass = {programs}, edge = "h" }
--- `pass` names the programs that keep a ctrl chord, and `edge` the direction
--- Neovim is asked about before the chord moves between Rex panes.
+--   { key, action, args = {...}, pass = {programs}, edge = "h", always = true }
+-- `pass` names the programs that keep the key, and `edge` the direction
+-- Neovim is asked about before the key moves between Rex panes. A row with
+-- `always` skips the lock.
 function M.bind(row)
   local key, action = row[1], row[2]
-  if key:find("ctrl+", 1, true) and not key:find("cmd+", 1, true) then
-    bind(key, "sysinit_key", {
-      key = key,
-      action = action,
-      args = row.args,
-      pass = row.pass,
-      edge = row.edge,
-    })
-  else
-    bind(key, action, row.args)
+  if row.always then
+    rex.bind(key, action, row.args)
+    return
   end
+  rex.bind(key, "sysinit_key", {
+    key = key,
+    action = action,
+    args = row.args,
+    pass = row.pass,
+    edge = row.edge,
+  })
 end
 
 function M.map(rows)
@@ -71,44 +78,27 @@ function M.map(rows)
   end
 end
 
--- ctrl+g locks shortcuts until it is pressed again: every recorded key and
--- every key in `shipped` sends itself to the program while the locked mode
--- is active. A red border on the active pane marks the lock.
-local function lock(mode_action, color)
-  return function()
-    rex.client.queue("client.setting.interface.active_panes.active_border_color", {
-      value = color,
-    })
-    rex.client.queue(mode_action, { name = "locked" })
-  end
-end
-
+-- ctrl+g locks shortcuts until it is pressed again. A key mode would cover
+-- the pane with its hint list, so the lock is a flag that sysinit_key reads,
+-- and a red border on the active pane marks it.
 rex.action({
-  name = "sysinit_lock_keys",
-  title = "Lock Shortcuts",
-  run = lock("client.mode.enter", "red"),
-})
-rex.action({
-  name = "sysinit_unlock_keys",
-  title = "Unlock Shortcuts",
-  run = lock("client.mode.exit_all", "accent"),
-})
-
--- Call last, after every module and plugin has bound its keys. `kept` names
--- the keys that still work while locked.
-function M.lock(shipped, kept)
-  rex.bind("ctrl+g", "sysinit_lock_keys")
-  rex.bind("locked/ctrl+g", "sysinit_unlock_keys")
-  local skip = {}
-  for _, key in ipairs(kept) do
-    skip[key] = true
-  end
-  -- Escape would leave the mode, so it is sent on as well.
-  for _, key in ipairs(program.join(bound, shipped, { "escape" })) do
-    if not skip[key] then
-      rex.bind("locked/" .. key, "pane.send_key", { key = key })
+  name = "sysinit_toggle_key_lock",
+  title = "Lock or Unlock Shortcuts",
+  run = function()
+    locked = not locked
+    if locked then
+      local file = io.open(LOCK, "w")
+      if file then
+        file:close()
+      end
+    else
+      os.remove(LOCK)
     end
-  end
-end
+    rex.client.queue("client.setting.interface.active_panes.active_border_color", {
+      value = locked and "red" or "accent",
+    })
+  end,
+})
+rex.bind("ctrl+g", "sysinit_toggle_key_lock")
 
 return M

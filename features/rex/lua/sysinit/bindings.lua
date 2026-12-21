@@ -2,7 +2,7 @@
 -- prune.lua removes: cmd+d and cmd+shift+d split, cmd+p goes to anything,
 -- cmd+up and cmd+down jump between prompts, cmd+pageup and cmd+pagedown
 -- scroll. This file adds the ctrl layer and the few cmd keys that differ.
--- See keymap.lua for what `pass` and `edge` do.
+-- See keymap.lua for what `pass`, `edge`, and `always` do.
 local keymap = require("sysinit.keymap")
 local program = require("sysinit.program")
 
@@ -62,10 +62,10 @@ keymap.map({
   { "ctrl+shift+p", "client.palette.toggle" },
 
   -- Clipboard. paste.lua sends a copied image through ssh; anything else
-  -- pastes as usual.
+  -- pastes as usual, and paste still works while the shortcuts are locked.
   { "ctrl+shift+c", "pane.copy" },
   { "ctrl+shift+v", "pane.paste" },
-  { "cmd+v", "sysinit_paste" },
+  { "cmd+v", "sysinit_paste", always = true },
   -- Hint-based copy: a letter on each URL, path, and hash on the screen.
   { "cmd+shift+f", "thumbs" },
   -- Copy mode moves with Vim keys; y copies and leaves it, and space leads
@@ -96,35 +96,31 @@ for index = 1, 9 do
   })
 end
 
--- The shortcuts that this file does not bind and prune.lua leaves in place:
--- the ones Rex ships with, and the one Leaf's plugin adds.
-local SHIPPED = {
-  "cmd+d",
-  "cmd+shift+d",
-  "cmd+t",
-  "cmd+p",
-  "cmd+g",
-  "cmd+shift+g",
-  "cmd+shift+p",
-  "cmd+shift+t",
-  "cmd+shift+w",
-  "cmd+up",
-  "cmd+down",
-  "cmd+home",
-  "cmd+end",
-  "cmd+pageup",
-  "cmd+pagedown",
-  "cmd+,",
-  "cmd+-",
-  "cmd+=",
-  "cmd+shift+=",
-  "cmd+0",
-  "ctrl+cmd+f",
-  "alt+cmd+n",
-  "ctrl+shift+up",
-  "ctrl+shift+down",
-  "cmd+shift+a",
-}
-
--- Paste still works while the shortcuts are locked.
-keymap.lock(SHIPPED, { "cmd+v" })
+-- The shortcuts Rex ships with that prune.lua leaves in place. They are
+-- bound again here so that the lock covers them.
+keymap.map({
+  { "cmd+d", "pane.split.right" },
+  { "cmd+shift+d", "pane.split.down" },
+  { "cmd+t", "client.tab.new" },
+  { "cmd+p", "pane.go_to" },
+  { "cmd+g", "client.find.next" },
+  { "cmd+shift+g", "client.find.previous" },
+  { "cmd+shift+p", "client.palette.toggle" },
+  { "cmd+shift+t", "session.undo_close" },
+  { "cmd+shift+w", "client.window.close" },
+  { "cmd+up", "client.prompt.previous" },
+  { "cmd+down", "client.prompt.next" },
+  { "cmd+home", "client.scroll.top" },
+  { "cmd+end", "client.scroll.bottom" },
+  { "cmd+pageup", "client.scroll.page_up" },
+  { "cmd+pagedown", "client.scroll.page_down" },
+  { "cmd+,", "client.settings" },
+  { "cmd+-", "client.font.decrease" },
+  { "cmd+=", "client.font.increase" },
+  { "cmd+shift+=", "client.font.increase" },
+  { "cmd+0", "client.font.reset" },
+  { "ctrl+cmd+f", "client.window.fullscreen.toggle" },
+  { "alt+cmd+n", "session.new.on_host" },
+  { "ctrl+shift+up", "client.tab.move.backward" },
+  { "ctrl+shift+down", "client.tab.move.forward" },
+})
