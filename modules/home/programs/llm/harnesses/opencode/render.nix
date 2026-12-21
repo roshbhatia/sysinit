@@ -15,14 +15,12 @@ let
     "keybinds"
     "tui"
     "subagent_depth"
-    "lsp"
     "autoupdate"
     "provider"
     "permission"
     "plugin"
     "plugins"
     "small_model"
-    "share"
   ];
 
   retiredTui = [ "plugins" ];
