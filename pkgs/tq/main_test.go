@@ -52,6 +52,9 @@ func TestMain(m *testing.M) {
 	if filepath.Base(os.Args[0]) == "rex" {
 		if e := fakeRex(os.Args[1:]); e != nil {
 			fmt.Fprintln(os.Stderr, e)
+			if errors.Is(e, errFakeNotFound) {
+				os.Exit(rexNotFound)
+			}
 			os.Exit(1)
 		}
 		os.Exit(0)
@@ -338,6 +341,27 @@ func TestTerminalAttemptsShareWorkspaceWithoutSharingLifecycle(t *testing.T) {
 	}
 	f.queue("cancel", second.ID)
 	f.finished(second)
+}
+
+func TestTerminalAttemptOpensInSubmittersSession(t *testing.T) {
+	f := fixtureFor(t)
+	const submitter = "block:submitter"
+	f.env = append(f.env, "TQ_FAKE_REX_SESSIONS=2")
+	plain := f.submit("--terminal", "--", executable(t, "sleep"), "60")
+	if f.finished(plain).Review || f.terminalExists(plain) {
+		t.Fatal("an attempt that names no session opened a tab among several sessions")
+	}
+	f.env = append(f.env, "REX_BLOCK="+submitter)
+	a := f.submit("--terminal", "--", executable(t, "sleep"), "60")
+	waitFor(t, func() bool { return f.terminalExists(a) })
+	if got := string(f.queue("attach", a.ID, "--focus-only")); strings.TrimSpace(got) != strconv.Quote(submitter) {
+		t.Fatalf("attach target: %q", got)
+	}
+	f.queue("cancel", a.ID)
+	f.finished(a)
+	if f.terminalExists(a) {
+		t.Fatal("cancelling the attempt left its tab open")
+	}
 }
 
 func (f *fixture) terminalExists(a attempt) bool {

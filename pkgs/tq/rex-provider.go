@@ -20,29 +20,38 @@ func rex(args ...string) *exec.Cmd {
 	return exec.Command("rex", append([]string{"--autostart=false"}, args...)...)
 }
 
-func rexLive(ref rexRef) (bool, error) {
-	out, err := rex("block", "ls", "--json").Output()
+// rex exits with this status when a session or block it was asked for is gone.
+const rexNotFound = 3
+
+// A queue job runs outside every block, where Rex cannot choose among several
+// sessions, so each call names one. A block's ID also names the session that
+// holds it, wherever its tab has moved. Returns that session for a live block.
+func rexLive(ref rexRef) (string, bool, error) {
+	out, err := rex("block", "inspect", "-s", ref.BlockID, "--json", ref.BlockID).Output()
+	var exit *exec.ExitError
+	if errors.As(err, &exit) && exit.ExitCode() == rexNotFound {
+		return "", false, nil
+	}
 	if err != nil {
-		return false, fmt.Errorf("rex unavailable: %w", err)
+		return "", false, fmt.Errorf("rex unavailable: %w", err)
 	}
-	var listing struct {
-		Blocks []rexRef `json:"blocks"`
+	var inspected struct {
+		SessionID string `json:"session_id"`
 	}
-	if err = json.Unmarshal(out, &listing); err != nil {
-		return false, err
+	if err = json.Unmarshal(out, &inspected); err != nil {
+		return "", false, err
 	}
-	for _, block := range listing.Blocks {
-		if block.BlockID == ref.BlockID {
-			return true, nil
-		}
-	}
-	return false, nil
+	return inspected.SessionID, true, nil
 }
 
 func spawnRex(input terminalInput) (rexRef, error) {
 	// The attempt record carries the environment, so no login shell is needed.
-	args := []string{"run", "--focus=false", "--shell=none", "--cwd", input.Cwd, "--label", input.Title, "--json", "--"}
-	command := rex(append(args, input.Argv...)...)
+	args := []string{"run", "--focus=false", "--shell=none", "--cwd", input.Cwd, "--label", input.Title, "--json"}
+	// The default workspace names no session; Rex accepts that only while it has one.
+	if input.Workspace != queueWorkspace {
+		args = append(args, "-s", input.Workspace)
+	}
+	command := rex(append(append(args, "--"), input.Argv...)...)
 	command.Stderr = os.Stderr
 	out, err := command.Output()
 	if err != nil {
@@ -84,7 +93,7 @@ func rexAction(capability string, input terminalInput) (terminalResult, error) {
 	if err := json.Unmarshal(input.Reference, &ref); err != nil {
 		return terminalResult{}, err
 	}
-	live, err := rexLive(ref)
+	session, live, err := rexLive(ref)
 	if err != nil || !live {
 		return terminalResult{}, err
 	}
@@ -92,10 +101,10 @@ func rexAction(capability string, input terminalInput) (terminalResult, error) {
 	case "terminal.status":
 		return terminalResult{Live: true}, nil
 	case "terminal.focus":
-		err := rex("block", "focus", ref.BlockID).Run()
-		return terminalResult{Live: err == nil}, err
+		err := rex("block", "focus", "-s", session, ref.BlockID).Run()
+		return terminalResult{Live: err == nil, Workspace: session}, err
 	case "terminal.close":
-		return terminalResult{}, rex("block", "close", ref.BlockID).Run()
+		return terminalResult{}, rex("block", "close", "-s", session, ref.BlockID).Run()
 	default:
 		return terminalResult{}, fmt.Errorf("unsupported Rex capability %q", capability)
 	}

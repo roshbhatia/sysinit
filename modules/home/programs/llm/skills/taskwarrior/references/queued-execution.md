@@ -51,9 +51,10 @@ the Threads picker's **Queue attempts** action opens this view. Use
 `task-queue thread <attempt-uuid>` to inspect a linked conversation directly.
 
 Use `--terminal` when an attempt needs a terminal or you want to inspect its
-live output in the configured terminal workspace. The command still determines whether the harness is
+live output. The command still determines whether the harness is
 interactive: `codex exec` is noninteractive and `codex` opens the interactive UI.
-Each terminal attempt has its own view in the shared queue workspace.
+Each terminal attempt has its own tab in the Rex session it was submitted from.
+Outside Rex, set `TQ_TERMINAL_WORKSPACE` to a session when Rex has more than one.
 Use `task-queue attach <attempt-uuid>` to open it.
 Queue output includes
 the attempt UUID and Pueue job ID. Retain both with the Taskwarrior UUID. The

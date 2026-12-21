@@ -15,12 +15,33 @@ import (
 	"time"
 )
 
+var errFakeNotFound = errors.New("fake rex: target not found")
+
 // fakeRex stands in for the rex CLI: each block is a detached process that
-// owns a pseudoterminal, as a Rex server would.
+// owns a pseudoterminal, as a Rex server would. With TQ_FAKE_REX_SESSIONS set
+// it has several sessions and, like Rex, refuses a call that names none.
 func fakeRex(args []string) error {
 	state := os.Getenv("TQ_FAKE_REX")
 	if len(args) > 0 && args[0] == "--autostart=false" {
 		args = args[1:]
+	}
+	options := args
+	for i, arg := range args {
+		if arg == "--" {
+			options = args[:i]
+			break
+		}
+	}
+	session := ""
+	for i, arg := range options[:len(options)-1] {
+		if arg == "-s" {
+			session = options[i+1]
+		}
+	}
+	target := strings.Join(args[:min(2, len(args))], " ")
+	// "block ls" is the fixture's own view of every block.
+	if os.Getenv("TQ_FAKE_REX_SESSIONS") != "" && session == "" && (args[0] == "run" || target != "block ls" && args[0] == "block") {
+		return fmt.Errorf("%w: session target default is ambiguous", errFakeNotFound)
 	}
 	block := func(id string) string { return filepath.Join(state, strings.TrimPrefix(id, "block:")) }
 	flagValue := func(name string) string {
@@ -31,7 +52,15 @@ func fakeRex(args []string) error {
 		}
 		return ""
 	}
-	switch strings.Join(args[:min(2, len(args))], " ") {
+	live := func(id string) (int, error) {
+		raw, err := os.ReadFile(block(id) + ".pid")
+		pid, _ := strconv.Atoi(string(raw))
+		if err != nil || pid <= 0 || syscall.Kill(pid, 0) != nil {
+			return 0, errFakeNotFound
+		}
+		return pid, nil
+	}
+	switch target {
 	case "block ls":
 		blocks := []map[string]string{}
 		paths, _ := filepath.Glob(filepath.Join(state, "*.pid"))
@@ -46,14 +75,20 @@ func fakeRex(args []string) error {
 			}
 		}
 		return json.NewEncoder(os.Stdout).Encode(map[string]any{"blocks": blocks})
+	case "block inspect":
+		if _, err := live(args[len(args)-1]); err != nil {
+			return err
+		}
+		owner, _ := os.ReadFile(block(args[len(args)-1]) + ".session")
+		return json.NewEncoder(os.Stdout).Encode(map[string]string{"session_id": string(owner)})
 	case "block focus":
-		return nil
+		_, err := live(args[len(args)-1])
+		return err
 	case "block close":
-		raw, err := os.ReadFile(block(args[2]) + ".pid")
+		pid, err := live(args[len(args)-1])
 		if err != nil {
 			return err
 		}
-		pid, _ := strconv.Atoi(string(raw))
 		return syscall.Kill(pid, syscall.SIGTERM)
 	}
 	switch args[0] {
@@ -78,7 +113,10 @@ func fakeRex(args []string) error {
 			}
 		}
 		id := uuid()
-		if err := os.WriteFile(block(id)+".label", []byte(flagValue("--label")), 0600); err != nil {
+		if err := errors.Join(
+			os.WriteFile(block(id)+".label", []byte(flagValue("--label")), 0600),
+			os.WriteFile(block(id)+".session", []byte(session), 0600),
+		); err != nil {
 			return err
 		}
 		self, err := os.Executable()

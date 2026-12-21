@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -35,7 +36,7 @@ func parseSubmission(args []string) (submission, error) {
 	f.StringVar(&plan.thread, "thread", "", "Exact Atuin captured-thread ID")
 	f.StringVar(&plan.cwd, "cwd", "", "Working directory")
 	f.StringVar(&plan.group, "group", "agents", "Pueue group")
-	f.BoolVar(&plan.terminal, "terminal", false, "Run in the configured terminal workspace")
+	f.BoolVar(&plan.terminal, "terminal", false, "Run in a tab of the submitting Rex session")
 	f.BoolVar(&plan.retry, "retry", false, "New attempt after completion")
 	if err := f.Parse(args); err != nil {
 		return plan, err
@@ -130,10 +131,8 @@ func submit(plan submission, dir string, records []attempt) (int, error) {
 		Result:   json.RawMessage(`"Preparing"`),
 	}
 	if plan.terminal {
-		a.Terminal = os.Getenv("TQ_TERMINAL_WORKSPACE")
-		if a.Terminal == "" {
-			a.Terminal = queueWorkspace
-		}
+		// The tab opens in the submitter's Rex session unless another is named.
+		a.Terminal = cmp.Or(os.Getenv("TQ_TERMINAL_WORKSPACE"), os.Getenv("REX_BLOCK"), queueWorkspace)
 		path := os.Getenv(terminalprovider.Selection)
 		if path == "" {
 			return 1, fmt.Errorf("set %s to submit a terminal attempt", terminalprovider.Selection)
