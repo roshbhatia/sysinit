@@ -9,7 +9,7 @@ FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive LANG=en_US.UTF-8
 RUN apt-get update \
   && apt-get install --yes --no-install-recommends \
-    ca-certificates curl git locales openssh-client sudo xz-utils \
+    ca-certificates curl git libatomic1 locales openssh-client sudo xz-utils \
   && locale-gen en_US.UTF-8 \
   && rm -rf /var/lib/apt/lists/*
 
