@@ -31,6 +31,7 @@ let
 
   settings = {
     inherit rex;
+    agentDiff = "${config.home.profileDirectory}/bin/agent-diff";
     thumbs = "${inputs.rex-thumbs}";
     theme = "${config.xdg.configHome}/rex/themes/sysinit";
     font = themeConfig.font.monospace;
@@ -60,8 +61,10 @@ in
       sysinit = rex.json.decode([==[${builtins.toJSON settings}]==])
       -- Hint-based copy, as tmux-thumbs; keys.lua owns its key.
       dofile(sysinit.thumbs .. "/init.lua").setup({ key = false })
+      require("prune")
       require("keys")
       require("work")
+      require("review")
       -- Neovim restores its own session by directory; Rex only has to start it again.
       rex.set("resume.trust.nvim", { command = { "nvim" } })
       require("appearance")
@@ -149,6 +152,12 @@ in
       "Workspace.experiments.usesNewQuickSwitcher" = true;
       # `rex do` and rex-app act on the app only with remote control on.
       "rex.client.remoteControl" = true;
+      # Agents label a session after their task; llm/lib/rex.nix installs the matching hooks.
+      "rex.agents.names-sessions" = true;
+    }
+    # The bundled server's tailnet device must not take the machine's own name.
+    // lib.optionalAttrs (rexValues ? tailnetHostname) {
+      "rex.server.tailnet-hostname" = rexValues.tailnetHostname;
     }
     // lib.optionalAttrs themeConfig.transparency.enable {
       "Workspace.experiments.isAdvancedAppearanceEnabled" = true;
@@ -165,6 +174,8 @@ in
 
   xdg.configFile = {
     "rex/keys.lua".source = ./keys.lua;
+    "rex/prune.lua".source = ./prune.lua;
+    "rex/review.lua".source = ./review.lua;
     "rex/appearance.lua".source = ./appearance.lua;
     "rex/work.lua".source = ./work.lua;
     "rex/themes/sysinit".source = ghosttyTheme;

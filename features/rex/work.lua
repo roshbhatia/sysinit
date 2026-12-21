@@ -25,11 +25,35 @@ local function tab(label, cwd)
   }
 end
 
+-- An agent may relabel its session after its task, so the effort a session
+-- was opened for is also recorded by session id.
+local STATE = os.getenv("HOME") .. "/.local/state/sysinit/rex-efforts.json"
+
+local function opened()
+  local file = io.open(STATE, "r")
+  local ok, map = pcall(rex.json.decode, file and file:read("*a") or "{}")
+  if file then
+    file:close()
+  end
+  return ok and type(map) == "table" and map or {}
+end
+
+local function remember(effort, session_id)
+  local map = opened()
+  map[effort] = session_id
+  local file = io.open(STATE, "w")
+  if file then
+    file:write(rex.json.encode(map))
+    file:close()
+  end
+end
+
 -- Returns what `session.select` takes: the session, and for a new one its
 -- first tab, because the last tab created is the active one.
 local function target(effort)
+  local recorded = opened()[effort]
   for _, session in ipairs(assert(rex.call("session.list")).sessions or {}) do
-    if session.label == effort then
+    if session.session_id == recorded or session.label == effort then
       return { session_id = session.session_id }
     end
   end
@@ -42,6 +66,7 @@ local function target(effort)
     tabs[1] = tab(effort, status.path)
   end
   local created = assert(rex.call("session.create", { label = effort, initial_windows = tabs }))
+  remember(effort, created.session_id)
   return { session_id = created.session_id, window_id = created.initial_windows[1].window_id }
 end
 

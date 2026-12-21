@@ -120,10 +120,10 @@ rex.action({
 })
 rex.bind("ctrl+g", "sysinit_toggle_key_lock")
 
--- Rex's own cmd shortcuts stay as shipped: cmd+f finds, cmd+d and
--- cmd+shift+d split, cmd+p goes to anything, cmd+enter splits to fit,
--- cmd+up and cmd+down jump between prompts, cmd+pageup and cmd+pagedown
--- scroll. This file adds the ctrl layer and the few cmd keys that differ.
+-- Rex's own cmd shortcuts stay as shipped, less the ones prune.lua removes:
+-- cmd+f finds, cmd+d and cmd+shift+d split, cmd+p goes to anything, cmd+up
+-- and cmd+down jump between prompts, cmd+pageup and cmd+pagedown scroll.
+-- This file adds the ctrl layer and the few cmd keys that differ.
 
 -- Panes
 smart("ctrl+s", "pane.split.down")
@@ -135,11 +135,10 @@ for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) d
   smart("ctrl+" .. key, "pane.focus." .. direction, nil, TRACE_NAV, key)
   smart("ctrl+shift+" .. key, "pane.resize", { direction = direction, amount = 3 }, EDITORS)
 end
--- ctrl+w closes the pane, and the tab with its last pane; cmd+w closes the
--- whole tab. cmd+shift+w, Rex's own, closes the window and leaves its
--- session running, as detaching did in WezTerm.
+-- ctrl+w and Rex's own cmd+w close the pane, and the tab with its last pane.
+-- cmd+shift+w, also Rex's own, closes the window and leaves its session
+-- running, like a detach.
 smart("ctrl+w", "client.close")
-smart("cmd+w", "client.tab.close")
 
 -- Tabs. Rex moves a tab with ctrl+shift+up and ctrl+shift+down.
 smart("ctrl+tab", "client.tab.next", nil, { "opencode" })
@@ -167,6 +166,7 @@ smart("cmd+s", "session.switch")
 smart("cmd+o", "sysinit_work")
 smart("cmd+b", "client.sidebar.toggle")
 smart("cmd+i", "client.sidebar.activity.toggle")
+smart("cmd+j", "sysinit_review")
 
 -- Palette, config, clipboard
 smart("cmd+r", "client.config.reload")
