@@ -97,6 +97,9 @@ rex.action({
     rex.client.queue("client.setting.interface.active_panes.active_border_color", {
       value = locked and "red" or "accent",
     })
+    -- The app repaints the border only when the highlight itself changes.
+    rex.client.queue("client.setting.interface.active_panes.active_border", { value = false })
+    rex.client.queue("client.setting.interface.active_panes.active_border", { value = true })
   end,
 })
 rex.bind("ctrl+g", "sysinit_toggle_key_lock")
