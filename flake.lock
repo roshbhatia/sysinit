@@ -48,11 +48,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794790051,
-        "narHash": "sha256-lMBqPmwfwqUMb9g1Ya5zYurdCi7doPicPin6K6gM9GE=",
+        "lastModified": 1797813694,
+        "narHash": "sha256-+fepVVZvsoyWRFn7DeVz9IT5Vaa9/4qP+h3eSEjldVc=",
         "owner": "roshbhatia",
         "repo": "agent-signals",
-        "rev": "22a96986b25f9bd09cbceb2ffcdddca32671572c",
+        "rev": "54570d258e8a2f3631d68506fc829892395ae810",
         "type": "github"
       },
       "original": {
