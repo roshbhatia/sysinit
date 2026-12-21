@@ -129,11 +129,30 @@ def resolve-link [uri: string] {
     }
 }
 
+# Rex names a default block only while one session exists. With more, the app
+# records the session it last focused; that record is the only place the
+# focused session of a link click is written down.
+def focused-block [] {
+    let direct = ^rex block inspect --json | complete
+    if $direct.exit_code == 0 {
+        return ($direct.stdout | from json --strict | get block.block_id)
+    }
+    let preferences = $env.HOME | path join Library Preferences com.superlogical.rex.plist
+    let session = (
+        ^/usr/bin/plutil -extract 'Workspace\.lastFocusedSession' raw -o - $preferences
+        | decode base64
+        | decode utf-8
+        | from json --strict
+        | get sessionID
+    )
+    ^rex block inspect --session $session --json | from json --strict | get block.block_id
+}
+
 # A clicked link arrives without a pane, so the review belongs to the focused one.
 def dispatch-review [uri: string] {
     let target = resolve-link $uri
     let turn = if $target.turn == null { [] } else { [--turn $target.turn] }
-    let pane = ^rex block inspect --json | from json --strict | get block_id
+    let pane = focused-block
     exec agent-diff --pane-id $pane --cwd $target.directory --review ...$turn
 }
 

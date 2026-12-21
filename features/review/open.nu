@@ -22,8 +22,16 @@ def command-output [arguments: list<string>] {
     $result.stdout | str trim
 }
 
+# `rex block ls` lists one session, and a clicked review link runs outside
+# every pane, so the blocks of all sessions are collected.
 def panes [] {
-    command-output [rex block ls --json] | from json --strict | get blocks
+    command-output [rex api call session.list]
+    | from json --strict
+    | get sessions
+    | each {|session|
+        command-output [rex block ls --session $session.session_id --json] | from json --strict | get blocks
+    }
+    | flatten
 }
 
 def review-key [parts: list<string>] {

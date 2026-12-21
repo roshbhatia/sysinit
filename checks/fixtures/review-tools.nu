@@ -94,6 +94,13 @@ def main --wrapped [tool: string, ...arguments: string] {
                         blocks: (open ($root | path join panes.json))
                     } | to json --raw | print
                 }
+                [api, call] => {
+                    {
+                        sessions: [
+                            {session_id: 'session:1'}
+                        ]
+                    } | to json --raw | print
+                }
                 [block, focus] => {
                     $arguments | to json | save --force ($root | path join activation.json)
                 }
