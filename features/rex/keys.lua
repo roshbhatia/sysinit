@@ -67,6 +67,7 @@ rex.action({
     edge = "string?",
   },
   run = function(_, a)
+    ---@type boolean?
     local program = locked
     if not program and a.edge then
       program = editor_takes(a.edge)
@@ -174,6 +175,8 @@ smart("ctrl+;", "client.palette.toggle")
 smart("ctrl+shift+p", "client.palette.toggle")
 smart("ctrl+shift+c", "pane.copy")
 smart("ctrl+shift+v", "pane.paste")
+-- paste.lua sends a copied image through ssh; anything else pastes as usual.
+smart("cmd+v", "sysinit_paste")
 
 -- Copy mode moves with Vim keys; y copies and leaves it.
 smart("ctrl+escape", "pane.copy_mode.enter")

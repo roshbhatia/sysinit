@@ -45,6 +45,10 @@ let
       label = host;
       endpoint = "ssh://${host}";
     }) (rexValues.hosts or [ ]);
+  }
+  # paste.lua saves a clipboard image with it; only macOS has one.
+  // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+    pngpaste = lib.getExe' pkgs.pngpaste "pngpaste";
   };
 
   rex = lib.getExe' config.programs.rex.package "rex";
@@ -62,6 +66,7 @@ in
       -- Hint-based copy, as tmux-thumbs; keys.lua owns its key.
       dofile(sysinit.thumbs .. "/init.lua").setup({ key = false })
       require("prune")
+      require("paste")
       require("keys")
       require("work")
       require("review")
@@ -175,6 +180,7 @@ in
   xdg.configFile = {
     "rex/keys.lua".source = ./keys.lua;
     "rex/prune.lua".source = ./prune.lua;
+    "rex/paste.lua".source = ./paste.lua;
     "rex/review.lua".source = ./review.lua;
     "rex/appearance.lua".source = ./appearance.lua;
     "rex/work.lua".source = ./work.lua;
