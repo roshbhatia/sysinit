@@ -4,11 +4,23 @@ def run-command [arguments: list<string>, --data: string, --unchecked] {
     let program = $arguments | first
     let arguments = $arguments | skip 1
 
-    let result = if $data == null {
-        ^timeout 60s $program ...$arguments | complete
-    } else {
-        $data | ^timeout 60s $program ...$arguments | complete
+    let attempt = {||
+        if $data == null {
+            ^timeout 60s $program ...$arguments | complete
+        } else {
+            $data | ^timeout 60s $program ...$arguments | complete
+        }
     }
+
+    # A Git AI client gives the daemon 250 ms to answer. A loaded builder can
+    # miss that while the daemon is healthy, and the client did nothing yet.
+    mut result = do $attempt
+    for _ in 1..5 {
+        if not ($result.stdout + $result.stderr | str contains 'failed to connect to git-ai background service') { break }
+        sleep 1sec
+        $result = do $attempt
+    }
+    let result = $result
 
     if not $unchecked and $result.exit_code != 0 {
         error make {
