@@ -26,8 +26,14 @@ def main [hook: path] {
             # A prompt sent while the turn runs does not start the turn again.
             do $run grok {hook_event_name: UserPromptSubmit, session_id: turn} | ignore
             let message = do $run grok {hook_event_name: Stop, session_id: turn} | from json --strict | get systemMessage | lines
-            assert equal $message.1 'Review turn edits · 1 file · ⌘-click below'
-            assert ($message.2 =~ '^file://.+/agent-diff/open/[0-9a-f]{16}-[0-9a-f]{16}\.review$')
+            # Only Rex on macOS gets the clickable `.review` file; elsewhere the notice carries the link itself.
+            if $nu.os-info.name == macos {
+                assert equal $message.1 'Review turn edits · 1 file · ⌘-click below'
+                assert ($message.2 =~ '^file://.+/agent-diff/open/[0-9a-f]{16}-[0-9a-f]{16}\.review$')
+            } else {
+                assert equal $message.1 'Review turn edits · 1 file'
+                assert ($message.2 =~ '[0-9a-f]{16}\?turn=[0-9a-f]{16}$')
+            }
             assert equal (do $run grok {hook_event_name: Stop, session_id: turn, reason: shutdown}) ''
 
             # Copilot names neither the event nor the session as Claude Code does.
@@ -35,7 +41,7 @@ def main [hook: path] {
             do $edit
             let progress = do $run copilot {sessionId: turn} '--event-name' Stop | lines | each {|line| $line | from json --strict }
             assert equal $progress.type [progress progress]
-            assert ($progress.1.message | str ends-with '.review')
+            assert ($progress.1.message =~ (if $nu.os-info.name == macos { '\.review$' } else { '\?turn=[0-9a-f]{16}$' }))
 
             # Antigravity reads strict replies and shows the link at the next prompt.
             let call = {|event: string number: int| do $run gemini {hookEventName: $event, conversationId: turn, invocationNum: $number} }
