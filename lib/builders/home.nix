@@ -14,6 +14,7 @@
       theme ? false,
       stateVersion ? "26.05",
       values ? { },
+      extraModules ? [ ],
     }:
     let
       pkgs = mkPkgs {
@@ -52,6 +53,15 @@
         ../../modules/home/programs/llm/options.nix
         ../../features/git/options.nix
         ../../modules/home
+      ]
+      # Stylix is a system module on a full host and carries its Home Manager
+      # part with it. A standalone profile loads that part directly.
+      ++ lib.optionals theme [
+        inputs.stylix.homeModules.stylix
+        ../../features/theme/stylix.nix
+      ]
+      ++ extraModules
+      ++ [
         {
           home = {
             inherit username homeDirectory stateVersion;

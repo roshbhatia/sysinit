@@ -3,6 +3,7 @@
 {
   imports = [
     ./options.nix
+    ./fonts.nix
     ./stylix.nix
   ];
 

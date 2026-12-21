@@ -56,6 +56,34 @@ let
   };
 
   mkPkgs = { system, ... }: (getSystem system).allModuleArgs.pkgs;
+  # The Home Manager configuration of a short-lived development host, such
+  # as a container or a cloud devbox. `modules` adds to it; see
+  # templates/ephemeral.
+  mkEphemeralHome =
+    {
+      system,
+      username ? "devbox",
+      git ? personal.git,
+      theme ? { },
+      modules ? [ ],
+    }:
+    builders.mkHome
+      {
+        inherit (inputs) home-manager;
+        inherit (builders) mkOverlays;
+        inherit mkPkgs;
+      }
+      {
+        inherit system username;
+        hostname = "ephemeral";
+        profile = "minimal";
+        theme = true;
+        values = {
+          inherit git theme;
+        };
+        extraModules = [ ../modules/home/ephemeral.nix ] ++ modules;
+      };
+
   standaloneStateVersions = {
     dev = "26.05";
     minimal = "26.05";
@@ -65,7 +93,7 @@ let
     inherit darwinConfigurations nixosConfigurations;
 
     lib = {
-      inherit mkHostLib;
+      inherit mkHostLib mkEphemeralHome;
       homeConfigurationTargets = lib.genAttrs systems (
         system: map (profile: "${profile}-${system}") standaloneProfiles
       );
