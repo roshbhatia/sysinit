@@ -19,7 +19,8 @@ local shipped = {
   "shift+cmd+right",
   "shift+cmd+up",
   "shift+cmd+down",
-  -- Zoom and floating panes: ctrl+m; the quick terminal is the floating one.
+  -- Zoom and floating panes: ctrl+z and ctrl+t; the quick terminal is the
+  -- floating one.
   "shift+cmd+enter",
   "alt+cmd+enter",
   "alt+cmd+m",

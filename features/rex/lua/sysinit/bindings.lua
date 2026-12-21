@@ -22,16 +22,20 @@ keymap.map({
   -- Panes
   { "ctrl+s", "pane.split.down" },
   { "ctrl+v", "pane.split.right" },
-  { "ctrl+m", "pane.zoom" },
+  -- Zoom on z, as tmux. ctrl+m is Enter to a program that does not ask for
+  -- the extended keyboard protocol.
+  { "ctrl+z", "pane.zoom" },
   { "ctrl+n", "pane.focus_next", pass = TRACE_KEYS },
   -- An editor keeps ctrl+w for its own windows, and an agent for its prompt.
   -- Rex's own cmd+w also closes the pane, and the tab with its last pane;
   -- cmd+shift+w closes the window and leaves its session running, like a
   -- detach.
   { "ctrl+w", "client.close", pass = PROMPTS },
-  -- Floating panes on f, so find moves to the slash, as in Vim.
-  { "cmd+f", "sysinit_float_toggle" },
-  { "ctrl+f", "sysinit_float_toggle", pass = EDITORS },
+  -- The floating pane is the terminal that comes and goes, so it is on t,
+  -- as the terminal toggle of the editor is. A new tab is cmd+t.
+  { "ctrl+t", "sysinit_float_toggle" },
+  -- Find on the slash, as in Vim, and on cmd+f, as in any Mac app.
+  { "cmd+f", "client.find.open" },
   { "cmd+/", "client.find.open" },
   { "ctrl+/", "client.find.open", pass = EDITORS },
 
@@ -73,7 +77,6 @@ keymap.map({
   -- Tabs
   { "ctrl+tab", "client.tab.next", pass = { "opencode" } },
   { "ctrl+shift+tab", "client.tab.previous", pass = { "opencode" } },
-  { "ctrl+t", "client.tab.new" },
   { "cmd+shift+r", "client.tab.rename" },
 
   -- Windows and sessions
@@ -96,8 +99,8 @@ keymap.map({
   { "ctrl+shift+v", "pane.paste" },
   { "cmd+v", "sysinit_paste", always = true },
   -- Hint-based copy: a letter on each URL, path, and hash on the screen.
+  -- In copy mode it is f, as the editor jumps by label with f.
   { "cmd+shift+f", "thumbs" },
-  { "ctrl+shift+/", "thumbs" },
   -- Copy mode moves with Vim keys; y copies and leaves it, and space leads
   -- to the link actions in copy.lua.
   { "ctrl+escape", "sysinit_copy_mode" },
