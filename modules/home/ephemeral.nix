@@ -13,15 +13,11 @@ let
   );
 in
 {
-  # What a short-lived development host needs beyond the minimal profile: the
-  # shell, the Rex configuration (so the shortcuts act in its sessions as they
-  # do anywhere else), Seshy, and mise for the tools a task brings with it.
-  imports = [
-    features.mise
-    features.nushell
-    features.rex
-    features.seshy
-  ];
+  # A short-lived development host has the dev profile, so the editor, the
+  # shell, and the tools are the ones of any other machine. It also takes the
+  # Rex configuration, which is otherwise a workstation's, so the shortcuts
+  # act in its sessions as they do anywhere else.
+  imports = [ features.rex ];
 
   # The theme reaches desktop programs through dconf, which needs a session
   # bus. A host like this has no desktop and often no bus.

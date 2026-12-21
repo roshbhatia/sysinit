@@ -76,7 +76,7 @@ let
       {
         inherit system username;
         hostname = "ephemeral";
-        profile = "minimal";
+        profile = "dev";
         theme = true;
         values = {
           inherit git theme;
