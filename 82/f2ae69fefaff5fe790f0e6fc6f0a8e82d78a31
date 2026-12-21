@@ -1,0 +1,31 @@
+.github/actionlint.yaml
+  s_10d65cf4c3be8c::t_52a499d1e9e569 6
+.github/workflows/build-cache.yml
+  s_10d65cf4c3be8c::t_405c039b63162c 43
+.github/workflows/check.yml
+  s_10d65cf4c3be8c::t_14d106bc1d148c 29
+.github/workflows/home-configurations.yml
+  s_10d65cf4c3be8c::t_6ebd80355e6ae4 53
+.github/workflows/self-hosted-runner.yml
+  s_10d65cf4c3be8c::t_d44ff7cfcb77a1 1,12-16,21-22,24
+modules/nixos/github-runner-guard.sh
+  s_10d65cf4c3be8c::t_81554d0171dddb 4,10
+modules/nixos/github-runner.nix
+  s_10d65cf4c3be8c::t_c9864fcf2eed3b 7-13,15,18,23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "82f2ae69fefaff5fe790f0e6fc6f0a8e82d78a31",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
