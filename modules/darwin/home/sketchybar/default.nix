@@ -13,8 +13,6 @@ let
 
   sketchybarConfig = {
     layout = import ../../desktop-layout.nix;
-    inherit (themeConfig) base16Scheme;
-    inherit (themeConfig) appearance;
     inherit (themeConfig) transparency;
     rift_cli_bin = "${pkgs.rift}/bin/rift-cli";
     base16 = {
@@ -37,7 +35,6 @@ let
     };
     font = {
       inherit (themeConfig.font) monospace;
-      inherit (themeConfig.font) symbols;
       inherit (themeConfig.font) size;
       inherit (themeConfig.font) icons;
       inherit (themeConfig.font) iconYOffset;

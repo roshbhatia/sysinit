@@ -52,8 +52,6 @@ local function setup(retries)
       end
     end
 
-    sbar.add("event", "rift_workspace_changed")
-
     utils.separator("workspace_left_sep", "center")
 
     for _, workspace in ipairs(workspace_group) do

@@ -31,8 +31,6 @@ local function update_mode(mode)
 end
 
 function M.setup()
-  sbar.add("event", "rift_mode_changed")
-
   mode_item = sbar.add("item", "rift_mode", {
     position = "left",
     icon = { drawing = false },
