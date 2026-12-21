@@ -76,12 +76,13 @@ in
         borders_marker="/var/db/sysinit/jankyborders-package"
         if [ "$(cat "$borders_marker" 2>/dev/null)" != "${pkgs.jankyborders}" ] &&
           launchctl print "$borders_domain" >/dev/null 2>&1; then
-          if launchctl kickstart -k "$borders_domain"; then
+          # kickstart waits without limit for a service that does not stop, as
+          # on a hosted CI runner. The next activation tries again.
+          if ${lib.getExe' pkgs.coreutils "timeout"} 30 launchctl kickstart -k "$borders_domain"; then
             mkdir -p /var/db/sysinit
             printf '%s\n' "${pkgs.jankyborders}" > "$borders_marker"
           else
             echo "sysinit: failed to restart the signed borders binary" >&2
-            exit 1
           fi
         fi
       ''}
