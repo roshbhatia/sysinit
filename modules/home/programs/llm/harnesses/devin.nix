@@ -16,7 +16,22 @@ let
     format = "exit-code";
   };
 
+  # `show_output` asks Devin to print what the hook answers.
+  reviewHook = [
+    {
+      hooks = [
+        {
+          type = "command";
+          command = kit.reviewHook { harness = "devin"; };
+          show_output = true;
+        }
+      ];
+    }
+  ];
+
   devinHooks = builtins.toJSON {
+    UserPromptSubmit = reviewHook;
+    Stop = reviewHook;
     PreToolUse = [
       {
         matcher = "exec";
