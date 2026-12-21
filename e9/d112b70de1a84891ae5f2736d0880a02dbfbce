@@ -1,0 +1,19 @@
+modules/home/programs/llm/harnesses/copilot-cli.nix
+  s_10d65cf4c3be8c::t_3f5048f36da41a 18-35,65-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e9d112b70de1a84891ae5f2736d0880a02dbfbce",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
