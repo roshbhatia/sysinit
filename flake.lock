@@ -1686,11 +1686,11 @@
         "systems": "systems_7"
       },
       "locked": {
-        "lastModified": 1795362553,
-        "narHash": "sha256-Su6DTsbvD93QB0bCq1Roz7Li4Ir4Vc4gdv8ZFngCduU=",
+        "lastModified": 1797486523,
+        "narHash": "sha256-5Wo5GOlGn0nyLiQAggUVt18/J1eZFPywFL7X+a7VZSc=",
         "owner": "WillPower3309",
         "repo": "swayfx",
-        "rev": "1037364684b6bd09a99f711f23574c9937179d4e",
+        "rev": "7c70124158b492b7de8f7c75b9e16d1d994701e2",
         "type": "github"
       },
       "original": {
