@@ -1,0 +1,25 @@
+features/rex/keys.lua
+  s_10d65cf4c3be8c::t_765ddf41da2d57 190
+features/rex/work.lua
+  s_10d65cf4c3be8c::t_0e4d7bf1be1d00 73-119,121,126,128-142,144-153,155-169,171-172,175
+modules/darwin/home/hammerspoon/default.nix
+  s_10d65cf4c3be8c::t_c91196f0c42e10 128-130
+modules/home/programs/llm/skills/feature-based-session-manager/SKILL.md
+  s_10d65cf4c3be8c::t_f4e00b27e62e48 60-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ca5cfe3c73238138b1daaf5e53f9e4ceda0609e7",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
