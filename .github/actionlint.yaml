@@ -3,3 +3,4 @@ self-hosted-runner:
     - arrakis
     - nix
     - tailscale
+    - urth

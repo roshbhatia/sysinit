@@ -4,16 +4,23 @@
   hostname,
   ...
 }:
+let
+  # Hosts that take this repository's x86_64-linux jobs for pushes to main.
+  hosts = [
+    "arrakis"
+    "urth"
+  ];
+in
 {
-  config = lib.mkIf (hostname == "arrakis") {
+  config = lib.mkIf (lib.elem hostname hosts) {
     services.github-runners.sysinit = {
       enable = true;
-      name = "arrakis-sysinit";
+      name = "${hostname}-sysinit";
       url = "https://github.com/roshbhatia/sysinit";
       tokenFile = "/var/lib/secrets/github-runner-sysinit";
       replace = true;
       extraLabels = [
-        "arrakis"
+        hostname
         "nix"
         "tailscale"
       ];
