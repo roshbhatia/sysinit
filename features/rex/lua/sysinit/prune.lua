@@ -44,6 +44,18 @@ local shipped = {
   "shift+cmd+.",
   -- Copy mode is on ctrl+escape.
   "shift+cmd+c",
+  -- Splits are on ctrl+s and ctrl+v, find on the slash, the palette on
+  -- ctrl+;. The rest are palette entries.
+  "cmd+d",
+  "shift+cmd+d",
+  "shift+cmd+t",
+  "cmd+g",
+  "shift+cmd+g",
+  "cmd+p",
+  "shift+cmd+p",
+  "alt+cmd+n",
+  "cmd+,",
+  "ctrl+cmd+f",
 }
 
 for _, key in ipairs(shipped) do

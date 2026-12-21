@@ -1,7 +1,5 @@
--- The keymap. Rex's own cmd shortcuts stay as shipped, less the ones
--- prune.lua removes: cmd+d and cmd+shift+d split, cmd+p goes to anything,
--- cmd+up and cmd+down jump between prompts, cmd+pageup and cmd+pagedown
--- scroll. This file adds the ctrl layer and the few cmd keys that differ.
+-- The keymap. prune.lua removes the shipped shortcuts this setup does not
+-- use; the ones it keeps are bound again at the end of this file.
 -- See keymap.lua for what `pass`, `edge`, and `always` do.
 local keymap = require("sysinit.keymap")
 local program = require("sysinit.program")
@@ -86,12 +84,11 @@ for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) d
   })
 end
 
--- cmd and ctrl with a digit go to a tab of the session; ctrl+shift with a
--- digit goes to a session.
+-- cmd with a digit goes to a tab of the session; ctrl+shift with a digit
+-- goes to a session.
 for index = 1, 9 do
   keymap.map({
     { "cmd+" .. index, "client.tab.goto", args = { index = index } },
-    { "ctrl+" .. index, "client.tab.goto", args = { index = index } },
     { "ctrl+shift+" .. index, "sysinit_session_goto", args = { index = index } },
   })
 end
@@ -99,14 +96,7 @@ end
 -- The shortcuts Rex ships with that prune.lua leaves in place. They are
 -- bound again here so that the lock covers them.
 keymap.map({
-  { "cmd+d", "pane.split.right" },
-  { "cmd+shift+d", "pane.split.down" },
   { "cmd+t", "client.tab.new" },
-  { "cmd+p", "pane.go_to" },
-  { "cmd+g", "client.find.next" },
-  { "cmd+shift+g", "client.find.previous" },
-  { "cmd+shift+p", "client.palette.toggle" },
-  { "cmd+shift+t", "session.undo_close" },
   { "cmd+shift+w", "client.window.close" },
   { "cmd+up", "client.prompt.previous" },
   { "cmd+down", "client.prompt.next" },
@@ -114,13 +104,10 @@ keymap.map({
   { "cmd+end", "client.scroll.bottom" },
   { "cmd+pageup", "client.scroll.page_up" },
   { "cmd+pagedown", "client.scroll.page_down" },
-  { "cmd+,", "client.settings" },
   { "cmd+-", "client.font.decrease" },
   { "cmd+=", "client.font.increase" },
   { "cmd+shift+=", "client.font.increase" },
   { "cmd+0", "client.font.reset" },
-  { "ctrl+cmd+f", "client.window.fullscreen.toggle" },
-  { "alt+cmd+n", "session.new.on_host" },
   { "ctrl+shift+up", "client.tab.move.backward" },
   { "ctrl+shift+down", "client.tab.move.forward" },
 })

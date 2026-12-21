@@ -52,7 +52,7 @@ rex.action({
       end
     end
     local choice = rex.ui.pick({
-      title = "New session",
+      title = "New session from",
       placeholder = "Pick one, or type a name for a new one",
       items = items,
       allow_other = true,
