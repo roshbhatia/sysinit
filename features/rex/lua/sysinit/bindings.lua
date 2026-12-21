@@ -9,19 +9,19 @@ local program = require("sysinit.program")
 local EDITORS = program.EDITORS
 local TRACE_KEYS = program.join(EDITORS, { "slk", "traces", "orc", "diffnav" })
 local TRACE_NAV = program.join(EDITORS, { "traces", "orc" })
--- An agent harness in the foreground keeps the chords its prompt and
--- transcript use. Pane focus, the lock, and every cmd key stay with Rex;
--- ctrl+g sends the rest.
+-- An agent harness in the foreground keeps ctrl+w for its prompt and ctrl+u
+-- and ctrl+d for its transcript. Every other chord stays with Rex; ctrl+g
+-- sends them to the harness.
 local PROMPTS = program.join(EDITORS, sysinit.harnesses)
 local TUI_SCROLL =
   program.join(PROMPTS, { "traces", "orc", "slk", "diffnav", "changes", "less", "man", "bat" })
 
 keymap.map({
   -- Panes
-  { "ctrl+s", "pane.split.down", pass = sysinit.harnesses },
-  { "ctrl+v", "pane.split.right", pass = sysinit.harnesses },
+  { "ctrl+s", "pane.split.down" },
+  { "ctrl+v", "pane.split.right" },
   { "ctrl+m", "pane.zoom" },
-  { "ctrl+n", "pane.focus_next", pass = program.join(TRACE_KEYS, sysinit.harnesses) },
+  { "ctrl+n", "pane.focus_next", pass = TRACE_KEYS },
   -- An editor keeps ctrl+w for its own windows, and an agent for its prompt.
   -- Rex's own cmd+w also closes the pane, and the tab with its last pane;
   -- cmd+shift+w closes the window and leaves its session running, like a
@@ -29,9 +29,9 @@ keymap.map({
   { "ctrl+w", "client.close", pass = PROMPTS },
   -- Floating panes on f, so find moves to the slash, as in Vim.
   { "cmd+f", "sysinit_float_toggle" },
-  { "ctrl+f", "sysinit_float_toggle", pass = PROMPTS },
+  { "ctrl+f", "sysinit_float_toggle", pass = EDITORS },
   { "cmd+/", "client.find.open" },
-  { "ctrl+/", "client.find.open", pass = PROMPTS },
+  { "ctrl+/", "client.find.open", pass = EDITORS },
 
   -- Scrollback. A program that scrolls itself keeps ctrl+u and ctrl+d; a
   -- shell does not, so ctrl+d no longer ends it. Lock the shortcuts with
@@ -44,7 +44,7 @@ keymap.map({
   -- Tabs. Rex moves a tab with ctrl+shift+up and ctrl+shift+down.
   { "ctrl+tab", "client.tab.next", pass = { "opencode" } },
   { "ctrl+shift+tab", "client.tab.previous", pass = { "opencode" } },
-  { "ctrl+t", "client.tab.new", pass = sysinit.harnesses },
+  { "ctrl+t", "client.tab.new" },
   { "cmd+shift+r", "client.tab.rename" },
 
   -- Windows and sessions
