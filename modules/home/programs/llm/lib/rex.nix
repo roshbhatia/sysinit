@@ -4,12 +4,13 @@
 # command against these values.
 { lib }:
 let
-  # `rex skill setup` leaves session naming off unless asked.
-  sessionNaming = false;
-  feature = "--feature-session-naming=${lib.boolToString sessionNaming}";
+  # Agents label the Rex session after their task. Rex writes no flag for this
+  # choice and `--feature-session-naming=false` for the other.
+  sessionNaming = true;
+  feature = lib.optionalString (!sessionNaming) " --feature-session-naming=false";
   sessionStart = agent: {
     type = "command";
-    command = "/bin/sh -c 'rex __internal session-start --agent ${agent} ${feature} 2>/dev/null || true'";
+    command = "/bin/sh -c 'rex __internal session-start --agent ${agent}${feature} 2>/dev/null || true'";
     timeout = 5;
   };
 in
@@ -31,7 +32,7 @@ in
       ---
       <!-- Installed by "rex skill setup". Remove it with "rex skill remove". -->
 
-      Run `rex __internal skill ${feature}` and follow the guide it prints. The guide comes from
+      Run `rex __internal skill${feature}` and follow the guide it prints. The guide comes from
       the installed Rex CLI, so it describes the commands available in that version.
 
       If the command fails, the installed Rex version predates the guide. Start with
