@@ -1,0 +1,27 @@
+modules/home/programs/llm/skills/taskwarrior/references/queued-execution.md
+  s_10d65cf4c3be8c::t_baeac6eef1cabe 54,56-57
+pkgs/tq/main_test.go
+  s_10d65cf4c3be8c::t_50e2d1ddfeeb2b 55-57,346-366
+pkgs/tq/rex-provider.go
+  s_10d65cf4c3be8c::t_62e96c21e109f6 23-34,36,38-39,41-42,44,49-54,96,104-105,107
+pkgs/tq/rex_fake_test.go
+  s_10d65cf4c3be8c::t_dc01a9b279ba69 18-19,21-22,28-45,55-63,78-83,85-86,88,116-119
+pkgs/tq/submit.go
+  s_10d65cf4c3be8c::t_aecf90ccc1e26d 4,39,134-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "80e072e535adef5da56e69f1b52f3b37d3023eb3",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "unknown"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
