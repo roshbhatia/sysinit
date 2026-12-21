@@ -1,0 +1,21 @@
+modules/home/programs/llm/harnesses/claude/default.nix
+  s_10d65cf4c3be8c::t_dd94534a625a42 14-17
+modules/home/programs/llm/lib/harness-kit.nix
+  s_10d65cf4c3be8c::t_b7f9d3d298bac3 31-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ab7d8eba3bb42d6c29027a2490d2a5a7d4b8cfb2",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
