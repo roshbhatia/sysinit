@@ -307,6 +307,9 @@ let
         "mcp__slack__"
         "mcp__plugin_hm_slack__"
         "mcp__plugin_claude-code-home-manager_slack__"
+        "mcp__agentgateway__slack_"
+        "mcp__plugin_hm_agentgateway__slack_"
+        "mcp__plugin_claude-code-home-manager_agentgateway__slack_"
       ];
 
   tierMcp = [
