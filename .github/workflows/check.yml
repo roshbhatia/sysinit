@@ -152,10 +152,14 @@ jobs:
             sudo test ! -e /var/root/.ssh/sysinit-builder
             sudo test ! -e /var/db/sysinit/homebrew-inventory
           }
+          # An activation that stalls prints nothing. This shows what it waits on.
+          (sleep 900 && ps -axo pid,ppid,etime,command | tail -n 80) &
+          watchdog=$!
           activate
           first=$(sudo stat -f '%i:%m' /var/db/sysinit/nix-settings.applied)
           activate
           test "$(sudo stat -f '%i:%m' /var/db/sysinit/nix-settings.applied)" = "$first"
+          kill "$watchdog"
 
   cloud-bootstrap:
     runs-on: ubuntu-latest
