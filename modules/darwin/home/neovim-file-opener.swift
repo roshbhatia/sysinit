@@ -16,9 +16,10 @@ func handles(_ type: UTType, _ bundle: String) -> Bool {
   editorHandler(type)?.caseInsensitiveCompare(bundle) == .orderedSame
 }
 
-// Text without a listed extension, and files macOS cannot classify. The app
-// opens the second kind in Neovim only when the content is text.
-let contentTypes: [UTType] = [.plainText, .sourceCode, .script, .data]
+// Text without a listed extension. macOS refuses a default handler for
+// public.data, so a file it cannot classify reaches this app only through
+// Open With; isText guards that case.
+let contentTypes: [UTType] = [.plainText, .sourceCode, .script]
 
 func setEditor(_ type: UTType, _ label: String) {
   if handles(type, bundleIdentifier) { return }

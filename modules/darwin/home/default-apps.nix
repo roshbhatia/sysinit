@@ -144,10 +144,7 @@ let
         <key>CFBundleTypeName</key><string>Text file</string>
         <key>CFBundleTypeRole</key><string>Editor</string>
         <key>LSHandlerRank</key><string>Alternate</string>
-        <key>LSItemContentTypes</key><array>
-          <string>public.text</string>
-          <string>public.data</string>
-        </array>
+        <key>LSItemContentTypes</key><array><string>public.text</string></array>
       </dict></array>
       <key>CFBundleURLTypes</key><array><dict>
         <key>CFBundleURLName</key><string>Agent review link</string>
