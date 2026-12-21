@@ -19,10 +19,6 @@ type nativeSessionIndex struct {
 	}
 }
 
-func readNativeSessions(machine string) ([]centerRow, []string) {
-	return queryNativeSessions(machine)
-}
-
 var nativeScopes sync.Map
 
 func checkoutScopedHarness(harness string) bool {

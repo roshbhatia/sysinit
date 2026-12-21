@@ -7,12 +7,9 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/roshbhatia/go-utils/provider"
 )
 
 func TestCloudAcknowledgementStreamsBeforeExit(t *testing.T) {
@@ -83,7 +80,7 @@ func saveCloudReceipt(r cloudReceipt) error {
 	return r.save(f)
 }
 
-func TestCloudProviderRestoresAcknowledgedSession(t *testing.T) {
+func TestHostedReceiptRestoresAcknowledgedSession(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	r := cloudReceipt{Harness: "claude", SessionID: "session_123", Environment: "env_4", Repository: "/source", Revision: "abcd", Observed: time.Now().UTC()}
 	if err := saveCloudReceipt(r); err != nil {
@@ -107,64 +104,19 @@ func TestCloudProviderRestoresAcknowledgedSession(t *testing.T) {
 	if err != nil || json.Unmarshal(raw, &fields) != nil || len(fields) != 6 {
 		t.Fatal("unexpected fields in receipt", fields, err)
 	}
-	call := func(capability, key string) provider.Result {
-		t.Helper()
-		input, _ := json.Marshal(map[string]string{"id": key})
-		req, _ := json.Marshal(provider.Request{Version: provider.Version, Kind: provider.FrameRequest, RequestID: "test", Capability: "agent-center." + capability, Input: input})
-		var stdout bytes.Buffer
-		if err := cloudProvider(bytes.NewReader(req), &stdout); err != nil {
-			t.Fatal(err)
-		}
-		var result provider.Result
-		if err := json.Unmarshal(stdout.Bytes(), &result); err != nil {
-			t.Fatal(err)
-		}
-		return result
+	rows, diagnostics := hostedSessions()
+	if len(rows) != 1 || len(diagnostics) != 0 || rows[0].Status != "unknown" || rows[0].SessionID != r.SessionID {
+		t.Fatal("hosted discovery", rows, diagnostics)
 	}
-	var rows []centerRow
-	list := call("discover", "")
-	if list.Status != provider.ResultOK || json.Unmarshal(list.Output, &rows) != nil || len(rows) != 1 || rows[0].Status != "unknown" || rows[0].SessionID != r.SessionID || rows[0].Terminal.Attach != r.key() {
-		t.Fatal("hosted discovery", list)
-	}
-	var argv []string
-	open := call("terminal", rows[0].Terminal.Attach)
-	if open.Status != provider.ResultOK || json.Unmarshal(open.Output, &argv) != nil || !slices.Equal(argv, []string{"agents", "cloud", "claude", "--session", "session_123"}) {
-		t.Fatal("attach must open the acknowledged ID", open)
+	if found, err := resolveSessionRef(sessionRefFor(rows[0])); err != nil || found.SessionID != r.SessionID {
+		t.Fatal("hosted reference", found, err)
 	}
 	if err = os.WriteFile(filepath.Join(dir, "orphan.json"), []byte("{}"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	list = call("discover", "")
-	if list.Status != provider.ResultOK || list.Metadata["partial"] != "true" || !strings.Contains(list.Message, "orphan.json") || json.Unmarshal(list.Output, &rows) != nil || len(rows) != 1 || rows[0].SessionID != r.SessionID {
-		t.Fatalf("corrupt neighbor hid a valid receipt: %#v", list)
-	}
-	if open = call("terminal", rows[0].Terminal.Attach); open.Status != provider.ResultOK {
-		t.Fatal(open)
-	}
-	if bad := call("terminal", "../outside"); bad.Status != provider.ResultError {
-		t.Fatal("accepted an invalid receipt", bad)
-	}
-}
-
-func TestEmptyHostedLocationListsSuccessfully(t *testing.T) {
-	dir := t.TempDir()
-	t.Setenv("SYSINIT_AGENT_CENTER_PROVIDERS", dir)
-	t.Setenv("SYSINIT_AGENT_CENTER_HOSTS", "arrakis")
-	manifest := provider.Manifest{
-		Version: provider.Version, Name: "hosted", Description: "Hosted receipts",
-		Command: []string{"sh", "-c", `cat >/dev/null; echo '{"version":"provider/v1","kind":"result","requestId":"agent-center","status":"ok","output":[]}'`},
-		Actions: map[string]provider.Action{"agent-center.discover": {Description: "List receipts"}},
-	}
-	encoded, err := json.Marshal(manifest)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, "hosted.json"), encoded, 0600); err != nil {
-		t.Fatal(err)
-	}
-	rows, diagnostics := listSessionRows("cloud", "")
-	if len(rows) != 0 || len(diagnostics) != 0 {
-		t.Fatalf("empty hosted location returned %d rows, %v", len(rows), diagnostics)
+	rows, diagnostics = hostedSessions()
+	if len(rows) != 1 || rows[0].SessionID != r.SessionID || len(diagnostics) != 1 || !strings.Contains(diagnostics[0], "orphan.json") {
+		t.Fatalf("corrupt neighbor hid a valid receipt: %v %v", rows, diagnostics)
 	}
 }
 

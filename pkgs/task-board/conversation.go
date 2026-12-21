@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -13,8 +12,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	tea "github.com/charmbracelet/bubbletea"
 )
 
 type exchange struct{ role, text string }
@@ -26,34 +23,6 @@ type observedMessage struct {
 
 type inputRequest struct {
 	kind, id, field, hint string
-}
-
-func (r inputRequest) send(row centerRow, value string) tea.Cmd {
-	return func() tea.Msg {
-		var body []byte
-		var param, operation string
-		switch r.kind {
-		case "permission":
-			if value != "once" && value != "reject" {
-				return replyResult{err: errors.New("enter once to allow this request or reject to deny it")}
-			}
-			param, operation = "requestID=", "session.permission.reply"
-			body, _ = json.Marshal(map[string]string{"decision": value})
-		case "form":
-			param, operation = "formID=", "session.form.reply"
-			var answer map[string]any
-			if r.field != "" {
-				answer = map[string]any{r.field: value}
-			} else if json.Unmarshal([]byte(value), &answer) != nil || answer == nil {
-				return replyResult{err: errors.New("enter a JSON object with the form field names")}
-			}
-			body, _ = json.Marshal(map[string]any{"answer": answer})
-		default:
-			return replyResult{err: errors.New("no pending request")}
-		}
-		_, _, err := runAt(row.Host, "opencode", "api", operation, "--param", "sessionID="+row.SessionID, "--param", param+r.id, "--data", string(body))
-		return replyResult{err: err}
-	}
 }
 
 type conversation struct {
@@ -443,11 +412,7 @@ func openCodeConversation(machine, id string) (conversation, error) {
 }
 
 func (r centerRow) canRead() bool {
-	if r.source != nil {
-		_, ok := r.source.Actions["agent-center.transcript"]
-		return ok && r.SessionID != "" && r.Status != "offline"
-	}
-	return (r.Host == "local" || r.remote) && r.SessionID != ""
+	return r.source == nil && (r.Host == "local" || r.remote) && r.SessionID != ""
 }
 
 func readNativeConversation(row centerRow) (conversation, error) {
@@ -497,19 +462,6 @@ func readConversation(row centerRow, previous conversation) (conversation, error
 	if !row.canRead() {
 		return conversation{}, errors.New("no session linked on this machine")
 	}
-	if row.source != nil {
-		c := conversation{source: row.source.Name}
-		output, err := invokeSessionProvider(row, "transcript", nil)
-		if err != nil {
-			return c, err
-		}
-		var markdown string
-		if err = json.Unmarshal(output, &markdown); err != nil {
-			return c, err
-		}
-		c.add("Transcript", markdown)
-		return c, nil
-	}
 	if row.SessionID != "" {
 		c, err := readNativeConversation(row)
 		nativeAvailable := err == nil && c.source != ""
@@ -548,50 +500,4 @@ func readConversation(row centerRow, previous conversation) (conversation, error
 		return c, captureErr
 	}
 	return conversation{}, errors.New("no session linked on this machine")
-}
-
-func (r centerRow) canReply() bool {
-	if r.SessionID == "" || r.Status == "offline" {
-		return false
-	}
-	if r.source != nil {
-		_, ok := r.source.Actions["agent-center.send"]
-		return ok
-	}
-	return (r.Host == "local" || r.remote) && ((r.Agent == "codex" && codexID.MatchString(r.SessionID)) || r.Agent == "opencode")
-}
-
-type replyResult struct {
-	err       error
-	messageID string
-	submitted time.Time
-}
-
-func sendReply(row centerRow, message string) tea.Cmd {
-	return func() tea.Msg {
-		if !row.canReply() || strings.TrimSpace(message) == "" {
-			return replyResult{err: errors.New("missing reply or session target")}
-		}
-		result := replyResult{submitted: time.Now()}
-		var err error
-		switch {
-		case row.source != nil:
-			_, err = invokeSessionProvider(row, "send", map[string]string{"text": message})
-		case row.Agent == "codex":
-			_, _, err = runAt(row.Host, "codex", "queue", "--thread", row.SessionID, "--message="+message)
-		case row.Agent == "opencode":
-			body, _ := json.Marshal(map[string]string{"text": message, "delivery": "queue"})
-			type acknowledgement struct {
-				Data struct{ SessionID, ID string }
-			}
-			var ack acknowledgement
-			ack, err = readAtJSON[acknowledgement](row.Host, "opencode", "api", "session.prompt", "--param", "sessionID="+row.SessionID, "--data", string(body))
-			result.messageID = ack.Data.ID
-			if err == nil && ack.Data.SessionID != row.SessionID {
-				err = fmt.Errorf("OpenCode did not acknowledge session %s", row.SessionID)
-			}
-		}
-		result.err = err
-		return result
-	}
 }

@@ -386,17 +386,6 @@ func handoffDigest(h sessionHandoff) string {
 	return fmt.Sprintf("%x", sha256.Sum256(data))
 }
 
-func applyHandoffPreview(row centerRow, preview sessionHandoff) (sessionHandoff, error) {
-	current, err := handoffSession(row, preview.Target, preview.Harness, false)
-	if err != nil {
-		return current, err
-	}
-	if preview.Digest == "" || current.Digest != preview.Digest {
-		return current, errors.New("handoff changed since preview; review the new preview before applying")
-	}
-	return dispatchHandoff(current)
-}
-
 func handoffStateDir() (string, error) {
 	state, err := paths.StateHomeE()
 	if err != nil {

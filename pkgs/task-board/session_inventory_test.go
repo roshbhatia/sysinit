@@ -49,57 +49,6 @@ func TestSessionRefRejectsUnknownHostBeforeDiscovery(t *testing.T) {
 	}
 }
 
-func TestSessionRepoFilterUsesGitIdentityAcrossHosts(t *testing.T) {
-	base := t.TempDir()
-	makeRepo := func(name, origin string) string {
-		t.Helper()
-		p := filepath.Join(base, name)
-		if _, _, err := runCommand("git", "init", "-q", p); err != nil {
-			t.Fatal(err)
-		}
-		if _, _, err := runCommand("git", "-C", p, "remote", "add", "origin", origin); err != nil {
-			t.Fatal(err)
-		}
-		return p
-	}
-	local := makeRepo("local/src", "git@example.test:org/example.git")
-	remote := makeRepo("other home/src", "https://example.test/org/example")
-	unrelated := makeRepo("local/src/nested", "git@example.test:other/example.git")
-	sub := filepath.Join(local, "accounting")
-	if err := os.Mkdir(sub, 0700); err != nil {
-		t.Fatal(err)
-	}
-	fakeBin := filepath.Join(base, "bin")
-	if err := os.Mkdir(fakeBin, 0700); err != nil {
-		t.Fatal(err)
-	}
-	// Run the remote read locally with the same stdin and quoting as ssh sh -s.
-	if err := os.WriteFile(filepath.Join(fakeBin, "ssh"), []byte("#!/bin/sh\nexec sh -s\n"), 0700); err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("PATH", fakeBin+string(os.PathListSeparator)+os.Getenv("PATH"))
-	rows := []centerRow{
-		{ID: "same", Host: "local", Repo: sub},
-		{ID: "nested", Host: "local", Repo: unrelated},
-		{ID: "remote", Host: "arrakis", Repo: remote},
-		{ID: "remote-other", Host: "arrakis", Repo: unrelated},
-		{ID: "guest", Host: "arrakis", Repo: remote, source: &provider.Manifest{Name: "devbox"}},
-		{ID: "hosted", Host: "cloud", Repo: local, source: &provider.Manifest{Name: "hosted"}},
-	}
-	selected, diagnostics := sessionsInRepo(sub, rows)
-	if len(diagnostics) > 0 {
-		t.Fatal(diagnostics)
-	}
-	var ids []string
-	for _, r := range selected {
-		ids = append(ids, r.ID)
-	}
-	slices.Sort(ids)
-	if !slices.Equal(ids, []string{"hosted", "remote", "same"}) {
-		t.Fatal(ids)
-	}
-}
-
 func FuzzSessionRefRoundTrip(f *testing.F) {
 	f.Add("local", "claude", "a/b#c?d%20")
 	f.Add("local", "pi", "custom")

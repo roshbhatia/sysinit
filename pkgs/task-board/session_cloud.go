@@ -86,82 +86,41 @@ func hostedReceiptFor(row centerRow) (cloudReceipt, error) {
 	return readCloudReceipt(dir, key)
 }
 
+// Hosted receipts are the one session store that is not a harness on a host.
+var hostedStore = provider.Manifest{Name: "hosted"}
+
 func (r cloudReceipt) row() centerRow {
-	row := centerRow{ID: r.key(), Agent: r.Harness, SessionID: r.SessionID, Host: "cloud", Title: fmt.Sprintf("%s · %s", filepath.Base(r.Repository), r.Environment), Status: "unknown", Repo: r.Repository, Since: r.Observed.Unix(), Reason: "Hosted service acknowledged submission; open the session to see its current state."}
-	row.Terminal.Attach = r.key()
-	return row
+	return centerRow{ID: hostedStore.Name + ":" + r.key(), Agent: r.Harness, SessionID: r.SessionID, Host: "cloud", Title: fmt.Sprintf("%s · %s", filepath.Base(r.Repository), r.Environment), Status: "unknown", Repo: r.Repository, Area: "unclassified", Since: r.Observed.Unix(), Reason: "Hosted service acknowledged submission; open the session to see its current state.", source: &hostedStore}
 }
 
-func cloudProviderOutput(req provider.Request) (any, error) {
+// The hosted sessions this machine submitted. A corrupt receipt is reported
+// without hiding its neighbors.
+func hostedSessions() ([]centerRow, []string) {
 	dir, err := cloudReceiptDirectory()
 	if err != nil {
-		return nil, err
+		return nil, []string{err.Error()}
 	}
-	switch req.Capability {
-	case "provider.validate":
-		return map[string]bool{"ok": true}, nil
-	case "agent-center.discover":
-		entries, err := os.ReadDir(dir)
-		rows := []centerRow{}
-		if errors.Is(err, os.ErrNotExist) {
-			return rows, nil
-		}
-		if err != nil {
-			return nil, err
-		}
-		var failures []error
-		for _, entry := range entries {
-			if entry.IsDir() || filepath.Ext(entry.Name()) != ".json" {
-				continue
-			}
-			r, err := readCloudReceipt(dir, strings.TrimSuffix(entry.Name(), ".json"))
-			if err != nil {
-				failures = append(failures, fmt.Errorf("skipped hosted receipt %q: %w", entry.Name(), err))
-				continue
-			}
-			rows = append(rows, r.row())
-		}
-		return rows, errors.Join(failures...)
-	case "agent-center.terminal":
-		var input struct{ ID string }
-		if err = json.Unmarshal(req.Input, &input); err != nil {
-			return nil, err
-		}
-		r, err := readCloudReceipt(dir, input.ID)
-		if err != nil {
-			return nil, err
-		}
-		return []string{"agents", "cloud", r.Harness, "--session", r.SessionID}, nil
-	default:
-		return nil, fmt.Errorf("unknown hosted session operation %q", req.Capability)
+	entries, err := os.ReadDir(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
 	}
-}
-
-func cloudProvider(in io.Reader, out io.Writer) error {
-	var req provider.Request
-	if err := json.NewDecoder(in).Decode(&req); err != nil {
-		return err
-	}
-	result := provider.Result{Version: provider.Version, Kind: provider.FrameResult, RequestID: req.RequestID, Status: provider.ResultOK}
-	if req.Version != provider.Version || req.Kind != provider.FrameRequest || req.RequestID == "" {
-		return errors.New("invalid provider request")
-	}
-	value, err := cloudProviderOutput(req)
 	if err != nil {
-		result.Message = err.Error()
-		if value == nil {
-			result.Status = provider.ResultError
-		} else {
-			result.Metadata = map[string]string{"partial": "true"}
-		}
+		return nil, []string{err.Error()}
 	}
-	if value != nil {
-		result.Output, err = json.Marshal(value)
+	var rows []centerRow
+	var diagnostics []string
+	for _, entry := range entries {
+		if entry.IsDir() || filepath.Ext(entry.Name()) != ".json" {
+			continue
+		}
+		r, err := readCloudReceipt(dir, strings.TrimSuffix(entry.Name(), ".json"))
 		if err != nil {
-			return err
+			diagnostics = append(diagnostics, fmt.Sprintf("skipped hosted receipt %q: %v", entry.Name(), err))
+			continue
 		}
+		rows = append(rows, r.row())
 	}
-	return json.NewEncoder(out).Encode(result)
+	return rows, diagnostics
 }
 
 type cloudLaunch struct {
@@ -328,11 +287,8 @@ func runCloudSubmission(args []string) error {
 var cloudEnvironmentID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]*$`)
 
 func runCloudReceipt(args []string) error {
-	if len(args) == 1 && args[0] == "provider" {
-		return cloudProvider(os.Stdin, os.Stdout)
-	}
 	if len(args) > 0 && args[0] == "submit" {
 		return runCloudSubmission(args[1:])
 	}
-	return errors.New("choose submit or provider for a hosted receipt")
+	return errors.New("choose submit for a hosted receipt")
 }

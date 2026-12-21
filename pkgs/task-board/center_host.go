@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"os/exec"
 	"regexp"
 	"strings"
 )
@@ -35,20 +34,3 @@ func readAtJSON[T any](machine, name string, args ...string) (T, error) {
 }
 
 var captureID = regexp.MustCompile(`^[a-fA-F0-9]{32}$`)
-
-func threadsPicker(machine, id string) (*exec.Cmd, error) {
-	args := []string{"threads", "resume", "--filter-mode", "host"}
-	if id != "" {
-		if !captureID.MatchString(id) {
-			return nil, fmt.Errorf("invalid Atuin capture ID")
-		}
-		args = []string{"threads", "resume", "--as-is", "--", id}
-	}
-	if machine == "local" {
-		return exec.Command("atuin", args...), nil
-	}
-	if !hostAlias.MatchString(machine) {
-		return nil, fmt.Errorf("invalid SSH host %q", machine)
-	}
-	return exec.Command("ssh", "-t", "-o", "BatchMode=yes", "-o", "ConnectTimeout=3", "--", machine, "atuin "+strings.Join(args, " ")), nil
-}

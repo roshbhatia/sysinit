@@ -37,6 +37,18 @@ func handoffFixture(t *testing.T) (centerRow, string) {
 	return centerRow{Agent: "claude", Host: "local", Repo: home, SessionID: id, Status: "saved"}, file
 }
 
+// Applies a preview the way a reviewer does: only while it still matches.
+func applyHandoffPreview(row centerRow, preview sessionHandoff) (sessionHandoff, error) {
+	current, err := handoffSession(row, preview.Target, preview.Harness, false)
+	if err != nil {
+		return current, err
+	}
+	if preview.Digest == "" || current.Digest != preview.Digest {
+		return current, errors.New("handoff changed since preview; review the new preview before applying")
+	}
+	return dispatchHandoff(current)
+}
+
 func TestHandoffPreviewAndBrief(t *testing.T) {
 	row, transcript := handoffFixture(t)
 	h, err := handoffSession(row, "local", "claude", false)

@@ -1,6 +1,5 @@
 {
   config,
-  options,
   lib,
   pkgs,
   ...
@@ -86,11 +85,6 @@ in
       default = "url";
       description = "Task attribute containing the external source URL.";
     };
-    commandCenter.providers = lib.mkOption {
-      type = lib.types.attrsOf lib.types.path;
-      default = { };
-      description = "Agent Command Center provider/v1 manifests, keyed by JSON or YAML filename.";
-    };
     backup = {
       enable = lib.mkOption {
         type = lib.types.bool;
@@ -106,30 +100,6 @@ in
   };
   config = lib.mkMerge [
     {
-      sysinit.tasks.commandCenter.providers = {
-        "hosted.json" = pkgs.sysinit.writeJSON "hosted-agent-center.json" {
-          version = "provider/v1";
-          name = "hosted";
-          description = "Sessions acknowledged by a hosted coding service";
-          command = [
-            (lib.getExe pkgs.task-board)
-            "session"
-            "cloud-receipt"
-            "provider"
-          ];
-          actions = {
-            "provider.validate".description = "Check provider availability";
-            "agent-center.discover".description = "List local hosted session receipts";
-            "agent-center.terminal".description = "Open the acknowledged hosted session";
-          };
-        };
-      }
-      // lib.optionalAttrs (options.sysinit ? ere) {
-        "devbox.json" = import ./devbox {
-          inherit lib pkgs;
-          center = true;
-        };
-      };
       home.packages = [
         pkgs.taskwarrior-tui-private
         pkgs.sysinit-agents
@@ -246,9 +216,6 @@ in
         // lib.mapAttrs' (name: value: lib.nameValuePair "color.${name}" value) colors;
       };
       home.sessionVariables.TASKRC = "${config.xdg.configHome}/task/taskrc";
-      xdg.configFile = lib.mapAttrs' (
-        name: source: lib.nameValuePair "sysinit/agent-center/providers/${name}" { inherit source; }
-      ) cfg.commandCenter.providers;
     }
     (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       launchd.agents.taskwarrior-backup = lib.mkIf cfg.backup.enable {

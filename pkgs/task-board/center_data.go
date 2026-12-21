@@ -1,12 +1,7 @@
 package main
 
 import (
-	"cmp"
-	"context"
 	"encoding/json"
-	"errors"
-	"fmt"
-	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -17,50 +12,25 @@ import (
 	"github.com/roshbhatia/go-utils/provider"
 )
 
-type centerOrigin struct {
-	Address string `json:"address"`
-	Pane    struct {
-		Workspace string `json:"workspace"`
-		Cwd       string `json:"cwd"`
-	} `json:"pane"`
-}
-
 type centerRow struct {
-	ID        string `json:"id"`
-	Title     string `json:"title"`
-	Host      string `json:"host"`
-	Workspace string `json:"workspace"`
-	Agent     string `json:"agent"`
-	Status    string `json:"status"`
-	Reason    string `json:"reason"`
-	Repo      string `json:"repo"`
-	Worktree  string `json:"worktree"`
-	Branch    string `json:"branch"`
-	Since     int64  `json:"since"`
-	Request   string `json:"request"`
-	Area      string `json:"area"`
-	TaskID    string `json:"task"`
-	SessionID string `json:"session_id"`
-	Review    string `json:"review_url"`
-	Plan      string `json:"plan"`
-	Terminal  struct {
-		Attach string `json:"attach"`
-		Browse string `json:"browse"`
-		Resume string `json:"resume"`
-	} `json:"terminal"`
+	ID         string `json:"id"`
+	Title      string `json:"title"`
+	Host       string `json:"host"`
+	Agent      string `json:"agent"`
+	Status     string `json:"status"`
+	Reason     string `json:"reason"`
+	Repo       string `json:"repo"`
+	Worktree   string `json:"worktree"`
+	Branch     string `json:"branch"`
+	Since      int64  `json:"since"`
+	Area       string `json:"area"`
+	TaskID     string `json:"task"`
+	SessionID  string `json:"session_id"`
+	Review     string `json:"review_url"`
 	remote     bool
-	messages   int
 	nativePath string
 	capture    string
-	lastReply  string
 	source     *provider.Manifest
-}
-
-type centerData struct {
-	origin centerOrigin
-	rows   []centerRow
-	board  board
-	errors []string
 }
 
 var hostAlias = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9.-]*$`)
@@ -71,14 +41,6 @@ func centerConfigHome() string {
 	}
 	home, _ := os.UserHomeDir()
 	return filepath.Join(home, ".config")
-}
-
-func centerProviders() ([]provider.LoadedManifest, error) {
-	directory := os.Getenv("SYSINIT_AGENT_CENTER_PROVIDERS")
-	if directory == "" {
-		directory = filepath.Join(centerConfigHome(), "sysinit", "agent-center", "providers")
-	}
-	return provider.Discover(directory)
 }
 
 func centerHosts() []string {
@@ -105,24 +67,12 @@ func centerHosts() []string {
 	return hosts
 }
 
-func (o centerOrigin) directory() string {
-	target, err := url.Parse(o.Pane.Cwd)
-	if err == nil && target.Scheme == "file" {
-		return target.Path
-	}
-	return ""
-}
-
 func sameCheckout(repo, directory string) bool {
 	if !filepath.IsAbs(repo) || !filepath.IsAbs(directory) {
 		return false
 	}
 	relative, err := filepath.Rel(repo, directory)
 	return err == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator))
-}
-
-func (r centerRow) inSession(origin centerOrigin) bool {
-	return origin.Address != "" && r.Host == "local" && r.Workspace != "" && r.Workspace == origin.Pane.Workspace
 }
 
 func (r centerRow) checkout() string {
@@ -133,12 +83,10 @@ func (r centerRow) checkout() string {
 }
 
 type capturedThread struct {
-	Messages  int       `json:"message_count"`
 	Capture   string    `json:"atuin_id"`
 	Host      string    `json:"host"`
 	Directory string    `json:"cwd"`
 	Updated   time.Time `json:"updated_at"`
-	LastReply string    `json:"last_reply"`
 	Harness   string    `json:"harness"`
 	ID        string    `json:"session_id"`
 	Preview   string    `json:"preview"`
@@ -199,7 +147,7 @@ func addCapturedThreads(rows []centerRow, threads []capturedThread, host, home, 
 			local[key] = i
 		}
 		row := &rows[i]
-		row.capture, row.lastReply, row.messages = thread.Capture, thread.LastReply, thread.Messages
+		row.capture = thread.Capture
 		if name, _, _ := strings.Cut(strings.TrimSpace(thread.Preview), "\n"); name != "" && row.TaskID == "" {
 			row.Title = name
 		}
@@ -208,66 +156,4 @@ func addCapturedThreads(rows []centerRow, threads []capturedThread, host, home, 
 		}
 	}
 	return rows
-}
-
-func invokeSessionProvider(row centerRow, operation string, fields map[string]string) (json.RawMessage, error) {
-	if fields == nil {
-		fields = make(map[string]string)
-	}
-	fields["session_id"], fields["host"], fields["harness"] = row.SessionID, row.Host, row.Agent
-	return invokeCenterProvider(*row.source, operation, fields)
-}
-
-func invokeCenterProvider(manifest provider.Manifest, operation string, fields map[string]string) (json.RawMessage, error) {
-	result, err := centerProviderResult(manifest, operation, fields)
-	return result.Output, err
-}
-
-func centerProviderResult(manifest provider.Manifest, operation string, fields map[string]string) (provider.Result, error) {
-	input, err := json.Marshal(fields)
-	if err != nil {
-		return provider.Result{}, err
-	}
-	call, err := provider.Invoke(context.Background(), manifest, provider.Request{
-		RequestID:  "agent-center",
-		Capability: "agent-center." + operation,
-		Operation:  operation,
-		Input:      input,
-	}, provider.InvokeOptions{})
-	if err != nil {
-		return provider.Result{}, err
-	}
-	if call.Result.Status != provider.ResultOK {
-		return provider.Result{}, fmt.Errorf("%s: %s", manifest.Name, call.Result.Message)
-	}
-	return call.Result, nil
-}
-
-// The origin is the Rex block the command center was opened from.
-func readCenterOrigin(origin string) (centerOrigin, error) {
-	var result centerOrigin
-	result.Address = cmp.Or(origin, os.Getenv("REX_BLOCK"))
-	if result.Address == "" {
-		return result, errors.New("no originating Rex block; run inside Rex or pass --origin")
-	}
-	result.Pane.Workspace = os.Getenv("REX_SESSION")
-	if directory, err := os.Getwd(); err == nil {
-		cwd := url.URL{Scheme: "file", Path: directory}
-		result.Pane.Cwd = cwd.String()
-	}
-	return result, nil
-}
-
-func (d centerData) findTask(id string) *card {
-	if id == "" {
-		return nil
-	}
-	for _, lane := range d.board.Lanes {
-		for _, c := range lane.Cards {
-			if c.Task.UUID == id {
-				return &c
-			}
-		}
-	}
-	return nil
 }

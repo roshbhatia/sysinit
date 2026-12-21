@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"slices"
 	"strings"
 
 	"github.com/charmbracelet/bubbles/key"
@@ -325,52 +324,8 @@ func main() {
 	flag.StringVar(&selected.Repo, "repo", "", "Taskwarrior repo field")
 	flag.BoolVar(&selected.All, "all", false, "Use the context without inferring the current repository")
 	output := flag.Bool("json", false, "Write the board as JSON")
-	centerMode := flag.Bool("center", false, "Open the agent command center")
-	providers := flag.Bool("list-providers", false, "List configured agent center provider capabilities as JSON")
-	machine := flag.String("host", "", "Initially show sessions on this configured machine")
-	origin := flag.String("origin", "", "Originating Rex block for the command center (default REX_BLOCK)")
-	paneTitle := flag.String("title", "", "Set the command center pane title")
-	fullscreen := flag.Bool("fullscreen", false, "Use fullscreen review placement when opening previews")
 	flag.Parse()
-	if *providers {
-		loaded, err := centerProviders()
-		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
-		}
-		actions := map[string][]string{}
-		for _, source := range loaded {
-			if _, ok := source.Manifest.Actions["agent-center.discover"]; !ok {
-				continue
-			}
-			for action := range source.Manifest.Actions {
-				if strings.HasPrefix(action, "agent-center.") {
-					actions[source.Manifest.Name] = append(actions[source.Manifest.Name], action)
-				}
-			}
-			slices.Sort(actions[source.Manifest.Name])
-		}
-		if err := json.NewEncoder(os.Stdout).Encode(actions); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
-		}
-		return
-	}
 	selected.Terms = flag.Args()
-	if *centerMode {
-		m := newCenter(*origin, *paneTitle, *fullscreen)
-		if *machine != "" && *machine != "local" && !slices.Contains(m.machines, *machine) {
-			fmt.Fprintln(os.Stderr, "Unknown session host:", *machine)
-			os.Exit(2)
-		}
-		m.machine = *machine
-		_, err := tea.NewProgram(m, tea.WithAltScreen(), tea.WithMouseCellMotion()).Run()
-		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
-		}
-		return
-	}
 	if *output {
 		data, err := selected.collect()
 		if err == nil {

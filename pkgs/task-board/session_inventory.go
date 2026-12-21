@@ -2,17 +2,12 @@ package main
 
 import (
 	"cmp"
-	"encoding/json"
 	"fmt"
 	"net/url"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"sync"
-	"time"
-
-	"github.com/roshbhatia/go-utils/provider"
 )
 
 // References name the store that owns an ID. A pane is a temporary fallback
@@ -42,8 +37,7 @@ func sessionRefFor(row centerRow) string {
 	return strings.Join(parts, "/")
 }
 
-// Parse before any discovery so an untrusted reference cannot select an SSH
-// host or a provider command. A provider name is looked up in local manifests.
+// Parse before any discovery so an untrusted reference cannot select an SSH host.
 func parseSessionRef(ref string) ([]string, error) {
 	parts := strings.Split(ref, "/")
 	for i, part := range parts {
@@ -66,7 +60,7 @@ func parseSessionRef(ref string) ([]string, error) {
 			return parts, nil
 		}
 	}
-	return nil, fmt.Errorf("invalid session reference %q; copy a reference from agents sessions", ref)
+	return nil, fmt.Errorf("invalid session reference %q; copy a reference from agents status", ref)
 }
 
 func resolveSessionRef(ref string) (centerRow, error) {
@@ -97,7 +91,10 @@ func resolveSessionRef(ref string) (centerRow, error) {
 		})
 		rows = mergeSessionRows(rows)
 	case "provider":
-		rows, diagnostics = discoverProviderSessions(parts[1])
+		if parts[1] != hostedStore.Name {
+			return centerRow{}, fmt.Errorf("session provider %q is unavailable", parts[1])
+		}
+		rows, diagnostics = hostedSessions()
 	}
 	for _, row := range rows {
 		if sessionRefFor(row) == ref {
@@ -108,46 +105,6 @@ func resolveSessionRef(ref string) (centerRow, error) {
 		return centerRow{}, fmt.Errorf("session %q unavailable (%s)", ref, strings.Join(diagnostics, "; "))
 	}
 	return centerRow{}, fmt.Errorf("session %q is no longer in the owner's inventory", ref)
-}
-
-func listSessionRows(host, repo string) ([]centerRow, []string) {
-	hosts := centerHosts()
-	var reads []func() ([]centerRow, []string)
-	for _, machine := range append([]string{"local"}, hosts...) {
-		if host == "" || host == machine {
-			reads = append(reads, func() ([]centerRow, []string) { return discoverMachineSessions(machine) })
-		}
-	}
-	hostedOnly := host == "cloud" && !slices.Contains(hosts, host)
-	if host == "" || (host != "local" && !slices.Contains(hosts, host)) {
-		name := ""
-		if hostedOnly {
-			name = "hosted"
-		}
-		reads = append(reads, func() ([]centerRow, []string) { return discoverProviderSessions(name) })
-	}
-	rows, diagnostics := readSessionSources(reads...)
-	hasHost := hostedOnly // A configured hosted provider can have zero receipts.
-	rows = slices.DeleteFunc(rows, func(row centerRow) bool {
-		if host != "" && host != row.Host {
-			return true
-		}
-		hasHost = true
-		return sessionRefFor(row) == ""
-	})
-	if host != "" && host != "local" && !slices.Contains(hosts, host) && !hasHost {
-		diagnostics = append(diagnostics, fmt.Sprintf("No configured host or provider location named %q", host))
-	}
-	rows = mergeSessionRows(rows)
-	if repo != "" {
-		var failures []string
-		rows, failures = sessionsInRepo(repo, rows)
-		diagnostics = append(diagnostics, failures...)
-	}
-	slices.SortStableFunc(rows, func(a, b centerRow) int {
-		return cmp.Or(cmp.Compare(centerRank(a.Status), centerRank(b.Status)), cmp.Compare(b.Since, a.Since), strings.Compare(sessionRefFor(a), sessionRefFor(b)))
-	})
-	return rows, diagnostics
 }
 
 func readSessionSources(reads ...func() ([]centerRow, []string)) ([]centerRow, []string) {
@@ -170,11 +127,6 @@ func readSessionSources(reads ...func() ([]centerRow, []string)) ([]centerRow, [
 	return rows, diagnostics
 }
 
-func discoverMachineSessions(machine string) ([]centerRow, []string) {
-	rows, diagnostics := readSessionSources(func() ([]centerRow, []string) { return discoverMachineActivity(machine) }, func() ([]centerRow, []string) { return readNativeSessions(machine) })
-	return mergeSessionRows(rows), diagnostics
-}
-
 func discoverMachineActivity(machine string) ([]centerRow, []string) {
 	home, _ := os.UserHomeDir()
 	rows, diagnostics := readSessionSources(func() ([]centerRow, []string) {
@@ -195,55 +147,6 @@ func discoverMachineActivity(machine string) ([]centerRow, []string) {
 		}
 	}
 	return mergeSessionRows(rows), diagnostics
-}
-
-func discoverProviderSessions(name string) ([]centerRow, []string) {
-	manifests, err := centerProviders()
-	if err != nil {
-		return nil, []string{"Session providers: " + err.Error()}
-	}
-	var reads []func() ([]centerRow, []string)
-	for _, loaded := range manifests {
-		manifest := loaded.Manifest
-		if name != "" && name != manifest.Name {
-			continue
-		}
-		if _, ok := manifest.Actions["agent-center.discover"]; !ok {
-			continue
-		}
-		reads = append(reads, func() ([]centerRow, []string) { return readProviderSessions(manifest) })
-	}
-	if name != "" && len(reads) == 0 {
-		return nil, []string{fmt.Sprintf("Session provider %q is unavailable", name)}
-	}
-	return readSessionSources(reads...)
-}
-
-func readProviderSessions(manifest provider.Manifest) ([]centerRow, []string) {
-	frame, err := centerProviderResult(manifest, "discover", map[string]string{"session_id": ""})
-	var rows []centerRow
-	if err == nil {
-		err = json.Unmarshal(frame.Output, &rows)
-	}
-	if err != nil {
-		return nil, []string{manifest.Name + ": " + err.Error()}
-	}
-	seen := map[string]bool{}
-	var result []centerRow
-	for _, row := range rows {
-		if row.ID == "" || row.Title == "" || seen[row.ID] {
-			continue
-		}
-		seen[row.ID] = true
-		row.ID = manifest.Name + ":" + row.ID
-		row.source = &manifest
-		row.Area = "unclassified"
-		result = append(result, row)
-	}
-	if frame.Metadata["partial"] == "true" && frame.Message != "" {
-		return result, []string{manifest.Name + ": " + clean(frame.Message)}
-	}
-	return result, nil
 }
 
 func mergeSessionRows(rows []centerRow) []centerRow {
@@ -294,197 +197,6 @@ func mergeSessionEvidence(a, b centerRow) centerRow {
 	a.Area = cmp.Or(a.Area, b.Area)
 	a.nativePath = cmp.Or(a.nativePath, b.nativePath)
 	a.Review = cmp.Or(a.Review, b.Review)
-	a.Plan = cmp.Or(a.Plan, b.Plan)
-	if a.capture == "" {
-		a.capture, a.lastReply, a.messages = b.capture, b.lastReply, b.messages
-	}
+	a.capture = cmp.Or(a.capture, b.capture)
 	return a
-}
-
-func sessionSummary(row centerRow) map[string]any {
-	out := map[string]any{
-		"ref": sessionRefFor(row), "host": row.Host, "harness": row.Agent, "session_id": row.SessionID,
-		"title": row.Title, "status": row.Status, "reason": row.Reason,
-		"repo": row.Repo, "worktree": row.Worktree, "branch": row.Branch, "task": row.TaskID,
-		"actions": map[string]bool{"review": true, "attach": row.canAttachSession(), "resume": row.canResumeSession()},
-	}
-	if row.source != nil {
-		out["provider"] = row.source.Name
-	}
-	if row.capture != "" {
-		out["capture_id"] = row.capture
-	}
-	if row.Since > 0 {
-		out["updated_at"] = time.Unix(row.Since, 0).UTC().Format(time.RFC3339)
-	}
-	return out
-}
-
-// Compare Git's common directory on one machine and its origin across machines.
-// A checkout under a different home directory can belong to the same project.
-func sessionsInRepo(directory string, rows []centerRow) ([]centerRow, []string) {
-	root, err := filepath.Abs(directory)
-	if err != nil {
-		return nil, []string{err.Error()}
-	}
-	info, err := os.Stat(root)
-	if err != nil {
-		return nil, []string{err.Error()}
-	}
-	if !info.IsDir() {
-		return nil, []string{fmt.Sprintf("repository path %q is not a directory", root)}
-	}
-	gitInRoot := func(args ...string) (string, error) {
-		prefix := []string{"-u", "GIT_DIR", "-u", "GIT_WORK_TREE", "-u", "GIT_INDEX_FILE", "git", "-C", root}
-		out, _, err := runCommand("env", append(prefix, args...)...)
-		return strings.TrimSpace(string(out)), err
-	}
-	common, _ := gitInRoot("rev-parse", "--path-format=absolute", "--git-common-dir")
-	origin, _ := gitInRoot("config", "--get", "remote.origin.url")
-	origin = sessionOriginID(origin)
-	// Restrict local filesystem access to the selected Git worktrees. Archived
-	// conversations may belong to unrelated, OS-protected folders on macOS.
-	worktrees := []string{root}
-	if common != "" {
-		list, err := gitInRoot("worktree", "list", "--porcelain", "-z")
-		if err != nil {
-			return nil, []string{err.Error()}
-		}
-		for field := range strings.SplitSeq(list, "\x00") {
-			if dir, ok := strings.CutPrefix(field, "worktree "); ok && !slices.Contains(worktrees, dir) {
-				worktrees = append(worktrees, dir)
-			}
-		}
-		// Git reports physical paths, while a session may retain the shell's
-		// spelling (for example /var instead of /private/var on macOS).
-		if realRoot, err := filepath.EvalSymlinks(root); err == nil && root != realRoot {
-			for _, dir := range worktrees {
-				if !sameCheckout(dir, realRoot) {
-					continue
-				}
-				relative, err := filepath.Rel(realRoot, dir)
-				if err != nil {
-					continue
-				}
-				alias := filepath.Join(root, relative)
-				if physical, err := filepath.EvalSymlinks(alias); err == nil && physical == dir {
-					worktrees = append(worktrees, alias)
-				}
-			}
-		}
-	}
-	grouped := map[string][]centerRow{}
-	for _, r := range rows {
-		machine := r.Host
-		if r.source != nil {
-			if r.source.Name != "hosted" {
-				continue
-			}
-			// Hosted receipts identify the submitting checkout on this machine.
-			machine = "local"
-		}
-		if !filepath.IsAbs(r.checkout()) {
-			continue
-		}
-		if machine == "local" && !slices.ContainsFunc(worktrees, func(w string) bool { return sameCheckout(w, r.checkout()) }) {
-			continue
-		}
-		grouped[machine] = append(grouped[machine], r)
-	}
-	var reads []func() ([]centerRow, []string)
-	for machine, candidates := range grouped {
-		if machine != "local" && origin == "" {
-			continue
-		}
-		reads = append(reads, func() ([]centerRow, []string) {
-			dirs := map[string]bool{}
-			var paths []string
-			for _, r := range candidates {
-				dir := r.checkout()
-				if !dirs[dir] {
-					dirs[dir] = true
-					paths = append(paths, dir)
-				}
-			}
-			projects, err := sessionCheckoutIDs(machine, paths)
-			if err != nil {
-				return nil, []string{machine + " repository filter: " + err.Error()}
-			}
-			var result []centerRow
-			for _, r := range candidates {
-				dir := r.checkout()
-				matched := projects[dir] == origin && origin != ""
-				if machine == "local" {
-					matched = projects[dir] == common || filepath.Clean(dir) == root
-				}
-				if matched {
-					result = append(result, r)
-				}
-			}
-			return result, nil
-		})
-	}
-	return readSessionSources(reads...)
-}
-
-// One SSH call per host and one Git read per distinct directory. Nushell caps
-// concurrent Git reads so long-lived histories do not spawn a process per row.
-func sessionCheckoutIDs(machine string, dirs []string) (map[string]string, error) {
-	const inspect = `let request = $in | from json
-hide-env --ignore-errors GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
-$request.dirs | par-each --threads 4 {|dir|
- let result = (^git -C $dir ...$request.args | complete)
- {dir: $dir, value: ($result.stdout | str trim)}
-} | to json --raw`
-	args := []string{"config", "--get", "remote.origin.url"}
-	if machine == "local" {
-		args = []string{"rev-parse", "--path-format=absolute", "--git-common-dir"}
-	}
-	input, err := json.Marshal(map[string][]string{"dirs": dirs, "args": args})
-	if err != nil {
-		return nil, err
-	}
-	// SSH uses stdin for the quoted script, so pass the JSON as one argument.
-	const pipe = `printf '%s' "$1" | nu --no-config-file --stdin -c "$2"`
-	records, err := readAtJSON[[]struct{ Dir, Value string }](machine, "sh", "-c", pipe, "sh", string(input), inspect)
-	if err != nil {
-		return nil, err
-	}
-	result := make(map[string]string, len(records))
-	for _, record := range records {
-		value := record.Value
-		if machine != "local" {
-			value = sessionOriginID(value)
-		}
-		result[record.Dir] = value
-	}
-	return result, nil
-}
-
-func sessionOriginID(raw string) string {
-	if raw == "" {
-		return ""
-	}
-	var host, path string
-	if strings.Contains(raw, "://") {
-		u, err := url.Parse(raw)
-		if err != nil || u.Hostname() == "" {
-			return ""
-		}
-		host, path = u.Host, u.Path
-	} else {
-		var ok bool
-		host, path, ok = strings.Cut(raw, ":")
-		if !ok || strings.Contains(host, "/") {
-			return ""
-		}
-		if _, h, ok := strings.Cut(host, "@"); ok {
-			host = h
-		}
-	}
-	path = strings.TrimSuffix(strings.Trim(strings.TrimSpace(path), "/"), ".git")
-	if host == "" || path == "" {
-		return ""
-	}
-	return strings.ToLower(host) + "/" + path
 }

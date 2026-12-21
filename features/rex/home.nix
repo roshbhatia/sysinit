@@ -246,7 +246,7 @@ in
   xdg.configFile = {
     "rex/sysinit".source = ./lua/sysinit;
     "rex/themes/sysinit".source = ghosttyTheme;
-    # The agent command center lists sessions from the same hosts.
+    # agents review and agents handoff reach conversations on the same hosts.
     "sysinit/agent-center/hosts.json".text = builtins.toJSON {
       hosts = map (host: host.label) settings.hosts;
     };

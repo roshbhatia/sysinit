@@ -23,9 +23,6 @@ let
       final.taskwarrior-cli
       final.pueue
     ];
-    postCheck = ''
-      go test ./task-board -run '^$' -fuzz '^FuzzSavedSessionNavigation$' -fuzztime=150x -parallel=2
-    '';
     TQ_TESTS = "1";
     AGENTGATEWAY_BINARY = "${final.agentgateway}/bin/agentgateway";
     MCP_REMOTE_BINARY = "${final.mcp-remote-go}/bin/mcp-remote";
