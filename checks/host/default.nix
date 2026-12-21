@@ -19,6 +19,12 @@ in
     ];
   };
 
+  removed-tools = nuCheck {
+    name = "removed-tools-check";
+    script = ./removed-tools.nu;
+    arguments = [ inputs.self.outPath ];
+  };
+
   nh = import ./nh.nix { inherit pkgs; };
 
   incremental-defaults = import ./incremental-defaults.nix { inherit pkgs; };
