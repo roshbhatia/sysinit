@@ -1,14 +1,6 @@
 { config, browser }:
 let
   bin = "${config.home.profileDirectory}/bin";
-  editor = name: detail: tool: {
-    inherit name detail;
-    command = [
-      "${bin}/gh-pr-diff"
-      "--tool"
-      tool
-    ];
-  };
 in
 {
   browser = {
@@ -20,14 +12,6 @@ in
       "actions"
     ];
   };
-  gh-dash = {
-    name = "gh dash";
-    detail = "Dashboard, checks, and review actions";
-    command = [
-      "${bin}/gh"
-      "dash"
-    ];
-  };
   gh-enhance = {
     name = "gh enhance";
     detail = "Watch the run's jobs and logs";
@@ -37,8 +21,13 @@ in
     ];
     kinds = [ "actions" ];
   };
-  octo = editor "Neovim (Octo)" "Review pull requests and GitHub threads" "nvim";
-  diffview = editor "Neovim (Diff)" "Read the patch in Diffview" "diffview";
-  changes = editor "Changes" "Browse the patch and authorship in Changes" "changes";
-  hunk = editor "Hunk" "Review the PR in Hunk" "hunk";
+  octo = {
+    name = "Neovim (Octo)";
+    detail = "Review pull requests and GitHub threads";
+    command = [
+      "${bin}/gh-pr-diff"
+      "--tool"
+      "nvim"
+    ];
+  };
 }
