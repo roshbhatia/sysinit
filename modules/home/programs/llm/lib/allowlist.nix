@@ -306,18 +306,16 @@ let
         "mcp__claude_ai_Slack__"
         "mcp__slack__"
         "mcp__plugin_hm_slack__"
-        "mcp__plugin_claude-code-home-manager_slack__"
         "mcp__agentgateway__slack_"
         "mcp__plugin_hm_agentgateway__slack_"
-        "mcp__plugin_claude-code-home-manager_agentgateway__slack_"
       ];
 
   tierMcp = [
     "mcp__ast-grep__*"
     "mcp__playwright__*"
 
-    "mcp__plugin_claude-code-home-manager_ast-grep__*"
-    "mcp__plugin_claude-code-home-manager_playwright__*"
+    "mcp__plugin_hm_ast-grep__*"
+    "mcp__plugin_hm_playwright__*"
   ];
 in
 {
