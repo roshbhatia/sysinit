@@ -6,6 +6,7 @@
 }:
 let
   llmLib = import ../../lib { inherit lib; };
+  themeLib = import ../../../../../../features/theme/colors.nix { inherit lib; };
   kit = llmLib.harnessKit.mkKit { inherit lib pkgs config; };
 
   disabledMcpServers = [ ];
@@ -17,7 +18,16 @@ let
     skillsRoot = "~/.claude/skills";
   };
 
-  render = import ./render.nix ({ inherit pkgs lib; } // (config.sysinit.llm.opencode or { }));
+  render = import ./render.nix (
+    {
+      inherit pkgs lib;
+    }
+    // lib.optionalAttrs (themeLib.enabled config) {
+      colors = themeLib.colorsOf config;
+      inherit (config.sysinit.theme) appearance;
+    }
+    // (config.sysinit.llm.opencode or { })
+  );
   rewriter = import ../../runtime/output-rewrite { inherit pkgs lib; };
   plugins = pkgs.runCommand "opencode-sysinit-plugins" { nativeBuildInputs = [ pkgs.bun ]; } ''
     cp -r ${./plugins} ./plugins
@@ -30,6 +40,13 @@ let
     mcp = llmLib.mcp.formatForOpencode disabledMcpServers (kit.mcpServers.serversFor "opencode");
 
   };
+
+  themeFiles = lib.mapAttrs' (
+    name: theme:
+    lib.nameValuePair "opencode/themes/${name}.json" {
+      source = pkgs.sysinit.writeJSON "opencode-theme-${name}.json" theme;
+    }
+  ) render.themes;
 
   subagentFiles = lib.mapAttrs' (
     name: agentConfig:
@@ -95,6 +112,7 @@ in
         force = true;
       };
     }
+    themeFiles
     subagentFiles
   ];
 

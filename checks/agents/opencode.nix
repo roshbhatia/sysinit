@@ -1,11 +1,22 @@
 { pkgs }:
 let
+  inherit (pkgs) lib;
   module = import ../../modules/home/programs/llm/harnesses/opencode {
     inherit pkgs;
     inherit (pkgs) lib;
     config = { };
   };
   files = builtins.head module.xdg.configFile.contents;
+  themeLib = import ../../features/theme/colors.nix { inherit lib; };
+  themed = import ../../modules/home/programs/llm/harnesses/opencode {
+    inherit pkgs lib;
+    config = {
+      stylix.enable = true;
+      lib.stylix.colors = themeLib.fallback;
+      sysinit.theme.appearance = "dark";
+    };
+  };
+  themedFiles = lib.mergeAttrsList themed.xdg.configFile.contents;
   bridge = pkgs.writeText "opencode-bridge.zsh" files."carapace/bridge/zsh/.zshrc".text.content;
   spec = pkgs.writeText "opencode.yaml" files."carapace/specs/opencode.yaml".text;
   aliasSpec = pkgs.writeText "opencode2.yaml" files."carapace/specs/opencode2.yaml".text;
@@ -21,6 +32,10 @@ let
       inherit (render) schemas;
       main = mainConfig;
       tui = tuiConfig;
+      themed = {
+        inherit (themed.sysinit.managedFiles.opencode-tui.content.theme) name;
+        theme = themedFiles."opencode/themes/sysinit.json".source;
+      };
       specification = spec;
       alias = aliasSpec;
       installed = builtins.attrNames files;
@@ -38,6 +53,7 @@ import ../lib/nushell.nix { inherit pkgs; } {
     ../lib/carapace.nu
     ../lib/process.nu
     ./opencode-schema.nu
+    ./opencode-theme.nu
   ];
   arguments = [ fixture ];
   inputs = [

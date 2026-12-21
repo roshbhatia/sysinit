@@ -3,6 +3,7 @@ use ../lib/process.nu [checked-command with-fixture]
 use std/assert
 
 const schema_check = path self opencode-schema.nu
+const theme_check = path self opencode-theme.nu
 
 def main [manifest: path] {
     let fixture = open $manifest
@@ -25,6 +26,11 @@ def main [manifest: path] {
     }
 
     checked-command $nu.current-exe --no-config-file $schema_check $fixture.schemas $fixture.main $fixture.tui | ignore
+
+    # Without a palette the terminal's own colors theme the interface.
+    assert equal $tui.theme.name 'system'
+    assert equal $fixture.themed.name 'sysinit'
+    checked-command $nu.current-exe --no-config-file $theme_check $fixture.themed.theme | ignore
 
     with-fixture {|root|
         let plugins = $root | path join opencode

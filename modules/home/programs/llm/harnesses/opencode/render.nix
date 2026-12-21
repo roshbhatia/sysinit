@@ -3,6 +3,8 @@
   lib,
   model ? "openai/gpt-5.5",
   allowedProviders ? null,
+  colors ? null,
+  appearance ? "dark",
 }:
 let
   llmLib = import ../../lib { inherit lib; };
@@ -52,6 +54,8 @@ let
     "compaction"
   ];
 
+  themeName = "sysinit";
+
   permissionRule = action: resource: effect: {
     inherit action resource effect;
   };
@@ -64,6 +68,11 @@ in
   retire = retiredMain;
   enforce = authoritative;
   enforceTui = authoritativeTui;
+
+  # Without a palette the terminal's own colors theme the interface.
+  themes = lib.optionalAttrs (colors != null) {
+    ${themeName} = import ./theme.nix { inherit lib colors appearance; };
+  };
 
   schemas = pkgs.runCommand "opencode-schemas-local" { nativeBuildInputs = [ pkgs.jq ]; } ''
     mkdir -p "$out"
@@ -198,7 +207,7 @@ in
   tui = {
     "$schema" = "https://opencode.ai/v2/cli.json";
     theme = {
-      name = "system";
+      name = if colors == null then "system" else themeName;
       mode = "system";
     };
     keybinds = {
