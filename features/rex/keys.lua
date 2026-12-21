@@ -129,7 +129,10 @@ smart("ctrl+s", "pane.split.down")
 smart("ctrl+v", "pane.split.right")
 smart("ctrl+m", "pane.zoom")
 smart("ctrl+n", "pane.focus_next", nil, TRACE_KEYS)
-smart("cmd+f", "pane.new_floating")
+-- The quick terminal on alt+minus is the only floating terminal; Rex's own
+-- shortcuts for a best-fit split and for floating panes are removed.
+rex.unbind("cmd+enter")
+rex.unbind("alt+cmd+enter")
 smart("cmd+ctrl+p", "pane.go_to")
 smart("ctrl+f", "thumbs", nil, EDITORS)
 
