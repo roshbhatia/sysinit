@@ -189,7 +189,7 @@
     };
 
     slk = {
-      url = "github:gammons/slk/v0.64.1";
+      url = "github:gammons/slk/v0.66.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
