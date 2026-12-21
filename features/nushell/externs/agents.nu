@@ -9,7 +9,7 @@ def agent-harnesses [] {
     }
 }
 
-# Review sessions or launch a named harness.
+# Show the agents running in Rex, or launch a named harness.
 export extern agents [
   harness?: string@agent-harnesses
   --help(-h)
@@ -32,15 +32,6 @@ export extern "agents info" [
   --help(-h)
 ]
 
-# Open the Agent Command Center in the current pane.
-export extern "agents center" [
-  --origin: string
-  --title: string
-  --fullscreen
-  --host: string                  # Start with sessions from one configured machine
-  --help(-h)
-]
-
 # Open the task board. Pipelines receive the Taskwarrior and queue projection.
 @structured [--json] { from json --strict }
 export extern "agents board" [
@@ -53,19 +44,42 @@ export extern "agents board" [
   ...terms: string
 ]
 
-# Discover conversations on the selected hosts and in the selected repository.
+# Rex hosts by label, as agents status and agents new name them.
+def agent-hosts [] {
+    try {
+        [
+            local
+            ...(^rex --autostart=false hosts list --json | from json | get hosts.host.label)
+        ]
+    } catch {
+        []
+    }
+}
+
+# List the agents running in Rex on this machine and its hosts.
 @structured [--json] { from json --strict }
-export extern "agents sessions" [--host: string, --repo: string, --json, --help(-h)]
+export extern "agents status" [
+  --host: string@agent-hosts     # Read one host
+  --repo: string                 # Keep the agents working in this directory
+  --saved                        # Include conversations captured on this machine
+  --json                         # Write JSON
+  --help(-h)
+]
 
 # Review the exact conversation and its checkout.
 @structured [--json] { from json --strict }
 export extern "agents review" [session: string, --json, --help(-h)]
 
-# Connect to a running terminal.
+# Focus a running agent's pane and show its session in the Rex app.
 export extern "agents attach" [session: string, --help(-h)]
 
-# Resume an exact saved conversation.
-export extern "agents resume" [session: string, --help(-h)]
+# Reopen a saved conversation in a new Rex tab or session.
+export extern "agents resume" [
+  session: string
+  --session: string              # Open a new Rex session with this name
+  --detach                       # Leave the app on the session it shows
+  --help(-h)
+]
 
 # Prepare or apply a handoff to another harness or host.
 @structured [--json] { from json --strict }
@@ -84,19 +98,19 @@ export extern "agents handoff" [
 @structured [--json] { from json --strict }
 export extern "agents handoffs" [--json, --help(-h)]
 
-# Start a new conversation on a host.
-export extern "agents new" [harness: string@agent-harnesses, --host: string, --repo: string, --help(-h)]
+# Start a harness in a new Rex tab or session.
+export extern "agents new" [
+  harness: string@agent-harnesses
+  --host: string@agent-hosts     # Start it on a Rex host
+  --repo: string                 # Working directory
+  --session: string              # Open a new Rex session with this name
+  --detach                       # Leave the app on the session it shows
+  --help(-h)
+]
 
 export extern "agents cloud" [harness: string@agent-harnesses, --session: string, --prompt: string, --environment: string, --preview, --help(-h)]
 
 export extern "agents control" [harness: string@agent-harnesses, action: string, --preview, --allow-host-control, --help(-h)]
-
-# Choose an installed harness or a captured conversation.
-export extern "agents launch" []
-
-# Show the installed session providers and their actions.
-@structured [] { from json --strict }
-export extern "agents providers" []
 
 # Browse Namespace terminals or pass arguments to Ere's Devbox CLI.
 @complete external

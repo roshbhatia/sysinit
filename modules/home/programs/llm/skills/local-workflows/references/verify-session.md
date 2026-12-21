@@ -5,7 +5,7 @@ Use this when someone asks whether the commit associated with an existing agent 
 On the controller, choose the conversation you intend to verify. Keep its returned `ref` intact.
 
 ```sh
-agents sessions --host local --repo . --json | jq '.sessions[] | {ref, title}'
+agents status --saved --host local --repo . --json | jq '.sessions[] | {ref, title}'
 ```
 
 Set `skill_dir` to the directory containing this installed skill’s `SKILL.md`. Supply the reference, host, runner and check as JSON. Replace the values below with your selections.

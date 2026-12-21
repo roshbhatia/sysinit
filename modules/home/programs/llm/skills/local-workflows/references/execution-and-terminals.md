@@ -45,14 +45,18 @@ load `workflow-run-conductor` to run it.
 
 ## Recover prior command and session context
 
-Start with `agents sessions --repo . --json`. Each reference names an owning
-location and a harness. Related conversations can share a task or checkout.
+Start with `agents status --saved --repo . --json`. It lists the agents
+running in Rex on this machine and its hosts, with the status each reports,
+and the conversations captured on this machine. Each reference names an owning
+location and a harness. Related conversations can share a checkout.
 Use `agents review REF --json` before acting. Cite recorded turn changes and
 recorded test outcomes separately from the current checkout. A source failure
 or missing test result should appear as unavailable.
 
-Use `agents attach REF` for a running terminal and `agents resume REF` when
-the user asks to restart that conversation. To move work, preview it with
+Use `agents attach REF` to show a running agent's pane in the Rex app and
+`agents resume REF` when the user asks to restart a saved conversation. Start
+a harness in its own tab or session with `agents new HARNESS`, adding
+`--host HOST` for another Rex host and `--detach` to leave the app where it is. To move work, preview it with
 `agents handoff REF --to HOST --harness HARNESS --preview --json`. Check
 the visible messages, repository, destination, and transfer mode against
 the assignment. Apply the agreed transfer with `--apply --expect DIGEST`.

@@ -91,43 +91,55 @@ set per platform to packages, checks, development shells, and host builders.
 [sysinit.nvim](https://github.com/roshbhatia/sysinit.nvim) owns the editor configuration.
 This flake pins that repository and supplies host settings.
 
-## Agent Command Center
+## Agents
 
-`agents` opens the session list. Press `Enter` to read a conversation on its
-owning machine. Use `h` and `l` to switch between the conversation, changes
-recorded in the turn, the current checkout, and recorded test results.
-`Esc` returns to the list. Press `a` to attach to a running terminal,
-`s` to resume the selected conversation, or `n` to start one.
-
-The shell commands use the same session references. Copy the reference from
-`agents sessions`. Use `--host local` to query only this machine or
-`--repo .` to find conversations for the current repository.
-`agents new HARNESS --host HOST --repo PATH` starts a conversation in the
-specified directory on the destination.
+Rex owns sessions, panes, and the status each agent reports. Its Activity view
+and notifications show which agents need you. `agents` is a thin layer over
+the `rex` CLI for scripts and for starting harnesses from the registry.
 
 ```sh
-agents sessions --host arrakis --json
+agents status                                  # agents running here and on every Rex host
+agents status --host arrakis --json            # one host, for scripts
+agents status --saved --repo .                 # add conversations captured for this checkout
+agents attach "$session"                       # focus the pane and show its session in the app
+agents new claude --repo ~/src/app             # a tab in this session, or a session outside Rex
+agents new codex --host arrakis --session fix  # a new session on another host
+agents resume "$session"                       # reopen a saved conversation in its harness
+```
+
+`agents status` reads `rex hosts`, then each session's panes: the program
+status, the foreground process, and the resume command the harness reported.
+A row's reference is `session/HOST/HARNESS/ID` when the harness reported its
+conversation and `rex/HOST/BLOCK` otherwise. `local` is this machine. A host
+that does not answer becomes a diagnostic. `--saved` adds the conversations
+Atuin captured on this machine. `agents new` and `agents resume` print the
+session, tab, and pane they opened. Add `--detach` to leave the app where it is.
+`agents HARNESS [ARGS...]` starts a harness in the current terminal.
+
+`agents review`, `agents handoff`, `agents cloud`, and `agents control` are
+unchanged and take the same references.
+
+```sh
 agents review "$session" --json
 agents handoff "$session" --to local --harness goose --preview
 agents handoff "$session" --to local --harness goose --apply --expect "$digest"
 agents handoffs --json
 ```
 
-Press `H` to preview a handoff in the terminal. The preview names the
-destination and shows the messages and file metadata it will receive.
-Goose can import those messages into a new conversation. Other harnesses
-receive a Markdown brief. The receipt records the destination and the path
-to its brief. A cross-host transfer requires the reviewed digest and an
-eligible personal checkout.
+The handoff preview names the destination and shows the messages and file
+metadata it will receive. Goose can import those messages into a new
+conversation. Other harnesses receive a Markdown brief. The receipt records
+the destination and the path to its brief. A cross-host transfer requires the
+reviewed digest and an eligible personal checkout.
+Remote handoffs retain the `task-board` receiver used by existing hosts.
 
 `agents cloud codex` opens the provider's hosted session picker. For an
 existing hosted conversation, use `agents cloud HARNESS --session ID`.
 To submit a task to a configured environment, use
 `agents cloud HARNESS --environment ID --prompt 'task'`.
 Send a follow-up with `agents cloud HARNESS --session ID --prompt 'message'`.
-Once the provider acknowledges a submission, `agents sessions --host cloud`
-shows its native ID and submitting checkout. Review shows the local receipt.
-Attach opens the hosted conversation for its current status and transcript.
+Once the provider acknowledges a submission, its reference is
+`provider/hosted/cloud/HARNESS/ID`. Review shows the local receipt.
 `agents control codex pair` requests a pairing code from the host daemon.
 On machines with local-only repositories, start and pair require
 `--allow-host-control` from a permitted personal checkout. Stop works from any directory.
@@ -138,56 +150,14 @@ Append `--preview` to inspect the command before contacting the provider.
 `agents info HARNESS` shows instructions and skill paths, and recent sessions
 where the harness offers native discovery.
 Codex uses its app server, OpenCode uses its project session list, and Goose
-uses its working-directory session list. Use `--json` for scripts. Rex shows
-each pane's agent status itself.
+uses its working-directory session list. Use `--json` for scripts.
 
 `agents board` opens the Taskwarrior board with linked queue attempts. Use
 `agents board --json` for scripts. `agents threads` opens Atuin’s captured
 conversations for the current folder and its subfolders. Add `--all` to
 include other folders. Use `agents threads search QUERY` to search transcripts.
-Remote handoffs retain the `task-board` receiver used by existing hosts.
-
-Run `agents` or `agents center` in the current terminal to see local sessions,
-configured remote hosts, and Namespace Devboxes. Use `agents launch` for the
-harness chooser or `agents HARNESS` to start one directly.
-In a shell, `ere devbox attach` opens Namespace's terminal picker
-and `ere devbox list` lists boxes. Run `agents providers` to check which
-provider manifests the center can read and which actions each supports.
-Use `agents center --host arrakis` to start
-on one machine and `@` to change the machine filter. To open it beside the
-originating pane, run `rex run -b "$REX_BLOCK" --split right -- agents center`.
-The center uses the pane in `REX_BLOCK` as context.
-
-- `1` shows sessions needing input, running work, and the six most recent
-  finished or saved sessions. Use `z` for older history or `/` to filter all session titles and metadata.
-  `2` shows sessions and tasks
-  related to the originating pane. `3` opens the Taskwarrior board.
-  Use `[` and `]` to move between views.
-- `Tab` cycles through All, Work, Personal, and Unclassified. Use `r` for a
-  fresh snapshot. Drag the divider to resize the preview. In narrow panes
-  the preview sits below the list, and the divider moves up and down.
-- Use `d` for live details and `Esc` to return to the list.
-  A Namespace row reports the VM state. Attach requires a running box.
-  Press `s` on a saved agent thread to explicitly resume it on its owning box.
-  The preview shows the request, latest reply, and latest tool from the current
-  turn. A session waiting for input puts its question or permission request first. Press `?` for keys
-  and actions available on that session. Details show recent messages
-  and tool calls, newest first. Codex reads its rollout file on the owning machine. OpenCode
-  reads its session API. Other local harnesses use the Atuin capture.
-  Leaf renders linked plans. Diffview opens explicitly
-  linked saved turns.
-- `b` opens Atuin’s native Threads picker on the selected machine for search,
-  resume, and fork. Exit the picker to return to the center. Remote history,
-  transcripts, and session actions use SSH to the owning machine.
-- `m` opens a reply to the selected Codex or OpenCode session.
-  `Enter` queues it through the harness and `Esc` discards the draft.
-  Codex consumes a queued message when its thread runs. Use `s` to resume
-  a saved capture in its harness. The selected session refreshes every five
-  seconds. A reply stays queued until its message appears in the owning
-  session. The preview shows provider failures and interruptions.
-- `A` answers a pending OpenCode form or permission request. The footer shows
-  the expected answer. For a permission request, enter `once` or `reject`.
-  Use the native harness for an external form or Codex approval.
+`agents devbox` opens Namespace's terminal picker through `ere devbox attach`,
+and `ere devbox list` lists boxes.
 
 In the Rex command palette, **Resize Panes** enters resize mode.
 Use `h`, `j`, `k`, and `l` repeatedly to adjust the split by three cells
@@ -198,25 +168,6 @@ Taskwarrior owns lane state. Link a pull request with
 uses GitHub's open, non-draft review state. Use `depends:<uuid>` or
 `wait:<date>` for blocked or waiting work. A handoff annotation can contain an
 exact `review://…?turn=…` link and a separate `Plan: /absolute/path.md` line.
-
-To register an additional source, supply a `provider/v1` manifest under
-`sysinit.tasks.commandCenter.providers`. Use the capability
-`agent-center.discover` to return rows with `id`, `title`, `host`, `workspace`,
-`agent`, and `status`. Rows may include a Taskwarrior `task` UUID, a `repo`,
-a native `session_id`, a `review_url`, or a `plan` path. A manifest may also
-declare `agent-center.resume` and `agent-center.transcript`. Both receive the
-selected row’s `session_id`, `host`, and `harness` (the value of `agent` in the
-discovery row). The transcript action returns a Markdown string for Leaf.
-Providers that accept replies declare `agent-center.send`, which receives the
-same fields plus `text` and acknowledges delivery with an OK result.
-The UI supports the statuses `waiting`, `working`, `done`, `saved`, and
-`offline`.
-
-A terminal provider may return a `terminal` record with opaque action IDs for
-`attach`, `resume`, or `browse`. The center sends the selected ID to
-`agent-center.terminal`. The provider checks the current target and returns an
-argument vector. The center runs it in the foreground and regains the terminal
-when it exits.
 
 ## Ere on Arrakis
 

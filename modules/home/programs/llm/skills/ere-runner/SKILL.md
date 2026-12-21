@@ -28,7 +28,7 @@ the runner tool's name.
 ## Commands
 
 When the request is to review an existing conversation, start with
-`agents sessions --host HOST --json` and `agents review REF --json`. Use the
+`agents status --host HOST --json` and `agents review REF --json`. Use the
 provider and host in the reference to identify its execution owner. Inspect
 a transfer with `agents handoff REF --to HOST --harness HARNESS --preview`.
 

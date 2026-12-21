@@ -2,27 +2,27 @@ use catalog.nu agent-catalog
 use inspect.nu [inspect-harness inspect-sessions]
 use info-view.nu show-info
 use native-index.nu
+use rex.nu [open-pane resume-command show status-report]
 
 const usage = 'Usage: agents [HARNESS [ARGS...]]
+       agents status [--host HOST] [--repo PATH] [--saved] [--json]
+       agents attach SESSION
+       agents new HARNESS [--host HOST] [--repo PATH] [--session NAME] [--detach]
+       agents resume SESSION [--session NAME] [--detach]
        agents list [--all] [--details]
        agents info [HARNESS] [--json]
-       agents center [--host HOST]
        agents board [--context CTX] [--project PROJECT] [--repo REPO] [--all] [--json] [TERMS...]
-       agents sessions [--host HOST] [--repo REPO] [--json]
+       agents threads [ARGS...]
        agents review SESSION [--json]
-       agents attach SESSION
-       agents resume SESSION
        agents handoff SESSION --to HOST --harness HARNESS [--preview | --apply] [--json]
        agents handoffs [--json]
-       agents new HARNESS [--host HOST] [--repo PATH]
        agents cloud HARNESS [--session ID | --environment ID] [--prompt TEXT] [--preview]
        agents control HARNESS ACTION [--preview] [--allow-host-control]
-       agents launch
-       agents providers
-       agents threads [ARGS...]
+       agents devbox [ARGS...]
 
-Run without arguments to review sessions. Use agents launch to choose a harness.
-Harness arguments pass through unchanged. Use info --json for scripts.'
+Run without arguments to see the agents running in Rex. Rex owns sessions,
+panes, and agent status; status reads them from this machine and its hosts.
+Harness arguments pass through unchanged. Use --json for scripts.'
 
 def launch-choices [--all] {
     let catalog = agent-catalog
@@ -103,25 +103,59 @@ def "main board" [
     exec task-board ...$flags -- ...$terms
 }
 
-# Run the Agent Command Center in the current terminal.
-def "main center" [
-    --host: string
-    --origin: string
-    --title: string
-    --fullscreen
-] {
-    let sizing = if $fullscreen { [--fullscreen] } else { [] }
-    exec task-board --center ...(option '--host' $host) ...(option '--origin' $origin) ...(option '--title' $title) ...$sizing
-}
-
 def option [flag: string, value?: string] {
     if $value == null { [] } else { [$flag $value] }
 }
 
-# List sessions across hosts, or restrict discovery to one host.
+def print-status [
+    host
+    repo
+    saved: bool
+    json: bool
+] {
+    let report = status-report $host --saved=$saved | update sessions {|all|
+        if $repo == null { return $all.sessions }
+        let root = $repo | path expand
+        $all.sessions | where {|row| $row.repo? != null and ($row.repo == $root or ($row.repo | str starts-with $'($root)/')) }
+    }
+    if $json {
+        print ($report | to json --raw)
+    } else {
+        for diagnostic in $report.diagnostics { print --stderr $diagnostic }
+        if ($report.sessions | is-empty) {
+            print 'No agents are running in Rex.'
+        } else {
+            print (
+                $report.sessions
+                | each {|row| {Host: $row.host, Harness: $row.harness, Status: $row.status, Title: $row.title, Session: $row.rex_label?, Reference: $row.ref} }
+                | table --theme light --index false
+            )
+        }
+    }
+    # An unreachable host is an error only when it was the one asked for.
+    if $host != null and ($report.diagnostics | is-not-empty) { exit 1 }
+}
+
+# Show the agents running in Rex on this machine and its hosts.
+def "main status" [
+    --host: string    # Read one host: local, or a label from rex hosts.
+    --repo: string    # Keep the agents working in this directory.
+    --saved           # Include conversations captured on this machine.
+    --json            # Print the report as JSON.
+] {
+    print-status $host $repo $saved $json
+}
+
+# The earlier name of status, which always listed saved conversations.
 def "main sessions" [--host: string, --repo: string, --json] {
-    let output = if $json { [--json] } else { [] }
-    exec task-board session sessions ...(option '--host' $host) ...(option '--repo' $repo) ...$output
+    print-status $host $repo true $json
+}
+
+def find-session [ref: string, --saved] {
+    let host = $ref | split row '/' | get 1? | default '' | url decode
+    let row = (status-report $host --saved=$saved).sessions | where ref == $ref | get 0?
+    if $row == null { error make {msg: $'No session ($ref). Copy a reference from agents status.'} }
+    $row
 }
 
 # Read conversation evidence and checkout state on the owning host.
@@ -130,14 +164,25 @@ def "main review" [session: string, --json] {
     exec task-board session review ...$output -- $session
 }
 
-# Open an existing terminal.
-def "main attach" [session: string] {
-    exec task-board session attach -- $session
+# Go to a running agent: focus its pane and show its session in the Rex app.
+def "main attach" [ref: string] {
+    let row = find-session $ref
+    if not $row.actions.attach { error make {msg: 'This conversation is not running. Use agents resume.'} }
+    show $row.host $row
 }
 
-# Start the selected saved conversation in its owning harness.
-def "main resume" [session: string] {
-    exec task-board session resume -- $session
+# Reopen a saved conversation with its harness in a new Rex tab or session.
+def "main resume" [
+    ref: string
+    --session: string    # Open a new Rex session with this name instead of a tab.
+    --detach             # Leave the app on the session it shows.
+] {
+    let row = find-session $ref --saved
+    if not $row.actions.resume { error make {msg: 'This conversation is running or its harness cannot resume it. Use agents attach.'} }
+    print (
+        open-pane $row.host $row.harness (resume-command $row) $row.repo $session $detach
+        | to json --raw
+    )
 }
 
 # Preview a transfer. Use --apply to create it and --expect to bind it to a preview.
@@ -167,9 +212,21 @@ def "main handoffs" [--json] {
     exec task-board session handoffs ...$output
 }
 
-# Start a new conversation with a registered harness.
-def "main new" [harness: string, --host: string, --repo: string] {
-    exec task-board session new ...(option '--host' $host) ...(option '--repo' $repo) -- $harness
+# Start a harness in a new Rex tab or session, on this machine or a host.
+def "main new" [
+    harness: string
+    --host: string       # A label from rex hosts. The harness starts there.
+    --repo: string       # Working directory. Defaults to this one on this machine.
+    --session: string    # Open a new Rex session with this name instead of a tab.
+    --detach             # Leave the app on the session it shows.
+] {
+    let agent = select-harness (launch-choices --all) $harness
+    let cwd = $repo | default (if $host == null { $env.PWD })
+    let argv = [
+        $agent.command
+        ...($agent.launch.startArgs? | default [])
+    ]
+    print (open-pane ($host | default local) $agent.name $argv $cwd $session $detach | to json --raw)
 }
 
 def runtime-command [
@@ -299,20 +356,9 @@ def --wrapped "main devbox" [...args: string] {
     exec ere devbox ...$args
 }
 
-def "main providers" [] {
-    exec task-board --list-providers
-}
-
 # Read native session metadata on this machine for the session index.
 def "main native-index" [--harness: string, --id: string] {
     native-index --harness $harness --id $id | to json --raw
-}
-
-def "main launch" [] {
-    let installed = launch-choices | select label command
-    let entries = $installed | append {label: 'Captured conversations', command: agents-threads}
-    let agent = $entries | input list --fuzzy --display label 'Choose an agent or conversation:'
-    if $agent != null { exec $agent.command }
 }
 
 def --wrapped main [name?: string, ...args: string] {
@@ -322,7 +368,10 @@ def --wrapped main [name?: string, ...args: string] {
         return
     }
 
-    if $name == null { exec task-board --center }
+    if $name == null {
+        print-status null null false false
+        return
+    }
     let selected = select-harness (launch-choices --all) $name
     if not $selected.available { error make {msg: $"Agent command ($selected.command) is unavailable on PATH."} }
     exec $selected.command ...$args

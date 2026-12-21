@@ -22,7 +22,8 @@ coordinator without taking over the task or creating a duplicate task.
 | Changes since a review checkpoint | `review-checkpoint diff`; pipe to `hunk patch` for an interactive patch reader |
 | Open a normal remote shell | `ssh HOST` |
 | Inspect a remote Rex session | `rex -S HOST ls --json`; load the `rex` skill |
-| Find or review an agent conversation | `agents sessions --repo . --json`, then `agents review SESSION --json` |
+| See which agents are running, or go to one | `agents status --json`, then `agents attach SESSION`; Rex owns the sessions and their status |
+| Find or review an agent conversation | `agents status --saved --repo . --json`, then `agents review SESSION --json` |
 | Continue on another host or harness | `agents handoff SESSION --to HOST --harness HARNESS --preview --json`; read the execution and terminal reference for apply |
 | Prior shell command recovery | Atuin history search |
 

@@ -106,8 +106,8 @@ def main [module: path, fixture: path, cases_file: path] {
             assert equal (last-arguments | last 2) [--limit '3']
             for invocation in [
                 {code: 'agents info codex', args: [agents info codex]}
-                {code: 'agents center', args: [agents center]}
-                {code: 'agents center --host arrakis', args: [agents center --host arrakis]}
+                {code: 'agents status', args: [agents status]}
+                {code: 'agents status --host arrakis', args: [agents status --host arrakis]}
                 {code: 'agents codex --model "fixture model"', args: [agents codex --model 'fixture model']}
                 {code: 'agents threads --all --print', args: [agents threads --all --print]}
             ] {
