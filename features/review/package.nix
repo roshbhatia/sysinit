@@ -11,6 +11,9 @@ pkgs.writeShellApplication {
     pkgs.coreutils
     pkgs.flock
     pkgs.git
+    # The readiness probe talks to the review editor with `nvim --remote-expr`;
+    # a Rex action starts this command without the user's PATH.
+    pkgs.neovim-unwrapped
     pkgs.rex
   ];
   text = ''
