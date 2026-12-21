@@ -94,17 +94,13 @@ in
     enable = true;
     config = ''
       sysinit = rex.json.decode([==[${builtins.toJSON settings}]==])
-      -- Hint-based copy, as tmux-thumbs; keys.lua owns its key.
+      -- Hint-based copy, as tmux-thumbs; bindings.lua owns its key.
       dofile(sysinit.thumbs .. "/init.lua").setup({ key = false })
       -- Leaf's palette actions; cmd+shift+a asks about the selection.
       dofile(sysinit.leaf.plugin).setup({ bin = { sysinit.leaf.bin } })
-      require("prune")
-      require("paste")
-      require("keys")
-      require("work")
+      require("sysinit")
       -- Neovim restores its own session by directory; Rex only has to start it again.
       rex.set("resume.trust.nvim", { command = { "nvim" } })
-      require("appearance")
     ''
     # The Mac app lists only the hosts saved in the app, and a declared host
     # with the same label would shadow that entry for the CLI, so hosts are
@@ -228,11 +224,7 @@ in
   '';
 
   xdg.configFile = {
-    "rex/keys.lua".source = ./keys.lua;
-    "rex/prune.lua".source = ./prune.lua;
-    "rex/paste.lua".source = ./paste.lua;
-    "rex/appearance.lua".source = ./appearance.lua;
-    "rex/work.lua".source = ./work.lua;
+    "rex/sysinit".source = ./lua/sysinit;
     "rex/themes/sysinit".source = ghosttyTheme;
     # The agent command center lists sessions from the same hosts.
     "sysinit/agent-center/hosts.json".text = builtins.toJSON {

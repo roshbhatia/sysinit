@@ -7,14 +7,3 @@ rex.action({
     rex.client.queue("client.theme.import", { path = sysinit.theme })
   end,
 })
-
--- Rex names these "Float Pane" and "Move Pane Left"; this adds the wording
--- the palette is searched with.
-rex.action({
-  name = "sysinit_float_pane",
-  title = "Move Pane to Floating",
-  category = "Pane",
-  run = function()
-    rex.client.queue("pane.float")
-  end,
-})

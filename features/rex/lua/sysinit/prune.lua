@@ -1,5 +1,5 @@
 -- Rex ships a second shortcut for most pane and tab actions. Each key below
--- has a twin in keys.lua or is for something this setup does from the
+-- has a twin in bindings.lua or is for something this setup does from the
 -- palette, so the shipped binding is removed to keep the keymap small.
 local shipped = {
   -- Pane focus and movement: ctrl+h/j/k/l and ctrl+n; moving is in the palette.
