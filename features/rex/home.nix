@@ -78,12 +78,12 @@ in
   services.rex = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && (rexValues.server or false)) {
     enable = true;
     # The server joins the tailnet as its own device, so the phone and any
-    # client without ssh keys can reach it. The device name differs from the
-    # machine's, which its own tailscaled already holds. The first start waits
-    # for a browser sign-in; no auth key is stored.
+    # client without ssh keys can reach it. The device is named <host>-rex, as
+    # the Rex app names its own, because tailscaled already holds the machine's
+    # name. The first start waits for a browser sign-in; no auth key is stored.
     tailscale = {
       enable = true;
-      hostname = "rex-${osConfig.networking.hostName}";
+      hostname = "${osConfig.networking.hostName}-rex";
     };
   };
 
