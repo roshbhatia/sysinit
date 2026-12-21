@@ -5,7 +5,6 @@
     "stateHome": "$HOME/.local/state",
     "agents": "$HOME/.local/state/agents",
     "agentPanes": "$HOME/.local/state/agents/panes",
-    "agentNotif": "$HOME/.local/state/agents/notif",
     "agentRefine": "$HOME/.local/state/agents/refine",
     "agentWtrun": "$HOME/.local/state/agents/wtrun",
     "agentWorker": "$HOME/.local/state/agents/worker",
@@ -14,7 +13,6 @@
     "agentTranscripts": "$HOME/.local/state/agents/transcripts",
     "agentWorklog": "$HOME/.local/state/agents/worklog.jsonl",
     "seshySessions": "$HOME/.local/state/seshy/sessions",
-    "llmSkills": "$HOME/.local/state/sysinit/llm/skills",
     "otelTelemetry": "$HOME/.local/state/sysinit/otel/telemetry.jsonl",
     "manifest": "$HOME/.local/state/sysinit/paths.json"
   }
