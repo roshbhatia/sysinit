@@ -9,6 +9,7 @@ let
   themeColors = themeLib.colorsOf config;
   llmLib = import ../../lib { inherit lib; };
   piKeys = import ./settings-keys.nix;
+  sharedKeys = import ../../lib/keys.nix;
   kit = llmLib.harnessKit.mkKit { inherit lib pkgs config; };
 
   extensionsDir = "${pkgs.pi-coding-agent}/pi/examples/extensions";
@@ -306,6 +307,10 @@ let
     "app.session.rename" = "ctrl+shift+r";
     "tui.editor.cursorLeft" = "left";
     "app.message.followUp" = "ctrl+enter";
+    "tui.altScreen.halfPageUp" = sharedKeys.scroll.halfPageUp;
+    "tui.altScreen.halfPageDown" = sharedKeys.scroll.halfPageDown;
+    "tui.altScreen.top" = sharedKeys.scroll.top;
+    "tui.altScreen.bottom" = sharedKeys.scroll.bottom;
   };
 
   piOpenaiModels = pkgs.sysinit.writeShellApplication {

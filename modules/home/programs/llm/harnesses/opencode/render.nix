@@ -1,6 +1,7 @@
 { pkgs, lib }:
 let
   llmLib = import ../../lib { inherit lib; };
+  sharedKeys = import ../../lib/keys.nix;
 
   retiredMain = [
     "theme"
@@ -217,6 +218,15 @@ in
     keybinds = {
       leader = "ctrl+a";
       "diff.open" = "<leader>d";
+      "session.half.page.up" = sharedKeys.scroll.halfPageUp;
+      "session.half.page.down" = sharedKeys.scroll.halfPageDown;
+      "session.first" = sharedKeys.scroll.top;
+      "session.last" = sharedKeys.scroll.bottom;
+      # The prompt gives up the chords the transcript now scrolls with.
+      "input.delete.to.line.start" = "none";
+      "input.delete.line" = "none";
+      "input.delete" = "delete,shift+delete";
+      "app.exit" = "ctrl+c,<leader>q";
     };
     leader.timeout = 2000;
     mouse = true;

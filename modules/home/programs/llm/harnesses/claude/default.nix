@@ -10,6 +10,7 @@ let
 
   profileBin = "${config.home.profileDirectory}/bin";
   rexIntegration = import ../../lib/rex.nix { inherit lib; };
+  sharedKeys = import ../../lib/keys.nix;
   reviewHook = "${profileBin}/agent-review-link --hook --harness claude --auto-open";
   commandPath =
     llmLib.commandPath.renderHomeFor pkgs.stdenv.hostPlatform.isDarwin profileBin
@@ -302,6 +303,26 @@ in
         harness = "claude";
       }
     ) subagents;
+  };
+
+  # Half-page scroll already uses the shared keys; Claude Code keeps ctrl+d
+  # for exit outside a scrollable view.
+  home.file.".claude/keybindings.json".text = builtins.toJSON {
+    "\$schema" = "https://www.schemastore.org/claude-code-keybindings.json";
+    "\$docs" = "https://code.claude.com/docs/en/keybindings";
+    bindings =
+      map
+        (context: {
+          inherit context;
+          bindings = {
+            ${sharedKeys.scroll.top} = "scroll:top";
+            ${sharedKeys.scroll.bottom} = "scroll:bottom";
+          };
+        })
+        [
+          "Scroll"
+          "Transcript"
+        ];
   };
 
   home.file.".claude/output-styles/sysinit-ste.md" = {
