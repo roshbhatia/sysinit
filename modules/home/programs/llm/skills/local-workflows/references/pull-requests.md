@@ -31,12 +31,15 @@ local `ready` flag applies a conservative approval policy.
 After submission, `gh-pr-state subscribe URL` registers review, head, state,
 conflict, and completed check-suite events. GitHub reuses a matching subscription
 and expires it after 24 hours. Keep its ID when handing the PR to another session.
-For a requested live wait, run:
+The session that submitted a PR follows it by default. Run the listener as a
+background command: it exits on the first event, which returns control to the
+session. Start it again after each event and each timeout:
 
 ```sh
-gh event listen --subscription ID --follow --timeout 30m
+gh event listen --subscription ID --timeout 30m
 ```
 
+To print a stream of events in a pane instead, add `--follow`.
 Read a snapshot when the listener attaches, on reconnect, and on relevant events.
 Events missed while disconnected are lost. Thread resolution alone emits none of
 these events. Refresh on a status request and before a merge. Finish the

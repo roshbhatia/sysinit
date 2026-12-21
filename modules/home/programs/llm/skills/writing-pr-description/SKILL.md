@@ -124,9 +124,24 @@ Once GitHub returns a PR URL, run `gh-pr-state subscribe URL` and keep the
 subscription ID and expiry with the URL. For a web submission, confirm that the
 PR exists first. Skip this step for a body draft, an unopened web form, or a
 request to opt out. A subscription error leaves the submitted PR intact. Report
-the error and offer GitHub notifications or a status snapshot. A subscription
-alone starts no listener. Follow the pull request reference in
-`workflow-route-local` for live updates, review attribution, and merge blockers.
+the error and offer GitHub notifications or a status snapshot.
+
+Then follow the PR without waiting for a request to watch it. Start the
+listener as a background command, so that its exit returns control to this
+session:
+
+```sh
+gh event listen --subscription ID --timeout 30m
+```
+
+Read `gh-pr-state URL` when the listener attaches and after each event. Handle
+the event within the authorization of the task: investigate and fix a failed
+check, answer or address a review, resolve a conflict, and report what changed.
+Start the listener again after each event and after each timeout (exit 8).
+Stop when the PR is merged or closed, when the user says to stop, or when the
+session moves to unrelated work. Following a PR does not authorize a merge.
+Follow the pull request reference in `workflow-route-local` for snapshots,
+review attribution, and merge blockers.
 
 ## Top-line: issue URL alone on line 1
 
