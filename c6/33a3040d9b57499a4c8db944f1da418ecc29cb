@@ -1,0 +1,23 @@
+checks/agents/opencode-plugins.test.js
+  s_10d65cf4c3be8c::t_23d1e032af344b 43
+modules/home/programs/llm/default.nix
+  s_10d65cf4c3be8c::t_b5b5844b07220e 69,201-203
+modules/home/programs/llm/harnesses/opencode/plugins/sysinit-notify.ts
+  s_10d65cf4c3be8c::t_b94b8106dcec05 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c633a3040d9b57499a4c8db944f1da418ecc29cb",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
