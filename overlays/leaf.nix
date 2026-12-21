@@ -41,6 +41,16 @@ in
       runHook postInstallCheck
     '';
 
+    # `leaf rex install` writes this file into the Rex config directory, which
+    # Home Manager owns, so it is generated here and loaded from the store.
+    passthru.rexPlugin = final.runCommand "leaf-rex-plugin-${final.leaf-reader.version}" { } ''
+      export HOME="$TMPDIR/home"
+      mkdir -p "$HOME/.config/rex"
+      touch "$HOME/.config/rex/init.lua"
+      ${final.lib.getExe final.leaf-reader} rex install
+      install -Dm644 "$HOME/.config/rex/plugins/leaf/init.lua" "$out/init.lua"
+    '';
+
     meta = with final.lib; {
       description = "Terminal reader for PDFs, Markdown, web articles, and diffs";
       homepage = "https://github.com/roshbhatia/leaf";

@@ -46,6 +46,10 @@ let
   settings = {
     inherit rex;
     thumbs = "${inputs.rex-thumbs}";
+    leaf = {
+      plugin = "${pkgs.leaf-reader.rexPlugin}/init.lua";
+      bin = lib.getExe pkgs.leaf-reader;
+    };
     theme = "${config.xdg.configHome}/rex/themes/sysinit";
     font = themeConfig.font.monospace;
     # Rex matches family names exactly; the plain family falls through to an
@@ -92,6 +96,8 @@ in
       sysinit = rex.json.decode([==[${builtins.toJSON settings}]==])
       -- Hint-based copy, as tmux-thumbs; keys.lua owns its key.
       dofile(sysinit.thumbs .. "/init.lua").setup({ key = false })
+      -- Leaf's palette actions; cmd+shift+a asks about the selection.
+      dofile(sysinit.leaf.plugin).setup({ bin = { sysinit.leaf.bin } })
       require("prune")
       require("paste")
       require("keys")
