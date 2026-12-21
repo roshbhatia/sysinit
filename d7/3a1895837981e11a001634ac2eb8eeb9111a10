@@ -1,0 +1,31 @@
+checks/agents/claude-statusline.nix
+  s_10d65cf4c3be8c::t_7600a52ad5cb4f 1-17
+checks/agents/claude-statusline.nu
+  s_10d65cf4c3be8c::t_e2d0c9ea8a982a 1-27
+checks/agents/default.nix
+  s_10d65cf4c3be8c::t_4aa6518f09db34 75-79
+features/shell/omp.nix
+  s_10d65cf4c3be8c::t_56edf43217ac20 16-22,25-60,71
+modules/home/programs/llm/harnesses/claude/default.nix
+  s_10d65cf4c3be8c::t_4d82c9ad3b9d28 60-63,129-130
+overlays/sysinit-gotools.nix
+  s_10d65cf4c3be8c::t_8f2c7304a2fc63 156
+pkgs/AGENTS.md
+  s_10d65cf4c3be8c::t_2b23fb16619252 21,30,35,45,48,65,70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d73a1895837981e11a001634ac2eb8eeb9111a10",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
