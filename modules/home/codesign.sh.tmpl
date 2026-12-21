@@ -10,6 +10,10 @@ SIGNED_BIN=@signedBinDir@
 IDENTITY=@identity@
 
 MODE="${1:-user}"
+# A trust change opens a macOS dialog. Nobody answers it on an unattended
+# machine, so the wait is bounded and the next switch tries again.
+TRUST_TIMEOUT=300
+IDENTITY_READY=1
 
 if [ "$MODE" = "user" ]; then
   mkdir -p "$(dirname "$PW_FILE")" "$SIGNED_BIN"
@@ -46,7 +50,13 @@ ensure_identity() {
   security unlock-keychain -p "$pw" "$KEYCHAIN"
   security import "$work/id.p12" -k "$KEYCHAIN" -P "$pw" -A -T /usr/bin/codesign > /dev/null
   security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pw" "$KEYCHAIN" > /dev/null 2>&1
-  security add-trusted-cert -r trustRoot -p codeSign -k "$KEYCHAIN" "$work/cert.pem" > /dev/null
+  echo "sysinit-codesign: trusting the certificate; answer the macOS prompt within ${TRUST_TIMEOUT}s" >&2
+  if ! timeout "$TRUST_TIMEOUT" security add-trusted-cert -r trustRoot -p codeSign \
+    -k "$KEYCHAIN" "$work/cert.pem" > /dev/null; then
+    echo "sysinit-codesign: the certificate was not trusted; the next switch tries again" >&2
+    IDENTITY_READY=0
+    return 0
+  fi
   install -m 644 "$work/cert.pem" "$CERT_FILE"
   # shellcheck disable=SC2046
   security list-keychains -d user -s $(security list-keychains -d user | tr -d ' "') "$KEYCHAIN"
@@ -65,13 +75,17 @@ ensure_system_trust() {
     return 0
   fi
   echo "sysinit-codesign: trusting the certificate for every user" >&2
-  sudo -n security add-trusted-cert -d -r trustRoot -p codeSign \
-    -k /Library/Keychains/System.keychain "$CERT_FILE" > /dev/null
+  if ! sudo -n "$(command -v timeout)" "$TRUST_TIMEOUT" security add-trusted-cert -d -r trustRoot -p codeSign \
+    -k /Library/Keychains/System.keychain "$CERT_FILE" > /dev/null; then
+    echo "sysinit-codesign: the certificate was not trusted for every user; /Applications/Nix Apps stays unsigned" >&2
+  fi
 }
 
 if [ "$MODE" = "user" ]; then
   ensure_identity
-  ensure_system_trust
+  if [ "$IDENTITY_READY" = 1 ]; then
+    ensure_system_trust
+  fi
 elif [ ! -f "$PW_FILE" ]; then
   echo "sysinit-codesign: no identity yet; the next switch signs these" >&2
   exit 0
@@ -89,7 +103,7 @@ fi
 security unlock-keychain -p "$(cat "$PW_FILE")" "$KEYCHAIN"
 
 LEAF="$(security find-identity -v -p codesigning "$KEYCHAIN" |
-  grep "$IDENTITY" | awk '{print $2}' | tr '[:upper:]' '[:lower:]')"
+  grep "$IDENTITY" | awk '{print $2}' | tr '[:upper:]' '[:lower:]' || true)"
 if [ -z "$LEAF" ]; then
   echo "sysinit-codesign: no signing identity; skipping" >&2
   exit 0

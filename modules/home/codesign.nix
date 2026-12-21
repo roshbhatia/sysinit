@@ -54,7 +54,10 @@ let
 
   signer = pkgs.sysinit.writeShellApplication {
     name = "sysinit-codesign";
-    runtimeInputs = [ pkgs.openssl ];
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.openssl
+    ];
     text = signerScript;
   };
 in
