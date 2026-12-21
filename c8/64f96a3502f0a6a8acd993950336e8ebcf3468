@@ -1,0 +1,23 @@
+features/rex/lua/sysinit/bindings.lua
+  s_10d65cf4c3be8c::t_f3707f410b79c2 25-27,34-38,102
+features/rex/lua/sysinit/copy.lua
+  s_10d65cf4c3be8c::t_9394bcc08e6e10 111
+features/rex/lua/sysinit/prune.lua
+  s_10d65cf4c3be8c::t_6c81a8980f7588 22-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c864f96a3502f0a6a8acd993950336e8ebcf3468",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
