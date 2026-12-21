@@ -110,7 +110,11 @@ jobs:
         if: runner.os == 'macOS'
         timeout-minutes: 40
         env:
-          NIX_CONFIG: "access-tokens = github.com=${{ github.token }}"
+          # The build and both switches must evaluate one derivation. lazy-trees
+          # changes it, and the runner's value goes away with nix.custom.conf.
+          NIX_CONFIG: |
+            access-tokens = github.com=${{ github.token }}
+            lazy-trees = false
         run: |
           set -euxo pipefail
           source="git+file://$GITHUB_WORKSPACE?rev=$GITHUB_SHA&shallow=1"
