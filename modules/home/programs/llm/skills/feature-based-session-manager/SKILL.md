@@ -54,15 +54,13 @@ Use `sy current --path --quiet` for workspace lookup. Do not derive session iden
 
 ## Open a sesh in Rex
 
-The Rex session for a sesh has the sesh's name as its label and one tab per repository, labelled with the
-repository's name and started in its worktree. A sesh with no repositories gets one tab in its directory.
+The Rex session for a sesh has the sesh's name as its label and starts with one tab in the sesh's directory.
 
-- In Rex, `cmd+shift+n` or "New Session" in the palette lists an empty Rex session and then the seshes, most
-  recent first. Typed text asks whether to create a plain Rex session or a sesh with that name; a new sesh is
-  made with `sy new <name> --empty`.
+- In Rex, `cmd+shift+t` or "New Session From:" in the palette asks for the source, Rex Hosts or Seshy Seshes,
+  and then lists the hosts or the seshes, most recent first. A typed name that is not a sesh makes one with
+  `sy new <name> --empty`.
 - From a shell, `rex-app sysinit_sesh name=<sesh>` does the same without asking.
-- If a Rex session with that label exists, it is selected and left unchanged. Tabs are created only with the session,
-  so after `sy add`, open the new worktree in a tab yourself; load the `rex` skill for tab and pane commands.
+- If a Rex session with that label exists, it is selected with the tabs it had. Open a worktree in a tab yourself; load the `rex` skill for tab and pane commands.
 - Closing or killing the Rex session leaves the sesh and its worktrees untouched. Deleting a sesh does not close
   its Rex session.
 

@@ -1,7 +1,7 @@
 -- A sesh is a Seshy session: a directory with one worktree per repository.
 -- Seshy owns the sesh and its worktrees; Rex owns the session, its tabs,
--- and their layout. The Rex session carries the sesh's name, and each tab
--- the name of a repository.
+-- and their layout. The Rex session carries the sesh's name and starts with
+-- one tab at the sesh's directory.
 local sessions = require("sysinit.sessions")
 
 -- The app is not started from a shell, so `sy` is named by its full path.
@@ -38,8 +38,8 @@ local function remember(sesh, session_id)
   end
 end
 
--- Returns what `session.select` takes: the session, and for a new one its
--- first tab, because the last tab created is the active one.
+-- Returns what `session.select` takes. A sesh whose session is still open
+-- gets that session back, with the tabs it had.
 local function target(sesh)
   local recorded = opened()[sesh]
   for _, session in ipairs(assert(rex.call("session.list")).sessions or {}) do
@@ -48,16 +48,12 @@ local function target(sesh)
     end
   end
   local status = rex.json.decode(sy("status", sesh, "--format", "json"))
-  local tabs = {}
-  for _, repo in ipairs(status.repos or {}) do
-    tabs[#tabs + 1] = sessions.tab(repo.name, repo.path)
-  end
-  if #tabs == 0 then
-    tabs[1] = sessions.tab(sesh, status.path)
-  end
-  local created = assert(rex.call("session.create", { label = sesh, initial_windows = tabs }))
+  local created = assert(rex.call("session.create", {
+    label = sesh,
+    initial_windows = { sessions.tab(sesh, status.path) },
+  }))
   remember(sesh, created.session_id)
-  return { session_id = created.session_id, window_id = created.initial_windows[1].window_id }
+  return { session_id = created.session_id }
 end
 
 local function list()
