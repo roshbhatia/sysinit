@@ -40,50 +40,50 @@
   };
   amp-cli = {
     pname = "amp-cli";
-    version = "0.0.1797350443-g96fc4e";
+    version = "0.0.1797854438-gacdabd";
     src = fetchurl {
-      url = "https://static.ampcode.com/cli/0.0.1797350443-g96fc4e/amp-darwin-arm64.gz";
-      sha256 = "sha256-l+7i1pDJnIbabkK8Rt0Wa9N2Y/nykZ/lNaPrT9IQH5E=";
+      url = "https://static.ampcode.com/cli/0.0.1797854438-gacdabd/amp-darwin-arm64.gz";
+      sha256 = "sha256-8+F/D1Mfa/NwqiDKag5uxL5TF8wemPgtQL49clGg5VE=";
     };
   };
   amp-cli-aarch64-linux = {
     pname = "amp-cli-aarch64-linux";
-    version = "0.0.1797350443-g96fc4e";
+    version = "0.0.1797854438-gacdabd";
     src = fetchurl {
-      url = "https://static.ampcode.com/cli/0.0.1797350443-g96fc4e/amp-linux-arm64.gz";
-      sha256 = "sha256-vndcXqmfiAhCWgLJatoxsQhWVr8Ko8PsCbeAyr1eFMw=";
+      url = "https://static.ampcode.com/cli/0.0.1797854438-gacdabd/amp-linux-arm64.gz";
+      sha256 = "sha256-pbnLi5T+QULBzMUk6f0lX1FsbPnmWhYRetmAsVDDw9M=";
     };
   };
   amp-cli-x86_64-linux = {
     pname = "amp-cli-x86_64-linux";
-    version = "0.0.1797350443-g96fc4e";
+    version = "0.0.1797854438-gacdabd";
     src = fetchurl {
-      url = "https://static.ampcode.com/cli/0.0.1797350443-g96fc4e/amp-linux-x64-baseline.gz";
-      sha256 = "sha256-U+RWYt6tKw6m2TrYuvjs4+eJriveACAXvB5U9h3ndpw=";
+      url = "https://static.ampcode.com/cli/0.0.1797854438-gacdabd/amp-linux-x64-baseline.gz";
+      sha256 = "sha256-d80nMw/HAC58+JbmIfVwrr8dXSlm0gb6ozCjVC9GT40=";
     };
   };
   devin-cli = {
     pname = "devin-cli";
-    version = "3000.17.20";
+    version = "3000.17.27";
     src = fetchurl {
-      url = "https://static.devin.ai/cli/3000.17.20/devin-3000.17.20-aarch64-apple-darwin.tar.gz";
-      sha256 = "sha256-PT1eMfEj6qMfhWzU7u+k6/kkZCzMWK0Zm6LcOdgze84=";
+      url = "https://static.devin.ai/cli/3000.17.27/devin-3000.17.27-aarch64-apple-darwin.tar.gz";
+      sha256 = "sha256-TOHRnXcNafcPB8UqEPq/PJatvpwdr6fzO1tIqzYQ22Q=";
     };
   };
   devin-cli-aarch64-linux = {
     pname = "devin-cli-aarch64-linux";
-    version = "3000.17.20";
+    version = "3000.17.27";
     src = fetchurl {
-      url = "https://static.devin.ai/cli/3000.17.20/devin-3000.17.20-aarch64-unknown-linux.tar.gz";
-      sha256 = "sha256-XQKcZroSyHswD7O1sWNZWaGv3kIfLnkl0oV893CmMSU=";
+      url = "https://static.devin.ai/cli/3000.17.27/devin-3000.17.27-aarch64-unknown-linux.tar.gz";
+      sha256 = "sha256-wBWoBRB4rcfXZQj/UFEFzH55sZZdEwPMKToQasF/vX0=";
     };
   };
   devin-cli-x86_64-linux = {
     pname = "devin-cli-x86_64-linux";
-    version = "3000.17.20";
+    version = "3000.17.27";
     src = fetchurl {
-      url = "https://static.devin.ai/cli/3000.17.20/devin-3000.17.20-x86_64-unknown-linux.tar.gz";
-      sha256 = "sha256-p4dDoUaRkvTXR6a9pLIHgbhtHHggpPhQEuzLDhHt7Bg=";
+      url = "https://static.devin.ai/cli/3000.17.27/devin-3000.17.27-x86_64-unknown-linux.tar.gz";
+      sha256 = "sha256-vQFn7EYnPecL2VWWsK+u4rGMtpWHlSnsPeJwLMBxXck=";
     };
   };
   git-ai = {
@@ -120,26 +120,26 @@
   };
   github-copilot-cli-aarch64-darwin = {
     pname = "github-copilot-cli-aarch64-darwin";
-    version = "1.0.127";
+    version = "1.0.129";
     src = fetchurl {
-      url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/github-copilot-1.0.127-darwin-arm64.tgz";
-      sha256 = "sha256-nxjaw3A3eQf2LxlnCBEhItM/CWpYf/K7IL857RyAZzA=";
+      url = "https://github.com/github/copilot-cli/releases/download/v1.0.129/github-copilot-1.0.129-darwin-arm64.tgz";
+      sha256 = "sha256-Fbb7Lz6zhGAiHdANbfQL9q5PLwUiIDkZISegppgpPZQ=";
     };
   };
   github-copilot-cli-aarch64-linux = {
     pname = "github-copilot-cli-aarch64-linux";
-    version = "1.0.127";
+    version = "1.0.129";
     src = fetchurl {
-      url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/github-copilot-1.0.127-linux-arm64.tgz";
-      sha256 = "sha256-PUBnvmd0D+RKF3FheXKqxBswgn6vdjkV5xqEO6Yj2uM=";
+      url = "https://github.com/github/copilot-cli/releases/download/v1.0.129/github-copilot-1.0.129-linux-arm64.tgz";
+      sha256 = "sha256-JlELMY89Jg8x8RFArRiy1un4gZ42l5PMo8JdH1LFO1g=";
     };
   };
   github-copilot-cli-x86_64-linux = {
     pname = "github-copilot-cli-x86_64-linux";
-    version = "1.0.127";
+    version = "1.0.129";
     src = fetchurl {
-      url = "https://github.com/github/copilot-cli/releases/download/v1.0.127/github-copilot-1.0.127-linux-x64.tgz";
-      sha256 = "sha256-3s/4uxmbFBXI33/48ycSz5tmBhUJIUTxZ54gsd9ngrI=";
+      url = "https://github.com/github/copilot-cli/releases/download/v1.0.129/github-copilot-1.0.129-linux-x64.tgz";
+      sha256 = "sha256-ECSnsuUldhc7sHdzoZB404UAEQ9G1y7GsWfeGAIPngM=";
     };
   };
   gomvp = {
@@ -155,82 +155,82 @@
   };
   goose-cli-bin = {
     pname = "goose-cli-bin";
-    version = "1.63.0";
+    version = "1.64.0";
     src = fetchurl {
-      url = "https://github.com/block/goose/releases/download/v1.63.0/goose-aarch64-apple-darwin.tar.gz";
-      sha256 = "sha256-hTMTAkrLlDBiAyG53wErtN5/0R1iYU4blQEqhv5VY8o=";
+      url = "https://github.com/block/goose/releases/download/v1.64.0/goose-aarch64-apple-darwin.tar.gz";
+      sha256 = "sha256-rGXu/9kqMODv41vPSUVcpiM10+O0wOWZ7ZhcTuGIlWg=";
     };
   };
   goose-cli-bin-aarch64-linux = {
     pname = "goose-cli-bin-aarch64-linux";
-    version = "1.63.0";
+    version = "1.64.0";
     src = fetchurl {
-      url = "https://github.com/block/goose/releases/download/v1.63.0/goose-aarch64-unknown-linux-gnu.tar.gz";
-      sha256 = "sha256-e4ZVUgVVK9kcF9XifFet/1tCAriBlKF3UAq1fF02OVg=";
+      url = "https://github.com/block/goose/releases/download/v1.64.0/goose-aarch64-unknown-linux-gnu.tar.gz";
+      sha256 = "sha256-oH7e0HVwx1j6ApQtrb24aiSWyTYfrYAKUe6uNS/mV+M=";
     };
   };
   goose-cli-bin-x86_64-darwin = {
     pname = "goose-cli-bin-x86_64-darwin";
-    version = "1.63.0";
+    version = "1.64.0";
     src = fetchurl {
-      url = "https://github.com/block/goose/releases/download/v1.63.0/goose-x86_64-apple-darwin.tar.gz";
-      sha256 = "sha256-Yhk0LiZBQFeFBdjX5HWO0xC7Gi3NT+qAI+RFrCQqBfU=";
+      url = "https://github.com/block/goose/releases/download/v1.64.0/goose-x86_64-apple-darwin.tar.gz";
+      sha256 = "sha256-Qxqy/YFKAuodI4YYaJ7fiEaRxeeBdm1iflaV8Pe7gxI=";
     };
   };
   goose-cli-bin-x86_64-linux = {
     pname = "goose-cli-bin-x86_64-linux";
-    version = "1.63.0";
+    version = "1.64.0";
     src = fetchurl {
-      url = "https://github.com/block/goose/releases/download/v1.63.0/goose-x86_64-unknown-linux-gnu.tar.gz";
-      sha256 = "sha256-jRk+SOu13rn+jx8VG0kSfQTHz6jRdL65CEqwx+fwhC4=";
+      url = "https://github.com/block/goose/releases/download/v1.64.0/goose-x86_64-unknown-linux-gnu.tar.gz";
+      sha256 = "sha256-oKH0kfmt907Xi6gcC3VGWqw9f/QdreT/OMgYM2rTawA=";
     };
   };
   goose-desktop = {
     pname = "goose-desktop";
-    version = "1.63.0";
+    version = "1.64.0";
     src = fetchurl {
-      url = "https://github.com/block/goose/releases/download/v1.63.0/Goose-darwin-arm64.zip";
-      sha256 = "sha256-vwCi7ytL4uQoXJur6ohfyUNE3Sx2H9ru9l/7G1nhDNU=";
+      url = "https://github.com/block/goose/releases/download/v1.64.0/Goose-darwin-arm64.zip";
+      sha256 = "sha256-kYI9Z2WpYO1Ev/RjjrokGHfB73XvbtyxP+oQy0DmyPQ=";
     };
   };
   goose-desktop-x86_64-darwin = {
     pname = "goose-desktop-x86_64-darwin";
-    version = "1.63.0";
+    version = "1.64.0";
     src = fetchurl {
-      url = "https://github.com/block/goose/releases/download/v1.63.0/Goose-darwin-x64.zip";
-      sha256 = "sha256-wfCxuOSKbZ49/yUbSn6eT156AZd9vHa/sZahYPpP1+U=";
+      url = "https://github.com/block/goose/releases/download/v1.64.0/Goose-darwin-x64.zip";
+      sha256 = "sha256-JA3lJUXjGlENdh947lDOcoUO8zs0QykhgtBtJvR091c=";
     };
   };
   grok-build = {
     pname = "grok-build";
-    version = "2.0.21";
+    version = "2.0.25";
     src = fetchurl {
-      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.21-macos-aarch64";
-      sha256 = "sha256-xPkGiWlknysWJT79I3NI2T803QbU9CNCLnVvFJqGYuk=";
+      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.25-macos-aarch64";
+      sha256 = "sha256-VqYdHSoGNu9YH6GH+eHq8T1wdXYDXIv7BkU8ZzdCitY=";
     };
   };
   grok-build-aarch64-linux = {
     pname = "grok-build-aarch64-linux";
-    version = "2.0.21";
+    version = "2.0.25";
     src = fetchurl {
-      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.21-linux-aarch64";
-      sha256 = "sha256-jy8Ib/pwf3eA+GM/DvJSV9lj5B81OnaKDweXCRgNyCU=";
+      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.25-linux-aarch64";
+      sha256 = "sha256-xECD5TAruerparbSqLZQnSbocd7DVoMt0+YMTL9/Tw4=";
     };
   };
   grok-build-x86_64-darwin = {
     pname = "grok-build-x86_64-darwin";
-    version = "2.0.21";
+    version = "2.0.25";
     src = fetchurl {
-      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.21-macos-x86_64";
-      sha256 = "sha256-5Ww7eitR2Py/hYANWl2W0lVxj/Luq8u1i0guZD9iIAo=";
+      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.25-macos-x86_64";
+      sha256 = "sha256-9EbbgE6L8jhKfNttctvRwJdPHNtnfsrwPmjp66nCC8k=";
     };
   };
   grok-build-x86_64-linux = {
     pname = "grok-build-x86_64-linux";
-    version = "2.0.21";
+    version = "2.0.25";
     src = fetchurl {
-      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.21-linux-x86_64";
-      sha256 = "sha256-wuHg6bL9xz4iynULc5Zh6TfyNa5YE90sRUnDUPVbwIo=";
+      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.25-linux-x86_64";
+      sha256 = "sha256-vqtVh02ADQwSlG80nyUI6Dxkz0dzwD83dhHa/PMOb28=";
     };
   };
   hererocks = {
@@ -265,34 +265,34 @@
   };
   leaf = {
     pname = "leaf";
-    version = "0.20.5-sysinit.1";
+    version = "0.22.0-sysinit.2";
     src = fetchurl {
-      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.5-sysinit.1/leaf-aarch64-apple-darwin.tar.gz";
-      sha256 = "sha256-I7EqJNVh0f+Gfna0wm+cC105vd0OrdCc7ZRCWT+w/ls=";
+      url = "https://github.com/roshbhatia/leaf/releases/download/v0.22.0-sysinit.2/leaf-aarch64-apple-darwin.tar.gz";
+      sha256 = "sha256-FOswn/j4RoYAWvkaoQtFRf8GFu4g7GFgvVTVGhtz8f0=";
     };
   };
   leaf-aarch64-linux = {
     pname = "leaf-aarch64-linux";
-    version = "0.20.5-sysinit.1";
+    version = "0.22.0-sysinit.2";
     src = fetchurl {
-      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.5-sysinit.1/leaf-aarch64-unknown-linux-gnu.tar.gz";
-      sha256 = "sha256-31BcknDEK7uqlo4h3heA1QoASB3RexiOU6qslNhRz7g=";
+      url = "https://github.com/roshbhatia/leaf/releases/download/v0.22.0-sysinit.2/leaf-aarch64-unknown-linux-gnu.tar.gz";
+      sha256 = "sha256-6veKhI9NsK/B5Nwp9b96DNJFgQ+oMAELdtviTln2DBI=";
     };
   };
   leaf-x86_64-darwin = {
     pname = "leaf-x86_64-darwin";
-    version = "0.20.5-sysinit.1";
+    version = "0.22.0-sysinit.2";
     src = fetchurl {
-      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.5-sysinit.1/leaf-x86_64-apple-darwin.tar.gz";
-      sha256 = "sha256-nZigdKcmOcGZf4E9VRclLzb48KcHcGLVCbRJqVKw0EA=";
+      url = "https://github.com/roshbhatia/leaf/releases/download/v0.22.0-sysinit.2/leaf-x86_64-apple-darwin.tar.gz";
+      sha256 = "sha256-CXw7ZPVuvXsbkUDCUDfCM6wz//FEPr5m0n72xrd5hkc=";
     };
   };
   leaf-x86_64-linux = {
     pname = "leaf-x86_64-linux";
-    version = "0.20.5-sysinit.1";
+    version = "0.22.0-sysinit.2";
     src = fetchurl {
-      url = "https://github.com/roshbhatia/leaf/releases/download/v0.20.5-sysinit.1/leaf-x86_64-unknown-linux-gnu.tar.gz";
-      sha256 = "sha256-by8zdrlQy6nL2d1vz1VzECgQVstmYwmRG7z47n8cg2Q=";
+      url = "https://github.com/roshbhatia/leaf/releases/download/v0.22.0-sysinit.2/leaf-x86_64-unknown-linux-gnu.tar.gz";
+      sha256 = "sha256-Mlj6KPJY2T9p2vE6cpK82pmqpYmL/yjLQvtdJhTSC3g=";
     };
   };
   localias = {
