@@ -1,0 +1,21 @@
+modules/home/programs/llm/AGENTS.md
+  s_10d65cf4c3be8c::t_746b949b754e67 18
+modules/home/programs/llm/harnesses/opencode/default.nix
+  s_10d65cf4c3be8c::t_ede4c14d49d634 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0e5191597de8afe22b254b34ff77a7dde1cb70cb",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
