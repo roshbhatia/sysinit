@@ -54,6 +54,7 @@ in
   home.sessionVariables.AMP_ENABLE_TRACING = "1";
 
   xdg.configFile = {
+    "amp/plugins/sysinit-review.ts".source = ./amp-review-link.ts;
     "amp/AGENTS.md" = {
       text = kit.mkInstructionsWithStyle {
         harness = "amp";
