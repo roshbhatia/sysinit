@@ -1,0 +1,23 @@
+checks/desktop/hammerspoon-startup.lua
+  s_10d65cf4c3be8c::t_0fb6e4695d83f3 3,52
+checks/desktop/hammerspoon.lua
+  s_10d65cf4c3be8c::t_f8b3a19067bae8 12,41,62
+checks/desktop/url-routing.lua
+  s_10d65cf4c3be8c::t_c4474869c621b7 21,112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c7e5b825c7c235c14584473fecc0e76f24247f3f",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
