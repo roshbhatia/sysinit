@@ -1,0 +1,29 @@
+features/theme/darwin.nix
+  s_10d65cf4c3be8c::t_6ac13466b70b3f 6
+features/theme/fonts.nix
+  s_10d65cf4c3be8c::t_72f448e8161d10 1-12
+features/theme/nixos.nix
+  s_10d65cf4c3be8c::t_b79c3922467c13 6
+flake/default.nix
+  s_10d65cf4c3be8c::t_d390731fa077b2 59-86,96
+lib/builders/home.nix
+  s_10d65cf4c3be8c::t_d39fa32cf3ebba 17,56-64
+modules/home/ephemeral.nix
+  s_10d65cf4c3be8c::t_cbc271fd746d86 1-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ceb7e4ed1b680bfd28b3c344edaae8640aee541b",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
