@@ -13,6 +13,7 @@ let
   palette = import ../theme/terminal-palette.nix (themeLib.colorsOf config);
   themeConfig = config.sysinit.theme;
   rexValues = values.rex or { };
+  hostName = rexValues.name or (if osConfig == null then "" else osConfig.networking.hostName or "");
 
   # Rex imports Ghostty theme files; the palette stays owned by the theme module.
   ghosttyTheme = pkgs.writeText "sysinit-rex-theme" (
@@ -41,10 +42,19 @@ let
     fontSize = 11;
     shell = import ../../modules/shared/terminal-shell.nix config;
     sy = lib.getExe pkgs.seshy;
-    hosts = map (host: {
-      label = host;
-      endpoint = "ssh://${host}";
-    }) (rexValues.hosts or [ ]);
+    # A host is reached at its Rex tailnet device first, which also serves a
+    # client without ssh keys, and over ssh second. `ssh = true` marks a host
+    # whose server is not on the tailnet. A machine never lists itself.
+    hosts = map (
+      host:
+      let
+        name = host.name or host;
+      in
+      {
+        label = name;
+        endpoints = lib.optional (!(host.ssh or false)) "${name}-rex" ++ [ "ssh://${name}" ];
+      }
+    ) (builtins.filter (host: (host.name or host) != hostName) (rexValues.hosts or [ ]));
   }
   # paste.lua saves a clipboard image with it; only macOS has one.
   // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
@@ -186,7 +196,9 @@ in
     "rex/work.lua".source = ./work.lua;
     "rex/themes/sysinit".source = ghosttyTheme;
     # The agent command center lists sessions from the same hosts.
-    "sysinit/agent-center/hosts.json".text = builtins.toJSON { hosts = rexValues.hosts or [ ]; };
+    "sysinit/agent-center/hosts.json".text = builtins.toJSON {
+      hosts = map (host: host.label) settings.hosts;
+    };
   };
 
   # The server reads init.lua only on reload, and appearance settings live in

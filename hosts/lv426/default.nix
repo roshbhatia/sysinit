@@ -57,10 +57,7 @@
       "temporal-cli"
     ];
     environment.PUPPETEER_EXECUTABLE_PATH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-    rex.hosts = [
-      "arrakis"
-      "urth"
-    ];
+    rex.hosts = personal.rexHosts;
     theme.base16Scheme = personal.rosePine;
     darwin.homebrew.additionalPackages.casks = [
       "google-chrome"

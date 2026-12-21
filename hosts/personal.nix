@@ -9,7 +9,19 @@ let
   };
 
 in
-{
+rec {
+  # Every machine that runs a Rex server. Each one lists the others.
+  rexHosts = [
+    "arrakis"
+    "urth"
+    "lv426"
+    "hyperion"
+    {
+      name = "vorgossos";
+      ssh = true;
+    }
+  ];
+
   inherit username git;
 
   authorizedKeys = [
@@ -48,6 +60,7 @@ in
     inherit username hardware;
     values = {
       rex.server = true;
+      rex.hosts = rexHosts;
       git = git // {
         ssh = {
           use1PasswordAgent = false;
