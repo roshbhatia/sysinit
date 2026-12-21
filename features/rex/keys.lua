@@ -16,6 +16,8 @@ end
 
 local TRACE_KEYS = join(EDITORS, { "slk", "traces", "orc", "diffnav" })
 local TRACE_NAV = join(EDITORS, { "traces", "orc" })
+local TUI_SCROLL =
+  join(EDITORS, { "traces", "orc", "slk", "diffnav", "changes", "less", "man", "bat" })
 
 local function foreground()
   local ok, result = pcall(rex.block.call, TERMINAL, "process", {})
@@ -26,27 +28,65 @@ local function foreground()
   return process and process.name or nil
 end
 
+-- Neovim marks its title so Rex can tell it is running, and in which
+-- directions it still has a window, even through ssh, where the foreground
+-- process is only ssh. The marker is a run of zero-width characters after
+-- the visible title: U+2063, then U+200B, U+200C, U+200D, U+2060 for h, j, k,
+-- l. An older config writes "nvim[hl] file" instead. Returns the directions
+-- as letters, or nil when the pane is not Neovim.
+local MARK = "\226\129\163"
+local EDGE = { h = "\226\128\139", j = "\226\128\140", k = "\226\128\141", l = "\226\129\160" }
+
+local function editor_edges()
+  local ok, result = pcall(rex.block.call, TERMINAL, "title", {})
+  local title = ok and type(result) == "table" and result.title or ""
+  local visible = title:match("^nvim%[([hjkl]*)%]")
+  if visible then
+    return visible
+  end
+  local at = title:find(MARK, 1, true)
+  if not at then
+    return nil
+  end
+  local edges = ""
+  for letter, bytes in pairs(EDGE) do
+    if title:find(bytes, at, true) then
+      edges = edges .. letter
+    end
+  end
+  return edges
+end
+
 local function owns(names)
   local name = foreground()
   for _, candidate in ipairs(names) do
     if name == candidate then
       return true
     end
+    -- A list that names Neovim also covers Neovim reached through ssh.
+    if candidate == "nvim" and editor_edges() then
+      return true
+    end
   end
   return false
 end
 
-local locked = false
+-- The lock is kept in a file so a config reload does not clear it while the
+-- red border, a setting the app keeps, still shows it.
+local LOCK = os.getenv("HOME") .. "/.local/state/sysinit/rex-locked"
 
--- Neovim sets its title to "nvim[hl] file", naming the directions in which
--- it still has a window. The title also arrives from Neovim over ssh, where
--- the foreground process is only ssh. Returns nil when no such title is set.
-local function editor_takes(letter)
-  local ok, result = pcall(rex.block.call, TERMINAL, "title", {})
-  if not ok or type(result) ~= "table" then
-    return nil
+local function lock_read()
+  local file = io.open(LOCK, "r")
+  if file then
+    file:close()
   end
-  local edges = (result.title or ""):match("^nvim%[([hjkl]*)%]")
+  return file ~= nil
+end
+
+local locked = lock_read()
+
+local function editor_takes(letter)
+  local edges = editor_edges()
   if not edges then
     return nil
   end
@@ -114,6 +154,14 @@ rex.action({
   title = "Lock or Unlock Shortcuts",
   run = function()
     locked = not locked
+    if locked then
+      local file = io.open(LOCK, "w")
+      if file then
+        file:close()
+      end
+    else
+      os.remove(LOCK)
+    end
     rex.client.queue("client.setting.interface.active_panes.active_border_color", {
       value = locked and "red" or "accent",
     })
@@ -131,6 +179,13 @@ smart("ctrl+s", "pane.split.down")
 smart("ctrl+v", "pane.split.right")
 smart("ctrl+m", "pane.zoom")
 smart("ctrl+n", "pane.focus_next", nil, TRACE_KEYS)
+-- Hint-based copy: a letter on each URL, path, and hash on the screen.
+rex.bind("cmd+shift+f", "thumbs")
+-- ctrl+u and ctrl+d scroll the scrollback. A program that scrolls itself
+-- keeps them; a shell does not, so ctrl+d no longer ends it. Lock the
+-- shortcuts with ctrl+g to send the keys themselves.
+smart("ctrl+u", "client.scroll.lines", { count = -30 }, TUI_SCROLL)
+smart("ctrl+d", "client.scroll.lines", { count = 30 }, TUI_SCROLL)
 -- cmd+f and ctrl+f show or hide the window's floating panes, and make the
 -- first one when there is none. The quick terminal on alt+minus is separate:
 -- it floats over every app.
@@ -162,18 +217,35 @@ for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) d
   smart("ctrl+" .. key, "pane.focus." .. direction, nil, TRACE_NAV, key)
   smart("ctrl+shift+" .. key, "pane.resize", { direction = direction, amount = 3 }, EDITORS)
 end
--- ctrl+w and Rex's own cmd+w close the pane, and the tab with its last pane.
+-- ctrl+w and Rex's own cmd+w close the pane, and the tab with its last pane;
+-- an editor keeps ctrl+w for its own windows.
 -- cmd+shift+w, also Rex's own, closes the window and leaves its session
 -- running, like a detach.
-smart("ctrl+w", "client.close")
+smart("ctrl+w", "client.close", nil, EDITORS)
 
 -- Tabs. Rex moves a tab with ctrl+shift+up and ctrl+shift+down.
 smart("ctrl+tab", "client.tab.next", nil, { "opencode" })
 smart("ctrl+shift+tab", "client.tab.previous", nil, { "opencode" })
 smart("ctrl+t", "client.tab.new")
 smart("cmd+shift+r", "client.tab.rename")
+-- cmd and ctrl with a digit go to a tab of the session; ctrl+shift with a
+-- digit goes to a session of this machine, in the order the sidebar lists.
+rex.action({
+  name = "sysinit_session_goto",
+  title = "Go to Session by Number",
+  category = "Session",
+  args = { index = "integer" },
+  run = function(_, a)
+    local sessions = assert(rex.call("session.list")).sessions or {}
+    local session = sessions[a.index]
+    if session then
+      rex.client.queue("session.select", { session_id = session.session_id })
+    end
+  end,
+})
 for index = 1, 9 do
   both(tostring(index), "client.tab.goto", { index = index })
+  smart("ctrl+shift+" .. index, "sysinit_session_goto", { index = index })
 end
 
 -- Windows and sessions. A new window alone mirrors the focused session; a
@@ -189,7 +261,9 @@ rex.action({
 rex.bind("cmd+n", "sysinit_new_window")
 smart("cmd+shift+n", "sysinit_new_session")
 smart("cmd+s", "session.switch")
-smart("cmd+b", "client.sidebar.toggle")
+-- cmd+b moves the tabs between the sidebar on the left and the toolbar above
+-- the panes; Rex has no layout with tabs at the bottom.
+smart("cmd+b", "client.tab_style.toggle")
 smart("cmd+i", "client.sidebar.activity.toggle")
 smart("cmd+j", "sysinit_review")
 
