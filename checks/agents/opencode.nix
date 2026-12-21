@@ -23,6 +23,7 @@ let
       tui = tuiConfig;
       specification = spec;
       alias = aliasSpec;
+      installed = builtins.attrNames files;
       review = ../../modules/home/programs/llm/harnesses/opencode/plugins/sysinit-review.tsx;
       process = ../../modules/home/programs/llm/harnesses/opencode/plugins/sysinit-process.ts;
       edits = ../../modules/home/programs/llm/harnesses/opencode/plugins/sysinit-edits.ts;

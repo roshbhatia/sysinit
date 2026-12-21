@@ -18,11 +18,12 @@ let
     "provider"
     "permission"
     "plugin"
+    "plugins"
     "small_model"
     "share"
   ];
 
-  retiredTui = [ ];
+  retiredTui = [ "plugins" ];
 
   authoritativeTui = [
     "theme"
@@ -36,7 +37,6 @@ let
     "diffs"
     "terminal"
     "mini"
-    "plugins"
     "attention"
   ];
 
@@ -46,7 +46,6 @@ let
     "permissions"
     "policies"
     "formatter"
-    "plugins"
     "skills"
     "instructions"
     "experimental"
@@ -160,11 +159,6 @@ in
         extensions = [ ".nix" ];
       };
     };
-
-    plugins = [
-      "./plugins/sysinit-edits.js"
-      "./plugins/sysinit-output.js"
-    ];
 
     providers = lib.filterAttrs (name: _: providerAllowed name) {
       openai = {
@@ -290,10 +284,6 @@ in
       replay = true;
       replay_limit = 200;
     };
-    plugins = [
-      "./sysinit-diff.js"
-    ];
-
     attention = {
       notifications = false;
       sound = true;

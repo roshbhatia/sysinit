@@ -11,6 +11,19 @@ def main [manifest: path] {
     assert equal $tui.keybinds."diff.open" '<leader>d'
     assert equal ($tui.diffs | select source single tree) {source: turn, single: true, tree: true}
 
+    # A plugin loads from where it is installed: the CLI takes a directory, the server a file.
+    for configuration in [
+        $tui
+        (open --raw $fixture.main | from json --strict)
+    ] {
+        assert ('plugins' not-in ($configuration | columns))
+    }
+    let installed = $fixture.installed | where {|path| $path starts-with 'opencode/plugins/' }
+    assert ($installed | is-not-empty)
+    for path in $installed {
+        assert ($path =~ '^opencode/plugins/[^/]+(\.js|/tui\.(js|tsx))$') $'($path) is not a loadable plugin path'
+    }
+
     checked-command $nu.current-exe --no-config-file $schema_check $fixture.schemas $fixture.main $fixture.tui | ignore
 
     with-fixture {|root|
