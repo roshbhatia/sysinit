@@ -142,7 +142,9 @@ jobs:
           # The signer trusts its certificate, and macOS asks for that in a dialog
           # that nobody answers on a hosted runner.
           sudo security authorizationdb write com.apple.trust-settings.user allow
-          sudo security authorizationdb write com.apple.trust-settings.admin allow
+          # The hosted image refuses this right. The signer bounds its wait for
+          # system trust, so activation continues without it.
+          sudo security authorizationdb write com.apple.trust-settings.admin allow || true
           activate() {
             sudo env "NIX_CONFIG=$NIX_CONFIG" "$closure/sw/bin/darwin-rebuild" switch \
               --no-write-lock-file "${override[@]}" --flake "path:$template#yourhostname"
