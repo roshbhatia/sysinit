@@ -19,6 +19,8 @@ rex.action({
     rex.client.queue("client.setting.terminal.cursor.style", { value = "bar" })
     rex.client.queue("client.setting.terminal.selection.copy_on_select", { value = true })
     rex.client.queue("client.setting.terminal.scrolling.smooth", { value = true })
+    -- The review link printed after each agent turn opens without a prompt.
+    rex.client.queue("client.setting.terminal.links.custom_schemes", { value = "always" })
     -- Agents report their status to Rex; Rex raises the notifications.
     rex.client.queue("client.setting.notifications.activity.tab_activity", { value = true })
     rex.client.queue("client.setting.notifications.activity.system_notifications", { value = true })

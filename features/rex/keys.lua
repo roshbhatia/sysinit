@@ -3,7 +3,6 @@
 local TERMINAL = "com.superlogical.terminal"
 
 local EDITORS = { "nvim", "vim", "hx" }
-local SHELLS = { "zsh", "bash", "fish", "sh", "nu" }
 
 local function join(...)
   local out = {}
@@ -15,11 +14,8 @@ local function join(...)
   return out
 end
 
-local READLINE = join(EDITORS, SHELLS)
-local APP_KEYS = join(EDITORS, { "slk" })
-local TRACE_KEYS = join(APP_KEYS, { "traces", "orc", "diffnav" })
+local TRACE_KEYS = join(EDITORS, { "slk", "traces", "orc", "diffnav" })
 local TRACE_NAV = join(EDITORS, { "traces", "orc" })
-local TUI_SCROLL = join(READLINE, { "traces", "orc", "slk", "diffnav", "changes" })
 
 local function foreground()
   local ok, result = pcall(rex.block.call, TERMINAL, "process", {})
@@ -124,75 +120,62 @@ rex.action({
 })
 rex.bind("ctrl+g", "sysinit_toggle_key_lock")
 
+-- Rex's own cmd shortcuts stay as shipped: cmd+f finds, cmd+d and
+-- cmd+shift+d split, cmd+p goes to anything, cmd+enter splits to fit,
+-- cmd+up and cmd+down jump between prompts, cmd+pageup and cmd+pagedown
+-- scroll. This file adds the ctrl layer and the few cmd keys that differ.
+
 -- Panes
 smart("ctrl+s", "pane.split.down")
 smart("ctrl+v", "pane.split.right")
 smart("ctrl+m", "pane.zoom")
 smart("ctrl+n", "pane.focus_next", nil, TRACE_KEYS)
--- The quick terminal on alt+minus is the only floating terminal; Rex's own
--- shortcuts for a best-fit split and for floating panes are removed.
-rex.unbind("cmd+enter")
-rex.unbind("alt+cmd+enter")
-smart("cmd+ctrl+p", "pane.go_to")
 smart("ctrl+f", "thumbs", nil, EDITORS)
-
 for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
   smart("ctrl+" .. key, "pane.focus." .. direction, nil, TRACE_NAV, key)
   smart("ctrl+shift+" .. key, "pane.resize", { direction = direction, amount = 3 }, EDITORS)
 end
--- ctrl+w closes the pane, and the tab with its last pane. Closing a window
--- leaves its session running, as detaching did in WezTerm.
+-- ctrl+w closes the pane, and the tab with its last pane; cmd+w closes the
+-- whole tab. cmd+shift+w, Rex's own, closes the window and leaves its
+-- session running, as detaching did in WezTerm.
 smart("ctrl+w", "client.close")
 smart("cmd+w", "client.tab.close")
-smart("cmd+shift+w", "client.window.close")
 
--- Tabs
+-- Tabs. Rex moves a tab with ctrl+shift+up and ctrl+shift+down.
 smart("ctrl+tab", "client.tab.next", nil, { "opencode" })
 smart("ctrl+shift+tab", "client.tab.previous", nil, { "opencode" })
 smart("ctrl+t", "client.tab.new")
-smart("cmd+t", "client.tab.new")
 smart("cmd+shift+r", "client.tab.rename")
-smart("ctrl+shift+,", "client.tab.move.backward")
-smart("ctrl+shift+.", "client.tab.move.forward")
 for index = 1, 9 do
   both(tostring(index), "client.tab.goto", { index = index })
 end
 
--- Windows and sessions
-smart("cmd+n", "client.window.new")
+-- Windows and sessions. A new window alone mirrors the focused session; a
+-- new session gives it its own tabs, a fresh shell, and a sidebar entry.
+rex.action({
+  name = "sysinit_new_window",
+  title = "New Window With Its Own Session",
+  run = function()
+    rex.client.queue("client.window.new")
+    rex.client.queue("session.new")
+  end,
+})
+rex.bind("cmd+n", "sysinit_new_window")
 smart("cmd+shift+n", "session.new")
 smart("cmd+s", "session.switch")
-smart("cmd+ctrl+f", "client.window.fullscreen.toggle")
 smart("cmd+b", "client.sidebar.toggle")
+smart("cmd+i", "client.sidebar.activity.toggle")
 
 -- Palette, config, clipboard
 smart("cmd+r", "client.config.reload")
 smart("ctrl+;", "client.palette.toggle")
 smart("ctrl+shift+p", "client.palette.toggle")
-smart("cmd+shift+p", "client.palette.toggle")
-smart("cmd+c", "pane.copy")
 smart("ctrl+shift+c", "pane.copy")
-smart("cmd+v", "pane.paste")
+smart("ctrl+shift+v", "pane.paste")
 
--- Font size
-smart("cmd+-", "client.font.decrease")
-smart("cmd+=", "client.font.increase")
-smart("cmd+0", "client.font.reset")
-
--- Search and copy mode
+-- Copy mode moves with Vim keys; y copies and leaves it.
+smart("ctrl+escape", "pane.copy_mode.enter")
 smart("ctrl+shift+x", "pane.copy_mode.enter")
-smart("ctrl+/", "client.find.open", nil, EDITORS)
-smart("cmd+/", "client.find.open")
-
--- Scrolling
-smart("ctrl+u", "client.scroll.lines", { count = -40 }, TUI_SCROLL)
-smart("ctrl+d", "client.scroll.lines", { count = 40 }, TUI_SCROLL)
-smart("cmd+u", "client.scroll.lines", { count = -40 })
-smart("cmd+d", "client.scroll.lines", { count = 40 })
-smart("ctrl+shift+u", "client.scroll.top", nil, EDITORS)
-smart("ctrl+shift+d", "client.scroll.bottom", nil, EDITORS)
-smart("ctrl+shift+up", "client.prompt.previous", nil, EDITORS)
-smart("ctrl+shift+down", "client.prompt.next", nil, EDITORS)
 
 -- cmd+k clears the screen and scrollback, as it did before.
 rex.action({

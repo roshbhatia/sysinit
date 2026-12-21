@@ -12,13 +12,7 @@ let
   user = config.sysinit.user.username;
   rexApp = "${home.home.profileDirectory}/bin/rex-app";
   newTerminal = pkgs.writeShellScript "rift-new-terminal" ''
-    # A new window alone mirrors the focused session. A new session gives the
-    # window its own tabs and a fresh shell, and its own entry in the sidebar.
-    if ${rexApp} client.window.new > /dev/null 2>&1; then
-      ${rexApp} session.new > /dev/null 2>&1
-    else
-      exec /usr/bin/open -a Rex
-    fi
+    ${rexApp} sysinit_new_window > /dev/null 2>&1 || exec /usr/bin/open -a Rex
   '';
   sketchybar = "${pkgs.sketchybar}/bin/sketchybar";
   riftCli = "${pkgs.rift}/bin/rift-cli";
