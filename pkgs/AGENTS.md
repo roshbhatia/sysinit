@@ -11,7 +11,6 @@ and one vendor hash.
 ```
 pkgs/
   go.mod  go.sum
-  utils/            agent-statusline
   mcp-gateway/      session-preserving MCP gateway supervisor and probe
   tq/               Taskwarrior work submitted to Pueue and reconciled
   agents-threads/   Atuin conversation picker for agents threads
@@ -19,8 +18,7 @@ pkgs/
   url-route/        URL provider routing for Hammerspoon
 ```
 
-Go is for hot paths (the status line), process supervision, terminal UIs, and
-`exec`-in-place launchers. Nushell command glue lives with its owning feature
+Go is for process supervision, terminal UIs, and `exec`-in-place launchers. Nushell command glue lives with its owning feature
 or platform module. `checks/shell/nushell-utilities.nu` covers the migrated utility commands.
 
 `ask`, `changes`, `traces`, `specutil`, and `colchis` used to live
@@ -29,12 +27,12 @@ input in `flake.nix` and re-exported by `overlays/inputs.nix`. This file
 described "one module, seven tools" for months after that move; the layout
 above is the current one.
 
-`utils` reads XDG homes through `github.com/roshbhatia/go-utils/paths`, which
+Go here reads XDG homes through `github.com/roshbhatia/go-utils/paths`, which
 is the one reader of the paths manifest nix generates from
 `modules/shared/options/paths-layout.json`. Do not read `XDG_STATE_HOME`
 directly; that is what produced four copies of the same fallback.
 
-## utils and the hook layer
+## The hook layer
 
 The hook layer is [gate](https://github.com/roshbhatia/gate): `gate hook` runs
 the chain `modules/home/programs/llm/gate.nix` declares, and the generic
@@ -43,12 +41,11 @@ providers (`bash-guard`, `nix-guard`, `read-router`, `lint-gate`, `loop-gate`,
 used to be packages here; `internal/guard`, `internal/lintgate`, and
 `internal/loopgate` were moved out in 2026-09.
 
-`utils/main.go` dispatches on `argv[0]`, so one binary answers to its names.
 External tools (`agent-state`, `worker`, `ws`, ...) are linked
-into `sysinit-utils` directly; `utils` no longer forwards to them.
+into `sysinit-utils` directly.
 No gate provider lives here. `prose-gate` moved to gate's `extras/` in
 2026-09. The rules live in `roshbhatia/prose-style` and reach gate through
-`modules/home/programs/llm/gate-defaults.nix`. Sysinit retains the personal status line and compatibility dispatch.
+`modules/home/programs/llm/gate-defaults.nix`.
 `agent-signals`, `firefox-tabs`, and `worker` own the extracted implementations.
 Changes owns `ws`. `go-utils` owns shared Git, path, and workspace primitives.
 
@@ -65,13 +62,12 @@ Stop continues the turn exactly as `decision: block` does, so gate's
 
 `overlays/sysinit-gotools.nix` builds the remaining module as `sysinit-gotools`.
 Its `sysinit-utils` output links external commands to their owning packages.
-`agent-statusline` is a local wrapper. The `agents` package supplies the thread picker and board.
-`main_test.go` compares the Go command and link maps. Check the overlay's
+The `agents` package supplies the thread picker and board. Check the overlay's
 `external` map when changing aliases.
 
 `buildGoModule` runs the Go tests during its check phase, and the `go-tests`
 flake check builds that package, so `nix flake check` covers them. From a
-checkout, `cd pkgs && go test ./utils/...` is the fast path.
+checkout, `cd pkgs && go test ./...` is the fast path.
 
 The gateway integration tests use `AGENTGATEWAY_BINARY` and `MCP_REMOTE_BINARY`.
 The Nix derivation supplies both so tests exercise the pinned binaries.

@@ -149,28 +149,16 @@ in
         worker = "${final.worker}/bin/worker";
         ws = "${final.workspace-cli}/bin/ws";
       };
-
-      runtimePath = final.lib.makeBinPath [
-        final.git
-        final.curl
-        final.atuin
-      ];
     in
     final.runCommand "utils-${sysinit-gotools.version}"
       {
-        nativeBuildInputs = [ final.makeBinaryWrapper ];
         meta = {
-          description = "The commands that used to be shell scripts, one binary and one name each";
-          mainProgram = "utils";
+          description = "Commands owned by other packages, linked under one profile entry";
           platforms = final.lib.platforms.unix;
         };
       }
       ''
         mkdir -p "$out/bin"
-        makeWrapper "${sysinit-gotools}/bin/utils" "$out/bin/utils" \
-          --prefix PATH : "${runtimePath}"
-        makeWrapper "${sysinit-gotools}/bin/utils" "$out/bin/agent-statusline" \
-          --argv0 agent-statusline --prefix PATH : "${runtimePath}"
         ${final.lib.concatStringsSep "\n" (
           final.lib.mapAttrsToList (name: binary: ''
             ln -s "${binary}" "$out/bin/${name}"

@@ -57,6 +57,10 @@ let
   disabledBuiltinServers = config.sysinit.llm.mcp.disabledBuiltinServers;
   slackAllowedChannels = config.sysinit.llm.mcp.slackAllowedSendChannels;
 
+  # Oh My Posh decodes the context percentages as integers and renders nothing
+  # when Claude Code sends a fraction, so they are floored on the way in.
+  statusLinePercentages = "(.context_window | objects | .used_percentage, .remaining_percentage | numbers) |= floor";
+
   claudeMcpServers = lib.mapAttrs (
     name: server:
     lib.hm.mcp.transformMcpServer {
@@ -122,7 +126,8 @@ in
 
       statusLine = {
         type = "command";
-        command = "${pkgs.sysinit-utils}/bin/agent-statusline";
+        command = "${lib.getExe pkgs.jq} -c '${statusLinePercentages}' | ${lib.getExe config.programs.oh-my-posh.package} claude --config ${config.xdg.configHome}/oh-my-posh/claude.json";
+        padding = 0;
       };
 
       tui = "fullscreen";

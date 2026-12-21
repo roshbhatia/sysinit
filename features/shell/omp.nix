@@ -13,8 +13,51 @@ let
     accent = "#${themeColors.base0E}";
     info = "#${themeColors.base0D}";
   };
+  palette = {
+    inherit (ompColors) primary;
+    muted = "p:primary";
+    inherit (ompColors) error;
+    inherit (ompColors) accent;
+    inherit (ompColors) info;
+  };
 in
 {
+  # Claude Code's status line; harnesses/claude runs `oh-my-posh claude` with it.
+  xdg.configFile."oh-my-posh/claude.json".text = builtins.toJSON {
+    version = 3;
+    inherit palette;
+    blocks = [
+      {
+        alignment = "left";
+        type = "prompt";
+        segments = [
+          {
+            foreground = "p:accent";
+            style = "plain";
+            template = "{{ .Model.DisplayName }}";
+            type = "claude";
+          }
+          {
+            foreground = "p:info";
+            style = "plain";
+            # The percentage is null until the first response; print nothing then.
+            template = "{{ if .ContextWindow.UsedPercentage }} {{ .TokenUsagePercent }}% ctx{{ end }}";
+            type = "claude";
+          }
+          {
+            foreground = "p:info";
+            properties = {
+              branch_icon = "";
+            };
+            style = "plain";
+            template = " <p:accent>git</>({{ .HEAD }})";
+            type = "git";
+          }
+        ];
+      }
+    ];
+  };
+
   programs.oh-my-posh = {
     enable = true;
     enableFishIntegration = true;
@@ -25,13 +68,7 @@ in
     settings = {
       "$schema" = "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json";
       console_title_template = "{{ .Folder }}";
-      palette = {
-        inherit (ompColors) primary;
-        muted = "p:primary";
-        inherit (ompColors) error;
-        inherit (ompColors) accent;
-        inherit (ompColors) info;
-      };
+      inherit palette;
       blocks = [
         {
           alignment = "left";
