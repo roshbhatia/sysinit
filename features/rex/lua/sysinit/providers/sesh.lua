@@ -66,7 +66,8 @@ end
 
 sessions.register({
   name = "sesh",
-  title = "Seshy sesh",
+  title = "Seshy Seshes",
+  icon = "folder",
   rows = function()
     local seshes = list()
     table.sort(seshes, function(x, y)

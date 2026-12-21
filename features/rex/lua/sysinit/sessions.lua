@@ -1,11 +1,13 @@
 -- Sessions come from providers. A provider is a table:
 --   name   the key it is registered and addressed by
---   title  what the picker calls the kind of session it makes
---   rows() the sessions it can open: { name, title?, icon?, detail? }
+--   title  what the picker calls the source, in the plural
+--   icon   the picker's icon for it
+--   rows() the sessions it can open: { name, title?, icon?, detail? }.
+--          A provider without rows opens its own picker.
 --   open(name) opens or creates one and returns what `session.select`
 --              takes, or nil when it has already asked the app itself
--- Another source of sessions, such as a remote host, is one more file in
--- providers/ and one more line in init.lua.
+-- Another source of sessions is one more file in providers/ and one more
+-- line in init.lua; the picker lists them in that order.
 local M = { providers = {}, order = {} }
 
 local SHELL = "com.superlogical.terminal.shell"
@@ -37,45 +39,44 @@ end
 -- so the keys are bound to these actions.
 rex.action({
   name = "sysinit_new_session",
-  title = "New Session From",
+  title = "New Session From:",
   category = "Session",
   run = function()
+    local sources = {}
+    for index, key in ipairs(M.order) do
+      local provider = M.providers[key]
+      sources[index] = { id = key, title = provider.title, icon = provider.icon }
+    end
+    local key = rex.ui.pick({ title = "New session from:", items = sources })
+    if not key then
+      return
+    end
+    local provider = M.providers[key]
+    if not provider.rows then
+      M.open(key)
+      return
+    end
     local items = {}
-    for _, key in ipairs(M.order) do
-      for _, row in ipairs(M.providers[key].rows()) do
-        items[#items + 1] = {
-          id = key .. "\0" .. row.name,
-          title = row.title or row.name,
-          icon = row.icon,
-          detail = row.detail,
-        }
-      end
+    for index, row in ipairs(provider.rows()) do
+      items[index] = {
+        id = row.name,
+        title = row.title or row.name,
+        icon = row.icon,
+        detail = row.detail,
+      }
     end
     local choice = rex.ui.pick({
-      title = "New session from",
+      title = provider.title .. ":",
       placeholder = "Pick one, or type a name for a new one",
       items = items,
       allow_other = true,
     })
-    if not choice then
-      return
+    -- Typed text names something new.
+    if type(choice) == "table" then
+      choice = choice.text:match("^%s*(.-)%s*$")
     end
-    if type(choice) ~= "table" then
-      M.open(choice:match("^(.-)%z(.*)$"))
-      return
-    end
-    -- Typed text names something new; the provider is asked for next.
-    local name = choice.text:match("^%s*(.-)%s*$")
-    if name == "" then
-      return
-    end
-    local kinds = {}
-    for index, key in ipairs(M.order) do
-      kinds[index] = { id = key, title = M.providers[key].title .. " named " .. name }
-    end
-    local key = rex.ui.pick({ title = "Create " .. name .. " as", items = kinds })
-    if key then
-      M.open(key, name)
+    if choice and choice ~= "" then
+      M.open(key, choice)
     end
   end,
 })
