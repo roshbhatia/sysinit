@@ -93,29 +93,32 @@ rex.action({
   end,
 })
 
--- Rex runs an action on this machine, whichever server holds the focused
--- session, and names that server in ctx.server. The app looks a queued
--- session up on this machine only, so for a session of another server that
--- server asks the app, as one of its own clients.
-local function show(ctx, api, session_id, window_id)
+-- An action runs on this machine. While the focused session is on another
+-- server, ctx.server names it and a plain rex.call goes there. The app looks
+-- a queued session up on this machine only, so a session of another server
+-- is shown by that server, which asks the app as one of its own clients.
+-- `server` is nil for this machine.
+local function show(ctx, server, session_id, window_id)
   local args = { session_id = session_id, window_id = window_id }
-  if not ctx.server then
+  if not server then
     rex.client.queue("session.select", args)
     return
   end
+  local api = rex.server(server)
+  local app
   for _, client in ipairs(assert(api.call("client.list")).clients or {}) do
-    local shows = false
-    for _, shown in ipairs(client.session_ids or {}) do
-      shows = shows or shown == ctx.session_id
+    if client.info and client.info.kind == "app" then
+      -- With two app windows, the one that shows the focused session.
+      for _, shown in ipairs(client.session_ids or {}) do
+        if shown == ctx.session_id then
+          app = client.client_id
+        end
+      end
+      app = app or client.client_id
     end
-    if shows and client.info and client.info.kind == "app" then
-      assert(api.call("client.perform", {
-        client_id = client.client_id,
-        action = "session.select",
-        args = args,
-      }))
-      return
-    end
+  end
+  if app then
+    assert(api.call("client.perform", { client_id = app, action = "session.select", args = args }))
   end
 end
 
@@ -131,22 +134,39 @@ rex.action({
     local view = assert(api.call("session.view", { session_id = ctx.session_id }))
     local tab = (view.windows or {})[a.index]
     if tab then
-      show(ctx, api, ctx.session_id, tab.window_id)
+      show(ctx, ctx.server, ctx.session_id, tab.window_id)
     end
   end,
 })
 
--- Sessions of the focused session's host, in the order the sidebar lists them.
+-- Sessions of this machine and then of each connected host, by host name.
 rex.action({
   name = "sysinit_session_goto",
-  title = "Go to Session of This Host by Number",
+  title = "Go to Session by Number",
   category = "Session",
   args = { index = "integer" },
   run = function(ctx, a)
-    local api = ctx.server and rex.server(ctx.server) or rex
-    local session = (assert(api.call("session.list")).sessions or {})[a.index]
-    if session then
-      show(ctx, api, session.session_id)
+    local found = {}
+    local function add(server, sessions)
+      for _, session in ipairs(sessions or {}) do
+        found[#found + 1] = { server = server, session_id = session.session_id }
+      end
+    end
+    if ctx.server then
+      -- Only the command line still reaches this machine's server.
+      local listed = rex.exec({ sysinit.rex, "session", "list", "--json" })
+      add(nil, listed and listed.ok and rex.json.decode(listed.stdout).sessions)
+    else
+      add(nil, assert(rex.call("session.list")).sessions)
+    end
+    for _, name in ipairs(rex.servers()) do
+      -- A host that does not answer has no sessions to go to.
+      local ok, listed = pcall(rex.server(name).call, "session.list")
+      add(name, ok and listed and listed.sessions)
+    end
+    local target = found[a.index]
+    if target then
+      show(ctx, target.server, target.session_id)
     end
   end,
 })
