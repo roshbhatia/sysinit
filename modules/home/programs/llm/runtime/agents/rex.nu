@@ -85,7 +85,7 @@ def block-row [
     # A harness reports the command that resumes it; its last word is the conversation.
     let id = if $agent != null and $resume != null and ($resume.command | drop 1) == [
         $agent.command
-        ...($agent.launch.resumeArgs? | default [])
+        ...($agent.launch?.resumeArgs? | default [])
     ] {
         $resume.command | last
     }
@@ -143,7 +143,7 @@ def saved-rows [agents: list<any>] {
             branch: $thread.git_branch?
             updated_at: $thread.updated_at?
             capture_id: $thread.atuin_id
-            actions: {review: true, attach: false, resume: ($agent.launch.resumeArgs? | is-not-empty)}
+            actions: {review: true, attach: false, resume: ($agent.launch?.resumeArgs? | is-not-empty)}
         }
     } | uniq-by ref
 }
