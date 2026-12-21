@@ -15,14 +15,24 @@ let
     screenReader = false;
     theme = "default";
     autoUpdate = false;
-    hooks.PreToolUse = [
-      {
-        type = "command";
-        command = lib.getExe exitCodeGuardScript;
-        matcher = "Bash";
-        timeoutSec = 15;
-      }
-    ];
+    hooks = {
+      PreToolUse = [
+        {
+          type = "command";
+          command = lib.getExe exitCodeGuardScript;
+          matcher = "Bash";
+          timeoutSec = 15;
+        }
+      ];
+      UserPromptSubmit = [ (reviewHook "UserPromptSubmit") ];
+      Stop = [ (reviewHook "Stop") ];
+    };
+  };
+
+  reviewHook = event: {
+    type = "command";
+    command = "${kit.reviewHook { harness = "copilot"; }} --event-name ${event}";
+    timeoutSec = 30;
   };
 
   copilotMcpConfig = builtins.toJSON {
@@ -51,6 +61,14 @@ in
       [
         "hooks"
         "PreToolUse"
+      ]
+      [
+        "hooks"
+        "UserPromptSubmit"
+      ]
+      [
+        "hooks"
+        "Stop"
       ]
     ];
   };
