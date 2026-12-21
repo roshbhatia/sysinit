@@ -77,7 +77,6 @@ nix = "glow"
 nix = "go-grip"
 none = "no declared installer for this profile"
 
-# Dropped from the ephemeral set, which is the outcome this phase's TERMINAL
 [[tool]]
 nix = "tokei"
 none = "no arm64 release asset, and every mise backend for it routes through cargo"
@@ -112,9 +111,3 @@ nix = "git-filter-repo"
 
 [[tool]]
 nix = "libgit2"
-
-# ------------------------------------------------------------------- session
-
-# Mosh client, and mosh-server on hosts that accept a mosh attach (arrakis).
-[[tool]]
-nix = "mosh"
