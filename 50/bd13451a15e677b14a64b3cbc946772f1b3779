@@ -1,0 +1,23 @@
+features/review/review-link.nu
+  s_10d65cf4c3be8c::t_f663cb298c07e4 156-181,197-198,200-201,232,237
+modules/darwin/home/default-apps.nix
+  s_10d65cf4c3be8c::t_59f9ff5045405e 120-121
+modules/darwin/home/neovim-file-opener.swift
+  s_10d65cf4c3be8c::t_0abf621c8dfa8a 117-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "50bd13451a15e677b14a64b3cbc946772f1b3779",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
