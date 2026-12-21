@@ -36,25 +36,37 @@ keymap.map({
   { "ctrl+/", "client.find.open", pass = EDITORS },
 
   -- Scrollback. A program that scrolls itself keeps the chords; a shell does
-  -- not, so ctrl+d no longer ends it. Claude Code reads ctrl+d as exit and
-  -- scrolls its fullscreen transcript with the paging keys, so it gets those.
+  -- not, so ctrl+d no longer ends it. Claude Code, Codex, and Grok read
+  -- ctrl+d as exit and scroll a fullscreen transcript with the paging keys
+  -- only, so they get those. Grok has no key for either end of its
+  -- transcript while its prompt has the focus.
   -- Lock the shortcuts with ctrl+g to send the keys themselves.
   {
     "ctrl+u",
     "client.scroll.lines",
     args = { count = -30 },
     pass = TUI_SCROLL,
-    send = { claude = "pageup" },
+    send = { claude = "pageup", codex = "pageup", grok = "pageup" },
   },
   {
     "ctrl+d",
     "client.scroll.lines",
     args = { count = 30 },
     pass = TUI_SCROLL,
-    send = { claude = "pagedown" },
+    send = { claude = "pagedown", codex = "pagedown", grok = "pagedown" },
   },
-  { "ctrl+shift+u", "client.scroll.top", pass = TUI_SCROLL, send = { claude = "ctrl+home" } },
-  { "ctrl+shift+d", "client.scroll.bottom", pass = TUI_SCROLL, send = { claude = "ctrl+end" } },
+  {
+    "ctrl+shift+u",
+    "client.scroll.top",
+    pass = TUI_SCROLL,
+    send = { claude = "ctrl+home", codex = "ctrl+home" },
+  },
+  {
+    "ctrl+shift+d",
+    "client.scroll.bottom",
+    pass = TUI_SCROLL,
+    send = { claude = "ctrl+end", codex = "ctrl+end" },
+  },
   { "cmd+k", "sysinit_clear" },
   { "cmd+e", "sysinit_edit_scrollback" },
 
