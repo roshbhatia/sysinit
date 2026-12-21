@@ -101,6 +101,11 @@ in
       -- Neovim restores its own session by directory; Rex only has to start it again.
       rex.set("resume.trust.nvim", { command = { "nvim" } })
       require("appearance")
+    ''
+    # The Mac app lists only the hosts saved in the app, and a declared host
+    # with the same label would shadow that entry for the CLI, so hosts are
+    # declared in the file only where no app runs.
+    + lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
       for _, host in ipairs(sysinit.hosts) do
         rex.host(host)
       end
