@@ -199,7 +199,6 @@ in
       pkgs.sysinit-utils
       pkgs.sysinit-agents
       runtime.agentRefine
-      runtime.reviewScript
     ];
   };
 

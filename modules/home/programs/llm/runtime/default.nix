@@ -7,17 +7,6 @@ let
 
   joinFragments = lib.concatStringsSep "\n";
 
-  reviewScript = pkgs.sysinit.writeShellApplication {
-    name = "agent-review";
-    runtimeInputs = [
-      pkgs.git
-      pkgs.jq
-      pkgs.coreutils
-      pkgs.gnugrep
-    ];
-    text = builtins.readFile ./agent-review.sh;
-  };
-
   agentRefine = pkgs.sysinit.writeShellApplication {
     name = "agent-refine";
     runtimeInputs = [
@@ -33,8 +22,5 @@ let
   };
 in
 {
-  inherit
-    reviewScript
-    agentRefine
-    ;
+  inherit agentRefine;
 }
