@@ -173,13 +173,7 @@ in
     };
 
     home.file = {
-      ".hammerspoon/Spoons/CommandPalette.spoon".source = pkgs.command-palette.overrideAttrs (old: {
-        nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.patch ];
-        buildCommand = old.buildCommand + ''
-          chmod u+w "$out/command_palette" "$out/command_palette/init.lua"
-          patch -d "$out" -p1 < ${./command-palette-terminal-source.patch}
-        '';
-      });
+      ".hammerspoon/Spoons/CommandPalette.spoon".source = pkgs.command-palette;
       ".hammerspoon/init.lua".source = ./init.lua;
       ".hammerspoon/lua".source = ./lua;
       ".config/sysinit/launcher_config.json".source =

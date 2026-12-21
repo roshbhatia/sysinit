@@ -287,16 +287,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1793680047,
-        "narHash": "sha256-kTXZNqWj0SbkJ47O3rLRj1Zg5aPoUNbG14lwucoNjBM=",
+        "lastModified": 1797813854,
+        "narHash": "sha256-a8WhWCKc4l9+kNdFVNMNQ2lh3r/Y5xSI41EVd86VgQ0=",
         "owner": "roshbhatia",
         "repo": "CommandPalette.spoon",
-        "rev": "1b19cd192df0d4b2af9fb6f52e6678cce3b1fd79",
+        "rev": "14484d018ddaf4bb4274d8841323cf75a979d032",
         "type": "github"
       },
       "original": {
         "owner": "roshbhatia",
         "repo": "CommandPalette.spoon",
+        "rev": "14484d018ddaf4bb4274d8841323cf75a979d032",
         "type": "github"
       }
     },

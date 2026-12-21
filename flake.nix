@@ -144,7 +144,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     command-palette = {
-      url = "github:roshbhatia/CommandPalette.spoon";
+      url = "github:roshbhatia/CommandPalette.spoon/14484d018ddaf4bb4274d8841323cf75a979d032";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     agent-notes = {
