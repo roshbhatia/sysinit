@@ -1,0 +1,21 @@
+modules/home/programs/llm/skills/local-workflows/references/pull-requests.md
+  s_10d65cf4c3be8c::t_c36cf9572b8d82 34-36,39,42
+modules/home/programs/llm/skills/writing-pr-description/SKILL.md
+  s_10d65cf4c3be8c::t_5c9e4189d89f76 127-144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0e6d093ed03a3df9ba0562b94193d21f1282e39b",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
