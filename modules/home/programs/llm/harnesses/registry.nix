@@ -7,20 +7,13 @@
     module = ./amp.nix;
     context = "~/.config/amp/AGENTS.md";
     skillLoader = true;
-    notify = "scrape";
-    editBus = false;
-    bridge = null;
     package = "amp-cli";
     glyph = "󰫤";
     command = "amp";
     skillRoot = ".config/amp/skills";
     acp = true;
 
-    guard = "globs";
     gate = "none";
-    projectDir = ".agents/";
-    transcriptRoot = null;
-    exitHook = false;
     launch = {
       resumeArgs = [
         "threads"
@@ -44,9 +37,6 @@
     context = "~/.claude/CLAUDE.md";
     contextStyle = "~/.claude/output-styles/${(import ../lib/output-style.nix).name}.md";
     skillLoader = true;
-    notify = "hook";
-    editBus = true;
-    bridge = null;
     package = null;
     glyph = "";
     command = "claude";
@@ -93,11 +83,7 @@
     skillRoot = ".claude/skills";
     acp = true;
 
-    guard = "hook";
     gate = "claude-json";
-    projectDir = ".claude/";
-    transcriptRoot = "~/.claude/projects";
-    exitHook = true;
   };
 
   codex = {
@@ -109,9 +95,6 @@
     module = ./codex.nix;
     context = "~/.codex/AGENTS.md";
     skillLoader = false;
-    notify = "hook";
-    editBus = true;
-    bridge = null;
     package = null;
     glyph = "󱗿";
     command = "codex";
@@ -178,11 +161,7 @@
     skillRoot = ".claude/skills";
     acp = true;
 
-    guard = "hook";
     gate = "claude-json";
-    projectDir = ".codex/";
-    transcriptRoot = "~/.codex/sessions";
-    exitHook = false;
   };
 
   copilot = {
@@ -194,20 +173,13 @@
     module = ./copilot-cli.nix;
     context = "~/.copilot/copilot-instructions.md";
     skillLoader = true;
-    notify = "scrape";
-    editBus = false;
-    bridge = null;
     package = "github-copilot-cli";
     glyph = "";
     command = "copilot";
     skillRoot = ".copilot/skills";
     acp = true;
 
-    guard = "hook";
     gate = "exit-code";
-    projectDir = ".copilot/";
-    transcriptRoot = null;
-    exitHook = false;
     launch = {
       resumeArgs = [ "--resume" ];
       # Runs without permission prompts; the shell aliases and session launchers use it.
@@ -226,20 +198,13 @@
     module = ./devin.nix;
     context = "~/.config/devin/AGENTS.md";
     skillLoader = true;
-    notify = "scrape";
-    editBus = false;
-    bridge = null;
     package = "devin-cli";
     glyph = "󰚩";
     command = "devin";
     skillRoot = ".config/devin/skills";
     acp = true;
 
-    guard = "both";
     gate = "exit-code";
-    projectDir = ".devin/";
-    transcriptRoot = null;
-    exitHook = false;
     launch = {
       resumeArgs = [ "--resume" ];
       # Runs without permission prompts; the shell aliases and session launchers use it.
@@ -261,20 +226,13 @@
     module = ./gemini;
     context = "~/.gemini/config/AGENTS.md";
     skillLoader = true;
-    notify = "scrape";
-    editBus = false;
-    bridge = null;
     package = "antigravity-cli";
     glyph = "󰊭";
     command = "agy";
     skillRoot = ".claude/skills";
     acp = false;
 
-    guard = "hook";
     gate = "exit-code";
-    projectDir = ".gemini/";
-    transcriptRoot = null;
-    exitHook = false;
     launch = {
       resumeArgs = [ "--conversation" ];
       # Runs without permission prompts; the shell aliases and session launchers use it.
@@ -291,9 +249,6 @@
     module = ./grok;
     context = "~/.grok/AGENTS.md";
     skillLoader = true;
-    notify = "hook";
-    editBus = true;
-    bridge = null;
     package = "grok-build";
     glyph = "󰚩";
     command = "grok";
@@ -308,11 +263,7 @@
     };
     acp = true;
 
-    guard = "both";
     gate = "exit-code";
-    projectDir = ".grok/";
-    transcriptRoot = null;
-    exitHook = true;
   };
 
   goose = {
@@ -325,9 +276,6 @@
     module = ./goose.nix;
     context = "~/.config/goose/.goosehints";
     skillLoader = true;
-    notify = "scrape";
-    editBus = false;
-    bridge = null;
     package = "goose-cli";
     glyph = "";
     command = "goose";
@@ -354,11 +302,7 @@
     skillRoot = ".claude/skills";
     acp = true;
 
-    guard = "none";
     gate = "none";
-    projectDir = ".goose/";
-    transcriptRoot = null;
-    exitHook = false;
   };
 
   opencode = {
@@ -370,9 +314,6 @@
     module = ./opencode;
     context = "~/.config/opencode/AGENTS.md";
     skillLoader = true;
-    notify = "hook";
-    editBus = true;
-    bridge = ./opencode/plugins/sysinit-notify.ts;
     package = "opencode";
     glyph = "";
     command = "opencode";
@@ -389,11 +330,7 @@
     skillRoot = ".claude/skills";
     acp = true;
 
-    guard = "globs";
     gate = "none";
-    projectDir = ".opencode/";
-    transcriptRoot = "~/.local/share/opencode";
-    exitHook = false;
   };
 
   pi = {
@@ -406,9 +343,6 @@
     module = ./pi;
     context = "~/.pi/agent/AGENTS.md";
     skillLoader = true;
-    notify = "hook";
-    editBus = true;
-    bridge = ./pi/extensions/sysinit-notify.ts;
     package = "pi-coding-agent";
     glyph = "󰏿";
     command = "pi";
@@ -426,11 +360,7 @@
     skillRoot = ".claude/skills";
     acp = true;
 
-    guard = "globs";
     gate = "none";
-    projectDir = ".pi/";
-    transcriptRoot = null;
-    exitHook = true;
   };
 
   strands = {
@@ -447,9 +377,6 @@
       "instructions"
     ];
     skillLoader = true;
-    notify = "scrape";
-    editBus = false;
-    bridge = null;
     package = "strands-cli";
     glyph = "S";
     command = "strands";
@@ -478,10 +405,6 @@
     };
     acp = true;
 
-    guard = "none";
     gate = "none";
-    projectDir = ".agent/";
-    transcriptRoot = null;
-    exitHook = false;
   };
 }
