@@ -71,20 +71,6 @@ local function owns(names)
   return false
 end
 
--- The lock is kept in a file so a config reload does not clear it while the
--- red border, a setting the app keeps, still shows it.
-local LOCK = os.getenv("HOME") .. "/.local/state/sysinit/rex-locked"
-
-local function lock_read()
-  local file = io.open(LOCK, "r")
-  if file then
-    file:close()
-  end
-  return file ~= nil
-end
-
-local locked = lock_read()
-
 local function editor_takes(letter)
   local edges = editor_edges()
   if not edges then
@@ -95,7 +81,7 @@ end
 
 -- Only an action can queue client actions, so every ctrl chord is bound to
 -- this action instead of a Lua key handler. The chord goes to the focused
--- terminal while shortcuts are locked or a listed program is in the foreground.
+-- terminal while a listed program is in the foreground.
 rex.action({
   name = "sysinit_key",
   title = "Shortcut or Program Key",
@@ -108,8 +94,8 @@ rex.action({
   },
   run = function(_, a)
     ---@type boolean?
-    local program = locked
-    if not program and a.edge then
+    local program = nil
+    if a.edge then
       program = editor_takes(a.edge)
     end
     if program == nil then
@@ -126,10 +112,18 @@ rex.action({
   end,
 })
 
+-- Every key bound here is recorded so the locked mode can take it back.
+local bound = {}
+
+local function bind(key, action, args)
+  bound[#bound + 1] = key
+  rex.bind(key, action, args)
+end
+
 -- A cmd chord always reaches Rex.
 local function smart(key, action, args, passthrough, edge)
   if key:find("ctrl+", 1, true) and not key:find("cmd+", 1, true) then
-    rex.bind(key, "sysinit_key", {
+    bind(key, "sysinit_key", {
       key = key,
       action = action,
       args = args,
@@ -137,7 +131,7 @@ local function smart(key, action, args, passthrough, edge)
       edge = edge,
     })
   else
-    rex.bind(key, action, args)
+    bind(key, action, args)
   end
 end
 
@@ -146,28 +140,30 @@ local function both(key, action, args, passthrough)
   smart("cmd+" .. key, action, args)
 end
 
--- ctrl+g locks shortcuts until it is pressed again. A key mode would cover
--- the terminal with its hint list, so the lock is a flag, and a red border
--- on the active pane marks it.
-rex.action({
-  name = "sysinit_toggle_key_lock",
-  title = "Lock or Unlock Shortcuts",
-  run = function()
-    locked = not locked
-    if locked then
-      local file = io.open(LOCK, "w")
-      if file then
-        file:close()
-      end
-    else
-      os.remove(LOCK)
-    end
+-- ctrl+g locks shortcuts until it is pressed again: the end of this file
+-- binds every shortcut in the locked mode to send its key to the program
+-- instead. A red border on the active pane marks the lock.
+local function lock(mode_action, color)
+  return function()
     rex.client.queue("client.setting.interface.active_panes.active_border_color", {
-      value = locked and "red" or "accent",
+      value = color,
     })
-  end,
+    rex.client.queue(mode_action, { name = "locked" })
+  end
+end
+
+rex.action({
+  name = "sysinit_lock_keys",
+  title = "Lock Shortcuts",
+  run = lock("client.mode.enter", "red"),
 })
-rex.bind("ctrl+g", "sysinit_toggle_key_lock")
+rex.action({
+  name = "sysinit_unlock_keys",
+  title = "Unlock Shortcuts",
+  run = lock("client.mode.exit_all", "accent"),
+})
+rex.bind("ctrl+g", "sysinit_lock_keys")
+rex.bind("locked/ctrl+g", "sysinit_unlock_keys")
 
 -- Rex's own cmd shortcuts stay as shipped, less the ones prune.lua removes:
 -- cmd+d and cmd+shift+d split, cmd+p goes to anything, cmd+up
@@ -180,7 +176,7 @@ smart("ctrl+v", "pane.split.right")
 smart("ctrl+m", "pane.zoom")
 smart("ctrl+n", "pane.focus_next", nil, TRACE_KEYS)
 -- Hint-based copy: a letter on each URL, path, and hash on the screen.
-rex.bind("cmd+shift+f", "thumbs")
+bind("cmd+shift+f", "thumbs")
 -- ctrl+u and ctrl+d scroll the scrollback. A program that scrolls itself
 -- keeps them; a shell does not, so ctrl+d no longer ends it. Lock the
 -- shortcuts with ctrl+g to send the keys themselves.
@@ -208,10 +204,10 @@ rex.action({
     rex.client.queue("pane.new_floating")
   end,
 })
-rex.bind("cmd+f", "sysinit_float_toggle")
+bind("cmd+f", "sysinit_float_toggle")
 smart("ctrl+f", "sysinit_float_toggle", nil, EDITORS)
 -- Find moves to the slash, as in Vim.
-rex.bind("cmd+/", "client.find.open")
+bind("cmd+/", "client.find.open")
 smart("ctrl+/", "client.find.open", nil, EDITORS)
 for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
   smart("ctrl+" .. key, "pane.focus." .. direction, nil, TRACE_NAV, key)
@@ -258,7 +254,7 @@ rex.action({
     rex.client.queue("session.new")
   end,
 })
-rex.bind("cmd+n", "sysinit_new_window")
+bind("cmd+n", "sysinit_new_window")
 smart("cmd+shift+n", "sysinit_new_session")
 smart("cmd+s", "session.switch")
 -- cmd+b moves the tabs between the sidebar on the left and the toolbar above
@@ -291,7 +287,7 @@ rex.action({
     end
   end,
 })
-rex.bind("cmd+k", "sysinit_clear")
+bind("cmd+k", "sysinit_clear")
 
 -- cmd+e opens the pane's scrollback in the editor, in a new tab.
 rex.action({
@@ -308,4 +304,44 @@ rex.action({
     rex.client.queue("client.tab.goto", { index = -1 })
   end,
 })
-rex.bind("cmd+e", "sysinit_edit_scrollback")
+bind("cmd+e", "sysinit_edit_scrollback")
+
+-- The shortcuts Rex ships with that this file and prune.lua leave in place.
+local SHIPPED = {
+  "cmd+d",
+  "cmd+shift+d",
+  "cmd+t",
+  "cmd+p",
+  "cmd+g",
+  "cmd+shift+g",
+  "cmd+shift+p",
+  "cmd+shift+t",
+  "cmd+shift+w",
+  "cmd+up",
+  "cmd+down",
+  "cmd+home",
+  "cmd+end",
+  "cmd+pageup",
+  "cmd+pagedown",
+  "cmd+,",
+  "cmd+-",
+  "cmd+=",
+  "cmd+shift+=",
+  "cmd+0",
+  "ctrl+cmd+f",
+  "alt+cmd+n",
+  "ctrl+shift+up",
+  "ctrl+shift+down",
+  -- Leaf's plugin binds this one.
+  "cmd+shift+a",
+}
+
+-- Paste still works while locked. Escape would leave the mode, so it is
+-- sent on as well.
+local KEPT = { ["cmd+v"] = true }
+
+for _, key in ipairs(join(bound, SHIPPED, { "escape" })) do
+  if not KEPT[key] then
+    rex.bind("locked/" .. key, "pane.send_key", { key = key })
+  end
+end

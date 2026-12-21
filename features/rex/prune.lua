@@ -42,6 +42,8 @@ local shipped = {
   "ctrl+cmd+i",
   "shift+cmd+,",
   "shift+cmd+.",
+  -- Copy mode is on ctrl+escape.
+  "shift+cmd+c",
 }
 
 for _, key in ipairs(shipped) do
