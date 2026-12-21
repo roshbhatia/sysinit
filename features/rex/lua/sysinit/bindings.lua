@@ -36,10 +36,12 @@ keymap.map({
   -- ctrl+g to send the keys themselves.
   { "ctrl+u", "client.scroll.lines", args = { count = -30 }, pass = TUI_SCROLL },
   { "ctrl+d", "client.scroll.lines", args = { count = 30 }, pass = TUI_SCROLL },
+  { "ctrl+shift+u", "client.scroll.top", pass = TUI_SCROLL },
+  { "ctrl+shift+d", "client.scroll.bottom", pass = TUI_SCROLL },
   { "cmd+k", "sysinit_clear" },
   { "cmd+e", "sysinit_edit_scrollback" },
 
-  -- Tabs. Rex moves a tab with ctrl+shift+up and ctrl+shift+down.
+  -- Tabs
   { "ctrl+tab", "client.tab.next", pass = { "opencode" } },
   { "ctrl+shift+tab", "client.tab.previous", pass = { "opencode" } },
   { "ctrl+t", "client.tab.new" },
@@ -98,16 +100,8 @@ end
 keymap.map({
   { "cmd+t", "client.tab.new" },
   { "cmd+shift+w", "client.window.close" },
-  { "cmd+up", "client.prompt.previous" },
-  { "cmd+down", "client.prompt.next" },
-  { "cmd+home", "client.scroll.top" },
-  { "cmd+end", "client.scroll.bottom" },
-  { "cmd+pageup", "client.scroll.page_up" },
-  { "cmd+pagedown", "client.scroll.page_down" },
   { "cmd+-", "client.font.decrease" },
   { "cmd+=", "client.font.increase" },
   { "cmd+shift+=", "client.font.increase" },
   { "cmd+0", "client.font.reset" },
-  { "ctrl+shift+up", "client.tab.move.backward" },
-  { "ctrl+shift+down", "client.tab.move.forward" },
 })

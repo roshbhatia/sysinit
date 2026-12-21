@@ -56,6 +56,15 @@ local shipped = {
   "alt+cmd+n",
   "cmd+,",
   "ctrl+cmd+f",
+  -- Scrolling is on ctrl+u, ctrl+d, and their shift twins.
+  "cmd+up",
+  "cmd+down",
+  "cmd+home",
+  "cmd+end",
+  "cmd+pageup",
+  "cmd+pagedown",
+  "ctrl+shift+up",
+  "ctrl+shift+down",
 }
 
 for _, key in ipairs(shipped) do
