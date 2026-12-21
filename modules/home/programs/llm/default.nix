@@ -92,6 +92,10 @@ in
       skills = [ "rex" ];
     }
     {
+      intent = "Create, group, inventory, or clean up Git worktrees and Seshy efforts, or open an effort as a Rex session";
+      skills = [ "workspace-manage" ];
+    }
+    {
       intent = "Open or reuse a live Neovim working-tree diff in Rex (load `rex` as well when targeting a specific pane or preserving focus)";
       skills = [ "review-worktree-diff" ];
     }

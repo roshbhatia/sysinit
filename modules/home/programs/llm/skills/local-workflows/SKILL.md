@@ -12,7 +12,7 @@ coordinator without taking over the task or creating a duplicate task.
 | Need | Owning command or skill |
 | --- | --- |
 | Durable work and acceptance evidence | `taskwarrior` |
-| Worktree lifecycle | `git worktree` |
+| Effort and worktree lifecycle | `sy`; load `workspace-manage` |
 | Explicit queued attempt | `task-queue`; read Taskwarrior's queue reference |
 | Owner-requested visible pane operation | `rex`; load the `rex` skill |
 | PR head, CI, and unresolved conversations | `gh-pr-state URL`; to follow closure or merge, use `gh-pr-state watch URL --until closed` |

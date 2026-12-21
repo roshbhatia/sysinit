@@ -19,6 +19,7 @@
     diagram-mermaid-render = "docs-render-mermaid";
     docs-write-technical = "docs-write-technical";
     ere-runner = "ere-runner";
+    feature-based-session-manager = "workspace-manage";
     generative-tui = "generative-tui";
     gh-stack = "github-stack-prs";
     inspect-agent-traces = "inspect-agent-traces";

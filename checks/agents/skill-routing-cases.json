@@ -116,6 +116,21 @@
     "avoid": []
   },
   {
+    "prompt": "Group these existing worktrees",
+    "expected": ["workspace-manage"],
+    "avoid": []
+  },
+  {
+    "prompt": "Create worktrees of these two repositories for one feature and open them in Rex",
+    "expected": ["workspace-manage"],
+    "avoid": ["ere-runner"]
+  },
+  {
+    "prompt": "Which of my Seshy efforts still hold uncommitted work, and which are safe to delete?",
+    "expected": ["workspace-manage"],
+    "avoid": ["rex"]
+  },
+  {
     "prompt": "Record this durable task",
     "expected": ["task-manage"],
     "avoid": []
@@ -158,7 +173,7 @@
   {
     "prompt": "Pick up the coding session I left running on Arrakis yesterday",
     "expected": ["ere-runner"],
-    "avoid": ["nix-deploy-host"]
+    "avoid": ["workspace-manage", "nix-deploy-host"]
   },
   {
     "prompt": "Open a coding session in a sandbox that will keep its checkout when I disconnect",
