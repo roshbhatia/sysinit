@@ -1,0 +1,30 @@
+modules/home/programs/llm/harnesses/opencode/theme.nix
+  s_10d65cf4c3be8c::t_69bcf0d7a41bdc 1-233
+  s_10d65cf4c3be8c::t_f3a3d788eaaffc 234-241
+checks/agents/opencode-theme.nu
+  s_10d65cf4c3be8c::t_e95f15f375ccaa 1-78
+checks/agents/opencode.nix
+  s_10d65cf4c3be8c::t_cc88b144d6b32a 3,10-19,35-38,56
+checks/agents/opencode.nu
+  s_10d65cf4c3be8c::t_7cfa2ec3b73b28 6,30-34
+modules/home/programs/llm/harnesses/opencode/default.nix
+  s_10d65cf4c3be8c::t_4c6340335c4110 9,21-30,44-50,115
+modules/home/programs/llm/harnesses/opencode/render.nix
+  s_10d65cf4c3be8c::t_b7ec3ee6f7d7d7 6-7,57-58,72-76,210
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "283b5c2b75994b3c6e4348fcbd6e3a48f01be449",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
