@@ -38,7 +38,8 @@ let
     # unrelated Nerd Font with older glyph assignments.
     fallbackFonts = "${themeConfig.font.symbols} Mono";
     fontSize = 11;
-    shell = lib.escapeShellArgs (import ../../modules/shared/terminal-shell.nix config);
+    shell = import ../../modules/shared/terminal-shell.nix config;
+    sy = lib.getExe pkgs.seshy;
     hosts = map (host: {
       label = host;
       endpoint = "ssh://${host}";
@@ -60,6 +61,7 @@ in
       -- Hint-based copy, as tmux-thumbs; keys.lua owns its key.
       dofile(sysinit.thumbs .. "/init.lua").setup({ key = false })
       require("keys")
+      require("work")
       -- Neovim restores its own session by directory; Rex only has to start it again.
       rex.set("resume.trust.nvim", { command = { "nvim" } })
       require("appearance")
@@ -121,7 +123,7 @@ in
       "Workspace.terminalFontPointSize" = settings.fontSize;
       "Workspace.terminalFallbackFontNames" = [ settings.fallbackFonts ];
       "Workspace.terminalAllowsLigatures" = true;
-      "Workspace.terminalStartupCommand" = settings.shell;
+      "Workspace.terminalStartupCommand" = lib.escapeShellArgs settings.shell;
       "Workspace.terminalCursorStyle" = "bar";
       "Workspace.terminalCursorRounded" = false;
       "Workspace.terminalSmoothCursorMovement" = true;
@@ -164,6 +166,7 @@ in
   xdg.configFile = {
     "rex/keys.lua".source = ./keys.lua;
     "rex/appearance.lua".source = ./appearance.lua;
+    "rex/work.lua".source = ./work.lua;
     "rex/themes/sysinit".source = ghosttyTheme;
     # The agent command center lists sessions from the same hosts.
     "sysinit/agent-center/hosts.json".text = builtins.toJSON { hosts = rexValues.hosts or [ ]; };
