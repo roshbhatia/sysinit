@@ -16,22 +16,33 @@ func handles(_ type: UTType, _ bundle: String) -> Bool {
   editorHandler(type)?.caseInsensitiveCompare(bundle) == .orderedSame
 }
 
+// Text without a listed extension, and files macOS cannot classify. The app
+// opens the second kind in Neovim only when the content is text.
+let contentTypes: [UTType] = [.plainText, .sourceCode, .script, .data]
+
+func setEditor(_ type: UTType, _ label: String) {
+  if handles(type, bundleIdentifier) { return }
+  let status = LSSetDefaultRoleHandlerForContentType(
+    type.identifier as CFString,
+    LSRolesMask.editor,
+    bundleIdentifier as CFString
+  )
+  guard status == noErr else {
+    fputs("sysinit file opener: failed to set \(label): \(status)\n", stderr)
+    exit(1)
+  }
+}
+
 if CommandLine.arguments.contains("--set-defaults") {
   for ext in extensions {
     guard let type = UTType(filenameExtension: ext) else {
       fputs("sysinit file opener: no content type for .\(ext)\n", stderr)
       continue
     }
-    if handles(type, bundleIdentifier) { continue }
-    let status = LSSetDefaultRoleHandlerForContentType(
-      type.identifier as CFString,
-      LSRolesMask.editor,
-      bundleIdentifier as CFString
-    )
-    guard status == noErr else {
-      fputs("sysinit file opener: failed to set .\(ext): \(status)\n", stderr)
-      exit(1)
-    }
+    setEditor(type, ".\(ext)")
+  }
+  for type in contentTypes {
+    setEditor(type, type.identifier)
   }
 
   for ext in ["xcodeproj", "xcworkspace", "swift"] {
@@ -112,6 +123,14 @@ func launch(_ executable: String, _ arguments: [String]) {
   }
 }
 
+// A file with a NUL byte in its first block is not text.
+func isText(_ file: URL) -> Bool {
+  guard let handle = try? FileHandle(forReadingFrom: file) else { return true }
+  defer { try? handle.close() }
+  let head = (try? handle.read(upToCount: 8192)) ?? Data()
+  return !head.contains(0)
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
   func application(_ application: NSApplication, open urls: [URL]) {
     // Rex makes only web and file links clickable, so the review hook prints
@@ -124,7 +143,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         launch("@REVIEW_LINK@", ["--dispatch", link])
       }
     }
-    let files = urls.filter { $0.isFileURL && $0.pathExtension != "review" }.map(\.path)
+    let others = urls.filter { $0.isFileURL && $0.pathExtension != "review" }
+    let files = others.filter(isText).map(\.path)
+    let binaries = others.filter { !isText($0) }
+    if !binaries.isEmpty {
+      NSWorkspace.shared.activateFileViewerSelecting(binaries)
+    }
     if let first = files.first {
       let workingDirectory = URL(fileURLWithPath: first).deletingLastPathComponent().path
       launch("@REX_RUN@", ["--cwd", workingDirectory, "--", "@NVIM@", "--"] + files)

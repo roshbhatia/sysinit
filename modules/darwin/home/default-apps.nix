@@ -140,6 +140,14 @@ let
         <key>CFBundleTypeRole</key><string>Editor</string>
         <key>LSHandlerRank</key><string>Owner</string>
         <key>CFBundleTypeExtensions</key><array>${extensionPlist}</array>
+      </dict><dict>
+        <key>CFBundleTypeName</key><string>Text file</string>
+        <key>CFBundleTypeRole</key><string>Editor</string>
+        <key>LSHandlerRank</key><string>Alternate</string>
+        <key>LSItemContentTypes</key><array>
+          <string>public.text</string>
+          <string>public.data</string>
+        </array>
       </dict></array>
       <key>CFBundleURLTypes</key><array><dict>
         <key>CFBundleURLName</key><string>Agent review link</string>
