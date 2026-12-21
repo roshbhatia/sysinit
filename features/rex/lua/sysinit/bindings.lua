@@ -115,11 +115,12 @@ for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) d
   })
 end
 
--- cmd with a digit goes to a tab of the session; ctrl+shift with a digit
--- goes to a session.
+-- cmd or ctrl with a digit goes to a tab of the session; ctrl+shift with a
+-- digit goes to a session.
 for index = 1, 9 do
   keymap.map({
     { "cmd+" .. index, "sysinit_tab_goto", args = { index = index } },
+    { "ctrl+" .. index, "sysinit_tab_goto", args = { index = index } },
     { "ctrl+shift+" .. index, "sysinit_session_goto", args = { index = index } },
   })
 end
