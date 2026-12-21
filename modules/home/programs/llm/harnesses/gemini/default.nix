@@ -16,7 +16,18 @@ let
     format = "exit-code";
   };
 
+  reviewHook = [
+    {
+      type = "command";
+      command = kit.reviewHook { harness = "gemini"; };
+    }
+  ];
+
   agyHooks = builtins.toJSON {
+    sysinit-review-link = {
+      PreInvocation = reviewHook;
+      Stop = reviewHook;
+    };
     sysinit-destructive-guard = {
       PreToolUse = [
         {
