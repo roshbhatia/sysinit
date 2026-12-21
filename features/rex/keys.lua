@@ -233,6 +233,8 @@ rex.action({
     file:write(screen.content or "")
     file:close()
     rex.exec({ sysinit.rex, "run", "--session", ctx.session_id, "--", "nvim", path })
+    -- The new tab is the last one; the app does not follow a tab the CLI made.
+    rex.client.queue("client.tab.goto", { index = -1 })
   end,
 })
 rex.bind("cmd+e", "sysinit_edit_scrollback")
