@@ -2,6 +2,7 @@
   config,
   inputs,
   lib,
+  osConfig ? null,
   pkgs,
   values ? { },
   ...
@@ -59,6 +60,8 @@ in
       -- Hint-based copy, as tmux-thumbs; keys.lua owns its key.
       dofile(sysinit.thumbs .. "/init.lua").setup({ key = false })
       require("keys")
+      -- Neovim restores its own session by directory; Rex only has to start it again.
+      rex.set("resume.trust.nvim", { command = { "nvim" } })
       require("appearance")
       for _, host in ipairs(sysinit.hosts) do
         rex.host(host)
@@ -67,7 +70,17 @@ in
   };
 
   # On macOS the Rex app runs the server.
-  services.rex.enable = pkgs.stdenv.hostPlatform.isLinux && (rexValues.server or false);
+  services.rex = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && (rexValues.server or false)) {
+    enable = true;
+    # The server joins the tailnet as its own device, so the phone and any
+    # client without ssh keys can reach it. The device name differs from the
+    # machine's, which its own tailscaled already holds. The first start waits
+    # for a browser sign-in; no auth key is stored.
+    tailscale = {
+      enable = true;
+      hostname = "rex-${osConfig.networking.hostName}";
+    };
+  };
 
   # These settings have no client action yet; Rex reads them at launch.
   # The app keeps its settings in its preferences and reads them at launch,
