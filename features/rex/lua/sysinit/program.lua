@@ -21,7 +21,12 @@ function M.foreground()
     return nil
   end
   local process = result.foreground or result.child
-  return process and process.name or nil
+  if not process then
+    return nil
+  end
+  -- A Nix wrapper runs as ".claude-wrapped"; argv0 keeps the name it was
+  -- started with.
+  return (process.argv0 or process.name or ""):match("[^/]+$")
 end
 
 -- Neovim marks its title so Rex can tell it is running, and in which

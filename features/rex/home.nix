@@ -12,6 +12,7 @@ let
   themeLib = import ../theme/colors.nix { inherit lib; };
   palette = import ../theme/terminal-palette.nix (themeLib.colorsOf config);
   themeConfig = config.sysinit.theme;
+  harnesses = import ../../modules/home/programs/llm/harnesses/registry.nix;
   rexValues = values.rex or { };
   hostName = rexValues.name or (if osConfig == null then "" else osConfig.networking.hostName or "");
 
@@ -58,6 +59,9 @@ let
     fontSize = 11;
     shell = import ../../modules/shared/terminal-shell.nix config;
     sy = lib.getExe pkgs.seshy;
+    # Agent harnesses by the name they start as; bindings.lua passes them the
+    # ctrl chords their prompts use.
+    harnesses = map (harness: harness.command) (builtins.attrValues harnesses);
     # A host is reached at its Rex tailnet device first, which also serves a
     # client without ssh keys, and over ssh second. `ssh = true` marks a host
     # whose server is not on the tailnet. A machine never lists itself.
