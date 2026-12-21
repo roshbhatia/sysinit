@@ -1,0 +1,21 @@
+modules/home/codesign.nix
+  s_10d65cf4c3be8c::t_5d2a4213e94121 57-60
+modules/home/codesign.sh.tmpl
+  s_10d65cf4c3be8c::t_d8ef71f7dd9a44 13-16,53-59,78-81,86-88,106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f6059cffb3873d383b464e7fe170fb2f9e1ee79b",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
