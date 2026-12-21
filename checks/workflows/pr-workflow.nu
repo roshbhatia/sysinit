@@ -93,6 +93,8 @@ def check [
     review $script $url [] | ignore
 
     assert equal (open ($directory | path join editor.json)) [-n --cmd 'let g:sysinit_pr_review = v:true' -c $'DiffviewOpen ($base)..($head)']
+
+    rm --force ($root | path join gh-calls)
     assert equal (git-command $source status --porcelain) ''
 
     for invalid in [
