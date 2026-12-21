@@ -1,0 +1,21 @@
+checks/workflows/review-link-hook.nu
+  s_10d65cf4c3be8c::t_a90e683a1e0896 26-27
+features/review/review-link.nu
+  s_10d65cf4c3be8c::t_86c4952cd2c10f 334-337
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ee1a2a55d36894ed1dc21aad09fd1b652aa7cfa1",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
