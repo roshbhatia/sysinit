@@ -1,0 +1,33 @@
+features/rex/home.nix
+  s_10d65cf4c3be8c::t_1cfdfa1a2d0f42 249
+pkgs/task-board/center_data.go
+  s_10d65cf4c3be8c::t_dbd571cc03f734 16-29,150
+pkgs/task-board/conversation.go
+  s_10d65cf4c3be8c::t_35e496c5ae92b7 415
+pkgs/task-board/session_cli.go
+  s_10d65cf4c3be8c::t_c65cf73cdb97f6 13,29,37,41,68
+pkgs/task-board/session_cloud.go
+  s_10d65cf4c3be8c::t_b8e923b7d00180 89-91,93,96-98,101,103-105,108,110-116,118-119,121,123,293
+pkgs/task-board/session_cloud_test.go
+  s_10d65cf4c3be8c::t_71294e359dd13e 83,107-109,111-112,117-119
+pkgs/task-board/session_handoff_test.go
+  s_10d65cf4c3be8c::t_65404a0b4eeece 40-51
+pkgs/task-board/session_inventory.go
+  s_10d65cf4c3be8c::t_e01a951cdce78b 40,63,94-97,200
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e29e8607b686fceaab2c4c2714f25befdf22f437",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
