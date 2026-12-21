@@ -331,7 +331,10 @@ def main [
         # for the next prompt, whose hook can show markdown to the user.
         let deferred_path = $'($marker).notice'
 
-        let baselines = if $event.phase != 'start' and ($baseline_path | path exists) {
+        # A prompt sent while a turn runs also starts here. The turn's baseline
+        # stays, so that its Stop still compares against the state before the
+        # first edit. Stop removes the file.
+        let baselines = if ($baseline_path | path exists) {
             let saved = open $baseline_path
             if ($saved | describe) =~ '^record' {
                 let previous = if ($marker | path exists) { open --raw $marker } else { $saved.tree }
@@ -347,7 +350,6 @@ def main [
 
         let roots = match $event.phase {
             'start' => {
-                rm --force $marker $baseline_path
                 [
                     (git-root $event.cwd)
                 ] | compact

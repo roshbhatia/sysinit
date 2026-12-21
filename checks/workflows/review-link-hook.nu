@@ -23,6 +23,8 @@ def main [hook: path] {
             assert equal (do $run grok {hook_event_name: Stop, session_id: turn}) ''
             do $run grok {hook_event_name: UserPromptSubmit, session_id: turn} | ignore
             do $edit
+            # A prompt sent while the turn runs does not start the turn again.
+            do $run grok {hook_event_name: UserPromptSubmit, session_id: turn} | ignore
             let message = do $run grok {hook_event_name: Stop, session_id: turn} | from json --strict | get systemMessage | lines
             assert equal $message.1 'Review turn edits · 1 file · ⌘-click below'
             assert ($message.2 =~ '^file://.+/agent-diff/open/[0-9a-f]{16}-[0-9a-f]{16}\.review$')
