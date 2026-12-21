@@ -70,12 +70,70 @@ in
   services.rex.enable = pkgs.stdenv.hostPlatform.isLinux && (rexValues.server or false);
 
   # These settings have no client action yet; Rex reads them at launch.
+  # The app keeps its settings in its preferences and reads them at launch,
+  # so they are written there. A change made in Settings lasts until the next
+  # activation; record it here to keep it.
   targets.darwin.defaults."com.superlogical.rex" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
     {
+      # Window and sidebar
+      "Workspace.tabStyle" = "vertical";
+      "Workspace.sidebarPosition" = "left";
+      "Workspace.sidebarShowsNavigation" = false;
+      "Workspace.interfaceStyle" = "useTheme";
+      "Workspace.usesPaneGlass" = true;
+      "Workspace.prefersSampledPaneRim" = true;
+      "Workspace.paneDensity" = "comfortable";
+      "Workspace.tabIconTintMode" = "off";
+      "Workspace.appIcon" = "shell";
+      "Workspace.hiddenChromeButtons" = [
+        "activity"
+        "commandPalette"
+        "newTab"
+      ];
+      "Workspace.hiddenPaneButtons" = [
+        "close"
+        "float"
+        "minimize"
+        "splitDown"
+        "splitRight"
+        "zoom"
+      ];
+      "Workspace.showsActivePaneBorder" = true;
+      "Workspace.activePaneBorderColor" = "accent";
+      "Workspace.showsKeySequenceHints" = true;
       "Workspace.listSearchVimMotions" = true;
+
+      # Terminal
+      "Workspace.terminalFontName" = settings.font;
+      "Workspace.terminalFontPointSize" = settings.fontSize;
+      "Workspace.terminalFallbackFontNames" = [ settings.fallbackFonts ];
+      "Workspace.terminalAllowsLigatures" = true;
+      "Workspace.terminalStartupCommand" = settings.shell;
+      "Workspace.terminalCursorStyle" = "bar";
+      "Workspace.terminalCursorRounded" = false;
+      "Workspace.terminalSmoothCursorMovement" = true;
+      "Workspace.terminalSmoothScrolling" = true;
+      "Workspace.terminalCopyOnSelect" = true;
+      "Workspace.cursorShadersEnabled" = false;
+      # The review link printed after each agent turn opens without a prompt.
+      "Workspace.terminalCustomSchemeLinks" = "open";
+
+      # Agents report their status to Rex; Rex raises the notifications.
+      "Workspace.showsProgramStatusInTabs" = true;
+      "Workspace.showsProgramActivityNotifications" = true;
+      "Workspace.showsProgramActivityDockBadge" = true;
+      "Workspace.activityGrouping" = "priority";
+
       # The quick terminal floats where it was last placed instead of at an edge.
       "Workspace.quickTerminalPin" = "off";
+      "Workspace.quickTerminalStyle" = "inherit";
       "Workspace.quickTerminalToolbarBehavior" = "hidden";
+
+      # Go to Anything, the pane picker, needs both.
+      "rex.developer-mode-enabled" = true;
+      "Workspace.experiments.usesNewQuickSwitcher" = true;
+      # `rex do` and rex-app act on the app only with remote control on.
+      "rex.client.remoteControl" = true;
     }
     // lib.optionalAttrs themeConfig.transparency.enable {
       "Workspace.experiments.isAdvancedAppearanceEnabled" = true;
