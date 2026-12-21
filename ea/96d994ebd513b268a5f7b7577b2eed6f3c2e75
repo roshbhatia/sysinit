@@ -1,0 +1,37 @@
+features/rex/home.nix
+  s_10d65cf4c3be8c::t_72087eae204851 97,101,227
+features/rex/lua/sysinit/bindings.lua
+  s_10d65cf4c3be8c::t_f6daf730ae34ac 1-124
+features/rex/lua/sysinit/init.lua
+  s_10d65cf4c3be8c::t_40f03a1ee1f255 1-12
+features/rex/lua/sysinit/keymap.lua
+  s_10d65cf4c3be8c::t_e47245954d2ad8 1-4,6,23,25,27-28,30,49-54,59-61,64,68-71,74-76,97-109,113-114
+features/rex/lua/sysinit/panes.lua
+  s_10d65cf4c3be8c::t_42590db76a45bc 1-64
+features/rex/lua/sysinit/program.lua
+  s_10d65cf4c3be8c::t_554c1c8607ccd1 1-81
+features/rex/lua/sysinit/providers/rex.lua
+  s_10d65cf4c3be8c::t_94e6a14dc5daa2 1-19
+features/rex/lua/sysinit/providers/sesh.lua
+  s_10d65cf4c3be8c::t_4f90fb5eef8312 5,53,56,63-64,67-92,94-95,102
+features/rex/lua/sysinit/prune.lua
+  s_10d65cf4c3be8c::t_e48f4db06e61a0 2
+features/rex/lua/sysinit/sessions.lua
+  s_10d65cf4c3be8c::t_f9ed825f64f0a4 1-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ea96d994ebd513b268a5f7b7577b2eed6f3c2e75",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
