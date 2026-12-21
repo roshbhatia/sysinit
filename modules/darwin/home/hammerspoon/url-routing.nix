@@ -163,7 +163,7 @@ in
             verb = "Review";
             providers = [
               "browser"
-              "octo"
+              "leaf"
             ];
           };
           actions = {

@@ -8,8 +8,9 @@
   `hunk patch` when the user wants an interactive reader.
 - For a live Neovim working-tree split, load `review-worktree-diff` and target the
   current checkout and intended Rex pane.
-- For a GitHub PR patch, use `gh pr diff URL`. To open an interactive PR
-  review, use `gh-pr-diff URL`, then press `,or` in Octo to start or resume a review.
+- For a GitHub PR patch, use `gh pr diff URL`. To read and review a PR
+  in a pane, use `leaf-pane pr -- URL`. `gh-pr-diff URL` opens its diff in Diffview;
+  in a checkout of its branch, `<leader>dp` in Neovim does the same.
 
 ## Observe a pull request
 

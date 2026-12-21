@@ -21,13 +21,12 @@ in
     ];
     kinds = [ "actions" ];
   };
-  octo = {
-    name = "Neovim";
-    detail = "Review pull requests and GitHub threads";
+  leaf = {
+    name = "Leaf";
+    detail = "Read and review the pull request";
     command = [
-      "${bin}/gh-pr-diff"
-      "--tool"
-      "nvim"
+      "${bin}/leaf"
+      "pr"
     ];
   };
 }

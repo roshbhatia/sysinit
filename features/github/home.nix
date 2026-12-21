@@ -60,8 +60,8 @@ in
       keybindings.prs = [
         {
           key = "d";
-          name = "Review PR in Octo";
-          command = ''${lib.getExe prDiff} "https://github.com/{{.RepoName}}/pull/{{.PrNumber}}"'';
+          name = "Review PR in Leaf";
+          command = ''leaf pr "https://github.com/{{.RepoName}}/pull/{{.PrNumber}}"'';
         }
         {
           key = "D";
@@ -70,7 +70,7 @@ in
         }
         {
           key = "H";
-          name = "PR commit history in Neovim";
+          name = "PR commit history in Diffview";
           command = ''${lib.getExe prDiff} --history "https://github.com/{{.RepoName}}/pull/{{.PrNumber}}"'';
         }
         {

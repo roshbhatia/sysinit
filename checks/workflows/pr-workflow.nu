@@ -87,13 +87,12 @@ def check [
 
     assert equal (open ($directory | path join editor.json)) [-n --cmd 'let g:sysinit_pr_review = v:true' -c $'DiffviewOpen ($base)..($head)']
 
-    rm --force ($root | path join gh-calls)
+    rm ($directory | path join editor.json)
 
+    # Diffview is the default tool.
     review $script $url [] | ignore
 
-    assert equal (open ($directory | path join editor.json)) [-n --cmd 'let g:sysinit_pr_review = v:true' -c $'Octo ($url)']
-
-    assert (not ($root | path join gh-calls | path exists))
+    assert equal (open ($directory | path join editor.json)) [-n --cmd 'let g:sysinit_pr_review = v:true' -c $'DiffviewOpen ($base)..($head)']
     assert equal (git-command $source status --porcelain) ''
 
     for invalid in [

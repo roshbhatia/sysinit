@@ -22,7 +22,7 @@ def revision [value] {
 
 def main [
     url: string
-    --tool: string = nvim
+    --tool: string = diffview
     --history
     --lock-held
 ] {
@@ -31,13 +31,12 @@ def main [
     if ($parsed | is-empty) or $parsed.0.repo in ['.' '..'] { error make {msg: 'Expected https://github.com/owner/repo/pull/number'} }
 
     if $tool not-in [
-        nvim
         diffview
         changes
         hunk
     ] { error make {msg: 'Unknown review tool'} }
 
-    if $history and $tool != nvim { error make {msg: '--history uses Neovim'} }
+    if $history and $tool != diffview { error make {msg: '--history uses Diffview'} }
 
     let pr = $parsed | first
     let state = $env.XDG_STATE_HOME? | default ($env.HOME | path join .local state)
@@ -59,12 +58,6 @@ def main [
     }
 
     cd $directory
-
-    if $tool == nvim and not $history {
-        ^nvim -n --cmd 'let g:sysinit_pr_review = v:true' -c $'Octo ($url)'
-
-        exit $env.LAST_EXIT_CODE
-    }
 
     let repository = $'https://github.com/($pr.owner)/($pr.repo).git'
 

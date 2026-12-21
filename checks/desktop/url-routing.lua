@@ -129,7 +129,7 @@ local config = {
       providers = { "dash", "editor", "browser" },
       targets = {
         { name = "gh dash", detail = "Dashboard", command = dash },
-        { name = "Neovim (Octo)", detail = "GitHub review", command = editor },
+        { name = "Leaf", detail = "GitHub review", command = editor },
         { name = "Firefox", detail = "github.com", bundle = "org.mozilla.firefox" },
       },
     },
@@ -228,9 +228,7 @@ assert(spec.historyKey == "github.pull")
 assert(#spec.rows == 4)
 assert(spec.rows[1].text == "gh dash" and spec.rows[1].detail == "Dashboard")
 assert(
-  spec.rows[1].label == "Review"
-    and spec.rows[2].text == "Neovim (Octo)"
-    and spec.rows[3].text == "Firefox"
+  spec.rows[1].label == "Review" and spec.rows[2].text == "Leaf" and spec.rows[3].text == "Firefox"
 )
 
 assert(spec.rows[4].text == "Copy to clipboard" and spec.rows[4].label == "Copy")
