@@ -25,10 +25,13 @@ def snapshot-at [directory: path, operation: string] {
 def patch-roots [payload: record, cwd: path] {
     if $payload.tool_target_is_remote? == true { return [] }
     let command = $payload.tool_input?.command? | default ''
-    $command
+    let patched = $command
     | lines
     | parse --regex '^\*\*\* (?:Add File: |Update File: |Delete File: |Move to: )(?<file>.+)$'
     | get file
+    [$payload.tool_input?.file_path? $payload.tool_input?.notebook_path?]
+    | compact
+    | append $patched
     | each {|file|
         let target = if ($file | path split | first) == '/' { $file } else { $cwd | path join $file }
         mut directory = $target | path expand | path dirname

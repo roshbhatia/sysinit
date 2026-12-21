@@ -14,7 +14,14 @@ export def normalize [event: record, harness: string] {
         UserPromptSubmit => 'start'
         Stop => 'stop'
         PreToolUse => {
-            if $harness != codex or $event.tool_name? != 'apply_patch' { return }
+            # An edit can land in a repository other than the prompt's, so its
+            # baseline is taken before the first edit there.
+            let edits = match $harness {
+                codex => { $event.tool_name? == 'apply_patch' }
+                claude => { $event.tool_name? in [Edit Write MultiEdit NotebookEdit] }
+                _ => { false }
+            }
+            if not $edits { return }
             'before-edit'
         }
         PostToolUse => {

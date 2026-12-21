@@ -83,7 +83,9 @@ assert builtins.any (
   group: group.matcher == "Edit|Write|MultiEdit|NotebookEdit" && hasReviewLink "claude" [ group ]
 ) home.programs.claude-code.settings.hooks.PostToolUse;
 assert builtins.any (
-  group: group.matcher == "^ExitPlanMode$" && hasReviewLink "claude" [ group ]
+  group:
+  group.matcher == "^(ExitPlanMode|Edit|Write|MultiEdit|NotebookEdit)$"
+  && hasReviewLink "claude" [ group ]
 ) home.programs.claude-code.settings.hooks.PreToolUse;
 assert hasReviewLink "claude" home.programs.claude-code.settings.hooks.UserPromptSubmit;
 assert hasReviewLink "claude" home.programs.claude-code.settings.hooks.Stop;

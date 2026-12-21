@@ -181,7 +181,7 @@ in
         ];
         PreToolUse = [
           {
-            matcher = "^ExitPlanMode$";
+            matcher = "^(ExitPlanMode|Edit|Write|MultiEdit|NotebookEdit)$";
             hooks = [
               {
                 type = "command";
