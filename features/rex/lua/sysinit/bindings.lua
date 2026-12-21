@@ -119,7 +119,7 @@ end
 -- goes to a session.
 for index = 1, 9 do
   keymap.map({
-    { "cmd+" .. index, "client.tab.goto", args = { index = index } },
+    { "cmd+" .. index, "sysinit_tab_goto", args = { index = index } },
     { "ctrl+shift+" .. index, "sysinit_session_goto", args = { index = index } },
   })
 end

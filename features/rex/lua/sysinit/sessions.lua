@@ -93,6 +93,28 @@ rex.action({
   end,
 })
 
+-- Rex's own "Go to Tab" counts the tabs of every session in the sidebar.
+-- This counts only the tabs of the focused session, on whichever host.
+rex.action({
+  name = "sysinit_tab_goto",
+  title = "Go to Tab of This Session by Number",
+  category = "Session",
+  args = { index = "integer" },
+  run = function(ctx, a)
+    local argv = { sysinit.rex, "window", "ls", "--json", "--session", ctx.session_id }
+    if ctx.server then
+      table.insert(argv, 2, "-S")
+      table.insert(argv, 3, ctx.server)
+    end
+    local listed = assert(rex.exec(argv))
+    local tab = (rex.json.decode(listed.stdout).windows or {})[a.index]
+    if tab then
+      local api = ctx.server and rex.server(ctx.server) or rex
+      api.call("session.focus_window", { session_id = ctx.session_id, window_id = tab.window_id })
+    end
+  end,
+})
+
 -- Sessions of this machine, in the order the sidebar lists them.
 rex.action({
   name = "sysinit_session_goto",
