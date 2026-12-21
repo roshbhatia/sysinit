@@ -50,23 +50,7 @@ let
     "instructions"
     "experimental"
     "compaction"
-    "agents"
   ];
-
-  mergeProgram =
-    retired:
-    let
-      dels = lib.concatMapStringsSep " | " (k: ''del(."${k}")'') retired;
-      strip = if retired == [ ] then "." else dels;
-      repl = lib.concatMapStringsSep "\n        | " (
-        k: ''if ($managed|has("${k}")) then ."${k}" = $managed."${k}" else . end''
-      ) authoritative;
-    in
-    ''
-      .[1] as $managed
-            | (.[0] | ${strip})
-            | (. * $managed)
-            | ${repl}'';
 
   permissionRule = action: resource: effect: {
     inherit action resource effect;
@@ -75,13 +59,7 @@ let
   providerAllowed = name: allowedProviders == null || lib.elem name allowedProviders;
 in
 {
-  inherit
-    retiredMain
-    retiredTui
-    authoritativeTui
-    authoritative
-    mergeProgram
-    ;
+  inherit retiredTui;
 
   retire = retiredMain;
   enforce = authoritative;
