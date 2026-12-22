@@ -40,7 +40,23 @@ in
     lazy-trees = false;
   };
 
-  determinateNix.determinateNixd.garbageCollector.strategy = "automatic";
+  # Determinate Nixd collects whenever it chooses, in runs that delete
+  # thousands of files during the working day. Collect at night instead.
+  determinateNix.determinateNixd.garbageCollector.strategy = "disabled";
+
+  launchd.daemons.nix-gc.serviceConfig = {
+    ProgramArguments = [ "/nix/var/nix/profiles/default/bin/nix-collect-garbage" ];
+    ProcessType = "Background";
+    LowPriorityIO = true;
+    StartCalendarInterval = [
+      {
+        Hour = 3;
+        Minute = 0;
+      }
+    ];
+    StandardOutPath = "/var/log/nix-gc.log";
+    StandardErrorPath = "/var/log/nix-gc.log";
+  };
 
   launchd.daemons.system-generation-prune.serviceConfig = {
     ProgramArguments = [
