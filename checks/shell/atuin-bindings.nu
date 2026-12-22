@@ -5,7 +5,7 @@ let history = $env.config.keybindings | where modifier == control and keycode ==
 for mode in [emacs vi_normal vi_insert] {
     let binding = $history | where {|binding| $mode in $binding.mode} | last
 
-    assert equal $binding.name $'atuin-($mode)' $'Atuin does not own Ctrl-R in ($mode)'
+    assert equal $binding.name atuin $'Atuin does not own Ctrl-R in ($mode)'
 }
 
 let place = 'git --ver' | commandline complete --input | get place
