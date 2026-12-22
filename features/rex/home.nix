@@ -111,6 +111,24 @@ in
       require("sysinit")
       -- Neovim restores its own session by directory; Rex only has to start it again.
       rex.set("resume.trust.nvim", { command = { "nvim" } })
+      -- Codex does not report a resume command. Rex detects it in a pane's
+      -- foreground and, after a restart, continues the latest conversation of
+      -- the pane's directory. One rule for each way Codex is started; `run`
+      -- is fixed, so `rex config check` warns that the matched words are unused.
+      local subcommand = { "resume", "fork" }
+      for name, command in pairs({
+        ["codex-new"] = { "codex" },
+        ["codex-last"] = { "codex", subcommand },
+        ["codex-id"] = { "codex", subcommand, rex.match.uuid },
+        ["codex-prompt"] = { "codex", subcommand, rex.match.uuid, rex.match.any },
+      }) do
+        rex.set("resume.trust." .. name, {
+          command = command,
+          flags = { ["--last"] = "drop", ["--cd"] = { "drop", values = 1 } },
+          detect = true,
+          run = { "codex", "resume", "--last" },
+        })
+      end
     ''
     # The Mac app lists only the hosts saved in the app, and a declared host
     # with the same label would shadow that entry for the CLI, so hosts are
