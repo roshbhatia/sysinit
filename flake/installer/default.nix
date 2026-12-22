@@ -40,6 +40,15 @@ inputs.nixpkgs.lib.nixosSystem {
           wireless.enable = lib.mkForce false;
         };
 
+        # Publishes ${hostName}-installer.local, so SSH needs neither Tailscale nor a known address.
+        services.avahi = {
+          enable = true;
+          settings.publish = {
+            disable-publishing = false;
+            publish-addresses = true;
+          };
+        };
+
         users.users.root.openssh.authorizedKeys.keys = authorizedKeys;
         users.users.nixos.openssh.authorizedKeys.keys = authorizedKeys;
 
