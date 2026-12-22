@@ -113,18 +113,17 @@ in
       rex.set("resume.trust.nvim", { command = { "nvim" } })
       -- Codex does not report a resume command. Rex detects it in a pane's
       -- foreground and, after a restart, continues the latest conversation of
-      -- the pane's directory. One rule for each way Codex is started; `run`
-      -- is fixed, so `rex config check` warns that the matched words are unused.
-      local subcommand = { "resume", "fork" }
+      -- the pane's directory. Rex warns at every load when a rule with a fixed
+      -- `run` matches variable words, so each rule names only literal words,
+      -- and `--cd` takes the conversation and the prompt after its directory.
       for name, command in pairs({
         ["codex-new"] = { "codex" },
-        ["codex-last"] = { "codex", subcommand },
-        ["codex-id"] = { "codex", subcommand, rex.match.uuid },
-        ["codex-prompt"] = { "codex", subcommand, rex.match.uuid, rex.match.any },
+        ["codex-resume"] = { "codex", "resume" },
+        ["codex-fork"] = { "codex", "fork" },
       }) do
         rex.set("resume.trust." .. name, {
           command = command,
-          flags = { ["--last"] = "drop", ["--cd"] = { "drop", values = 1 } },
+          flags = { ["--last"] = "drop", ["--cd"] = { "drop", values = "many" } },
           detect = true,
           run = { "codex", "resume", "--last" },
         })
