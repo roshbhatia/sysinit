@@ -19,6 +19,8 @@ let
   };
 in
 {
+  imports = [ ./homelab-firewall.nix ];
+
   boot = {
     supportedFilesystems = [ "nfs" ];
     kernelModules = [
@@ -33,7 +35,6 @@ in
     };
   };
   networking.firewall = {
-    checkReversePath = "loose";
     interfaces."lxc+".allowedTCPPorts = [ 10250 ];
     interfaces.${interface} = {
       allowedTCPPorts = [

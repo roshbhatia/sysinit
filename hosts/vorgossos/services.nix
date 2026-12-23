@@ -1,6 +1,8 @@
 { pkgs, ... }:
 
 {
+  imports = [ ../homelab-firewall.nix ];
+
   services.samba = {
     enable = true;
     settings = {
@@ -36,7 +38,6 @@
   # The homelab inventory provisions the client ACL in /etc/exports.d.
   services.nfs.server.enable = true;
   networking.firewall = {
-    checkReversePath = "loose";
     interfaces = {
       "lxc+".allowedTCPPorts = [
         6443
