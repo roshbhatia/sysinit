@@ -109,15 +109,20 @@ def review-link [cwd: path] {
     }
 }
 
-def resolve-link [uri: string] {
+def parse-link [uri: string] {
     let parts = $uri | parse --regex '^review://(?:(?:changes/(?:[A-Za-z0-9._~%-]+/){1,2})|worktree/)?(?<id>[0-9a-f]{16})(?:\?turn=(?<turn>[0-9a-f]{16}))?$'
 
     if ($parts | is-empty) {
         error make {msg: 'Invalid review link'}
     }
 
+    $parts.0
+}
+
+def resolve-link [uri: string] {
+    let parts = parse-link $uri
     let directory = try {
-        link-directory | path join $parts.0.id | path expand --strict
+        link-directory | path join $parts.id | path expand --strict
     } catch {
         error make {msg: 'The review checkout is unavailable'}
     }
@@ -128,35 +133,52 @@ def resolve-link [uri: string] {
 
     {
         directory: $directory
-        turn: ($parts.0.turn | default --empty null)
+        turn: ($parts.turn | default --empty null)
     }
 }
 
-# Rex names a default block only while one session exists. With more, the app
-# records the session it last focused; that record is the only place the
-# focused session of a link click is written down.
-def focused-block [] {
-    let direct = ^rex block inspect --json | complete
-    if $direct.exit_code == 0 {
-        return ($direct.stdout | from json --strict | get block.block_id)
-    }
+# The Mac app records the session and the saved host of its last focused pane.
+def app-focus [] {
     let preferences = $env.HOME | path join Library Preferences com.superlogical.rex.plist
-    let session = (
-        ^/usr/bin/plutil -extract 'Workspace\.lastFocusedSession' raw -o - $preferences
-        | decode base64
-        | decode utf-8
-        | from json --strict
-        | get sessionID
-    )
-    ^rex block inspect --session $session --json | from json --strict | get block.block_id
+    let value = ^/usr/bin/plutil -extract 'Workspace\.lastFocusedSession' raw -o - $preferences | complete
+    if $value.exit_code == 0 {
+        $value.stdout | str trim | decode base64 | decode utf-8 | from json --strict
+    }
 }
 
-# A clicked link arrives without a pane, so the review belongs to the focused one.
-def dispatch-review [uri: string] {
+def focused-block [server: list<string>, session?: string] {
+    let scope = if $session == null { [] } else { [--session $session] }
+    ^rex ...$server block inspect ...$scope --json | from json --strict | get block.block_id
+}
+
+# A remote file link is downloaded and opened by macOS. Resolve its turn on
+# the server that owns the checkout. Use only a host registered with Rex.
+def dispatch-review [link: string, origin?: string] {
+    let parts = $link | split row '#'
+    let uri = $parts.0
+    let focus = if $nu.os-info.name == macos and $origin == null { app-focus }
+    let pane = if $origin != null {
+        $origin
+    } else if ($parts.1? | default '') =~ '^block:[0-9a-f-]+$' {
+        $parts.1
+    }
+    if $parts.1? == 'remote' {
+        parse-link $uri | ignore
+        if $focus.externalServerID? == null { error make {msg: 'Select the originating remote Rex session to open this review.'} }
+        let host = 'host:' + ($focus.externalServerID | str lowercase)
+        let saved = ^rex hosts --json | from json | get hosts.host | where id == $host | first
+        let server = [-S $saved.label]
+        let block = $parts.2? | default { focused-block $server $focus.sessionID }
+        if $block !~ '^block:[0-9a-f-]+$' { error make {msg: 'Invalid originating Rex pane.'} }
+        ^rex ...$server run --session $focus.sessionID --focus=false --shell=none --wait -- agent-review-link --dispatch --pane-id $block $uri
+        return
+    }
+
     let target = resolve-link $uri
     let turn = if $target.turn == null { [] } else { [--turn $target.turn] }
-    let pane = focused-block
-    let opened = ^agent-diff --pane-id $pane --cwd $target.directory --review --json ...$turn | from json --strict
+    let local_session = if $focus.externalServerID? == null { $focus.sessionID? }
+    let block = $pane | default { focused-block [] $local_session }
+    let opened = ^agent-diff --pane-id $block --cwd $target.directory --review --json ...$turn | from json --strict
 
     # The app keeps showing its current tab when the CLI makes another or
     # focuses a pane in one, so it is told to show the review's.
@@ -166,12 +188,26 @@ def dispatch-review [uri: string] {
     }
 }
 
+# Read the most recent notice from this pane, including older bare review URLs.
+def last-link [pane: string] {
+    let screen = ^rex capture --block $pane --trim --unwrap
+    for line in ($screen | lines | reverse) {
+        let text = $line | str trim
+        if $text =~ '^review://\S+\?turn=[0-9a-f]{16}$' { return $text }
+        let files = $text | parse --regex '^file://.*/agent-diff/open/(?<id>[0-9a-f]{16})-(?<turn>[0-9a-f]{16})\.review$'
+        if ($files | is-not-empty) { return $'review://worktree/($files.0.id)?turn=($files.0.turn)' }
+    }
+    error make {msg: 'This pane has no recorded change link in its scrollback.'}
+}
+
 # Rex makes a `file://` URL clickable, and no other form of a review link. The
 # link is therefore also written to a `.review` file, which the opener app
 # from modules/darwin/home/default-apps.nix owns, and the notice shows that
 # file's URL. A click opens the file; the app reads the link and dispatches it.
 def link-file [uri: string] {
-    if $nu.os-info.name != macos or ($env.REX_BLOCK? | is-empty) { return }
+    # Codex's app server can run hooks without the terminal's REX_BLOCK.
+    let remote = $nu.os-info.name != macos
+    if $remote and ($env.REX_BLOCK? | is-empty) and not ('/.namespace' | path exists) { return }
 
     let directory = link-directory | path dirname | path join open
     let name = $uri | parse --regex '(?<id>[0-9a-f]{16})\?turn=(?<turn>[0-9a-f]{16})$' | get 0
@@ -179,7 +215,12 @@ def link-file [uri: string] {
 
     mkdir $directory
     ls $directory | where modified < ((date now) - 30day) | each {|stale| rm --force $stale.name } | ignore
-    $uri | save --force $path
+    let location = [
+        $uri
+        (if $remote { 'remote' })
+        (if ($env.REX_BLOCK? | default '') =~ '^block:[0-9a-f-]+$' { $env.REX_BLOCK })
+    ] | compact | str join '#'
+    $location | save --force $path
 
     $'file://($path)'
 }
@@ -273,13 +314,19 @@ def main [
     --harness: string = 'legacy'
     --event-name: string # Names the hook event when the payload does not.
     --auto-open # Open finished plans in Leaf.
+    --pane-id: string # Originating Rex pane on this host.
+    --last-link # Open the latest review notice in the originating pane.
     --dispatch # Open a clicked review link beside the focused Rex pane.
     --resolve
     --json
     --prune
 ] {
+    if $last_link {
+        dispatch-review (last-link $pane_id) $pane_id
+        return
+    }
     if $dispatch {
-        dispatch-review $target
+        dispatch-review $target $pane_id
         return
     }
 

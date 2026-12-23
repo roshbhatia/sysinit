@@ -1,6 +1,37 @@
 -- Pane actions that Rex does not ship.
 local program = require("sysinit.program")
 
+rex.action({
+  name = "sysinit_open_last_change_link",
+  title = "Open Last Change Link",
+  category = "Pane",
+  run = function(ctx)
+    local command = { sysinit.reviewLink, "--last-link", "--pane-id", ctx.block_id }
+    if ctx.server then
+      command = {
+        sysinit.rex,
+        "-S",
+        ctx.server,
+        "run",
+        "--session",
+        ctx.session_id,
+        "--focus=false",
+        "--shell=none",
+        "--wait",
+        "--",
+        "agent-review-link",
+        "--last-link",
+        "--pane-id",
+        ctx.block_id,
+      }
+    end
+    local result, err = rex.exec(command, { timeout = 30 })
+    if not result or not result.ok then
+      error(err or result.stderr, 0)
+    end
+  end,
+})
+
 -- Shows or hides the window's floating panes, and makes the first one when
 -- there is none. The quick terminal is separate: it floats over every app.
 rex.action({

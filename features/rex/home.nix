@@ -46,6 +46,7 @@ let
 
   settings = {
     inherit rex;
+    reviewLink = lib.getExe pkgs.agent-review-link;
     thumbs = "${inputs.rex-thumbs}";
     leaf = {
       plugin = "${pkgs.leaf-reader.rexPlugin}/init.lua";
