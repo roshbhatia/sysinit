@@ -28,27 +28,19 @@ let
   cLogo = sgr "base0D";
 
   hostName =
-    if values != null && values ? hostname then
+    if values != null && values ? rex.name then
+      values.rex.name
+    else if values != null && values ? hostname then
       values.hostname
     else if osConfig != null then
       osConfig.networking.hostName or "unknown"
     else
       config.networking.hostName or "unknown";
 
-  artByHost = {
-    lv426 = "rosh";
-    arrakis = "nix";
-  };
-  artName = artByHost.${hostName} or "rosh";
-
-  artFiles = {
-    rosh = ./art/rosh.txt;
-    "rosh-color" = ./art/rosh-color.txt;
-    nix = ./art/nix.txt;
-    mgs = ./art/mgs.txt;
-    vagabond = ./art/vagabond.txt;
-    varre = ./art/varre.txt;
-  };
+  useFrida = builtins.elem hostName [
+    "lv426"
+    "hyperion"
+  ];
 
   probeScript =
     name:
@@ -250,13 +242,6 @@ let
     symbol = "circle";
   };
 
-  artXdgEntries = lib.mapAttrs' (
-    name: path:
-    lib.nameValuePair "fastfetch/art/${name}.txt" {
-      source = path;
-      force = true;
-    }
-  ) artFiles;
 in
 {
   programs.fastfetch = {
@@ -272,16 +257,16 @@ in
       };
 
       logo = {
-        type = "file";
-        source = "${config.xdg.configHome}/fastfetch/logo.txt";
-        color = {
-          "1" = cLogo;
-        };
         padding = {
           top = 1;
           left = 2;
           right = 2;
         };
+      }
+      // lib.optionalAttrs useFrida {
+        type = "file";
+        source = "${config.xdg.configHome}/fastfetch/logo.txt";
+        color."1" = cLogo;
       };
 
       modules = [
@@ -304,10 +289,8 @@ in
     };
   };
 
-  xdg.configFile = artXdgEntries // {
-    "fastfetch/logo.txt" = {
-      source = artFiles.${artName};
-      force = true;
-    };
+  xdg.configFile."fastfetch/logo.txt" = lib.mkIf useFrida {
+    source = ./art/rosh.txt;
+    force = true;
   };
 }
