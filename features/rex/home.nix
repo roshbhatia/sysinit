@@ -139,6 +139,37 @@ in
     '';
   };
 
+  # Rex draws the selected pane's own border in splits. Follow its layout
+  # only while shortcuts are locked to cover the single visible pane case.
+  launchd.agents.rex-lock-border =
+    lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && (osConfig.services.jankyborders.enable or false))
+      {
+        enable = true;
+        config =
+          let
+            lock = "${config.home.homeDirectory}/.local/state/sysinit/rex-locked";
+          in
+          {
+            ProgramArguments = [
+              rex
+              "--autostart=false"
+              "do"
+              "--all"
+              "${./lock-border.lua}"
+              "--args"
+              (builtins.toJSON {
+                inherit lock;
+                rift = lib.getExe' pkgs.rift "rift-cli";
+                borders = lib.getExe' osConfig.services.jankyborders.package "borders";
+                normal = osConfig.services.jankyborders.active_color;
+                red = "0xff${lib.removePrefix "#" (builtins.elemAt palette.ansi 1)}";
+              })
+            ];
+            KeepAlive.PathState."${lock}" = true;
+            ThrottleInterval = 1;
+          };
+      };
+
   # On macOS the Rex app runs the server.
   services.rex = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && (rexValues.server or false)) {
     enable = true;
