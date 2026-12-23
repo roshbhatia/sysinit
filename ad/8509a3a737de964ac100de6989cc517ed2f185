@@ -1,0 +1,47 @@
+hosts/homelab-worker.nix
+  s_4118f74a00c9dc::t_44f7ab785cfc45 15
+hosts/vorgossos/k9s/k9s-skin-rose-pine.yaml
+  s_4118f74a00c9dc::t_44f7ab785cfc45 1-80
+hosts/vorgossos/mdns-aliases.sh
+  s_4118f74a00c9dc::t_b5ad5f3732be08 6,9-11,13,34
+  s_4118f74a00c9dc::t_44f7ab785cfc45 1-5,7-8,12,14-33,35-41
+hosts/vorgossos/k0s.yaml
+  s_4118f74a00c9dc::t_44f7ab785cfc45 1-37
+hosts/vorgossos/k9s/k9s-plugins.yaml
+  s_4118f74a00c9dc::t_44f7ab785cfc45 1-275
+hosts/vorgossos/controller.nix
+  s_4118f74a00c9dc::t_44f7ab785cfc45 2-151
+  s_4118f74a00c9dc::t_aa7f5044c68526 1
+hosts/vorgossos/k9s/k9s-skin-reticle.yaml
+  s_4118f74a00c9dc::t_44f7ab785cfc45 1-80
+hosts/vorgossos/render-network.nu
+  s_4118f74a00c9dc::t_44f7ab785cfc45 1-7
+hosts/vorgossos/k9s/session.sh
+  s_4118f74a00c9dc::t_44f7ab785cfc45 1-21
+hosts/vorgossos/services.nix
+  s_4118f74a00c9dc::t_44f7ab785cfc45 4-8
+hosts/k0s.nix
+  s_4118f74a00c9dc::t_44f7ab785cfc45 1-6
+hosts/vorgossos/k9s/index.nu
+  s_4118f74a00c9dc::t_acf6f79ebd24cf 1-10
+hosts/vorgossos/k9s/theme.json
+  s_4118f74a00c9dc::t_66bd7507c429ee 1-24
+hosts/vorgossos/portal.nix
+  s_4118f74a00c9dc::t_023d185b415249 1-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ad8509a3a737de964ac100de6989cc517ed2f185",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
