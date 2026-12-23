@@ -1,0 +1,44 @@
+hosts/homelab-worker.nix
+  s_4118f74a00c9dc::t_a350a51a17ff98 23-33,44,56,66,74,84
+  s_4118f74a00c9dc::t_2b85806df3bad8 22
+hosts/default.nix
+  s_4118f74a00c9dc::t_611eaac636bb2f 6-7
+README.md
+  s_4118f74a00c9dc::t_6e71949295a537 68-71
+hosts/lv426/builders.nix
+  s_4118f74a00c9dc::t_c573611e540d8a 9-12
+  s_4118f74a00c9dc::t_9c5e2f48ea8f2d 4,14-20
+hosts/vorgossos/hardware.nix
+  s_4118f74a00c9dc::t_f39e13c0305381 8
+hosts/vorgossos/services.nix
+  s_4118f74a00c9dc::t_2b85806df3bad8 40
+  s_4118f74a00c9dc::t_9b9dd010686664 1-35,38-39,42-44,48,65-67
+  s_4118f74a00c9dc::t_c573611e540d8a 36-37
+  s_4118f74a00c9dc::t_a350a51a17ff98 41,45-47,49-64
+hosts/arrakis/default.nix
+  s_4118f74a00c9dc::t_757fe78cae468b 11
+hosts/build-pool.nix
+  s_4118f74a00c9dc::t_6ffde296e3b033 1-17
+modules/nixos/ere-runners.nix
+  s_4118f74a00c9dc::t_10b2662f7c69bd 53
+features/remote-build.nix
+  s_4118f74a00c9dc::t_8ad99465ac2fc3 2-18,20-58
+hosts/urth/default.nix
+  s_4118f74a00c9dc::t_a27df831c2127e 1,8-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "79bed566d040e8ea8bd194c33b4937718777a0b3",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
