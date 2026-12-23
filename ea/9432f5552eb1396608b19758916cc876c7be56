@@ -1,0 +1,21 @@
+hosts/urth/default.nix
+  s_4118f74a00c9dc::t_ea7f9450934118 10
+hosts/urth/inference.nix
+  s_4118f74a00c9dc::t_71a800e23fde22 1-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ea9432f5552eb1396608b19758916cc876c7be56",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
