@@ -1,15 +1,23 @@
 { lib, hostname, ... }:
 
 let
+  pool = import ../build-pool.nix;
   arrakisBuilder = "ssh-ng://nix-builder@arrakis.stork-eel.ts.net";
   builderIdentity = "/var/root/.ssh/sysinit-builder";
 in
 {
+  programs.ssh.knownHosts = lib.mapAttrs' (
+    name: peer: lib.nameValuePair "${name}.stork-eel.ts.net" { publicKey = peer.hostKey; }
+  ) pool;
+
   determinateNix.customSettings = {
-    builders = lib.concatStringsSep "; " [
-      "${arrakisBuilder} x86_64-linux ${builderIdentity} 8 2 nixos-test,benchmark,big-parallel,kvm - -"
-      "${arrakisBuilder} aarch64-linux ${builderIdentity} 4 2 big-parallel - -"
-    ];
+    builders = lib.concatStringsSep "; " (
+      lib.mapAttrsToList (
+        name: peer:
+        "ssh-ng://nix-builder@${name}.stork-eel.ts.net x86_64-linux ${builderIdentity} ${toString peer.maxJobs} 2 nixos-test,benchmark,big-parallel,kvm - -"
+      ) pool
+      ++ [ "${arrakisBuilder} aarch64-linux ${builderIdentity} 4 2 big-parallel - -" ]
+    );
     builders-use-substitutes = true;
   };
 

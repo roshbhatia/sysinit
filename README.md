@@ -65,7 +65,10 @@ To trace a setting on Arrakis, Urth, or LV426, start with the host's entry in
 [`hosts/default.nix`](hosts/default.nix). The host supplies identity and feature
 choices. [`lib/builders.nix`](lib/builders.nix) selects the system builder, and the
 platform's Home Manager module passes the choices to the shared home profile.
-Vorgossos runs Ubuntu. The homelab Ansible inventory owns its server configuration.
+Arrakis, Urth, and Vorgossos share x86_64-linux Nix builds. Vorgossos runs the
+homelab Kubernetes control plane and exports its ZFS service dataset over NFS.
+Arrakis and Urth run workers. The homelab repository owns application scheduling
+and the NFS client list.
 
 Inspect the merged value or find the files that set it with `nix eval`.
 

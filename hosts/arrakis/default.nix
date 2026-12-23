@@ -1,7 +1,6 @@
 { personal, nixosFeatures }:
 
 (personal.linuxWorkstation ./hardware.nix {
-  k3s.enable = true;
   theme = {
     base16Scheme = "everforest-dark-soft";
     font.monospace = "WumpusMono Nerd Font Mono";
@@ -9,6 +8,7 @@
 })
 // {
   extraModules = [
+    ../homelab-worker.nix
     nixosFeatures.remoteBuild
     nixosFeatures.screenSharing
     ({ config, ... }: {

@@ -50,7 +50,7 @@ let
   };
 in
 {
-  config = lib.mkIf (hostname == "arrakis") {
+  config = lib.mkIf (hostname == "arrakis" && config.services.k3s.enable) {
     boot.kernelModules = [
       "vhost_net"
       "tun"
