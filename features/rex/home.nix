@@ -99,7 +99,10 @@ let
   '';
 in
 {
-  imports = [ inputs.rex.homeManagerModules.default ];
+  imports = [
+    inputs.rex.homeManagerModules.default
+    ../fastfetch/home.nix
+  ];
 
   programs.rex = {
     enable = true;
@@ -235,6 +238,8 @@ in
 
       # Agents report their status to Rex; Rex raises the notifications.
       "Workspace.showsProgramStatusInTabs" = true;
+      # Oh My Posh already sets the terminal title to the current folder.
+      "Workspace.prefersGeneratedTitles" = false;
       "Workspace.showsProgramActivityNotifications" = true;
       "Workspace.showsProgramActivityDockBadge" = true;
       "Workspace.activityGrouping" = "priority";
@@ -276,6 +281,12 @@ in
     # Sent before every prompt, not once: a program that resets the colours
     # (OSC 104, 110, 111) returns the pane to the client's theme.
     nushell.extraConfig = lib.mkAfter ''
+      source ${
+        pkgs.replaceVars ./first-pane.nu {
+          inherit rex;
+          fastfetch = lib.getExe config.programs.fastfetch.package;
+        }
+      }
       if ($env.REX_BLOCK? | is-not-empty) {
         $env.config.hooks.pre_prompt = (
           $env.config.hooks.pre_prompt? | default [ ] | append {|| print --no-newline "${paneColours}" }
