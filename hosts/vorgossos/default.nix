@@ -6,7 +6,10 @@ personal.linuxWorkstation ./hardware.nix {
   ssh.passwordAuthentication = true;
 }
 // {
-  extraModules = [ nixosFeatures.remoteBuild ];
+  extraModules = [
+    nixosFeatures.remoteBuild
+    { home-manager.sharedModules = [ ../../features/rex/home.nix ]; }
+  ];
   profile = "dev";
   desktop = false;
 }

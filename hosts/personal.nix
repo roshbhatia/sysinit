@@ -19,10 +19,7 @@ rec {
     "arrakis"
     "urth"
     "lv426"
-    {
-      name = "vorgossos";
-      ssh = true;
-    }
+    "vorgossos"
   ];
 
   inherit username git;
