@@ -1,0 +1,37 @@
+apiVersion: k0s.k0sproject.io/v1beta1
+kind: ClusterConfig
+metadata:
+  name: k0s
+spec:
+  api:
+    port: 6443
+    sans:
+      - vorgossos
+      - "@CONTROLLER@"
+    extraArgs:
+      encryption-provider-config: /etc/k0s/secret-encryption.yaml
+      encryption-provider-config-automatic-reload: "true"
+  storage:
+    type: etcd
+  network:
+    coreDNS:
+      patches:
+        - target:
+            kind: Deployment
+            name: coredns
+            namespace: kube-system
+          patch:
+            type: JSON
+            content: |
+              - op: add
+                path: /spec/template/spec/tolerations/-
+                value:
+                  key: homelab.local/compute
+                  operator: Equal
+                  value: "true"
+                  effect: NoSchedule
+    provider: custom
+    kubeProxy:
+      disabled: true
+  telemetry:
+    enabled: false

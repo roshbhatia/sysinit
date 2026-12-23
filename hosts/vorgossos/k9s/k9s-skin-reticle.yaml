@@ -1,0 +1,80 @@
+k9s:
+  body:
+    fgColor: green
+    bgColor: default
+    logoColor: olive
+  prompt:
+    fgColor: green
+    bgColor: default
+    suggestColor: gray
+  info:
+    fgColor: olive
+    sectionColor: silver
+  dialog:
+    fgColor: green
+    bgColor: default
+    buttonFgColor: silver
+    buttonBgColor: navy
+    buttonFocusFgColor: white
+    buttonFocusBgColor: teal
+    labelFgColor: olive
+    fieldFgColor: green
+  frame:
+    border:
+      fgColor: gray
+      focusColor: olive
+    menu:
+      fgColor: silver
+      keyColor: olive
+      numKeyColor: olive
+    crumbs:
+      fgColor: black
+      bgColor: gray
+      activeColor: olive
+    status:
+      newColor: aqua
+      modifyColor: olive
+      addColor: green
+      errorColor: maroon
+      highlightColor: teal
+      killColor: purple
+      completedColor: gray
+    title:
+      fgColor: olive
+      bgColor: default
+      highlightColor: green
+      counterColor: teal
+      filterColor: lime
+  views:
+    charts:
+      bgColor: default
+      defaultDialColors: [green, maroon]
+      defaultChartColors: [green, maroon]
+    table:
+      fgColor: green
+      bgColor: default
+      cursorFgColor: black
+      cursorBgColor: green
+      markColor: olive
+      header:
+        fgColor: silver
+        bgColor: default
+        sorterColor: olive
+    xray:
+      fgColor: green
+      bgColor: default
+      cursorColor: olive
+      cursorTextColor: black
+      graphicColor: teal
+    yaml:
+      keyColor: olive
+      colonColor: gray
+      valueColor: green
+    logs:
+      fgColor: default
+      bgColor: default
+      indicator:
+        fgColor: olive
+        bgColor: default
+        toggleOnColor: lime
+        toggleOffColor: gray

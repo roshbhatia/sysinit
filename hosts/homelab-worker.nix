@@ -12,11 +12,7 @@ let
       urth = "enp191s0";
     }
     .${hostname};
-  k0s = pkgs.fetchurl {
-    url = "https://github.com/k0sproject/k0s/releases/download/v1.36.6+k0s.0/k0s-v1.36.6+k0s.0-amd64";
-    hash = "sha256-JuraJyzzWkZxYTM90yu/KxY79iDEOfk7V1G81glwDKA=";
-    executable = true;
-  };
+  k0s = import ./k0s.nix { inherit pkgs; };
 in
 {
   imports = [ ./homelab-firewall.nix ];

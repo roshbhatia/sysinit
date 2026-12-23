@@ -1,0 +1,275 @@
+plugins:
+  argocd-sync:
+    shortCut: Shift-S
+    description: Sync app
+    scopes: [applications]
+    command: bash
+    background: false
+    confirm: true
+    args:
+      - -c
+      - "argocd-core app sync $NAME --app-namespace $NAMESPACE 2>&1 | less -R -K"
+
+  argocd-diff:
+    shortCut: Shift-D
+    description: Diff app
+    scopes: [applications]
+    command: bash
+    background: false
+    args:
+      - -c
+      - "argocd-core app diff $NAME --app-namespace $NAMESPACE 2>&1 | less -R -K"
+
+  argocd-get:
+    shortCut: Shift-G
+    description: App tree
+    scopes: [applications]
+    command: bash
+    background: false
+    args:
+      - -c
+      - "argocd-core app get $NAME --app-namespace $NAMESPACE 2>&1 | less -R -K"
+
+  argocd-refresh:
+    shortCut: Shift-R
+    description: Hard refresh
+    scopes: [applications]
+    command: kubectl
+    background: true
+    args:
+      - annotate
+      - --context
+      - $CONTEXT
+      - --namespace
+      - $NAMESPACE
+      - --overwrite
+      - applications
+      - $NAME
+      - argocd.argoproj.io/refresh=hard
+
+  argocd-freeze:
+    shortCut: Shift-Z
+    description: Freeze (auto-sync off)
+    scopes: [applications]
+    command: kubectl
+    background: true
+    confirm: true
+    args:
+      - patch
+      - --context
+      - $CONTEXT
+      - --namespace
+      - $NAMESPACE
+      - applications
+      - $NAME
+      - --type=json
+      - '-p=[{"op":"replace","path":"/spec/syncPolicy","value":{}}]'
+
+  argocd-thaw:
+    shortCut: Shift-X
+    description: Thaw (auto-sync on)
+    scopes: [applications]
+    command: kubectl
+    background: true
+    args:
+      - patch
+      - --context
+      - $CONTEXT
+      - --namespace
+      - $NAMESPACE
+      - applications
+      - $NAME
+      - --type=merge
+      - '-p={"spec":{"syncPolicy":{"automated":{"prune":true,"selfHeal":true},"syncOptions":["CreateNamespace=true"]}}}'
+
+  argocd-namespace:
+    shortCut: Shift-Y
+    description: Destination ns contents
+    scopes: [applications]
+    command: bash
+    background: false
+    args:
+      - -c
+      - >-
+        ns=$(kubectl --context $CONTEXT -n $NAMESPACE get applications $NAME
+        -o jsonpath='{.spec.destination.namespace}');
+        kubectl --context $CONTEXT -n "$ns"
+        get all,ingress,httproute,pvc,secret,configmap 2>&1 | less -K
+
+  hubble-flows:
+    shortCut: Shift-H
+    description: Hubble flows
+    scopes: [pods]
+    command: bash
+    background: false
+    args:
+      - -c
+      - >-
+        agent=$(kubectl --context $CONTEXT -n kube-system get pod -l k8s-app=cilium
+        -o jsonpath='{.items[0].metadata.name}');
+        kubectl --context $CONTEXT -n kube-system exec -it "$agent" -c cilium-agent --
+        hubble observe --pod $NAMESPACE/$NAME --follow
+
+  hubble-dns:
+    shortCut: Shift-Q
+    description: Hubble DNS flows
+    scopes: [pods]
+    command: bash
+    background: false
+    args:
+      - -c
+      - >-
+        agent=$(kubectl --context $CONTEXT -n kube-system get pod -l k8s-app=cilium
+        -o jsonpath='{.items[0].metadata.name}');
+        kubectl --context $CONTEXT -n kube-system exec -it "$agent" -c cilium-agent --
+        hubble observe --pod $NAMESPACE/$NAME --protocol dns --follow
+
+  cilium-status:
+    shortCut: Shift-Y
+    description: Cilium status
+    scopes: [nodes]
+    command: bash
+    background: false
+    args:
+      - -c
+      - >-
+        agent=$(kubectl --context $CONTEXT -n kube-system get pod -l k8s-app=cilium
+        --field-selector spec.nodeName=$NAME
+        -o jsonpath='{.items[0].metadata.name}');
+        kubectl --context $CONTEXT -n kube-system exec "$agent" -c cilium-agent --
+        cilium-dbg status --verbose 2>&1 | less -R -K
+
+  cert-status:
+    shortCut: Shift-S
+    description: Certificate status
+    scopes: [certificates]
+    command: bash
+    background: false
+    args:
+      - -c
+      - "cmctl status certificate --context $CONTEXT -n $NAMESPACE $NAME 2>&1 | less -R -K"
+
+  cert-renew:
+    shortCut: Shift-R
+    description: Renew certificate
+    scopes: [certificates]
+    command: bash
+    background: false
+    confirm: true
+    args:
+      - -c
+      - "cmctl renew --context $CONTEXT -n $NAMESPACE $NAME 2>&1 | less -R -K"
+
+  secret-inspect:
+    shortCut: Shift-I
+    description: Inspect cert secret
+    scopes: [secrets]
+    command: bash
+    background: false
+    args:
+      - -c
+      - "cmctl inspect secret --context $CONTEXT -n $NAMESPACE $NAME 2>&1 | less -R -K"
+
+  secret-decode:
+    shortCut: Shift-X
+    description: Decode all keys
+    scopes: [secrets]
+    command: bash
+    background: false
+    args:
+      - -c
+      - >-
+        kubectl --context $CONTEXT -n $NAMESPACE get secret $NAME
+        -o go-template='{{range $k,$v := .data}}{{$k}}={{$v | base64decode}}{{"\n"}}{{end}}'
+        2>&1 | less -K
+
+  onepassword-keys:
+    shortCut: Shift-K
+    description: Synced secret keys
+    scopes: [onepassworditems]
+    command: bash
+    background: false
+    args:
+      - -c
+      - >-
+        kubectl --context $CONTEXT -n $NAMESPACE get secret $NAME
+        -o go-template='{{range $k,$v := .data}}{{$k}}{{"\n"}}{{end}}'
+        2>&1 | less -K
+
+  route-curl:
+    shortCut: Shift-U
+    description: Curl the hostname
+    scopes: [httproutes, ingresses]
+    command: bash
+    background: false
+    args:
+      - -c
+      - >-
+        host=$(kubectl --context $CONTEXT -n $NAMESPACE get $RESOURCE_NAME $NAME
+        -o jsonpath='{.spec.hostnames[0]}{.spec.rules[0].host}');
+        printf 'GET https://%s\n\n' "$host";
+        curl -sSIkL --max-time 10 "https://$host" 2>&1 | less -K
+
+  log-less:
+    shortCut: Shift-K
+    description: Logs | less
+    scopes: [pods]
+    command: bash
+    background: false
+    args:
+      - -c
+      - "kubectl --context $CONTEXT -n $NAMESPACE logs $NAME --all-containers --tail=-1 2>&1 | less -R -K"
+
+  log-less-container:
+    shortCut: Shift-L
+    description: Logs | less
+    scopes: [containers]
+    command: bash
+    background: false
+    args:
+      - -c
+      - "kubectl --context $CONTEXT -n $NAMESPACE logs $POD -c $NAME --tail=-1 2>&1 | less -R -K"
+
+  debug-netshoot:
+    shortCut: Shift-B
+    description: Netshoot debug container
+    scopes: [containers]
+    command: bash
+    background: false
+    confirm: true
+    dangerous: true
+    args:
+      - -c
+      - >-
+        kubectl debug -it --context $CONTEXT -n $NAMESPACE $POD
+        --target=$NAME --image=nicolaka/netshoot:v0.15
+        --profile=netadmin --share-processes -- sh
+
+  watch-events:
+    shortCut: Shift-E
+    description: Watch events
+    scopes: [all]
+    command: bash
+    background: false
+    args:
+      - -c
+      - "kubectl events --context $CONTEXT -n $NAMESPACE --for $RESOURCE_NAME/$NAME --watch 2>&1"
+
+  remove-finalizers:
+    shortCut: Ctrl-F
+    description: Remove finalizers
+    scopes: [all]
+    command: kubectl
+    background: true
+    confirm: true
+    dangerous: true
+    args:
+      - patch
+      - --context
+      - $CONTEXT
+      - --namespace
+      - $NAMESPACE
+      - $RESOURCE_NAME.$RESOURCE_GROUP
+      - $NAME
+      - --type=merge
+      - '-p={"metadata":{"finalizers":null}}'

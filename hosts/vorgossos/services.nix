@@ -1,7 +1,11 @@
 { pkgs, ... }:
 
 {
-  imports = [ ../homelab-firewall.nix ];
+  imports = [
+    ../homelab-firewall.nix
+    ./controller.nix
+    ./portal.nix
+  ];
 
   services.samba = {
     enable = true;
@@ -35,7 +39,6 @@
     serviceConfig.ExecStartPre = "${pkgs.util-linux}/bin/findmnt --mountpoint /storage/services --source storage/services --types zfs";
   };
 
-  # The homelab inventory provisions the client ACL in /etc/exports.d.
   services.nfs.server.enable = true;
   networking.firewall = {
     interfaces = {

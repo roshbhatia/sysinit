@@ -1,0 +1,80 @@
+k9s:
+  body:
+    fgColor: "#e0def4"
+    bgColor: default
+    logoColor: "#ebbcba"
+  prompt:
+    fgColor: "#e0def4"
+    bgColor: default
+    suggestColor: "#6e6a86"
+  info:
+    fgColor: "#ebbcba"
+    sectionColor: "#908caa"
+  dialog:
+    fgColor: "#e0def4"
+    bgColor: default
+    buttonFgColor: "#908caa"
+    buttonBgColor: "#26233a"
+    buttonFocusFgColor: "#e0def4"
+    buttonFocusBgColor: "#31748f"
+    labelFgColor: "#ebbcba"
+    fieldFgColor: "#e0def4"
+  frame:
+    border:
+      fgColor: "#6e6a86"
+      focusColor: "#ebbcba"
+    menu:
+      fgColor: "#908caa"
+      keyColor: "#ebbcba"
+      numKeyColor: "#ebbcba"
+    crumbs:
+      fgColor: "#191724"
+      bgColor: "#6e6a86"
+      activeColor: "#ebbcba"
+    status:
+      newColor: "#9ccfd8"
+      modifyColor: "#ebbcba"
+      addColor: "#e0def4"
+      errorColor: "#eb6f92"
+      highlightColor: "#31748f"
+      killColor: "#c4a7e7"
+      completedColor: "#6e6a86"
+    title:
+      fgColor: "#ebbcba"
+      bgColor: default
+      highlightColor: "#e0def4"
+      counterColor: "#31748f"
+      filterColor: "#f6c177"
+  views:
+    charts:
+      bgColor: default
+      defaultDialColors: ["#e0def4", "#eb6f92"]
+      defaultChartColors: ["#e0def4", "#eb6f92"]
+    table:
+      fgColor: "#e0def4"
+      bgColor: default
+      cursorFgColor: "#191724"
+      cursorBgColor: "#e0def4"
+      markColor: "#ebbcba"
+      header:
+        fgColor: "#908caa"
+        bgColor: default
+        sorterColor: "#ebbcba"
+    xray:
+      fgColor: "#e0def4"
+      bgColor: default
+      cursorColor: "#ebbcba"
+      cursorTextColor: "#191724"
+      graphicColor: "#31748f"
+    yaml:
+      keyColor: "#ebbcba"
+      colonColor: "#6e6a86"
+      valueColor: "#e0def4"
+    logs:
+      fgColor: default
+      bgColor: default
+      indicator:
+        fgColor: "#ebbcba"
+        bgColor: default
+        toggleOnColor: "#f6c177"
+        toggleOffColor: "#6e6a86"
