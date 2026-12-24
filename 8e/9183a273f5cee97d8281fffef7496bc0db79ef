@@ -1,0 +1,23 @@
+features/rex/home.nix
+  s_ff2c9c7a44281d::t_263deba87f356f 104-111,156-159,195-221
+features/rex/discover.nu
+  s_ff2c9c7a44281d::t_263deba87f356f 7,10-11,18-26,28,36-40,44,47-49,51-57
+  s_ff2c9c7a44281d::t_a915a586cb0730 31,50
+  s_ff2c9c7a44281d::t_2c0e110e183ea5 1-6,8,12-17,27,30,32-35,41-43,45-46,58-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8e9183a273f5cee97d8281fffef7496bc0db79ef",
+  "prompts": {},
+  "sessions": {
+    "s_ff2c9c7a44281d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a90d-bc93-7733-87b8-95c2f67293dd",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
