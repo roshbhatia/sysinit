@@ -7,7 +7,6 @@ personal.linuxWorkstation ./hardware.nix {
 }
 // {
   extraModules = [
-    ./inference.nix
     ../homelab-worker.nix
     nixosFeatures.remoteBuild
   ];
