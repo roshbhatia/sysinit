@@ -10,10 +10,8 @@ const spawned = [];
 const slots = [];
 const define = (plugin) => plugin;
 const notice = [
-  "----------------------------------------",
   "Review turn edits · 2 files · ⌘-click below",
   "file:///state/agent-diff/open/0123456789abcdef-fedcba9876543210.review",
-  "----------------------------------------",
 ].join("\n");
 mock.module("node:child_process", () => ({
   spawn: (command, args) => {
@@ -102,7 +100,7 @@ test("a finished turn shows its review link above the composer", async () => {
       { hook_event_name: event, session_id: "resumed", cwd: "/work/feature" },
     ]),
   );
-  expect(shown("child")).toEqual(notice.split("\n").slice(1, 3));
+  expect(shown("child")).toEqual(notice.split("\n"));
   send("session.execution.started", "resumed");
   await settle();
   expect(shown("resumed")).toEqual([]);

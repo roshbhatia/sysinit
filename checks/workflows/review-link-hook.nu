@@ -29,12 +29,13 @@ def main [hook: path] {
                 hide-env REX_BLOCK
                 do $run grok {hook_event_name: Stop, session_id: turn}
             } | from json --strict | get systemMessage | lines
+            assert equal ($message | length) 2
             if $nu.os-info.name == macos {
-                assert equal $message.1 'Review turn edits · 1 file · ⌘-click below'
-                assert ($message.2 =~ '^file://.+/agent-diff/open/[0-9a-f]{16}-[0-9a-f]{16}\.review$')
+                assert equal $message.0 'Review turn edits · 1 file · ⌘-click below'
+                assert ($message.1 =~ '^file://.+/agent-diff/open/[0-9a-f]{16}-[0-9a-f]{16}\.review$')
             } else {
-                assert equal $message.1 'Review turn edits · 1 file'
-                assert ($message.2 =~ '[0-9a-f]{16}\?turn=[0-9a-f]{16}$')
+                assert equal $message.0 'Review turn edits · 1 file'
+                assert ($message.1 =~ '[0-9a-f]{16}\?turn=[0-9a-f]{16}$')
             }
             assert equal (do $run grok {hook_event_name: Stop, session_id: turn, reason: shutdown}) ''
 

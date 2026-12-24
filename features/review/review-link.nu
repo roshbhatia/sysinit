@@ -288,21 +288,17 @@ def notice [
     --plan-notice: string
     --harness: string = 'legacy'
 ] {
-    let rule = '----------------------------------------'
-    let blocks = notice-lines $links $title
-    if $blocks == [] and $plan_notice == null {
+    let lines = notice-lines $links $title | flatten
+    if $lines == [] and $plan_notice == null {
         return
     }
     if $harness == copilot {
         return (
-            $blocks
-            | flatten
+            $lines
             | each {|line| {type: progress, message: $line} | to json --raw }
             | str join "\n"
         )
     }
-    let lines = $blocks | each {|block| [$rule ...$block $rule] } | flatten
-
     {
         systemMessage: ($lines | prepend (if $plan_notice == null { [] } else { [$plan_notice] }) | str join "\n")
     } | to json --raw
