@@ -15,7 +15,10 @@ let
   k0s = import ./k0s.nix { inherit pkgs; };
 in
 {
-  imports = [ ./homelab-firewall.nix ];
+  imports = [
+    ./homelab-firewall.nix
+    ./homelab/alerts.nix
+  ];
 
   boot = {
     supportedFilesystems = [ "nfs" ];

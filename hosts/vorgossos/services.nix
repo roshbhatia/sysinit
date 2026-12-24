@@ -3,33 +3,46 @@
 {
   imports = [
     ../homelab-firewall.nix
+    ../homelab/alerts.nix
+    ../homelab/backup-client.nix
     ./controller.nix
     ./portal.nix
   ];
 
-  services.samba = {
-    enable = true;
-    settings = {
-      global = {
-        "server string" = "vorgossos";
-        "map to guest" = "Bad User";
-        "vfs objects" = "catia fruit streams_xattr";
-        "fruit:encoding" = "native";
-        "fruit:metadata" = "stream";
-        "fruit:zero_file_id" = "yes";
-        "fruit:nfs_aces" = "no";
-      };
-      storage = {
-        path = "/storage";
-        comment = "vorgossos ZFS storage";
-        browseable = "yes";
-        "guest ok" = "yes";
-        "read only" = "no";
-        "force user" = "rshnbhatia";
-        "create mask" = "0644";
-        "directory mask" = "0755";
+  services = {
+    samba = {
+      enable = true;
+      settings = {
+        global = {
+          "server string" = "vorgossos";
+          "map to guest" = "Never";
+          "vfs objects" = "catia fruit streams_xattr";
+          "fruit:encoding" = "native";
+          "fruit:metadata" = "stream";
+          "fruit:zero_file_id" = "yes";
+          "fruit:nfs_aces" = "no";
+        };
+        storage = {
+          path = "/storage";
+          comment = "vorgossos ZFS storage";
+          browseable = "yes";
+          "guest ok" = "no";
+          "valid users" = "rshnbhatia";
+          "read only" = "no";
+          "force user" = "rshnbhatia";
+          "create mask" = "0644";
+          "directory mask" = "0755";
+        };
       };
     };
+
+    zfs.autoScrub = {
+      enable = true;
+      interval = "monthly";
+      pools = [ "storage" ];
+    };
+
+    nfs.server.enable = true;
   };
 
   # A directory on the OS disk can exist here while the USB enclosure is offline.
@@ -39,7 +52,6 @@
     serviceConfig.ExecStartPre = "${pkgs.util-linux}/bin/findmnt --mountpoint /storage/services --source storage/services --types zfs";
   };
 
-  services.nfs.server.enable = true;
   networking.firewall = {
     interfaces = {
       "lxc+".allowedTCPPorts = [

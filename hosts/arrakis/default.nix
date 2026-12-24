@@ -9,6 +9,7 @@
 // {
   extraModules = [
     ../homelab-worker.nix
+    ../homelab/backup-server.nix
     nixosFeatures.remoteBuild
     nixosFeatures.screenSharing
     ({ config, ... }: {

@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, ... }:
 let
   k0s = import ../k0s.nix { inherit pkgs; };
   network = "homelab-network.service";
@@ -35,7 +35,6 @@ in
   environment.systemPackages = [
     (pkgs.runCommand "homelab-k0s" { } "mkdir -p $out/bin; ln -s ${k0s} $out/bin/k0s")
   ];
-  # Retain the snapshot policy for recovery. Automatic pruning was inactive at cutover.
   services.sanoid = {
     enable = true;
     datasets.storage = {
@@ -51,7 +50,6 @@ in
     };
   };
   systemd = {
-    timers.sanoid.wantedBy = lib.mkForce [ ];
     services = {
       homelab-network = {
         description = "Render controller and NFS settings from the private site inventory";
