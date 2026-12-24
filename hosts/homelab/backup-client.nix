@@ -34,7 +34,6 @@ in
     ];
     environment = {
       RESTIC_REPOSITORY = "sftp:homelab-backup@arrakis.stork-eel.ts.net:restic";
-      RESTIC_INSECURE_NO_PASSWORD = "true";
       RESTIC_CACHE_DIR = "/var/cache/homelab-backup";
     };
     serviceConfig = {

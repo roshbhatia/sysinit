@@ -17,16 +17,16 @@ def main [excludes: path] {
     ^zfs snapshot $"($DATASET)@($SNAPSHOT)"
 
     let result = try {
-        if (^restic cat config | complete).exit_code == 10 { ^restic init }
-        (^restic backup --exclude-file $excludes
+        if (^restic --insecure-no-password cat config | complete).exit_code == 10 { ^restic --insecure-no-password init }
+        (^restic --insecure-no-password backup --exclude-file $excludes
             $"/($DATASET)/.zfs/snapshot/($SNAPSHOT)"
             $cluster
             /etc/k0s/secret-encryption.yaml
             /etc/homelab
             /opt/local-path-provisioner
             /var/lib/tailscaled-k9s)
-        ^restic forget --group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
-        ^restic check
+        ^restic --insecure-no-password forget --group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
+        ^restic --insecure-no-password check
         null
     } catch {|error|
         $error.msg
