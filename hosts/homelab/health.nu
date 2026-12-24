@@ -52,19 +52,6 @@ def cluster [] {
     } | each {|node| problem $"node:($node.metadata.name)" $"Kubernetes node ($node.metadata.name) is not ready" }
 }
 
-def backup [] {
-    let stamp = $env.HOMELAB_BACKUP_STAMP? | default ""
-    if ($stamp | is-empty) { return [] }
-    let fresh = ($stamp | path exists) and ((date now) - (ls $stamp | first | get modified)) < 36hr
-    if $fresh {
-        []
-    } else {
-        [
-            (problem backup "No successful backup in the last 36 hours")
-        ]
-    }
-}
-
 # Alerts on changes only, so a known problem does not repeat every run.
 def main [] {
     let state = $env.STATE_DIRECTORY | path join problems.json
@@ -77,7 +64,6 @@ def main [] {
         (pools)
         (peer)
         (cluster)
-        (backup)
     ] | flatten | compact
 
     let new = $now | where key not-in ($before | get --optional key)

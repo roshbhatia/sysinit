@@ -60,9 +60,6 @@ in
       ];
       environment = {
         HOMELAB_PEER = address peer.${hostname};
-      }
-      // lib.optionalAttrs (hostname == "vorgossos") {
-        HOMELAB_BACKUP_STAMP = "/var/lib/homelab-backup/last-success";
       };
       serviceConfig = {
         Type = "oneshot";

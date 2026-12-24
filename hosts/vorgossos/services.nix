@@ -4,7 +4,6 @@
   imports = [
     ../homelab-firewall.nix
     ../homelab/alerts.nix
-    ../homelab/backup-client.nix
     ./controller.nix
     ./portal.nix
   ];
