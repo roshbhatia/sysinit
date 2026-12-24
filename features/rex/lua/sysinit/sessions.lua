@@ -81,14 +81,12 @@ rex.action({
   end,
 })
 
--- A new window alone mirrors the focused session; a new session gives it
--- its own tabs, a fresh shell, and a sidebar entry.
+-- Rex opens a Mac window for the new session. Rift also calls this action.
 rex.action({
   name = "sysinit_new_window",
   title = "New Window With Its Own Session",
   category = "Session",
   run = function()
-    rex.client.queue("client.window.new")
     rex.client.queue("session.new")
   end,
 })
