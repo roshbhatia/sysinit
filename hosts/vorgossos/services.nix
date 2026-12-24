@@ -5,7 +5,7 @@
     ../homelab-firewall.nix
     ../homelab/alerts.nix
     ./controller.nix
-    ./portal.nix
+    ./k9s.nix
   ];
 
   services = {
