@@ -1,0 +1,38 @@
+hosts/vorgossos/controller.nix
+  s_3808a04a934fd7::t_9eed01ad2c124a 1
+hosts/homelab-worker.nix
+  s_3808a04a934fd7::t_7d5cf047b21b34 18-21
+hosts/homelab/alerts.nix
+  s_3808a04a934fd7::t_7d5cf047b21b34 1-82
+hosts/homelab/backup-client.nix
+  s_3808a04a934fd7::t_7d5cf047b21b34 1-58
+hosts/homelab/backup-server.nix
+  s_3808a04a934fd7::t_7d5cf047b21b34 1-15
+hosts/homelab/backup.nu
+  s_3808a04a934fd7::t_7d5cf047b21b34 1-38
+hosts/arrakis/default.nix
+  s_3808a04a934fd7::t_7d5cf047b21b34 12
+hosts/homelab/health.nu
+  s_3808a04a934fd7::t_7d5cf047b21b34 1-93
+hosts/homelab/notify.nu
+  s_3808a04a934fd7::t_7d5cf047b21b34 1-12
+hosts/vorgossos/services.nix
+  s_3808a04a934fd7::t_7d5cf047b21b34 6-7
+  s_3808a04a934fd7::t_9eed01ad2c124a 12-35,38-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "39206cbf47fffcfffded741f8feba81750755e91",
+  "prompts": {},
+  "sessions": {
+    "s_3808a04a934fd7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "72fdd88f-6829-4128-8582-1d113823074e",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
