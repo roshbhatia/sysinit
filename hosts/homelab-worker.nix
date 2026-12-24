@@ -18,7 +18,6 @@ in
   imports = [
     ./homelab-firewall.nix
     ./homelab/alerts.nix
-    ./homelab/dns.nix
   ];
 
   boot = {
