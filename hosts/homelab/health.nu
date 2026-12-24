@@ -52,22 +52,6 @@ def cluster [] {
     } | each {|node| problem $"node:($node.metadata.name)" $"Kubernetes node ($node.metadata.name) is not ready" }
 }
 
-# The homepage shows these problems to the household.
-def publish [problems: list<any>] {
-    if (which k0s | is-empty) { return }
-    let manifest = {
-        apiVersion: v1
-        kind: ConfigMap
-        metadata: {name: host-health, namespace: homepage}
-        data: {
-            checkedAt: (date now | format date "%s")
-            problems: ($problems | to json --raw)
-        }
-    }
-    let result = $manifest | to json | ^k0s kubectl apply -f - | complete
-    if $result.exit_code != 0 { print --stderr $"Could not publish to the homepage: ($result.stderr)" }
-}
-
 # Alerts on changes only, so a known problem does not repeat every run.
 def main [] {
     let state = $env.STATE_DIRECTORY | path join problems.json
@@ -92,5 +76,4 @@ def main [] {
         ^homelab-notify $"($host): resolved" ($resolved | get message | str join "\n")
     }
     $now | to json | save --force $state
-    publish $now
 }
