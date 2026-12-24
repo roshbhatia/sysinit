@@ -1,0 +1,19 @@
+features/rex/home.nix
+  s_ff2c9c7a44281d::t_94f06ebd09cbce 127-141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a41fbb5ddfb296c1f4c858a6cccbc251e9b18626",
+  "prompts": {},
+  "sessions": {
+    "s_ff2c9c7a44281d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a90d-bc93-7733-87b8-95c2f67293dd",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
