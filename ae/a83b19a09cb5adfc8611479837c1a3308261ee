@@ -1,0 +1,27 @@
+features/theme/nixos.nix
+  s_4118f74a00c9dc::t_747d8e3e56f3a5 1-6,12-18
+modules/nixos/home-manager.nix
+  s_4118f74a00c9dc::t_747d8e3e56f3a5 45-49
+hosts/urth/default.nix
+  s_4118f74a00c9dc::t_747d8e3e56f3a5 11,14-15
+modules/nixos/common/default.nix
+  s_4118f74a00c9dc::t_747d8e3e56f3a5 116,134-146
+modules/nixos/desktop/sway.nix
+  s_4118f74a00c9dc::t_747d8e3e56f3a5 125
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "aea83b19a09cb5adfc8611479837c1a3308261ee",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
