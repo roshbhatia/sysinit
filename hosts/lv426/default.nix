@@ -43,7 +43,7 @@
   ];
   inherit (personal) username;
   values = {
-    inherit (personal) git;
+    inherit (personal) git homelab;
     packages = [
       "beads"
       "black"

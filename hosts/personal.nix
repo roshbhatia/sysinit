@@ -22,6 +22,9 @@ rec {
     "vorgossos"
   ];
 
+  # The Tailscale operator proxies the homelab API server and authenticates by tailnet identity.
+  homelab.apiServer = "https://tailscale-operator.${rexTailnet}";
+
   inherit username git;
 
   authorizedKeys = [
@@ -59,6 +62,7 @@ rec {
     desktop = true;
     inherit username hardware;
     values = {
+      inherit homelab;
       rex = {
         server = true;
         hosts = rexHosts;
