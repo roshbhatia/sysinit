@@ -124,7 +124,21 @@ in
     config = ''
       sysinit = rex.json.decode([==[${builtins.toJSON settings}]==])
       -- Hint-based copy, as tmux-thumbs; bindings.lua owns its key.
-      dofile(sysinit.thumbs .. "/init.lua").setup({ key = false })
+      local patterns = {
+        { pat = "ENG%-%d+", word = true },
+        { pat = "OWL%-%d+", word = true },
+        { pat = "[%w][%w%-]*/[%w_.%-]+#%d+", word = true }, -- owner/repo#123
+        { pat = "%.#[%w_][%w_.%-]*", trim = true }, -- local flake targets
+      }
+      -- A bare UUID is already hinted. Include the prefix Rex commands accept.
+      local uuid = {}
+      for _, width in ipairs({ 8, 4, 4, 4, 12 }) do
+        uuid[#uuid + 1] = ("%x"):rep(width)
+      end
+      for _, kind in ipairs({ "block", "window", "session" }) do
+        patterns[#patterns + 1] = { pat = kind .. ":" .. table.concat(uuid, "%-"), word = true }
+      end
+      dofile(sysinit.thumbs .. "/init.lua").setup({ key = false, patterns = patterns })
       -- Leaf's palette actions; cmd+shift+a asks about the selection.
       dofile(sysinit.leaf.plugin).setup({ bin = { sysinit.leaf.bin } })
       require("sysinit")
