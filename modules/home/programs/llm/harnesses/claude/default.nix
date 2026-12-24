@@ -122,6 +122,7 @@ in
       };
 
       fileCheckpointingEnabled = true;
+      model = "claude-opus-5-6";
       effortLevel = "high";
       autoMemoryEnabled = true;
       outputStyle = kit.llmLib.instructions.outputStyle.name;
