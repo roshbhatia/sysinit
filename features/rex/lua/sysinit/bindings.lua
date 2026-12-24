@@ -34,8 +34,8 @@ keymap.map({
   -- The floating pane is the terminal that comes and goes, so it is on t,
   -- as the terminal toggle of the editor is. A new tab is cmd+t.
   { "ctrl+t", "sysinit_float_toggle" },
-  -- Find on the slash, as in Vim, and on cmd+f, as in any Mac app.
-  { "cmd+f", "client.find.open" },
+  { "cmd+f", "sysinit_float_toggle" },
+  -- Find on the slash, as in Vim.
   { "cmd+/", "client.find.open" },
   { "ctrl+/", "client.find.open", pass = EDITORS },
 
