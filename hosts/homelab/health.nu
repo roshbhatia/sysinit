@@ -24,7 +24,7 @@ def smart [] {
 def pools [] {
     if (which zpool | is-empty) { return [] }
     ^zpool list -H -o name,health | lines | split column "\t" name health | where health != ONLINE | each {|pool|
-        problem $"pool:($pool.name)" $"Storage pool ($pool.name) is ($pool.health | str downcase): check its disks"
+        problem $"pool:($pool.name)" $"Storage pool ($pool.name) is ($pool.health | str lowercase): check its disks"
     }
 }
 
