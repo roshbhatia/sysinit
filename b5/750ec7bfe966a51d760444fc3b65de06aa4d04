@@ -1,0 +1,19 @@
+modules/home/programs/llm/harnesses/claude/default.nix
+  s_8d4ced30e0f8c4::t_e03d6325fb88de 125
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b5750ec7bfe966a51d760444fc3b65de06aa4d04",
+  "prompts": {},
+  "sessions": {
+    "s_8d4ced30e0f8c4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "944dee28-13c4-4746-a45a-9ca79b49bb07",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
