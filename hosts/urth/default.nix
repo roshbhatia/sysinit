@@ -8,6 +8,9 @@ personal.linuxWorkstation ./hardware.nix {
 // {
   extraModules = [
     ../homelab-worker.nix
+    { home-manager.sharedModules = [ ../../features/rex/home.nix ]; }
     nixosFeatures.remoteBuild
   ];
+  profile = "dev";
+  desktop = false;
 }

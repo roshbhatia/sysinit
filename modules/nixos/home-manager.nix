@@ -42,6 +42,11 @@
           ../../features/obsidian/home.nix
         ];
 
+        stylix.targets = lib.mkIf (!values.isDesktop) {
+          qt.enable = false;
+          font-packages.enable = false;
+        };
+
         home.homeDirectory = "/home/${values.user.username}";
 
         sysinit = {

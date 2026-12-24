@@ -88,7 +88,6 @@
     git
     zsh
     vim
-    playerctl
     trash-cli
     pciutils
     usbutils
@@ -114,7 +113,7 @@
 
   virtualisation.libvirtd.enable = true;
 
-  programs.virt-manager.enable = true;
+  programs.virt-manager.enable = values.isDesktop;
 
   virtualisation.docker = {
     enable = true;
@@ -132,16 +131,19 @@
 
   security.sudo.wheelNeedsPassword = false;
 
-  fonts.packages = with pkgs; [
-    terminus_font
-    nerd-fonts.terminess-ttf
-    fixedsys-excelsior
-    maple-mono.NF
-    noto-fonts
-    noto-fonts-cjk-sans
-    noto-fonts-color-emoji
-    liberation_ttf
-  ];
+  fonts.packages = lib.optionals values.isDesktop (
+    with pkgs;
+    [
+      terminus_font
+      nerd-fonts.terminess-ttf
+      fixedsys-excelsior
+      maple-mono.NF
+      noto-fonts
+      noto-fonts-cjk-sans
+      noto-fonts-color-emoji
+      liberation_ttf
+    ]
+  );
 
   console = {
     font = "ter-v20n";

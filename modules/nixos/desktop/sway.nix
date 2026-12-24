@@ -122,6 +122,7 @@ in
     (zathura.override { plugins = [ zathuraPkgs.zathura_pdf_mupdf ]; })
 
     pavucontrol
+    playerctl
 
     polkit_gnome
 
