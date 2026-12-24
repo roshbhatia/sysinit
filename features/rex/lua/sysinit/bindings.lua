@@ -83,10 +83,12 @@ keymap.map({
   { "cmd+n", "sysinit_new_window" },
   { "cmd+shift+t", "sysinit_new_session" },
   { "cmd+s", "session.switch" },
+  { "cmd+o", "pane.go_to" },
   -- The tabs move between the sidebar on the left and the toolbar above the
   -- panes; Rex has no layout with tabs at the bottom.
   { "cmd+b", "client.tab_style.toggle" },
   { "cmd+i", "client.sidebar.activity.toggle" },
+  { "cmd+shift+i", "pane.view_activity" },
 
   -- Palette and config
   { "cmd+r", "client.config.reload" },
