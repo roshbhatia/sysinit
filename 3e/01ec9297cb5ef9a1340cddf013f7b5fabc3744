@@ -1,0 +1,21 @@
+hosts/homelab/dns.nix
+  s_3808a04a934fd7::t_8442424148cdf8 1-55
+hosts/homelab-worker.nix
+  s_3808a04a934fd7::t_8442424148cdf8 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3e01ec9297cb5ef9a1340cddf013f7b5fabc3744",
+  "prompts": {},
+  "sessions": {
+    "s_3808a04a934fd7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "72fdd88f-6829-4128-8582-1d113823074e",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
