@@ -1,0 +1,25 @@
+checks/workflows/review-link-hook.nu
+  s_4118f74a00c9dc::t_c11cf486abfff6 28-31,46
+features/review/review-link.nu
+  s_4118f74a00c9dc::t_0b79b9b4219e9d 112,119-123,125,136,140-141,143-151,154-176,179-181,191-202,208-210,218-223,317-318,324-327,329
+features/rex/home.nix
+  s_4118f74a00c9dc::t_53d7f480757a2a 49
+features/rex/lua/sysinit/panes.lua
+  s_4118f74a00c9dc::t_14065c3ade47bf 4-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a0ec5f08cc34e7f5c446be7ac9120ab561329f61",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+hosts/homelab-firewall.nix
+  s_4118f74a00c9dc::t_73343a2ccfb46a 1-9
+hosts/homelab-worker.nix
+  s_4118f74a00c9dc::t_73343a2ccfb46a 22-23
+hosts/vorgossos/services.nix
+  s_4118f74a00c9dc::t_73343a2ccfb46a 4-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "36ef542ebcc3fcb752ac698391d85ba066a245eb",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
