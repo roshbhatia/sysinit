@@ -44,6 +44,7 @@
     interfaces = {
       "lxc+".allowedTCPPorts = [
         6443
+        8132
         10250
       ];
       cilium_vxlan.allowedTCPPorts = [
