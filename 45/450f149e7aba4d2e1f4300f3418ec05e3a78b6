@@ -1,0 +1,21 @@
+hosts/vorgossos/k9s.nix
+  s_3808a04a934fd7::t_d5135ee9c15863 1-21
+hosts/vorgossos/services.nix
+  s_3808a04a934fd7::t_d5135ee9c15863 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "45450f149e7aba4d2e1f4300f3418ec05e3a78b6",
+  "prompts": {},
+  "sessions": {
+    "s_3808a04a934fd7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "72fdd88f-6829-4128-8582-1d113823074e",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
