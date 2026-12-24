@@ -1,0 +1,19 @@
+features/rex/lua/sysinit/sessions.lua
+  s_ff2c9c7a44281d::t_5734608ea340aa 84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fd897bf92e0b65df0dcb490e70257726083a2000",
+  "prompts": {},
+  "sessions": {
+    "s_ff2c9c7a44281d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a90d-bc93-7733-87b8-95c2f67293dd",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
