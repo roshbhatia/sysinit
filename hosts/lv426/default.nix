@@ -25,10 +25,10 @@
           # Terminal and browsers
           "/Applications/Rex.app"
           "/Applications/Firefox.app"
-          "/Applications/Google Chrome.app"
           spacer
           # Personal
           "/Applications/Vesktop.app"
+          "/Applications/fMess.app"
           "/System/Applications/Messages.app"
           "/System/Applications/Music.app"
           "/Applications/VLC.app"
