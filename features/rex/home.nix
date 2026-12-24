@@ -94,6 +94,21 @@ let
   };
 
   rex = lib.getExe' config.programs.rex.package "rex";
+  discover = pkgs.sysinit.writeShellApplication {
+    name = "rex-discover";
+    runtimeInputs = [
+      config.programs.rex.package
+      pkgs.tailscale
+    ];
+    text = ''
+      exec ${lib.getExe pkgs.nushell} --no-config-file ${./discover.nu} ${
+        lib.escapeShellArgs [
+          (rexValues.tailnet or "")
+          hostName
+        ]
+      }
+    '';
+  };
   rexApp = pkgs.writeShellScriptBin "rex-app" ''
     REX_APP_CLI=${rex} exec ${lib.getExe pkgs.nushell} --no-config-file ${./app.nu} "$@"
   '';
@@ -138,7 +153,10 @@ in
     # declared in the file only where no app runs.
     + lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
       for _, host in ipairs(sysinit.hosts) do
-        rex.host(host)
+        -- The timer owns tailnet devices. Explicit SSH-only entries stay declared.
+        if ${if rexValues ? tailnet then "#host.endpoints == 1" else "true"} then
+          rex.host(host)
+        end
       end
     '';
   };
@@ -172,6 +190,34 @@ in
             KeepAlive.PathState."${lock}" = true;
             ThrottleInterval = 1;
           };
+      };
+
+  launchd.agents.rex-discover = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && rexValues ? tailnet) {
+    enable = true;
+    config = {
+      ProgramArguments = [ (lib.getExe discover) ];
+      RunAtLoad = true;
+      StartInterval = 60;
+    };
+  };
+  systemd.user.services.rex-discover =
+    lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && rexValues ? tailnet)
+      {
+        Unit.Description = "Discover Rex servers on the tailnet";
+        Service = {
+          Type = "oneshot";
+          ExecStart = lib.getExe discover;
+        };
+      };
+  systemd.user.timers.rex-discover =
+    lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && rexValues ? tailnet)
+      {
+        Unit.Description = "Refresh the Rex host directory";
+        Timer = {
+          OnStartupSec = "10s";
+          OnUnitInactiveSec = "1min";
+        };
+        Install.WantedBy = [ "timers.target" ];
       };
 
   # On macOS the Rex app runs the server.
