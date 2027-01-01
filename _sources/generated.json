@@ -53,11 +53,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-07jdxd9RN7lUU/016baUu/xCrlx2IxXIB2ohl8tjq/E=",
+            "sha256": "sha256-dbjWksonk+dfoY5wAucCCsiGfWKxX8rZYOaTVsW9nUU=",
             "type": "url",
-            "url": "https://registry.npmjs.org/amp-acp/-/amp-acp-0.13.0.tgz"
+            "url": "https://registry.npmjs.org/amp-acp/-/amp-acp-0.15.0.tgz"
         },
-        "version": "0.13.0"
+        "version": "0.15.0"
     },
     "amp-cli": {
         "cargoLock": null,
@@ -68,11 +68,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-2v7K5UMKEh42qYdJAi7a3sbDTt0rb2Ra3kmhgfAm+I8=",
+            "sha256": "sha256-xbDRAjuZpC8Be5taSXwn+88kEp1gVyeZmcv8ySnR0o0=",
             "type": "url",
-            "url": "https://static.ampcode.com/cli/0.0.1797883240-geaeb9e/amp-darwin-arm64.gz"
+            "url": "https://static.ampcode.com/cli/0.0.1798761652-g8d5bf2/amp-darwin-arm64.gz"
         },
-        "version": "0.0.1797883240-geaeb9e"
+        "version": "0.0.1798761652-g8d5bf2"
     },
     "amp-cli-aarch64-linux": {
         "cargoLock": null,
@@ -83,11 +83,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-rXVO/nPFT/sPBk9v/aWCOeSf9xacYgCKxk0OSAVXlvs=",
+            "sha256": "sha256-8uUUoz7L99HyOUyCcLUwMArgWCXnUAjmeZMVrWRF25k=",
             "type": "url",
-            "url": "https://static.ampcode.com/cli/0.0.1797883240-geaeb9e/amp-linux-arm64.gz"
+            "url": "https://static.ampcode.com/cli/0.0.1798761652-g8d5bf2/amp-linux-arm64.gz"
         },
-        "version": "0.0.1797883240-geaeb9e"
+        "version": "0.0.1798761652-g8d5bf2"
     },
     "amp-cli-x86_64-linux": {
         "cargoLock": null,
@@ -98,11 +98,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-sJ5CxJFauc/OrBktUyuQMauFZ3FN9eDE+zW2nNRkC0E=",
+            "sha256": "sha256-+RPyr5aoEn09mE539VD7u6JOPtMQAvNtAw7bIBBQHrQ=",
             "type": "url",
-            "url": "https://static.ampcode.com/cli/0.0.1797883240-geaeb9e/amp-linux-x64-baseline.gz"
+            "url": "https://static.ampcode.com/cli/0.0.1798761652-g8d5bf2/amp-linux-x64-baseline.gz"
         },
-        "version": "0.0.1797883240-geaeb9e"
+        "version": "0.0.1798761652-g8d5bf2"
     },
     "devin-cli": {
         "cargoLock": null,
@@ -113,11 +113,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-TOHRnXcNafcPB8UqEPq/PJatvpwdr6fzO1tIqzYQ22Q=",
+            "sha256": "sha256-yRfj9+Bw+kFm71bK7xeX6CmOQAA8dHB5pjnJfbsmRAo=",
             "type": "url",
-            "url": "https://static.devin.ai/cli/3000.17.27/devin-3000.17.27-aarch64-apple-darwin.tar.gz"
+            "url": "https://static.devin.ai/cli/3000.18.13/devin-3000.18.13-aarch64-apple-darwin.tar.gz"
         },
-        "version": "3000.17.27"
+        "version": "3000.18.13"
     },
     "devin-cli-aarch64-linux": {
         "cargoLock": null,
@@ -128,11 +128,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-wBWoBRB4rcfXZQj/UFEFzH55sZZdEwPMKToQasF/vX0=",
+            "sha256": "sha256-sh/R0fsPAL3AWtuBzZ4O9TXpauNcqKP3reAItzkbQA8=",
             "type": "url",
-            "url": "https://static.devin.ai/cli/3000.17.27/devin-3000.17.27-aarch64-unknown-linux.tar.gz"
+            "url": "https://static.devin.ai/cli/3000.18.13/devin-3000.18.13-aarch64-unknown-linux.tar.gz"
         },
-        "version": "3000.17.27"
+        "version": "3000.18.13"
     },
     "devin-cli-x86_64-linux": {
         "cargoLock": null,
@@ -143,11 +143,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-vQFn7EYnPecL2VWWsK+u4rGMtpWHlSnsPeJwLMBxXck=",
+            "sha256": "sha256-Hty0Gf07EydiTCRY19CNtlOnYZprV4MQdqf+bInzWJ0=",
             "type": "url",
-            "url": "https://static.devin.ai/cli/3000.17.27/devin-3000.17.27-x86_64-unknown-linux.tar.gz"
+            "url": "https://static.devin.ai/cli/3000.18.13/devin-3000.18.13-x86_64-unknown-linux.tar.gz"
         },
-        "version": "3000.17.27"
+        "version": "3000.18.13"
     },
     "git-ai": {
         "cargoLock": null,
@@ -374,11 +374,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-VqYdHSoGNu9YH6GH+eHq8T1wdXYDXIv7BkU8ZzdCitY=",
+            "sha256": "sha256-8rzaLg+lyaBgbT5S91/+CVbuLJmSZbvlJztCyeDL9cA=",
             "type": "url",
-            "url": "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.25-macos-aarch64"
+            "url": "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.31-macos-aarch64"
         },
-        "version": "2.0.25"
+        "version": "2.0.31"
     },
     "grok-build-aarch64-linux": {
         "cargoLock": null,
@@ -389,11 +389,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-xECD5TAruerparbSqLZQnSbocd7DVoMt0+YMTL9/Tw4=",
+            "sha256": "sha256-qGLC3fgKgYsDcwpQd3JfRvvlzB0YaeAZTO7OzeCG/8E=",
             "type": "url",
-            "url": "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.25-linux-aarch64"
+            "url": "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.31-linux-aarch64"
         },
-        "version": "2.0.25"
+        "version": "2.0.31"
     },
     "grok-build-x86_64-darwin": {
         "cargoLock": null,
@@ -404,11 +404,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-9EbbgE6L8jhKfNttctvRwJdPHNtnfsrwPmjp66nCC8k=",
+            "sha256": "sha256-RW1Fsl2zHp5v+CE8N8XRv4G3lGe2rAOeONVwY8j/qDA=",
             "type": "url",
-            "url": "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.25-macos-x86_64"
+            "url": "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.31-macos-x86_64"
         },
-        "version": "2.0.25"
+        "version": "2.0.31"
     },
     "grok-build-x86_64-linux": {
         "cargoLock": null,
@@ -419,11 +419,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-vqtVh02ADQwSlG80nyUI6Dxkz0dzwD83dhHa/PMOb28=",
+            "sha256": "sha256-CW3MJsYlx0XcBFdhtcowJcLJW5VPBJrx3ktK9uxih/w=",
             "type": "url",
-            "url": "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.25-linux-x86_64"
+            "url": "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.31-linux-x86_64"
         },
-        "version": "2.0.25"
+        "version": "2.0.31"
     },
     "hererocks": {
         "cargoLock": null,
@@ -551,11 +551,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-LuWuaLhkobY5om7AQrVZB2Su7zU26yaBI2lG6089JhQ=",
+            "sha256": "sha256-dAvakII38xgzJqm0IAeMa142sT8a3m1jKPOo4QzH360=",
             "type": "url",
-            "url": "https://github.com/peterldowns/localias/releases/download/v3.0.0+commit.43c3619/localias-darwin-arm64"
+            "url": "https://github.com/peterldowns/localias/releases/download/v3.0.0+commit.35afe95/localias-darwin-arm64"
         },
-        "version": "3.0.0+commit.43c3619"
+        "version": "3.0.0+commit.35afe95"
     },
     "localias-aarch64-linux": {
         "cargoLock": null,
@@ -566,11 +566,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-Rkxc+Vue2Psr/Tuu2LVVVNIZHSDj/ZrFySPHSC9HXQg=",
+            "sha256": "sha256-qGbI0bkPsqO3dwgKPrEt2AAyVnUTvRWYpHGOi5U/HMo=",
             "type": "url",
-            "url": "https://github.com/peterldowns/localias/releases/download/v3.0.0+commit.43c3619/localias-linux-arm64"
+            "url": "https://github.com/peterldowns/localias/releases/download/v3.0.0+commit.35afe95/localias-linux-arm64"
         },
-        "version": "3.0.0+commit.43c3619"
+        "version": "3.0.0+commit.35afe95"
     },
     "localias-x86_64-darwin": {
         "cargoLock": null,
@@ -581,11 +581,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-2hXMpHlEfVRmVpuRpnnp/izbl7K+WjwJyRLr51zg3hc=",
+            "sha256": "sha256-AMQWJe+RjNZo1m311eq6H6EMSobSPt7H5eFytYqTw3o=",
             "type": "url",
-            "url": "https://github.com/peterldowns/localias/releases/download/v3.0.0+commit.43c3619/localias-darwin-amd64"
+            "url": "https://github.com/peterldowns/localias/releases/download/v3.0.0+commit.35afe95/localias-darwin-amd64"
         },
-        "version": "3.0.0+commit.43c3619"
+        "version": "3.0.0+commit.35afe95"
     },
     "localias-x86_64-linux": {
         "cargoLock": null,
@@ -596,11 +596,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-5+iuOmzysde2N7bYcephW2ZQkJbzXtj0zCw3CoEhk6o=",
+            "sha256": "sha256-IwnJkNri31k1rs/h5GjByXobXNWY9PM71wm619WUGuQ=",
             "type": "url",
-            "url": "https://github.com/peterldowns/localias/releases/download/v3.0.0+commit.43c3619/localias-linux-amd64"
+            "url": "https://github.com/peterldowns/localias/releases/download/v3.0.0+commit.35afe95/localias-linux-amd64"
         },
-        "version": "3.0.0+commit.43c3619"
+        "version": "3.0.0+commit.35afe95"
     },
     "mermaid-ascii": {
         "cargoLock": null,
@@ -632,11 +632,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-9ismfD9aR7XPLFYPiDtZn1ML4XKeWjO030dp6bMrH48=",
+            "sha256": "sha256-+/SouvVF0/Agx19pvEpCIsytXDClJsF9VHFtfHBp8gg=",
             "type": "url",
-            "url": "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-darwin-arm64.tar.gz"
+            "url": "https://github.com/earendil-works/pi/releases/download/v1.12.0/pi-darwin-arm64.tar.gz"
         },
-        "version": "1.10.0"
+        "version": "1.12.0"
     },
     "pi-coding-agent-aarch64-linux": {
         "cargoLock": null,
@@ -647,11 +647,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-ikgbOhZ/hEKBPiJjsfYCWplICsObHQL4QbRieosqqro=",
+            "sha256": "sha256-XDwC6/bfeRU7fbqWQrV/QoaOALxkOfQ8JYuAu2rCcLc=",
             "type": "url",
-            "url": "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-linux-arm64.tar.gz"
+            "url": "https://github.com/earendil-works/pi/releases/download/v1.12.0/pi-linux-arm64.tar.gz"
         },
-        "version": "1.10.0"
+        "version": "1.12.0"
     },
     "pi-coding-agent-x86_64-darwin": {
         "cargoLock": null,
@@ -662,11 +662,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-7wAhK7Y0f4HJwKsf3k0HupWP+yYHjgfmxiAqsZB/5OY=",
+            "sha256": "sha256-n4C6ZBp2XbyXJ5OX9BtjXgooiAlPynADHBMoUnVua8s=",
             "type": "url",
-            "url": "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-darwin-x64.tar.gz"
+            "url": "https://github.com/earendil-works/pi/releases/download/v1.12.0/pi-darwin-x64.tar.gz"
         },
-        "version": "1.10.0"
+        "version": "1.12.0"
     },
     "pi-coding-agent-x86_64-linux": {
         "cargoLock": null,
@@ -677,10 +677,10 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-nTq2PIj5l0t0UmsgZZL1Cy725YWKUBbRdKAjSyimvYI=",
+            "sha256": "sha256-mT5Tnvi0mguQ5uor80NSGvHzQJF+S77vZsMLcXEaCWY=",
             "type": "url",
-            "url": "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-linux-x64.tar.gz"
+            "url": "https://github.com/earendil-works/pi/releases/download/v1.12.0/pi-linux-x64.tar.gz"
         },
-        "version": "1.10.0"
+        "version": "1.12.0"
     }
 }

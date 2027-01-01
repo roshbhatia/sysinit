@@ -110,7 +110,6 @@ in
         claude-agent-acp
         codex-acp
         copilot-language-server
-        lsp-ai
         traces
 
         open-policy-agent

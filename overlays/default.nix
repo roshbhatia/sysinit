@@ -78,6 +78,7 @@
   (import ./sheets.nix)
   (import ./leaf.nix)
   (import ./mise-nix.nix)
+  (import ./nixpkgs-fixes.nix)
   (
     final: prev:
     let

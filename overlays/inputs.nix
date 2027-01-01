@@ -51,7 +51,6 @@ in
   agent-signals-source = inputs.agent-signals.outPath;
   agent-state = inputs.agent-signals.packages.${final.stdenv.hostPlatform.system}.default;
   firefox-tabs = inputs.firefox-tabs.packages.${final.stdenv.hostPlatform.system}.default;
-  worker = inputs.worker.packages.${final.stdenv.hostPlatform.system}.default;
   workspace-cli = inputs.changes.packages.${final.stdenv.hostPlatform.system}.ws;
   command-palette-source = inputs.command-palette.outPath;
   command-palette = inputs.command-palette.packages.${final.stdenv.hostPlatform.system}.default;

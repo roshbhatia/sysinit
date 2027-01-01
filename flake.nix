@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    tailscale-nixpkgs.url = "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575";
+    tailscale-nixpkgs.url = "github:NixOS/nixpkgs/2996381a2e5e795cb45c4fa0d24255d4684a71f1";
     flake-parts = {
       url = "github:hercules-ci/flake-parts/63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc";
       inputs.nixpkgs-lib.follows = "nixpkgs";
@@ -139,10 +139,6 @@
       url = "github:roshbhatia/firefox-tabs";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    worker = {
-      url = "github:roshbhatia/worker";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     command-palette = {
       url = "github:roshbhatia/CommandPalette.spoon/14484d018ddaf4bb4274d8841323cf75a979d032";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -189,7 +185,7 @@
     };
 
     slk = {
-      url = "github:gammons/slk/v0.66.0";
+      url = "github:gammons/slk/v0.70.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

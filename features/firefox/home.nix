@@ -55,8 +55,8 @@ let
   tridactylThemeCSS = renderTheme ./tridactyl.css;
   tridactylRC = builtins.readFile ./tridactylrc;
   tridactylNoNewTab = pkgs.fetchurl {
-    url = "https://tridactyl.cmcaine.co.uk/betas/nonewtab/tridactyl_nonewtab_beta-1.25.1.7822.xpi";
-    hash = "sha256-+WuMpUhuvxy++1dNrGdx8n18fJyUfE6oJEAIT0wRH2A=";
+    url = "https://tridactyl.cmcaine.co.uk/betas/nonewtab/tridactyl_nonewtab_beta-1.25.3.7916.xpi";
+    hash = "sha256-cQxCkIrg4wRlQVyvGm3BT9wXZfp3ur7ssWgJOa+ojb0=";
   };
 
 in

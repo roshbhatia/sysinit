@@ -18,11 +18,8 @@ in
       "-c"
       ''
 
-        source "$COMPLETION_ROOT/share/bash-completion/completions/worker.bash"
-        COMP_WORDS=(worker --sta)
-        COMP_CWORD=1
-        _sysinit_worker_complete
-        [[ "''${COMPREPLY[*]}" == --status ]]
+        source "$COMPLETION_ROOT/share/bash-completion/completions/ere.bash"
+        complete -p ere
 
       ''
     ]
@@ -34,7 +31,7 @@ in
         fpath=("$COMPLETION_ROOT/share/zsh/site-functions" $fpath)
         autoload -Uz compinit
         compinit -d "$HOME/.zcompdump"
-        [[ $_comps[ere] == _ere && $_comps[worker] == _worker && $_comps[sgg] == _sgg ]]
+        [[ $_comps[ere] == _ere && $_comps[sgg] == _sgg ]]
 
       ''
     ]
@@ -43,19 +40,8 @@ in
       "-c"
       ''
 
-        source "$COMPLETION_ROOT/share/fish/vendor_completions.d/worker.fish"
-        complete --do-complete="worker --sta" | string match -q -- "--status*"
-
-      ''
-    ]
-    [
-      "nu"
-      "--no-config-file"
-      "-c"
-      ''
-
-        source ${completions}/share/nushell/vendor/autoload/worker.nu
-        if (scope externs | where name == worker | is-empty) { error make {msg: "Missing Worker completion"} }
+        source "$COMPLETION_ROOT/share/fish/vendor_completions.d/ere.fish"
+        complete --command ere | string length -q
 
       ''
     ]

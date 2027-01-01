@@ -41,12 +41,12 @@ providers (`bash-guard`, `nix-guard`, `read-router`, `lint-gate`, `loop-gate`,
 used to be packages here; `internal/guard`, `internal/lintgate`, and
 `internal/loopgate` were moved out in 2026-09.
 
-External tools (`agent-state`, `worker`, `ws`, ...) are linked
+External tools (`agent-state`, `firefox-tabs`, `ws`) are linked
 into `sysinit-utils` directly.
 No gate provider lives here. `prose-gate` moved to gate's `extras/` in
 2026-09. The rules live in `roshbhatia/prose-style` and reach gate through
 `modules/home/programs/llm/gate-defaults.nix`.
-`agent-signals`, `firefox-tabs`, and `worker` own the extracted implementations.
+`agent-signals` and `firefox-tabs` own the extracted implementations.
 Changes owns `ws`. `go-utils` owns shared Git, path, and workspace primitives.
 
 ### What the model can and cannot see

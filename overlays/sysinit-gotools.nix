@@ -141,9 +141,7 @@ in
     let
       external = {
         agent-state = "${final.agent-state}/bin/agent-state";
-        agent-watch = "${final.worker}/bin/agent-watch";
         firefox-tabs = "${final.firefox-tabs}/bin/firefox-tabs";
-        worker = "${final.worker}/bin/worker";
         ws = "${final.workspace-cli}/bin/ws";
       };
     in
