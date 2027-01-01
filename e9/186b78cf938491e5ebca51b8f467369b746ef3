@@ -1,0 +1,23 @@
+features/rex/home.nix
+  s_6649ad61f48046::t_90c199d2b854c8 258
+  s_6649ad61f48046::t_7558b1f505809d 259
+features/rex/lua/sysinit/bindings.lua
+  s_6649ad61f48046::t_10bd26ef58913a 42-47
+  s_6649ad61f48046::t_7558b1f505809d 93-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e9186b78cf938491e5ebca51b8f467369b746ef3",
+  "prompts": {},
+  "sessions": {
+    "s_6649ad61f48046": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "338c0e20-335b-4448-ac3a-a6f9055034cd",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
