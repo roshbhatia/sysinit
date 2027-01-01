@@ -255,6 +255,8 @@ in
     {
       # Window and sidebar
       "Workspace.tabStyle" = "vertical";
+      # Where cmd+b puts the horizontal tabs. No client action offers this edge.
+      "Workspace.tabBarEdge" = "bottom";
       "Workspace.sidebarPosition" = "left";
       "Workspace.sidebarShowsNavigation" = false;
       "Workspace.interfaceStyle" = "useTheme";

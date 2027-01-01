@@ -39,6 +39,12 @@ keymap.map({
   { "cmd+/", "client.find.open" },
   { "ctrl+/", "client.find.open", pass = EDITORS },
 
+  -- Back and forward through the panes visited, in any tab or session, as in
+  -- a browser. Undo reopens the pane closed last.
+  { "cmd+[", "client.navigate.back" },
+  { "cmd+]", "client.navigate.forward" },
+  { "cmd+shift+z", "session.undo_close" },
+
   -- Scrollback. A program that scrolls itself keeps the chords; a shell does
   -- not, so ctrl+d no longer ends it. Claude Code, Codex, and Grok read
   -- ctrl+d as exit and scroll a fullscreen transcript with the paging keys
@@ -84,8 +90,8 @@ keymap.map({
   { "cmd+shift+t", "sysinit_new_session" },
   { "cmd+s", "session.switch" },
   { "cmd+o", "pane.go_to" },
-  -- The tabs move between the sidebar on the left and the toolbar above the
-  -- panes; Rex has no layout with tabs at the bottom.
+  -- The tabs move between the sidebar on the left and the toolbar below the
+  -- panes; home.nix sets that edge.
   { "cmd+b", "client.tab_style.toggle" },
   { "cmd+i", "client.sidebar.activity.toggle" },
   { "cmd+shift+i", "pane.view_activity" },

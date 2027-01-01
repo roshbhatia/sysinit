@@ -7,8 +7,6 @@ local shipped = {
   "alt+cmd+right",
   "alt+cmd+up",
   "alt+cmd+down",
-  "cmd+[",
-  "cmd+]",
   "alt+shift+cmd+left",
   "alt+shift+cmd+right",
   "alt+shift+cmd+up",
