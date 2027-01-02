@@ -40,26 +40,26 @@
   };
   amp-cli = {
     pname = "amp-cli";
-    version = "0.0.1798833632-g0d2a81";
+    version = "0.0.1798848059-g649233";
     src = fetchurl {
-      url = "https://static.ampcode.com/cli/0.0.1798833632-g0d2a81/amp-darwin-arm64.gz";
-      sha256 = "sha256-EzB1U3pMHz7UbT7z8nDBujmDx3QMJP+ovoO1os863gw=";
+      url = "https://static.ampcode.com/cli/0.0.1798848059-g649233/amp-darwin-arm64.gz";
+      sha256 = "sha256-J6U25f0N6R0LvIta7/wKc+lcrJbVpPXuVs7Tt+ooJRo=";
     };
   };
   amp-cli-aarch64-linux = {
     pname = "amp-cli-aarch64-linux";
-    version = "0.0.1798833632-g0d2a81";
+    version = "0.0.1798848059-g649233";
     src = fetchurl {
-      url = "https://static.ampcode.com/cli/0.0.1798833632-g0d2a81/amp-linux-arm64.gz";
-      sha256 = "sha256-To15uamk3S38RLexeL5puKPUgjdOrVfWobJp9ELSa4g=";
+      url = "https://static.ampcode.com/cli/0.0.1798848059-g649233/amp-linux-arm64.gz";
+      sha256 = "sha256-+KgpvUZ83FzZ9GztAkfW8J7lt5VoKIdyqjCqZy/awho=";
     };
   };
   amp-cli-x86_64-linux = {
     pname = "amp-cli-x86_64-linux";
-    version = "0.0.1798833632-g0d2a81";
+    version = "0.0.1798848059-g649233";
     src = fetchurl {
-      url = "https://static.ampcode.com/cli/0.0.1798833632-g0d2a81/amp-linux-x64-baseline.gz";
-      sha256 = "sha256-wMWtXT7j9jpNG0Q4tGF2gumiqXMDaXxXNI3turdI9ZE=";
+      url = "https://static.ampcode.com/cli/0.0.1798848059-g649233/amp-linux-x64-baseline.gz";
+      sha256 = "sha256-kNJXd2Q2VIe0/ZB/5fxzdopO+BDol4D13Jvbwzxy7CI=";
     };
   };
   devin-cli = {
