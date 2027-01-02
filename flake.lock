@@ -859,11 +859,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1798751262,
-        "narHash": "sha256-oXx9mGY3c/yg5FSUNKmTjdo1GwPdfuEC5AdbreGkY1U=",
+        "lastModified": 1798824021,
+        "narHash": "sha256-YRUjAqD0oPyZiwEGTyg/wZhlQj3SnDu7xJFVaHrmyDU=",
         "owner": "modem-dev",
         "repo": "hunk",
-        "rev": "c560cdc29bfe1f76c6664aa2294afa47d8d952ee",
+        "rev": "8911b6ac3e8abafe91e4ec5a7722ce2f9e347103",
         "type": "github"
       },
       "original": {
@@ -1864,17 +1864,17 @@
     "theme-schemes": {
       "flake": false,
       "locked": {
-        "lastModified": 1796070747,
-        "narHash": "sha256-aN2/dKjE+lLJN/2z+igmUU17+df9ayfnqeqQqQsw80E=",
+        "lastModified": 1798828880,
+        "narHash": "sha256-A+8QMcdKzS17IA6FwcvgzlzEozbzOfSF2T88CiZFuOw=",
         "owner": "tinted-theming",
         "repo": "schemes",
-        "rev": "6f92e2d42f1ecff784a7a7b2e1dc9da00a97b8b6",
+        "rev": "712cbf377a077228b8f21c25a3a42495c705f7ee",
         "type": "github"
       },
       "original": {
         "owner": "tinted-theming",
         "repo": "schemes",
-        "rev": "6f92e2d42f1ecff784a7a7b2e1dc9da00a97b8b6",
+        "rev": "712cbf377a077228b8f21c25a3a42495c705f7ee",
         "type": "github"
       }
     },

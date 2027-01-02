@@ -22,7 +22,7 @@
     };
 
     theme-schemes = {
-      url = "github:tinted-theming/schemes/6f92e2d42f1ecff784a7a7b2e1dc9da00a97b8b6";
+      url = "github:tinted-theming/schemes/712cbf377a077228b8f21c25a3a42495c705f7ee";
       flake = false;
     };
 
